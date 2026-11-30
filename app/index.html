@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"3ccfb02-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"06c9d24-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -733,6 +733,8 @@
   .ref-search { margin:4px 0 4px; }
   .mtag { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; flex:none; }
   .mtag.g { background:var(--green-soft); color:var(--green); } .mtag.a { background:rgba(198,168,92,.22); color:var(--gold-ink); } .mtag.r { background:var(--red-soft); color:var(--red); }
+  .pu-lbl { font-size:var(--fs-cap); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:12px 4px 6px; }
+  .pu-row { gap:10px; } .pu-main { font:inherit; flex:1; min-width:0; text-align:left; background:none; border:0; padding:0; color:var(--ink); cursor:pointer; } .pu-main b { font-weight:600; display:block; } .pu-main small { display:block; color:var(--muted); font-size:var(--fs-cap); margin-top:2px; }
   .wk-nav { display:flex; align-items:center; gap:4px; } .wk-nav > .linkbtn { font-size:22px; padding:0 6px; text-decoration:none; }
   .wk-strip { flex:1; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
   .wk-day { font:inherit; display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 0; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--muted); cursor:pointer; min-height:44px; }
@@ -2499,7 +2501,7 @@ function dateChips(cur, act, withToday, extra){
 function quickDates(list){ const seen={}; return list.filter(([l,v])=>{ if (v==='' ) return true; if (seen[v]) return false; seen[v]=1; return true; }); }
 function newCid(){ return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
 // DI-1: the fields of a task panel that changed since it opened (or since the last save), plus the id.
-const TASK_FIELDS=['title','details','owners','status','priority','due','private','waiting_on','area'];
+const TASK_FIELDS=['title','details','owners','status','priority','due','private','waiting_on','area','size'];
 function taskChanges(base, now){ const c={ id:now.id }; TASK_FIELDS.forEach(f=>{ if (String(now[f]==null?'':now[f])!==String(base[f]==null?'':base[f])) c[f]=now[f]; }); return c; }
 function isTmp(id){ return String(id||'').indexOf('tmp-')===0; }
 function queueEdit(t){
@@ -3690,13 +3692,23 @@ function mkWeekHtml(){
     +'<h3 class="set-sec">'+esc(fmtDate(day,{weekday:'long',month:'short',day:'numeric'}))+'</h3>'
     +(rows.length ? '<div class="set-card mrows">'+rows.join('')+'</div>' : (x.tk.length ? '' : '<p class="none">Nothing planned. <button type="button" class="linkbtn" data-act="wk-plan" data-val="'+day+'">Plan a delivery</button></p>'))+tasks;
 }
+// Nov 30 (Brayden's pick A): Marketing tasks nobody owns yet, by size, so anyone with a few minutes can grab one. Pick Up
+// makes it yours (with Undo). ＋ Add to Pick Up makes a Marketing task with no owner.
+const SIZES=[['Quick','Quick · under 15 minutes'],['Medium','Medium · about an hour'],['Big','Big · half a day or more'],['','Any size']];
+function pickUpHtml(){
+  const pool=S.mktFrom==='sample' ? [] : mkTasks().filter(t=>isOpen(t) && !owners(t).length && !isPriv(t) && mkHit(t.title, t.details));
+  const head='<div class="mg-head"><h3 class="set-sec">Pick Up a Task'+(pool.length?' · '+pool.length:'')+'</h3><button type="button" class="capsule" data-act="pu-new">＋ Add to Pick Up</button></div>';
+  if (!pool.length) return head+'<p class="none">Nothing to pick up. Marketing tasks with no owner show here, sorted by size.</p>';
+  return head+SIZES.map(([k,l])=>{ const L=pool.filter(t=>String(t.size||'')===k); return L.length ? '<div class="pu-lbl">'+esc(l)+'</div><div class="set-card mrows">'+L.map(t=>'<div class="set-row pu-row"><button type="button" class="pu-main" data-act="task" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b>'+(t.details?'<small>'+esc(String(t.details).slice(0,90))+'</small>':'')+(t.due?'<small>Due '+esc(fmtDate(t.due))+'</small>':'')+'</button>'
+    +'<button type="button" class="btn primary sm" data-act="pick-up" data-id="'+esc(t.id)+'">Pick Up</button></div>').join('')+'</div>' : ''; }).join('');
+}
 function mkTodosHtml(){
   const ideas=(S.mkt.ideas||[]).filter(i=>mkHit(i.text, i.details, nameOf(i.suggested_by||'')));
   const open=ideas.filter(i=>i.status==='Open').sort((a,b)=>likesOf(b).length-likesOf(a).length || String(b.created_at).localeCompare(String(a.created_at)));
   const rest=ideas.filter(i=>i.status!=='Open').sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
   const all=S.kAllIdeas || S.kq, shown=all ? open.concat(rest) : open.slice(0,5);
   const more=!all && (open.length>5 || rest.length) ? '<button type="button" class="set-row more-row" data-act="k-all-ideas"><span>See All '+ideas.length+' Ideas</span><span class="chev" aria-hidden="true">›</span></button>' : '';
-  let html='<div class="mg-head"><h3 class="set-sec">Ideas'+(open.length?' · '+open.length:'')+'</h3><button type="button" class="capsule" data-act="idea-new">＋ Add Idea</button></div>'
+  let html=pickUpHtml()+'<div class="mg-head"><h3 class="set-sec">Ideas'+(open.length?' · '+open.length:'')+'</h3><button type="button" class="capsule" data-act="idea-new">＋ Add Idea</button></div>'
     +(shown.length||more ? '<div class="set-card mrows">'+shown.map(ideaRow).join('')+more+'</div>' : '<p class="none">No ideas yet. Anyone on the team can add one; '+esc(firstName(mkApprover())||'the approver')+' turns the best into posts, deliveries and tasks.</p>');
   const tasks=S.mktFrom==='sample' ? (S.mkSample.tasks||[]) : sortTasks(mkTasks().filter(t=>mkHit(t.title, t.details)));
   html+='<div class="mg-head"><h3 class="set-sec">Marketing Tasks'+(tasks.length?' · '+tasks.filter(t=>t.status!=='Done').length:'')+'</h3><button type="button" class="capsule" data-act="k-task-new">＋ New Task</button></div>';
@@ -3809,6 +3821,10 @@ function mkClick(a, el, v){
   if (a==='slip-copy') { const x=((S.mkt&&S.mkt.slips)||[]).find(z=>z.key===el.dataset.key); if (x) { const t=x.draft; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Copied. Paste it into a text or email.')).catch(()=>toast('Couldn\'t copy. Press and hold the message to select it.')); } return true; }
   if (a==='slip-plan') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me; mkOpen('delivery', { office:el.dataset.name, date:'', gift:'', who:who, cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='slip-dismiss') { const k=el.dataset.key, old=(S.mkt.slips||[]).slice(); S.mkt.slips=old.filter(z=>z.key!==k); render(); mkCall('apiSlipDismiss', k).catch(e=>{ S.mkt.slips=old; render(); toast(errText(e)); }); return true; }
+  if (a==='pu-new') { if (S.mktFrom==='sample') { toast('This is sample data. Turn it off in Account to add real tasks.'); return true; } newTask(); S.edit.task.area='marketing'; S.edit.task.owners=''; S.edit.task.size='Quick'; renderSheet(); return true; }
+  if (a==='pick-up') { const t=find(el.dataset.id); if (!t) return true; const me=S.data.me; t.owners=me; render(); haptic();
+    call('apiSaveTask', { id:t.id, owners:me }).then(()=>toast('It\'s yours: '+t.title, ()=>{ t.owners=''; render(); call('apiSaveTask', { id:t.id, owners:'' }).catch(e=>toast(errText(e))); }))
+      .catch(e=>{ t.owners=''; render(); toast('Couldn\'t pick it up. '+errText(e)); }); return true; }
   if (a==='wk-day') { S.kDay=v; renderMkResults(); return true; }
   if (a==='wk-move') { S.kWeek=(S.kWeek||0)+Number(v); S.kDay=''; renderMkResults(); return true; }
   if (a==='wk-plan') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me; mkOpen('delivery', { office:'', date:v, gift:'', who:who, cost:'', status:'Planned', notes:'' }, true); return true; }
@@ -4613,6 +4629,7 @@ function renderSheetBody(){
       +(E.live?'<p class="small muted live-link">This task is part of the '+esc(S.live?S.live.title:'meeting')+'.</p>':'')
       +'<div class="owners-box mt-m"><label>Owners</label>'+ownerChips+'</div>'
       +'<label>Priority</label>'+seg('priority',['High','Medium','Low'])
+      +(t.area==='marketing' ? '<label>Size</label>'+seg('size',['Quick','Medium','Big']) : '')
       +'<label>Due Date</label>'+dates
       +(mkOnly() ? '' : '<div class="set-card mt-m">'+switchRow('task-area', t.area==='marketing', 'Marketing', 'Also shows on Marketing › To-Dos')+'</div>')+'</div>';
     el.innerHTML=html; el.scrollTop=top; return;
@@ -4631,7 +4648,8 @@ function renderSheetBody(){
     +(t.status==='Blocked' ? row('waiting','Waiting On', t.waiting_on?esc(waitName(t.waiting_on)):'Someone?')+pick('waiting', waiting) : '')
     +row('due','Due', t.due?esc(fmtDate(t.due)):'No Date')+pick('due', dates)
     +row('priority','Priority', t.priority?MARKS[t.priority]+' '+esc(t.priority):'None')+pick('priority', seg('priority',['High','Medium','Low']))
-    +row('owners','Owners', isPriv(t)?LOCK+' Only Me':esc(listNames(sel.map(firstName))||'No one'))+pick('owners', ownerChips)
+    +row('owners','Owners', isPriv(t)?LOCK+' Only Me':esc(listNames(sel.map(firstName))||(t.area==='marketing'?'Anyone (Pick Up)':'No one')))+pick('owners', ownerChips)
+    +(t.area==='marketing' ? row('size','Size', t.size?esc(t.size):'Not set')+pick('size', seg('size',['Quick','Medium','Big'])) : '')
     +(mkOnly() || isPriv(t) ? '' : switchRow('task-area', t.area==='marketing', 'Marketing', 'Also shows on Marketing › To-Dos'))
     +'</div>';
   const people=S.data.people.filter(p=>p.email!==S.data.me), q=E.mentionQ;
@@ -5092,7 +5110,7 @@ function flushSave(){
   if (!S.edit || S.edit.isNew) return;
   const t=Object.assign({}, S.edit.task);
   if (!t.title.trim()) { setSaveState('Add a title to save'); return; }
-  if (!owners(t).length) { setSaveState('Pick an owner to save'); return; }
+  if (!owners(t).length && t.area!=='marketing') { setSaveState('Pick an owner to save'); return; }   // Nov 30: a Marketing task with no owner is up for Pick Up
   const base=S.edit.base||{}, ch=taskChanges(base, t);
   if (Object.keys(ch).length===1) { S.edit.unsaved=false; setSaveState('Saved'); return; }
   Object.assign(base, ch); S.edit.base=base;   // the next save only sends what changes after this one
@@ -5135,7 +5153,7 @@ function togglePrivate(confirmed){
 async function addTask(el){
   const edit=S.edit, t=edit.task, err=document.getElementById('f-err');
   if (!t.title.trim()) { const f=document.getElementById('f-title'); if (f) f.focus(); return; }
-  if (!owners(t).length) { err.textContent='Pick at least one owner.'; return; }
+  if (!owners(t).length && t.area!=='marketing') { err.textContent='Pick at least one owner.'; return; }
   err.textContent=''; t.cid=t.cid||newCid();
   if (!navigator.onLine || S.outbox.length) { queueNew(t); if (S.edit===edit) closeSheet(); toast('Task added. It will send when you\'re back online.'); return; }
   let netDown=false;
