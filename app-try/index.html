@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5e307a0-try","tryout":true,"push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"12db2eb-try","tryout":true,"push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'try:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -1182,6 +1182,11 @@
   .alf-input { display:flex; align-items:flex-end; gap:8px; }
   .alf-input.cbox { margin-top:0; gap:4px; padding:4px 6px 4px 14px; } .alf-input.cbox .alf-pickbtn { order:2; } .alf-input.cbox .send { order:3; margin-bottom:5px; }
   .alf-input.cbox .alf-pickbtn { margin-bottom:0; }
+  /* Nov 30 (Brayden): while recording, the hint shows the mic icon itself (a placeholder can't hold a picture). */
+  .alf-input.cbox { position:relative; }
+  .rec-hint { display:none; position:absolute; left:14px; right:136px; top:0; bottom:0; align-items:center; flex-wrap:wrap; align-content:center; column-gap:3px; line-height:1.15; pointer-events:none; color:var(--muted); font-size:var(--fs-body); }
+  .rec-hint svg { width:1.05em; height:1.05em; flex:none; color:var(--red, #C0392B); }
+  .alf-input.recording .rec-hint { display:flex; }
   .alf-input.cbox textarea { border:none !important; background:none !important; padding:11px 0 !important; min-height:44px !important; box-sizing:border-box; box-shadow:none !important; }
   .alf-input textarea { flex:1; min-width:0; resize:none; max-height:140px; overflow-y:hidden; border:1px solid var(--line); border-radius:12px; padding:8px 12px; background:var(--field); font-size:var(--fs-body); line-height:1.35; }
   .alf-input .btn { flex:none; border-radius:12px; }
@@ -1859,7 +1864,7 @@
     <div class="alf-msgs" id="alfMsgs" aria-live="polite"></div>
     <div class="alf-foot">
       <div class="alf-tools"><span class="note" id="alfNote"></span></div>
-      <div class="alf-input cbox"><button type="button" class="alf-pickbtn" data-act="alf-pick" aria-label="Point at something on the screen" title="Point at something on the screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.9-2.5L4.3 15.2a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg></button><textarea id="alfInput" rows="1" placeholder="Ask Alfred…" aria-label="Message Alfred"></textarea><button type="button" class="alf-pickbtn alf-mic" id="alfMic" data-act="alf-mic" aria-label="Record a message" title="Record a message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span class="mic-t" aria-hidden="true"></span></button><button type="button" class="send" data-act="alf-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+      <div class="alf-input cbox"><button type="button" class="alf-pickbtn" data-act="alf-pick" aria-label="Point at something on the screen" title="Point at something on the screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.9-2.5L4.3 15.2a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg></button><textarea id="alfInput" rows="1" placeholder="Ask Alfred…" aria-label="Message Alfred"></textarea><span class="rec-hint" aria-hidden="true">Recording… press <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg> to stop</span><button type="button" class="alf-pickbtn alf-mic" id="alfMic" data-act="alf-mic" aria-label="Record a message" title="Record a message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span class="mic-t" aria-hidden="true"></span></button><button type="button" class="send" data-act="alf-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
     </div>
   </section></div>
 <div class="alf-pick-hint" id="alfPick" hidden>Tap the thing you mean <button type="button" data-act="alf-pick-cancel">Cancel</button></div>
@@ -6954,7 +6959,8 @@ function dictUi(){
   const on=!!DICT.rec; b.classList.toggle('rec', on); b.classList.toggle('busy', DICT.busy);
   b.setAttribute('aria-label', on ? 'Stop recording' : DICT.busy ? 'Turning your recording into text' : 'Record a message');
   const secs=on ? Math.floor((Date.now()-DICT.at)/1000) : 0, t=b.querySelector('.mic-t'); if (t) t.textContent=on ? Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0') : '';
-  if (inp) inp.placeholder = on ? 'Recording… tap the mic to stop' : DICT.busy ? 'Turning it into text…' : 'Ask Alfred…';
+  if (inp) inp.placeholder = on ? '' : DICT.busy ? 'Turning it into text…' : 'Ask Alfred…';
+  const box=b.closest('.alf-input'); if (box) box.classList.toggle('recording', on && !(inp && inp.value));   // Nov 30: "Recording… press 🎙 to stop" with the real icon
 }
 function alfMic(){
   if (DICT.busy) return;
@@ -7354,7 +7360,7 @@ function alfredClick(a, el){
 // empty, it goes back to its natural one-line height.
 function autoGrow(b, max){ if (!b.getClientRects().length || !b.value) { b.style.height=''; b.style.overflowY='hidden'; return; } b.style.height='auto'; const bw=(b.offsetHeight-b.clientHeight)||0, h=b.scrollHeight+bw, cap=max||140; b.style.height=Math.min(h, cap)+'px'; b.style.overflowY=h>cap?'auto':'hidden'; }
 document.addEventListener('input', e=>{
-  if (e.target.id==='alfInput') { autoGrow(e.target); return; }
+  if (e.target.id==='alfInput') { autoGrow(e.target); if (DICT.rec) dictUi(); return; }
   if (e.target.id==='f-title' || e.target.id==='lv-title') { autoGrow(e.target, 240); }
   const f=e.target.dataset && e.target.dataset.alfField; if (!f) return;
   const d=draftAt(e.target); if (d) d[f]=e.target.value;
