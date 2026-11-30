@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"9e8344b-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5bd91d2-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -733,6 +733,9 @@
   .ref-search { margin:4px 0 4px; }
   .mtag { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; flex:none; }
   .mtag.g { background:var(--green-soft); color:var(--green); } .mtag.a { background:rgba(198,168,92,.22); color:var(--gold-ink); } .mtag.r { background:var(--red-soft); color:var(--red); }
+  .pace-seg { margin:4px 0 12px; } .pace-row .mk-main { display:block; } .pace-bar { display:block; position:relative; height:7px; border-radius:999px; background:var(--line-soft); margin-top:6px; }
+  .pace-bar i { position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:var(--green); } .pace-bar i.r { background:var(--red); }
+  .pace-bar b { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.45; } .pace-n { font-weight:600; font-variant-numeric:tabular-nums; min-width:44px; text-align:right; } .pace-n.r { color:var(--red); }
   .slip-card { padding:12px 14px; margin-bottom:12px; border-left:3px solid var(--red); } .slip-card .small { margin:4px 0 0; }
   .slip-name { font-weight:600; font-size:var(--fs-body); } .slip-lbl { font-size:var(--fs-cap); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:10px 0 4px; }
   .slip-draft { background:rgba(198,168,92,.18); border-radius:8px; padding:8px 10px; font-size:var(--fs-sub); line-height:1.45; user-select:text; -webkit-user-select:text; }
@@ -3274,7 +3277,7 @@ function refAllList(){
 const AREA_NAMES={ PRC:'Prescott', PV:'Prescott Valley', EAST:'East of Mingus', CV:'Chino Valley', PHX:'Phoenix', BAGDAD:'Bagdad', 'SELF REFERRED':'Self-Referred' };
 const AREA_COLORS=['#0A345A','#2F5F8A','#C6A85C','#2E7D4F','#7C9CBB','#D9822B','#9AA5B1','#B8C7D6'];
 const TIER_COLORS={ 1:'#2E7D4F', 2:'#C6A85C', 3:'#D9822B', 4:'#B3261E', 5:'#8E6BB0', 0:'#9AA5B1' };
-const REPORTS=[['pulse','Referral Pulse','This year vs last year'],['moving','Who\'s Moving','Biggest gains and drops'],['dependent','How Dependent','Where cases come from'],
+const REPORTS=[['pace','Referral Pace','Who\'s behind their usual pace'],['pulse','Referral Pulse','This year vs last year'],['moving','Who\'s Moving','Biggest gains and drops'],['dependent','How Dependent','Where cases come from'],
   ['tiers','Tiers & Areas','By tier and by location'],['offices','Offices','Every office, all its doctors'],
   ['working','Is It Working?','Gift spend vs cases'],['budget','Budget','Ramp spending by month'],['social','Social Posts','Posts by month and place']];
 function areaOf(r){ const k=String(r.l||'').trim().toUpperCase(); return AREA_NAMES[k] || (k ? String(r.l).trim().replace(/\b\w/g,c=>c.toUpperCase()) : 'Unknown'); }
@@ -3312,7 +3315,7 @@ function renderReports(m){
   if (!R || !R.rows || R.last<0) { m.innerHTML=backLink()+'<h2>Reports</h2><div class="empty"><b>No Numbers Yet</b>Reports fill in once the Referral Tracker has cases for this year.</div>'; return; }
   const L=R.last, ytd=R.rows.reduce((a,r)=>a+r.m.slice(0,L+1).reduce((x,y)=>x+y,0),0), then=R.rows.reduce((a,r)=>a+(r.p||[]).slice(0,L+1).reduce((x,y)=>x+y,0),0);
   const hint={ pulse:chTag(pctCh(ytd,then),' vs last year') };
-  const icons={ pulse:'📈', moving:'↕︎', dependent:'🎯', tiers:'🏷', offices:'🏢', working:'💡', budget:'💳', social:'📣' };
+  const icons={ pace:'⏱', pulse:'📈', moving:'↕︎', dependent:'🎯', tiers:'🏷', offices:'🏢', working:'💡', budget:'💳', social:'📣' };
   m.innerHTML=backLink()+'<h2>Reports</h2>'
     +repCard(MON_NAMES[L].toUpperCase()+' · YEAR TO DATE', repBig(ytd.toLocaleString(),'cases')+'<div class="mt-s">'+chTag(pctCh(ytd,then),' vs '+then.toLocaleString()+' last year')+'</div>')
     +'<div class="rep-grid">'+REPORTS.map(([k,t,s])=>'<button type="button" class="card rep-tile" data-act="rep-open" data-val="'+k+'"><i aria-hidden="true">'+icons[k]+'</i><b>'+esc(t)+'</b><small>'+esc(s)+'</small>'+(hint[k]?'<span class="mt-s">'+hint[k]+'</span>':'')+'</button>').join('')
@@ -3363,10 +3366,27 @@ function renderOffice(m){
       +(gifts.length>8 && !S.offAllGifts ? '<button type="button" class="set-row more-row" data-act="off-all-gifts"><span>Show All '+gifts.length+'</span><span class="chev" aria-hidden="true">›</span></button>' : '') : '<p class="none">No gifts logged yet.</p>')+'</div>'
     +'<div class="off-acts mt-l"><button type="button" class="btn primary" data-act="off-plan">＋ Plan a Delivery</button><button type="button" class="btn ghost" data-act="off-visit">Log a Visit</button></div>';
 }
+// Nov 30 (Brayden's pick A): every doctor or office against its own usual pace (paceOf), furthest behind first; the mark
+// on each bar is 85%. Bars run 0 to 150% (anything faster fills the bar). Tap a row for the doctor or the office profile.
+function repPace(){
+  const R=S.mkt.referrals, side=S.paceSide||'doctors';
+  const items=(side==='doctors' ? R.rows.map((r,i)=>({ name:r.d, sub:r.o||'', pace:paceOf(refSeries15(r)), act:'ref-open', attr:'data-i="'+i+'"', t:r.t }))
+    : refOfficesAll().map(o=>({ name:o.name, sub:o.idx.length+' doctor'+(o.idx.length===1?'':'s'), pace:o.pace, act:'off-open', attr:'data-name="'+esc(o.name)+'"', t:o.t })))
+    .filter(x=>x.pace!=null).sort((a,b)=>a.pace-b.pace);
+  const under=items.filter(x=>x.pace<PACE_FLAG).length, mark=(PACE_FLAG/150*100).toFixed(1);
+  const row=x=>'<button type="button" class="set-row pace-row" data-act="'+x.act+'" '+x.attr+'><span class="mk-main">'+esc(x.name)+(x.t?' '+refTierTag(x.t):'')
+    +'<small>'+esc(x.sub)+'</small><span class="pace-bar"><i class="'+(x.pace<PACE_FLAG?'r':'g')+'" style="width:'+Math.min(100, x.pace/150*100).toFixed(1)+'%"></i><b style="left:'+mark+'%"></b></span></span>'
+    +'<span class="pace-n'+(x.pace<PACE_FLAG?' r':'')+'">'+x.pace+'%</span><span class="chev" aria-hidden="true">›</span></button>';
+  return '<div class="seg pace-seg" role="group" aria-label="Show"><button type="button" class="'+(side==='doctors'?'on':'')+'" data-act="pace-side" data-val="doctors" aria-pressed="'+(side==='doctors')+'">Doctors</button>'
+      +'<button type="button" class="'+(side==='offices'?'on':'')+'" data-act="pace-side" data-val="offices" aria-pressed="'+(side==='offices')+'">Offices</button></div>'
+    +'<p class="set-note">'+(under ? '<b>'+under+'</b> under '+PACE_FLAG+'% of their usual pace.' : 'Everyone is at or above '+PACE_FLAG+'% of their usual pace.')+' Pace = the last 3 months against the 12 before them; the mark on each bar is '+PACE_FLAG+'%.</p>'
+    +(items.length ? '<div class="set-card mrows">'+items.map(row).join('')+'</div>' : '<p class="none">Not enough cases yet to judge anyone\'s pace.</p>');
+}
 function renderReport(m){
   const R=S.mkt && S.mkt.referrals, k=S.repKind||'pulse', title=(REPORTS.find(x=>x[0]===k)||[])[1]||'Report';
   if (!S.mkt) { m.innerHTML=backLink()+'<h2>'+esc(title)+'</h2><div class="skel" style="height:160px"></div>'; mkLoad().then(()=>{ if (S.view==='report') render(); }).catch(()=>{}); return; }
   if (!R || !R.rows || R.last<0) { go('reports', 'Marketing'); return; }
+  if (k==='pace') { m.innerHTML=backLink()+'<h2>'+esc(title)+'</h2>'+repPace(); return; }   // its own switch; the time filter doesn't apply
   const body={ pulse:repPulse, moving:repMoving, dependent:repDependent, tiers:repTiers, offices:repOffices, working:repWorking, budget:repBudget, social:repSocial }[k]();
   m.innerHTML=backLink()+'<h2>'+esc(title)+'</h2>'+repFilterChips()+body;
 }
@@ -3763,6 +3783,7 @@ function mkClick(a, el, v){
   if (a==='slip-copy') { const x=((S.mkt&&S.mkt.slips)||[]).find(z=>z.key===el.dataset.key); if (x) { const t=x.draft; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Copied. Paste it into a text or email.')).catch(()=>toast('Couldn\'t copy. Press and hold the message to select it.')); } return true; }
   if (a==='slip-plan') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me; mkOpen('delivery', { office:el.dataset.name, date:'', gift:'', who:who, cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='slip-dismiss') { const k=el.dataset.key, old=(S.mkt.slips||[]).slice(); S.mkt.slips=old.filter(z=>z.key!==k); render(); mkCall('apiSlipDismiss', k).catch(e=>{ S.mkt.slips=old; render(); toast(errText(e)); }); return true; }
+  if (a==='pace-side') { S.paceSide=v; render(); return true; }
   if (a==='slip-all') { S.slipAll=true; render(); return true; }
   if (a==='off-open') { const n=el.dataset.name; if (S.sheet) closeSheet(true); S.offAllGifts=false; offOpen(n); return true; }
   if (a==='off-all-gifts') { S.offAllGifts=true; render(); return true; }
