@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"717e6e6-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"9e8344b-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -733,6 +733,10 @@
   .ref-search { margin:4px 0 4px; }
   .mtag { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; flex:none; }
   .mtag.g { background:var(--green-soft); color:var(--green); } .mtag.a { background:rgba(198,168,92,.22); color:var(--gold-ink); } .mtag.r { background:var(--red-soft); color:var(--red); }
+  .slip-card { padding:12px 14px; margin-bottom:12px; border-left:3px solid var(--red); } .slip-card .small { margin:4px 0 0; }
+  .slip-name { font-weight:600; font-size:var(--fs-body); } .slip-lbl { font-size:var(--fs-cap); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:10px 0 4px; }
+  .slip-draft { background:rgba(198,168,92,.18); border-radius:8px; padding:8px 10px; font-size:var(--fs-sub); line-height:1.45; user-select:text; -webkit-user-select:text; }
+  .slip-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
   .off-acts { display:flex; gap:8px; } .off-acts .btn { flex:1; } .off-info > div + div { margin-top:4px; } .due-now { color:var(--red); font-weight:600; }
   .mtag.b { background:rgba(47,95,138,.14); color:var(--heading); } .mtag.n { background:var(--line-soft); color:var(--muted); }
   .plats { display:flex; flex:none; } .plat { width:26px; height:26px; border-radius:8px; display:grid; place-items:center; color:#fff; font-size:12px; font-weight:800; font-style:normal; }
@@ -3086,6 +3090,8 @@ function mkPut(kind, row){
   const k=kind+'s'==='deliverys' ? 'deliveries' : kind+'s', list=S.mkt[k]||(S.mkt[k]=[]), i=list.findIndex(x=>x.id===row.id);
   if (i>=0) list[i]=row; else list.push(row);
   if (kind==='delivery') S.mkt.offices=mkOffices(S.mkt.deliveries, S.mkt.offices);
+  // Nov 30: planning a delivery to a slipping office clears its alert (the server does the same)
+  if (kind==='delivery' && S.mkt.slips && (row.status==='Planned' || row.status==='Delivered')) S.mkt.slips=S.mkt.slips.filter(x=>x.key!==String(row.office||'').replace(/\s+/g,' ').trim().toLowerCase());
 }
 function mkDrop(kind, id){ const k=kind==='delivery'?'deliveries':kind+'s'; S.mkt[k]=(S.mkt[k]||[]).filter(x=>x.id!==id); if (kind==='delivery') S.mkt.offices=mkOffices(S.mkt.deliveries, S.mkt.offices); }
 function daysBetween(a, b){ return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5); }
@@ -3135,6 +3141,18 @@ function dlRow(d){
     +'<span class="mk-main">'+esc(d.office)+'<small>'+[esc(d.gift||''), esc(who), cost].filter(Boolean).join(' · ')+'</small></span>'
     +mkTag(DL_TAG[d.status]||'n', d.status)+'<span class="chev" aria-hidden="true">›</span></button>';
 }
+// Nov 30 (Brayden's pick A): offices under 85% of their usual pace, each with Alfred's drafted message. Copy, plan a delivery
+// (that clears it once saved), open the office, or dismiss.
+function slipCards(){
+  const L=(S.mkt && S.mkt.slips)||[]; if (!L.length) return '';
+  const show=S.slipAll ? L : L.slice(0,3);
+  return '<div class="mg-head"><h3 class="set-sec">Slipping · '+L.length+'</h3></div>'+show.map(x=>'<div class="card slip-card">'
+    +'<button type="button" class="linkbtn slip-name" data-act="off-open" data-name="'+esc(x.name)+'">'+esc(x.name)+' is slipping ›</button>'
+    +'<p class="small">'+x.recent+' case'+(x.recent===1?'':'s')+' in the last 3 months vs about '+Math.round(x.usual)+' usual ('+x.pace+'%)'+(x.last_gift?' · last gift '+esc(fmtDate(x.last_gift)):' · no gifts logged')+'</p>'
+    +'<div class="slip-lbl">Drafted for you</div><div class="slip-draft">'+esc(x.draft)+'</div>'
+    +'<div class="slip-acts"><button type="button" class="btn primary sm" data-act="slip-copy" data-key="'+esc(x.key)+'">Copy Message</button><button type="button" class="btn ghost sm" data-act="slip-plan" data-name="'+esc(x.name)+'">Plan a Delivery</button><button type="button" class="btn ghost sm" data-act="slip-dismiss" data-key="'+esc(x.key)+'">Dismiss</button></div></div>').join('')
+    +(L.length>3 && !S.slipAll ? '<button type="button" class="linkbtn mt-s" data-act="slip-all">Show All '+L.length+'</button>' : '');
+}
 function mkDeliveriesHtml(){
   const K=S.mkt, today=S.data.today, wk=addDays(today, 6);
   const list=(K.deliveries||[]).filter(d=>mkHit(d.office, d.gift, d.notes, d.who?nameOf(d.who):''));
@@ -3155,7 +3173,7 @@ function mkDeliveriesHtml(){
     +'<div class="mk-due-list">'+due.slice(0, S.kAllDue?99:5).map(o=>'<button type="button" data-act="'+(refOfficesAll().some(x=>x.key===String(o.name).trim().toLowerCase())?'off-open':'dl-new')+'" data-name="'+esc(o.name)+'" data-office="'+esc(o.name)+'">'+esc(o.name)+'<small>'+(o.days_since==null?'Never visited':o.days_since+' days')+'</small></button>').join('')
     +(due.length>5 && !S.kAllDue ? '<button type="button" class="linkbtn" data-act="k-all-due">'+(due.length-5)+' More</button>' : '')+'</div></div>' : '';
   const body=mkGroups(groups, '<button type="button" class="capsule" data-act="dl-new">＋ New Delivery</button>');
-  return (S.kq ? '' : refReportsCard()+refWatchHtml()+mkBudgetHtml()) + dueCard + body + (!list.length && !S.kq ? '<p class="none">No deliveries yet. Tap ＋ New Delivery to plan the first one.</p>' : list.length ? '' : '<p class="none">No matches.</p>');
+  return (S.kq ? '' : slipCards()+refReportsCard()+refWatchHtml()+mkBudgetHtml()) + dueCard + body + (!list.length && !S.kq ? '<p class="none">No deliveries yet. Tap ＋ New Delivery to plan the first one.</p>' : list.length ? '' : '<p class="none">No matches.</p>');
 }
 // ===== Referrals (Nov 17, Brayden: option B "Watch List", sheets sync option Y) =====
 // S.mkt.referrals (from the Referral Tracker sheet, read every 5 minutes by the server): { year, last (latest month with
@@ -3742,6 +3760,10 @@ function mkClick(a, el, v){
   if (a==='ref-open') { S.refI=Number(el.dataset.i); S.refBack=S.sheet==='refall'; if (S.sheet) { S.sheet='refoffice'; renderSheet(); } else { S.sheet='refoffice'; showSheet(); } return true; }
   if (a==='ref-all') { S.refQ=''; S.sheet='refall'; showSheet(); return true; }
   if (a==='ref-all-back') { S.refBack=false; S.sheet='refall'; renderSheet(); return true; }
+  if (a==='slip-copy') { const x=((S.mkt&&S.mkt.slips)||[]).find(z=>z.key===el.dataset.key); if (x) { const t=x.draft; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Copied. Paste it into a text or email.')).catch(()=>toast('Couldn\'t copy. Press and hold the message to select it.')); } return true; }
+  if (a==='slip-plan') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me; mkOpen('delivery', { office:el.dataset.name, date:'', gift:'', who:who, cost:'', status:'Planned', notes:'' }, true); return true; }
+  if (a==='slip-dismiss') { const k=el.dataset.key, old=(S.mkt.slips||[]).slice(); S.mkt.slips=old.filter(z=>z.key!==k); render(); mkCall('apiSlipDismiss', k).catch(e=>{ S.mkt.slips=old; render(); toast(errText(e)); }); return true; }
+  if (a==='slip-all') { S.slipAll=true; render(); return true; }
   if (a==='off-open') { const n=el.dataset.name; if (S.sheet) closeSheet(true); S.offAllGifts=false; offOpen(n); return true; }
   if (a==='off-all-gifts') { S.offAllGifts=true; render(); return true; }
   if (a==='off-plan' || a==='off-visit') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me;
