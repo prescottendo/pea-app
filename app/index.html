@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"539b6a0-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1657f26-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -1837,6 +1837,21 @@
   .ask-over .ask-box p { margin:0 0 16px; line-height:1.45; }
   #liveCtl .btn.has-badge { position:relative; overflow:visible; }
   .nx-badge { position:absolute; top:-7px; right:-5px; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:#B83232; color:#fff; font-size:13px; font-weight:700; line-height:22px; text-align:center; box-shadow:0 0 0 2px var(--bg); }
+  .mc-card { display:grid; gap:6px; border-left:3px solid var(--gold); padding:12px 14px; margin-top:10px; }
+  .mc-k { font-size:var(--fs-cap); font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .mc-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .ma-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:10px 12px; border-top:1px solid var(--line); align-items:center; }
+  .ma-row:first-child { border-top:0; }
+  .ma-row > div:first-child { display:grid; gap:6px; min-width:0; }
+  .ma-row input[type=text], .ma-row input[type=number] { font:inherit; font-size:var(--fs-sub); border:1px solid var(--line); background:var(--field); color:var(--ink); border-radius:10px; padding:8px 10px; box-sizing:border-box; min-height:40px; }
+  .ma-row input[type=text] { width:100%; min-width:0; font-weight:600; }
+  .ma-nums { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:var(--fs-cap); color:var(--muted); }
+  .ma-nums input { width:56px; text-align:center; }
+  .ma-btns { display:flex; gap:2px; }
+  .ma-btns button { width:40px; height:40px; border:0; background:none; color:var(--muted); border-radius:10px; font-size:18px; }
+  .ma-btns button:disabled { opacity:.3; }
+  .ma-log { display:grid; gap:2px; padding:10px 12px; border-top:1px solid var(--line); font-size:var(--fs-sub); }
+  .ma-log:first-child { border-top:0; }
   .live-fail { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 12px; margin-bottom:8px; border-radius:12px; background:var(--red-soft, #F7E3E0); color:var(--ink); font-weight:600; }
   .live-fail span { flex:1 1 160px; }
   .ask-acts { display:grid; grid-template-columns:repeat(auto-fit, minmax(0,1fr)); gap:10px; }   /* Critique 5: the notification offer's buttons, full width and spaced */
@@ -3078,6 +3093,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   moverest:'practice meeting › Accountability: sample people have undated items (Move the Rest, red count on Next)',
   pickup:'sampleMkt tasks st5–st8 and the Mock\'s Marketing tasks (MKT): no owner, sized Quick/Medium/Big',
   slip:'sampleMkt slips: Thumb Butte Family Dental, Mingus View Dental, with drafted messages',
@@ -3106,7 +3122,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='ktab' && v==='week' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -4602,7 +4618,7 @@ function renderSheetBody(){
   if (S.sheet==='heard') { if (!S.live) { closeSheet(true); return; } el.innerHTML=agHeardSheet(S.live); return; }
   if (S.sheet==='prep') { el.innerHTML=prepSheet(); return; }
   if (S.sheet==='otter') {
-    const t=TEMPLATES[S.pendingType];
+    const t=tmpl(S.pendingType);
     el.innerHTML='<div class="otter-pop"><div class="otter-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div>'
       +'<h3>Start the Otter Recording</h3><p>On one phone, open Otter and start recording. Title it <b>'+esc(t.title)+'</b> so Alfred knows which meeting it is.</p>'
       +'<div class="step-actions"><button type="button" class="btn primary" data-act="lv-confirm">Recording Started · Begin</button><button type="button" class="btn ghost" data-act="close-sheet">Cancel</button></div></div>';
@@ -4611,7 +4627,7 @@ function renderSheetBody(){
   if (S.sheet==='newmeeting') {
     el.innerHTML='<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Start Meeting</h3></div><div class="set-card">'
       +[['tactical','Weekly Tactical','90 minutes'],['strategic','Monthly Strategic','About 2 hours']]
-        .map(([k,l,d])=>'<div class="set-row nm-row'+(S.pendingType===k?' pre':'')+'"><span>'+l+'<small>'+d+' · Start Otter first, titled “'+esc(TEMPLATES[k].title)+'”.</small></span><button type="button" class="btn primary sm" data-act="lv-begin" data-val="'+k+'">Start</button></div>').join('')
+        .map(([k,l,d])=>'<div class="set-row nm-row'+(S.pendingType===k?' pre':'')+'"><span>'+l+'<small>'+d+' · Start Otter first, titled “'+esc(tmpl(k).title)+'”.</small></span><button type="button" class="btn primary sm" data-act="lv-begin" data-val="'+k+'">Start</button></div>').join('')
       +'</div><p class="small muted">Everyone with the app open will see the meeting and the same timers.</p>'
       +'<button type="button" class="linkbtn mt-s" data-act="lv-backup" data-val="'+esc(S.pendingType||'tactical')+'">Print a Backup Agenda</button><p class="small muted">In case the internet or Alfred goes down mid-meeting.</p>';
     return;
@@ -4669,6 +4685,7 @@ function renderSheetBody(){
       +(de?'<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="dec-del"><span>Delete Decision<small>It waits in Recently Deleted, where it can be restored.</small></span></button></div>':'');
     return;
   }
+  if (S.sheet==='mtgagenda') { el.innerHTML=meetingAgendaSheet(); return; }
   if (S.sheet==='scgoal') {
     const x=scGoalItem(); if (!x) { closeSheet(true); return; }
     const hint={ 'Completed Cases':'Cases a month', 'Turnover Rate':'Percent a month; lower is better', 'eNPS':'−100 to 100; 30–50 is strong', 'Team Judgment':'1 to 5', 'Profitability':'Percentile, 0 to 100' }[x.name]||'';
@@ -4885,7 +4902,10 @@ function teamSettingsHtml(){
     return '<h3 class="set-sec">Team Settings</h3><div class="skel" style="height:120px"></div>';
   }
   const t=S.team, tog=(key,on,off,label,desc)=>switchRow('team-toggle', t[key]===on, label, desc, 'data-key="'+key+'" data-on="'+on+'" data-off="'+off+'"');
-  return '<h3 class="set-sec">Team Settings</h3><div class="set-card">'
+  const tac=tmpl('tactical'), tacMin=tac.steps.reduce((n,x)=>n+(Number(x.mins)||0),0);
+  return '<h3 class="set-sec">Meeting Agenda</h3><div class="set-card"><button type="button" class="set-row" data-act="mtg-agenda"><span>Weekly Tactical<small>'+tac.steps.length+' steps · '+tacMin+' min'+(tac.custom?' · changed from the standard':'')+'</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
+    +'<p class="set-note">In a meeting, say "Alfred, make Accountability five minutes" and the host can apply it. Edit by hand here.</p>'
+    +'<h3 class="set-sec">Team Settings</h3><div class="set-card">'
     +tog('review_mode','on','off','Review Meeting Tasks','New tasks Alfred finds wait in Review until an approver approves them')
     +tog('auto_approve','on','off','Auto-Approve After 24 Hours','While Review is on: tasks Alfred is sure about are approved by Alfred if nobody acts within a day. Ones it\'s unsure about always wait')
     +tog('status_from_meeting','auto','comment','Meeting Updates Change Status','When someone reports progress in a meeting, Alfred updates the task\'s status (always logged in History)')
@@ -5649,6 +5669,11 @@ const TEMPLATES = {
     { sec:'Closing', title:'Get Clarity and Closure', mins:10, kind:'closure' },
     { sec:'Closing', title:'Cascading Communication', mins:5, kind:'cascade' } ] }
 };
+// Dec 1: the agendas can change (Alfred in a meeting, or Team Settings › Meeting Agenda); the server sends the current ones
+// in S.data.templates. TEMPLATES above is the standard agenda (and what the preview uses).
+function refreshTemplates(){ call('apiBootstrap').then(d=>{ if (d && d.templates) { S.data.templates=d.templates; saveBoot(); } }).catch(()=>{}); }
+function tmpl(type){ const t=(S.data && S.data.templates && S.data.templates[type]) || TEMPLATES[type]; return t; }
+function personSecs(step){ return (step && step.secs) || PERSON_SECS[step && step.kind] || 30; }
 const READINGS = {
   motive: [
     { h:'Embrace the Hard Parts of Leadership', tag:'Good leaders don\'t avoid discomfort – they step into it for the good of the team.',
@@ -5703,7 +5728,7 @@ function fmtClock(secs){ const a=Math.abs(Math.round(secs)), h=Math.floor(a/3600
 function liveNow(st){ return st.pausedAt || srvNow(); }
 function stepLeft(st){ const step=st.steps[st.i]; return step.mins*60 + (st.extra||0) - (liveNow(st)-st.stepStart)/1000; }
 function topicLeft(st){ const t=st.topic; return t.mins*60 + (t.extra||0) - (liveNow(st)-t.start)/1000; }
-function personLeft(st){ return (PERSON_SECS[st.steps[st.i].kind]||30) - (liveNow(st)-st.personStart)/1000; }
+function personLeft(st){ return personSecs(st.steps[st.i]) - (liveNow(st)-st.personStart)/1000; }
 function totalElapsed(st){ return st.startedAt ? (liveNow(st)-st.startedAt-(st.pausedTotal||0))/1000 : 0; }
 function plannedTotal(st){ return st.steps.reduce((a,s)=>a+s.mins,0)*60; }
 // Nov 16 (Brayden, option A): how the meeting is doing on time so far, for the pill in the Agenda row. Seconds over (+) or
@@ -5914,7 +5939,7 @@ function startLive(type, begin){
   // Nov 23 (Brayden #15): with Show Sample Data on, this phone talks to the made-up stand-in, so the meeting wouldn't be shared.
   if (sampleOn() && !MOCK) { closeSheet(true); setTimeout(()=>askLive('Sample Data Is On', 'This phone is showing made-up data, so the meeting wouldn\'t reach anyone else\'s phone. Turn sample data off, then start the meeting again.',
     'Turn Off Sample Data', ()=>sampleSwitch(false), null, { no:'Cancel' }), 300); return; }
-  const t=TEMPLATES[type];
+  const t=tmpl(type);
   const st={ id:'L'+Date.now(), type:type, title:t.title, draft:!!t.draft, motiveSet:S.data.motiveNext||'A', conflictSet:Number(S.data.conflictNext)||0, ratings:{}, steps:clone(t.steps), i:0, phase:'ready', startedAt:null, stepStart:null,
              pausedAt:null, pausedTotal:0, extra:0, topic:null, topics:[], person:0, personStart:null, items:[], log:[], startedBy:S.data.me, host:S.data.me };
   if (begin) liveBegin(st);
@@ -6337,7 +6362,7 @@ function renderLive(m){
     } }
   const pace=paceTag(st);
   html += '<details class="card agenda-fold"><summary><span>Agenda</span><span class="muted">Step '+(st.i+1)+' of '+st.steps.length+'</span><span class="tag pace '+pace.cls+'" id="lvPace">'+pace.txt+'</span><span class="chev" aria-hidden="true">›</span></summary>'+outline.replace('class="card outline"','class="outline"')+'</details>';
-  html += agSuggestions(st);   // Critique 5: appended below, never inserted above something you might be tapping
+  html += agSuggestions(st)+agChanges(st);   // Critique 5: appended below, never inserted above something you might be tapping
   m.innerHTML=html; liveTick();
 }
 
@@ -6443,6 +6468,24 @@ function agendaBoard(st, discuss){
     +(discuss ? '<p class="small muted mt-s">'+(runsTopics(st)?'Tap an item to discuss it with a timer.':(topicLead(st)?esc(firstName(topicLead(st)))+' picks the next item.':'The host picks the next item.'))+'</p>' : '')
     +'</div>';
 }
+// Dec 1 (Brayden): agenda changes Alfred heard ("Alfred, make Accountability five minutes"). Everyone sees the card; the host
+// taps Apply Now (only when it doesn't touch the step you're on or one already done), Next Meeting, or Skip.
+function mcCanNow(st, c){ return c.first>st.i && !(st.log||[]).some((l,k)=>l && k>=c.first) && !c.nowErr; }
+function agChanges(st){
+  const L=(agenda(st).changes||[]).filter(c=>!c.state); if (!L.length) return '';
+  const host=isHost(st);
+  return L.map(c=>{
+    const now=mcCanNow(st, c), today=c.scope==='today';
+    const why=!now ? (c.nowErr && c.laterErr ? '' : today ? 'It touches the step you\'re on, so it can\'t happen today.' : 'It touches the step you\'re on or one already done, so it starts next meeting.') : '';
+    const acts=host ? '<div class="mc-acts">'+(now?'<button type="button" class="btn primary sm" data-act="mc-decide" data-val="now" data-id="'+esc(c.id)+'">'+(today?'Apply Today':'Apply Now')+'</button>':'')
+      +(today?'':'<button type="button" class="btn '+(now?'ghost':'primary')+' sm" data-act="mc-decide" data-val="next" data-id="'+esc(c.id)+'">Next Meeting</button>')
+      +'<button type="button" class="btn ghost sm" data-act="mc-decide" data-val="skip" data-id="'+esc(c.id)+'">Skip</button></div>'
+      : '<p class="small muted">'+esc(firstName(liveHost(st))||'The host')+' decides.</p>';
+    return '<div class="card mc-card"><div class="mc-k">Agenda Change'+(c.by?' · '+esc(c.by):'')+'</div><b>'+esc(c.desc)+'</b>'
+      +'<p class="small muted">'+(today?'Just for today':'From now on')+(now && c.total?' · this meeting becomes '+c.total+' min':'')+(c.text && c.text!==c.desc?' · heard: "'+esc(c.text)+'"':'')+'</p>'
+      +(why?'<p class="small">'+why+'</p>':'')+acts+'</div>';
+  }).join('');
+}
 // Nov 17 (Brayden's pick): one gold line ("2 Heard by Alfred ›") that opens the suggestions in a panel.
 function agSuggestions(st){
   const n=(agenda(st).sugg||[]).filter(s=>!s.state).length+(agenda(st).acts||[]).filter(x=>x.state==='queued').length;
@@ -6472,6 +6515,13 @@ function agFind(id){ return (agenda(S.live).items||[]).find(x=>x.id===id); }
 // says so once, with Undo. agSeen marks ones this phone did itself so they don't toast twice.
 function agSeen(id){ S.agGone=S.agGone||{}; S.agGone[id]=1; }
 function agAnnounce(st){
+  // Dec 1: agenda changes. The host hears about a new one (the card is at the bottom of the step); everyone hears when one is applied.
+  S.mcSeen=S.mcSeen||{};
+  (agenda(st).changes||[]).forEach(c=>{ const was=S.mcSeen[c.id]; if (was===c.state) return; S.mcSeen[c.id]=c.state;
+    if (Date.now()+(S.offset||0)-c.at>300000) return;
+    if (!c.state && was===undefined && isHost(st)) toast('Alfred heard an agenda change: '+c.desc, ()=>{ const el=document.querySelector('#main .mc-card'); if (el) el.scrollIntoView({ behavior:REDUCED?'auto':'smooth', block:'center' }); }, { label:'See It' });
+    else if (c.state==='applied') toast('Agenda updated: '+c.desc);
+    else if (c.state==='next' && isHost(st)) toast('Saved for next meeting: '+c.desc); });
   const g=agenda(st).gone||[]; S.agGone=S.agGone||{};
   const mine=isHost(st) || (agenda(st).listen && agenda(st).listen.by===S.data.me);
   g.forEach(x=>{ if (S.agGone[x.id]) return; S.agGone[x.id]=1;
@@ -6643,7 +6693,9 @@ const PRACTICE=['[S0] Okay, let\'s build the agenda. Becky, what do you have?',
   '[S0] IT systems is green this week, nothing to add.',
   '[S3] Lightning round, the parking lot needs restriping before winter.',
   '[S1] I\'ll call the phone vendor about the holiday forwarding by Friday.',
-  '[S2] So we\'re agreed: the new retreatment fee starts January first.'];
+  '[S2] So we\'re agreed: the new retreatment fee starts January first.',
+  '[S2] Alfred, make the closure twelve minutes.',
+  '[S3] Alfred, add a two minute wins step after pray.'];
 function listenPractice(){
   LISTEN.on=true; LISTEN.mic='Practice conversation'; LISTEN.buf=[]; let i=0;
   agSend({ op:'listen', on:true, mic:LISTEN.mic }).catch(()=>{});
@@ -6765,7 +6817,7 @@ function liveMini(st){
   if (!st || st.phase!=='running' || S.tv || !window.matchMedia('(max-width:699px)').matches) return off();
   const step=st.steps[st.i]; let src, name, left, total;
   if (st.topic) { src=document.getElementById('lvTopic'); name=st.topic.title || ('Topic '+(st.topics.length+1)); left=topicLeft(st); total=st.topic.mins*60+(st.topic.extra||0); }
-  else if (perPerson(st) && st.personStart) { const P=stepPeople(st), p=P[Math.min(st.person||0, P.length-1)]; src=document.getElementById('lvPerson'); name=p ? nameOf(p.email) : step.title; left=personLeft(st); total=PERSON_SECS[step.kind]||30; }
+  else if (perPerson(st) && st.personStart) { const P=stepPeople(st), p=P[Math.min(st.person||0, P.length-1)]; src=document.getElementById('lvPerson'); name=p ? nameOf(p.email) : step.title; left=personLeft(st); total=personSecs(step); }
   else { src=document.getElementById('lvStep'); name=step.title; left=stepLeft(st); total=step.mins*60+(st.extra||0); }
   if (!src) return off();
   const head=mini.parentElement, base=head.getBoundingClientRect().bottom-(mini.hidden?0:mini.offsetHeight);
@@ -6855,9 +6907,38 @@ function endNear(st){
 }
 // The printable backup agenda (Brayden #20): everything needed to run the meeting on paper if the internet or Claude is
 // down: the steps and times, the readings, each person's tasks for the Accountability Report, and the areas with space to
+// Dec 1: Team Settings › Meeting Agenda (approvers). S.ma = { type, steps (being edited), changes (the log), dirty }.
+function meetingAgendaSheet(){
+  const M=S.ma; if (!M) return '';
+  const head='<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Weekly Tactical</h3><button type="button" class="btn primary sm" data-act="ma-save"'+(M.dirty?'':' disabled')+'>Save</button></div>';
+  if (M.loading) return head+'<div class="skel" style="height:240px"></div>';
+  const L=M.steps, total=L.reduce((n,x)=>n+(Number(x.mins)||0),0);
+  const rows=L.map((x,i)=>'<div class="ma-row"><div class="stack-s"><input type="text" id="ma-t-'+i+'" data-change="ma-title" data-i="'+i+'" value="'+esc(x.title)+'" aria-label="Step '+(i+1)+' name" maxlength="120">'
+    +'<div class="ma-nums"><label><input type="number" id="ma-m-'+i+'" data-change="ma-mins" data-i="'+i+'" min="1" max="180" value="'+esc(x.mins)+'" aria-label="Minutes for '+esc(x.title)+'"> min</label>'
+    +(PERSON_SECS[x.kind]?'<label><input type="number" id="ma-s-'+i+'" data-change="ma-secs" data-i="'+i+'" min="10" max="300" value="'+esc(personSecs(x))+'" aria-label="Seconds a person for '+esc(x.title)+'"> s a person</label>':'')+'</div></div>'
+    +'<div class="ma-btns"><button type="button" data-act="ma-move" data-i="'+i+'" data-val="-1" aria-label="Move '+esc(x.title)+' up"'+(i?'':' disabled')+'>↑</button><button type="button" data-act="ma-move" data-i="'+i+'" data-val="1" aria-label="Move '+esc(x.title)+' down"'+(i<L.length-1?'':' disabled')+'>↓</button>'
+    +'<button type="button" data-act="ma-del" data-i="'+i+'" aria-label="Remove '+esc(x.title)+'"'+(L.length>2?'':' disabled')+'>✕</button></div></div>').join('');
+  const log=(M.changes||[]).slice(0,10).map(c=>'<div class="ma-log"><b>'+esc(c.desc)+'</b><span class="small muted">'+esc(c.how==='today'?'Just that meeting':c.how==='now'?'Applied in the meeting':'From the next meeting')
+    +(c.by?' · asked by '+esc(c.by):'')+(c.ok&&c.ok!==c.by?' · OK\'d by '+esc(c.ok):'')+' · '+esc(fmtDate(String(c.at||'').slice(0,10)))+'</span></div>').join('');
+  return head+'<p class="small muted">'+L.length+' steps · '+total+' minutes. Changes start with the next meeting.</p>'
+    +'<div class="set-card mt-s">'+rows+'</div>'
+    +'<button type="button" class="capsule mt-s" data-act="ma-add">＋ Add a Step</button>'
+    +'<h3 class="set-sec mt-l">Recent Changes</h3>'+(log?'<div class="set-card">'+log+'</div>':'<p class="small muted">None yet.</p>')
+    +'<div class="set-card mt-l"><button type="button" class="set-row" data-act="ma-reset"><span>Reset to the Standard Agenda<small>90 minutes, the steps Huddle started with</small></span></button></div>'
+    +'<p class="small" id="f-err" role="alert"></p>';
+}
+function openMeetingAgenda(){
+  S.ma={ type:'tactical', steps:clone(tmpl('tactical').steps), changes:[], loading:true, dirty:false }; S.sheet='mtgagenda'; showSheet();
+  call('apiMeetingTemplates').then(r=>{ if (!S.ma) return; S.ma.loading=false; if (!S.ma.dirty) S.ma.steps=clone(r.templates.tactical.steps); S.ma.changes=r.changes||[]; S.data.templates=r.templates; if (S.sheet==='mtgagenda') renderSheet(); })
+    .catch(e=>{ if (S.ma) { S.ma.loading=false; renderSheet(); } toast(errText(e)); });
+}
+function saveMeetingAgenda(steps){
+  return call('apiSaveMeetingTemplate', 'tactical', steps).then(r=>{ S.data.templates=r.templates; saveBoot(); S.ma.steps=clone(r.templates.tactical.steps); S.ma.changes=r.changes||[]; S.ma.dirty=false; renderSheet(); render(); toast(steps?'Agenda saved. It starts with the next meeting.':'Back to the standard agenda'); })
+    .catch(e=>{ const err=document.getElementById('f-err'); if (err) err.textContent='Couldn\'t save. '+errText(e); });
+}
 // write. Built on this phone from what it already has, so it works offline too.
 function backupAgendaHtml(type){
-  const t=TEMPLATES[type||'tactical'], A=agAreas(), st=S.live && S.live.type===(type||'tactical') ? S.live : null;
+  const t=tmpl(type||'tactical'), A=agAreas(), st=S.live && S.live.type===(type||'tactical') ? S.live : null;
   const set=(st && st.motiveSet)||S.data.motiveNext||'A', today=set==='A'?[0,1,2]:[3,4,5,6], cf=conflictToday(st||{ conflictSet:Number(S.data.conflictNext)||0 });
   let clock=0; const when=m=>{ const a=clock; clock+=m; return a+'–'+clock; };
   const ul=l=>'<ul>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -7956,6 +8037,9 @@ function actClick(e, el){
   else if (a==='lv-next') liveNextTap();
   else if (a==='rv-move-rest') { const n=moveRest(el.dataset.email); if (n) toast(n===1?'Moved to the next tactical':n+' items moved to the next tactical'); }
   else if (a==='lv-retry') liveRetry();
+  else if (a==='mc-decide') { const id=el.dataset.id; el.disabled=true;
+    call('apiMeetingChange', id, v).then(res=>{ if (res) { res.fromWrite=true; applyLive(res); } if (v==='skip') toast('Skipped'); if (v==='next') toast('Saved for next meeting'); refreshTemplates(); })
+      .catch(e=>{ el.disabled=false; toast(errText(e)); }); }
   else if (a==='lv-retry-no') { S.liveFail=null; render(); }
   else if (a==='rv-status') reviewSet(id, { status:v });
   else if (a==='rv-due') reviewSet(id, { due:v });
@@ -8010,6 +8094,12 @@ function actClick(e, el){
     call('apiSetMyReminderDays', Number(v)).catch(()=>{ S.data.reminderDays=old; render(); toast('Could not save. Try again.'); }); }
   else if (a==='pref-set') { setPref(el.dataset.key, v); if (el.dataset.key==='lt-layout') S.layout=v; render(); }
   else if (a==='team-set') saveTeam(el.dataset.key, v);
+  else if (a==='mtg-agenda') { if (!S.data.isApprover) return; openMeetingAgenda(); }
+  else if (a==='ma-move') { const i=Number(el.dataset.i), j=i+Number(v), L=S.ma.steps; if (j<0 || j>=L.length) return; const x=L.splice(i,1)[0]; L.splice(j,0,x); S.ma.dirty=true; renderSheet(); }
+  else if (a==='ma-del') { const i=Number(el.dataset.i); if (S.ma.steps.length<=2) return; S.ma.steps.splice(i,1); S.ma.dirty=true; renderSheet(); }
+  else if (a==='ma-add') { const L=S.ma.steps; L.splice(Math.max(0,L.length-1), 0, { sec:(L[L.length-1]||{}).sec||'', title:'New Step', mins:5, kind:'note', note:'' }); S.ma.dirty=true; renderSheet(); setTimeout(()=>{ const f=document.getElementById('ma-t-'+(L.length-2)); if (f) { f.focus(); f.select(); } }, 60); }
+  else if (a==='ma-save') { if (!S.ma.steps.every(x=>String(x.title||'').trim())) { const err=document.getElementById('f-err'); if (err) err.textContent='Every step needs a name.'; return; } el.disabled=true; saveMeetingAgenda(S.ma.steps); }
+  else if (a==='ma-reset') askLive('Reset the Agenda?', 'The Weekly Tactical goes back to the standard 8 steps and 90 minutes, starting with the next meeting.', 'Reset', ()=>{ S.sheet='mtgagenda'; showSheet(); saveMeetingAgenda(null); }, ()=>{ S.sheet='mtgagenda'; showSheet(); }, { no:'Keep It' });
   // Nov 17: Team Scorecard goals (approvers). Opened from a tile on Huddle or Team Settings › Scorecard Goals.
   else if (a==='sc-goal') { if (!S.data.isApprover) return; S.scGoal=el.dataset.name; S.sheet='scgoal'; showSheet(); setTimeout(()=>{ const i=document.getElementById('scg-v'); if (i && !isPhone()) i.focus(); }, 300); }
   else if (a==='scg-save' || a==='scg-clear') {
@@ -8273,6 +8363,15 @@ function switchChanged(a, el){
   else if (a==='pref-toggle') { const k=el.dataset.key, on=pref(k,'on')==='off'; setPref(k, on?'on':'off'); render(); }
   else if (a==='team-toggle') saveTeam(el.dataset.key, S.team[el.dataset.key]===el.dataset.on ? el.dataset.off : el.dataset.on);
 }
+// Dec 1: the Meeting Agenda editor keeps what's typed as it's typed (no redraw, so the keyboard stays up) and turns Save on.
+document.addEventListener('input', e=>{
+  const k=e.target.dataset && e.target.dataset.change; if (!k || !/^ma-/.test(k) || !S.ma) return;
+  const x=S.ma.steps[Number(e.target.dataset.i)]; if (!x) return;
+  if (k==='ma-title') x.title=e.target.value;
+  else if (k==='ma-mins') x.mins=Math.max(1, Math.min(180, Math.round(Number(e.target.value))||1));
+  else if (k==='ma-secs') x.secs=Math.max(10, Math.min(300, Math.round(Number(e.target.value))||30));
+  S.ma.dirty=true; const b=document.querySelector('#sheet [data-act="ma-save"]'); if (b) b.disabled=false;
+});
 document.addEventListener('change', e=>{
   if (e.target.id==='mtg-rewrite') { if (S.mtg) S.mtg.rewrite=e.target.checked; return; }
   if (e.target.classList && e.target.classList.contains('sw')) { if (S.data) { holdRedraw(); switchChanged(e.target.dataset.act, e.target); } return; }
@@ -8755,6 +8854,12 @@ function makeMock(REAL){
   const team={review_mode:'on',auto_approve:'on',status_from_meeting:'auto',weekly_digest:'on',report_email:'on',report_weekday:'2',tactical_weekday:'4',reminder_days_ahead:'2',alfred_chat:'on'};
   // Nov 17: a chat saved from another device, so the preview shows one that has to be fetched.
   let mkStore=null; const MK=()=>MkLocal(mkStore||(mkStore=sampleMkt()));
+  // Dec 1: meeting agendas in the stand-in server (same rules as Code.gs, set_minutes / add only for the practice meeting)
+  let mTpl=null; const mLog=[]; const MTPL=()=>mTpl||(mTpl={ tactical:Object.assign(clone(TEMPLATES.tactical), { custom:false }), strategic:Object.assign(clone(TEMPLATES.strategic), { custom:false }) });
+  const mApply=(steps0, ch)=>{ const steps=clone(steps0), tot=l=>l.reduce((n,x)=>n+(Number(x.mins)||0),0), i=steps.findIndex(x=>x.title.toLowerCase().indexOf(String(ch.step||'').toLowerCase())>=0 || x.kind===String(ch.step||'').toLowerCase());
+    if (ch.action==='set_minutes') { if (i<0) return { error:'No such step.' }; const was=steps[i].mins; steps[i].mins=ch.mins; return { steps, first:i, total:tot(steps), desc:steps[i].title+': '+was+' → '+ch.mins+' min' }; }
+    if (ch.action==='add') { const a=steps.findIndex(x=>x.title.toLowerCase().indexOf(String(ch.anchor||'').toLowerCase())>=0), to=a<0?steps.length:a+1; steps.splice(to,0,{ sec:'', title:ch.title, mins:ch.mins||2, kind:'note', note:'' }); return { steps, first:to, total:tot(steps), desc:'Add "'+ch.title+'" ('+(ch.mins||2)+' min)' }; }
+    return { error:'Unknown change.' }; };
   const chats=[{ id:'c1700000000000', email:me, title:'Who has the most overdue tasks right now?', at:'2026-11-12T16:05:00.000Z',
     msgs:[{ role:'user', text:'Who has the most overdue tasks right now?' }, { role:'assistant', text:'Becky has the most: 3 overdue tasks, the oldest from Nov 5.' }] }];
   const requests=[
@@ -8784,7 +8889,7 @@ function makeMock(REAL){
     return { reply:'In the preview I only know a few canned answers. Try asking what\'s overdue, what was decided at the last tactical, how to make a task private, or tell me something isn\'t working.', drafts:[] };
   };
   return {
-    apiBootstrap:()=>({scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,
+    apiBootstrap:()=>({scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),
       tip:{ id:'pickup', title:'Pick Up a Task', text:'Marketing › To-Dos starts with Marketing tasks nobody owns yet, sorted by how long they take. Have 15 minutes? Tap Pick Up on a Quick one.', show:{ view:'marketing', ktab:'todos', sel:'#main .mg-head' } }}),
     apiTasks:()=>tasks,
     apiSaveTask:t=>{ const i=tasks.findIndex(x=>x.id===t.id);
@@ -8915,6 +9020,11 @@ function makeMock(REAL){
       String(text).split('\n').forEach(line=>{ const l=line.replace(/^\[S\d+\]\s*/,''), low=l.toLowerCase();
         const color=/\bred\b/.test(low)?'red':/yellow/.test(low)?'yellow':/\bgreen\b/.test(low)?'green':'';
         const ar=areas.find(x=>low.indexOf(x.toLowerCase().split(' (')[0])>=0);
+        { const W={ one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, twelve:12, fifteen:15, twenty:20 };
+          const mc=/alfred,? (?:let's |please )?make (?:the )?(.+?) (\w+) minutes/.exec(low), ad=/alfred,? add an? (\w+)[- ]minute (.+?) step after (.+?)(?:\.|$)/.exec(low);
+          const who2={ S1:'Becky', S2:'Dr. Smith', S3:'Jared' }[(/^\[(S\d+)\]/.exec(line)||[])[1]]||'';
+          const ch=mc ? { action:'set_minutes', step:mc[1].replace(/ report$/,''), mins:W[mc[2]]||Number(mc[2])||0 } : ad ? { action:'add', title:ad[2].replace(/\b\w/g, c=>c.toUpperCase()), mins:W[ad[1]]||Number(ad[1])||2, anchor:ad[3] } : null;
+          if (ch) { const r=mApply(live.steps, ch); if (!r.error) { g.changes=g.changes||[]; g.n++; g.changes.push({ id:'c'+g.n, text:l.replace(/\.$/,''), desc:r.desc, ch:ch, scope:/just (for )?today/.test(low)?'today':'always', by:who2, at:Date.now(), state:'', first:r.first, total:r.total, nowErr:'', laterErr:'' }); } return; } }
         if (/^i'll |^i will /.test(low)) { g.n++; g.sugg.push({ id:'s'+g.n, kind:'task', text:l.replace(/^I'll /i,'').replace(/\.$/,''), owner:'', due:'', state:'' }); return; }
         if (/agreed|we decided|let's go with/.test(low)) { g.n++; g.sugg.push({ id:'s'+g.n, kind:'decision', text:l.replace(/^So /,'').replace(/\.$/,''), owner:'', due:'', state:'' }); return; }
         if (ar && /nothing to add|this week/.test(low)) { if (color) g.areaColors[ar]=color; return; }
@@ -8940,6 +9050,15 @@ function makeMock(REAL){
     apiAdminSwitchToGoogle:()=>alog('Switch Back to Google','Back on Google. Checked 21 tabs into the Sheet and copied 64 settings back.'),
     apiAdminWeeklyTips:()=>alog('Weekly Tips','Picked a tip for 6 people this week.'),
     apiTipFeedback:()=>({ ok:true }),
+    apiMeetingTemplates:()=>({ templates:MTPL(), changes:mLog.slice(0,20), personSecs:PERSON_SECS }),
+    apiSaveMeetingTemplate:(type, steps)=>{ const T=MTPL(); T[type]=Object.assign(clone(TEMPLATES[type]), steps ? { steps:clone(steps), custom:true } : { custom:false }); mLog.unshift({ at:today+' 12:00', desc:steps?'Edited by hand in Team Settings':'Reset to the standard agenda', by:'You', ok:'You', how:'next' }); return { templates:T, changes:mLog.slice(0,20), personSecs:PERSON_SECS }; },
+    apiMeetingChange:(id, how)=>{ const c=live && live.agenda && (live.agenda.changes||[]).find(x=>x.id===id); if (!c || c.state) return { state:live, now:Date.now() };
+      const T=MTPL()[live.type||'tactical'];
+      if (how==='now') { const r=mApply(live.steps, c.ch); if (r.error || r.first<=live.i) throw new Error('That touches the step you\'re on or one already done, so it can only start next meeting.'); live.steps=r.steps; c.state='applied'; if (c.scope!=='today') { const t=mApply(T.steps, c.ch); if (!t.error) { T.steps=t.steps; T.custom=true; } } }
+      else if (how==='next') { const t=mApply(T.steps, c.ch); if (t.error) throw new Error(t.error); T.steps=t.steps; T.custom=true; c.state='next'; }
+      else c.state='skipped';
+      if (c.state!=='skipped') mLog.unshift({ at:today+' 12:00', desc:c.desc, said:c.text, by:c.by, ok:'You', how:c.state==='applied'?(c.scope==='today'?'today':'now'):'next' });
+      live.version++; return { state:live, now:Date.now() }; },
     apiAdminWeeklySuggestions:()=>alog('Weekly Suggestions','Emailed 3 suggestions to you.'),
     apiSuggestionToRequest:id=>({ id:'cr-sample', title:'Sample suggestion' }),
     apiAdminConnectCloudflare:()=>alog('Connect to Cloudflare','Connected to https://huddle.example.workers.dev. Cloudflare accepted the password. Next: Copy Data to Cloudflare.'),
