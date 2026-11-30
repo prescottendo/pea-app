@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5bd91d2-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"3ccfb02-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -733,6 +733,12 @@
   .ref-search { margin:4px 0 4px; }
   .mtag { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; flex:none; }
   .mtag.g { background:var(--green-soft); color:var(--green); } .mtag.a { background:rgba(198,168,92,.22); color:var(--gold-ink); } .mtag.r { background:var(--red-soft); color:var(--red); }
+  .wk-nav { display:flex; align-items:center; gap:4px; } .wk-nav > .linkbtn { font-size:22px; padding:0 6px; text-decoration:none; }
+  .wk-strip { flex:1; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .wk-day { font:inherit; display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 0; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--muted); cursor:pointer; min-height:44px; }
+  .wk-day small { font-size:var(--fs-cap); } .wk-day b { font-family:var(--serif); font-size:17px; color:var(--ink); line-height:1.1; } .wk-day i { width:5px; height:5px; border-radius:50%; } .wk-day i.dot { background:var(--gold); }
+  .wk-day.today { border-color:var(--gold); } .wk-day.on { background:var(--primary); border-color:transparent; color:#fff; } .wk-day.on b { color:#fff; } .wk-day.on i.dot { background:#fff; }
+  .wk-bell { display:block; color:var(--gold-ink, #7A5C12); font-size:var(--fs-cap); margin-top:2px; }
   .pace-seg { margin:4px 0 12px; } .pace-row .mk-main { display:block; } .pace-bar { display:block; position:relative; height:7px; border-radius:999px; background:var(--line-soft); margin-top:6px; }
   .pace-bar i { position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:var(--green); } .pace-bar i.r { background:var(--red); }
   .pace-bar b { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.45; } .pace-n { font-weight:600; font-variant-numeric:tabular-nums; min-width:44px; text-align:right; } .pace-n.r { color:var(--red); }
@@ -3070,7 +3076,7 @@ function renderHomeSample(m){
 // With Account › Show Sample Data on, the tab shows SAMPLE data kept in memory (MkLocal on S.mkSample), so every
 // button works and nothing is saved.
 // Nov 17 (Brayden): the first switch is Referrals (the Watch List, budgets and deliveries); Posts reads "Social Posts".
-const MK_TABS=[['deliveries','Referrals'],['posts','Social Posts'],['todos','To-Dos']];
+const MK_TABS=[['deliveries','Referrals'],['posts','Posts'],['todos','To-Dos'],['week','Week']];   // Nov 30: Week (Brayden's pick C)
 const DL_TAG={ Idea:'n', Planned:'a', Delivered:'g', Canceled:'n' }, POST_TAG={ 'Idea':'n', 'Drafted':'n', 'Needs Approval':'a', 'Approved':'b', 'Posted':'g' };
 const POST_STAGE_LIST=['Idea','Drafted','Needs Approval','Approved','Posted'];
 const PLATS=[['Facebook','fb','f'],['Instagram','ig','◎'],['Google Business','gb','G']];
@@ -3127,7 +3133,7 @@ async function renderMarketing(m){
 function renderMkResults(){
   const box=document.getElementById('kResults'); if (!box || !S.mkt) return;
   const tab=S.ktab||'deliveries';
-  box.innerHTML = tab==='posts' ? mkPostsHtml() : tab==='todos' ? mkTodosHtml() : mkDeliveriesHtml();
+  box.innerHTML = tab==='posts' ? mkPostsHtml() : tab==='todos' ? mkTodosHtml() : tab==='week' ? mkWeekHtml() : mkDeliveriesHtml();
 }
 function mkHit(...parts){ const q=String(S.kq||'').trim().toLowerCase(); return !q || parts.join(' ').toLowerCase().indexOf(q)>=0; }
 function mkGroups(groups, capHtml){
@@ -3664,6 +3670,26 @@ function ideaRow(i){
 }
 function mkBecame(i){ const m=/^(post|delivery|task):/.exec(i.became||''); return m ? 'Became a '+m[1] : 'Used'; }
 function mkTasks(){ return (S.data.tasks||[]).filter(t=>t.area==='marketing' && t.status!=='Needs Review' && (isOpen(t) || (t.status==='Done' && String(t.completed_at||'').slice(0,10)>=addDays(S.data.today,-7)))); }
+// Nov 30 (Brayden's pick C): a strip of the week's days (Mon to Sun; ‹ › for other weeks) and the chosen day's deliveries,
+// posts and Marketing tasks. Each delivery and approved post shows its reminders: 4:00pm the evening before, 7:30am that morning.
+function mkWeekHtml(){
+  const today=S.data.today, wd=(new Date(today+'T12:00:00').getDay()+6)%7, mon=addDays(today, -wd+7*(S.kWeek||0)), day=S.kDay && S.kDay>=mon && S.kDay<=addDays(mon,6) ? S.kDay : (S.kWeek ? mon : today);
+  const items=d=>({ dl:(S.mkt.deliveries||[]).filter(x=>x.date===d && (x.status==='Planned' || x.status==='Delivered')),
+    po:(S.mkt.posts||[]).filter(x=>x.post_on===d && x.stage!=='Idea'), tk:S.mktFrom==='sample' ? [] : mkTasks().filter(t=>t.due===d && isOpen(t)) });
+  const count=d=>{ const x=items(d); return x.dl.length+x.po.length+x.tk.length; };
+  const strip='<div class="wk-nav"><button type="button" class="linkbtn" data-act="wk-move" data-val="-1" aria-label="Previous week">‹</button>'
+    +'<div class="wk-strip" role="group" aria-label="Days">'+[0,1,2,3,4,5,6].map(i=>{ const d=addDays(mon,i), n=count(d);
+      return '<button type="button" class="wk-day'+(d===day?' on':'')+(d===today?' today':'')+'" data-act="wk-day" data-val="'+d+'" aria-pressed="'+(d===day)+'"><small>'+fmtDate(d,{weekday:'short'})+'</small><b>'+Number(d.slice(8))+'</b>'+(n?'<i class="dot" aria-label="'+n+' planned"></i>':'<i></i>')+'</button>'; }).join('')+'</div>'
+    +'<button type="button" class="linkbtn" data-act="wk-move" data-val="1" aria-label="Next week">›</button></div>';
+  const x=items(day), bell=day>=today ? '<small class="wk-bell">🔔 4:00pm '+esc(fmtDate(addDays(day,-1),{weekday:'short'}))+' · 7:30am</small>' : '';
+  const rows=[].concat(
+    x.dl.map(d=>'<button type="button" class="set-row mk-row" data-act="dl-open" data-id="'+esc(d.id)+'"><span class="mk-main">'+esc(d.office)+'<small>Delivery'+(d.gift?' · '+esc(d.gift):'')+(d.who?' · '+esc(firstName(d.who)):'')+'</small>'+(d.status==='Planned'?bell:'')+'</span>'+mkTag(DL_TAG[d.status]||'n', d.status)+'<span class="chev" aria-hidden="true">›</span></button>'),
+    x.po.map(p=>'<button type="button" class="set-row mk-row" data-act="post-open" data-id="'+esc(p.id)+'">'+platIcons(p.platforms)+'<span class="mk-main">'+esc(p.title)+'<small>Post'+(p.writer?' · '+esc(firstName(p.writer)):'')+'</small>'+(p.stage==='Approved'?bell:'')+'</span>'+mkTag(POST_TAG[p.stage]||'n', p.stage)+'<span class="chev" aria-hidden="true">›</span></button>'));
+  const tasks=x.tk.length ? '<h3 class="set-sec">Tasks Due</h3>'+taskRows(x.tk, 'stack') : '';
+  return '<h3 class="set-sec">'+(S.kWeek ? 'Week of '+esc(fmtDate(mon,{month:'short',day:'numeric'})) : 'This Week')+'</h3>'+strip
+    +'<h3 class="set-sec">'+esc(fmtDate(day,{weekday:'long',month:'short',day:'numeric'}))+'</h3>'
+    +(rows.length ? '<div class="set-card mrows">'+rows.join('')+'</div>' : (x.tk.length ? '' : '<p class="none">Nothing planned. <button type="button" class="linkbtn" data-act="wk-plan" data-val="'+day+'">Plan a delivery</button></p>'))+tasks;
+}
 function mkTodosHtml(){
   const ideas=(S.mkt.ideas||[]).filter(i=>mkHit(i.text, i.details, nameOf(i.suggested_by||'')));
   const open=ideas.filter(i=>i.status==='Open').sort((a,b)=>likesOf(b).length-likesOf(a).length || String(b.created_at).localeCompare(String(a.created_at)));
@@ -3783,6 +3809,9 @@ function mkClick(a, el, v){
   if (a==='slip-copy') { const x=((S.mkt&&S.mkt.slips)||[]).find(z=>z.key===el.dataset.key); if (x) { const t=x.draft; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Copied. Paste it into a text or email.')).catch(()=>toast('Couldn\'t copy. Press and hold the message to select it.')); } return true; }
   if (a==='slip-plan') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me; mkOpen('delivery', { office:el.dataset.name, date:'', gift:'', who:who, cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='slip-dismiss') { const k=el.dataset.key, old=(S.mkt.slips||[]).slice(); S.mkt.slips=old.filter(z=>z.key!==k); render(); mkCall('apiSlipDismiss', k).catch(e=>{ S.mkt.slips=old; render(); toast(errText(e)); }); return true; }
+  if (a==='wk-day') { S.kDay=v; renderMkResults(); return true; }
+  if (a==='wk-move') { S.kWeek=(S.kWeek||0)+Number(v); S.kDay=''; renderMkResults(); return true; }
+  if (a==='wk-plan') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me; mkOpen('delivery', { office:'', date:v, gift:'', who:who, cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='pace-side') { S.paceSide=v; render(); return true; }
   if (a==='slip-all') { S.slipAll=true; render(); return true; }
   if (a==='off-open') { const n=el.dataset.name; if (S.sheet) closeSheet(true); S.offAllGifts=false; offOpen(n); return true; }
