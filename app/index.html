@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"cccd13a-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"717e6e6-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -733,6 +733,7 @@
   .ref-search { margin:4px 0 4px; }
   .mtag { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; flex:none; }
   .mtag.g { background:var(--green-soft); color:var(--green); } .mtag.a { background:rgba(198,168,92,.22); color:var(--gold-ink); } .mtag.r { background:var(--red-soft); color:var(--red); }
+  .off-acts { display:flex; gap:8px; } .off-acts .btn { flex:1; } .off-info > div + div { margin-top:4px; } .due-now { color:var(--red); font-weight:600; }
   .mtag.b { background:rgba(47,95,138,.14); color:var(--heading); } .mtag.n { background:var(--line-soft); color:var(--muted); }
   .plats { display:flex; flex:none; } .plat { width:26px; height:26px; border-radius:8px; display:grid; place-items:center; color:#fff; font-size:12px; font-weight:800; font-style:normal; }
   .plats .plat + .plat { margin-left:-8px; box-shadow:0 0 0 2px var(--card); }
@@ -2630,7 +2631,7 @@ function navKind(el){
 // back: the screen this one was reached from ('More', 'Settings', 'My Tasks'), shown as "‹ More" above the title (AP-1).
 function go(v, back){
   if (v==='topics') { v='meetings'; S.mtab='topics'; back=null; }
-  if (mkOnly() && ['marketing','more','settings','reports','report'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
+  if (mkOnly() && ['marketing','more','settings','reports','report','office'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
   if (S.tv && v!=='live') { S.tv=false; document.body.classList.remove('tv'); }
   // Each visit to a screen starts with no filters, so a person or priority picked on Team Tasks doesn't follow you around (BUG-12).
   if (v!==S.view) { S.q=''; S.status='open'; S.priority=''; S.meeting=''; S.sort='due'; S.person=''; S.searchOpen=false; S.mSearch=false;
@@ -2833,11 +2834,12 @@ function renderPage(){
   if (S.view==='teamset') return done(renderTeamSettings(m));
   if (S.view==='review') return done(renderReview(m));
   if (S.view==='topics') return meltAsync(m, done(renderTopics(m)));
-  if (mkOnly() && ['marketing','more','settings','reports','report'].indexOf(S.view)<0) S.view='marketing';
+  if (mkOnly() && ['marketing','more','settings','reports','report','office'].indexOf(S.view)<0) S.view='marketing';
   if (S.view==='meetings') return meltAsync(m, done(renderMeetings(m)));
   if (S.view==='marketing') return meltAsync(m, done(renderMarketing(m)));
   if (S.view==='reports') return done(renderReports(m));   // Nov 17: Marketing › Reports
   if (S.view==='report') return done(renderReport(m));
+  if (S.view==='office') return done(renderOffice(m));   // Nov 30: office profiles
   if (S.view==='live') return done(renderLive(m));
   if (S.view==='deleted') return meltAsync(m, done(renderDeleted(m)));
   if (S.view==='settings') return done(renderSettings(m));
@@ -3150,7 +3152,7 @@ function mkDeliveriesHtml(){
   groups.push({ label:'Canceled', items:S.kq ? list.filter(d=>d.status==='Canceled').map(dlRow) : [] });
   const due=(K.offices||[]).filter(o=>o.due).sort((a,b)=>(b.days_since==null?1e9:b.days_since)-(a.days_since==null?1e9:a.days_since));
   const dueCard=due.length && !S.kq && !(K.referrals && K.referrals.rows) ? '<div class="mk-due"><div class="mk-due-h"><b>Due for a Visit · '+due.length+'</b><small>No delivery in '+(due[0].visit_days||45)+' days and nothing booked. Tap one to plan it.</small></div>'
-    +'<div class="mk-due-list">'+due.slice(0, S.kAllDue?99:5).map(o=>'<button type="button" data-act="dl-new" data-office="'+esc(o.name)+'">'+esc(o.name)+'<small>'+(o.days_since==null?'Never visited':o.days_since+' days')+'</small></button>').join('')
+    +'<div class="mk-due-list">'+due.slice(0, S.kAllDue?99:5).map(o=>'<button type="button" data-act="'+(refOfficesAll().some(x=>x.key===String(o.name).trim().toLowerCase())?'off-open':'dl-new')+'" data-name="'+esc(o.name)+'" data-office="'+esc(o.name)+'">'+esc(o.name)+'<small>'+(o.days_since==null?'Never visited':o.days_since+' days')+'</small></button>').join('')
     +(due.length>5 && !S.kAllDue ? '<button type="button" class="linkbtn" data-act="k-all-due">'+(due.length-5)+' More</button>' : '')+'</div></div>' : '';
   const body=mkGroups(groups, '<button type="button" class="capsule" data-act="dl-new">＋ New Delivery</button>');
   return (S.kq ? '' : refReportsCard()+refWatchHtml()+mkBudgetHtml()) + dueCard + body + (!list.length && !S.kq ? '<p class="none">No deliveries yet. Tap ＋ New Delivery to plan the first one.</p>' : list.length ? '' : '<p class="none">No matches.</p>');
@@ -3222,7 +3224,7 @@ function refOfficeSheet(){
   const gifts=refGifts(r);
   return '<div class="grab"></div><div class="sheet-head">'+(S.refBack ? '<button type="button" class="btn ghost sm" data-act="ref-all-back">‹ All Offices</button>' : '')+'<h3>'+esc(r.d)+'</h3><button type="button" class="btn ghost sm" data-act="close-sheet">Done</button></div>'
     +'<div class="ref-head">'+refTierTag(r.t)+(t ? '<span>'+esc(t.name)+(t.goal?' · '+esc(t.goal):'')+'</span>' : '')+'</div>'
-    +'<p class="ref-sub">'+[esc(r.o), esc(r.l)].filter(Boolean).join(' · ')+(r.s?'<br>Staff: '+esc(r.s):'')+'</p>'
+    +'<p class="ref-sub">'+(r.o ? '<button type="button" class="linkbtn" data-act="off-open" data-name="'+esc(r.o)+'">'+esc(r.o)+' ›</button>' : '')+(r.o && r.l ? ' · ' : '')+esc(r.l||'')+(r.s?'<br>Staff: '+esc(r.s):'')+'</p>'
     +(w ? '<p class="ref-why">'+esc(w.why)+'</p>' : '')
     +'<div class="card ref-stats"><div><b>'+ytd+'</b><small>'+R.year+' so far</small></div><div><b>'+pytd+'</b><small>Same months '+(R.year-1)+'</small></div><div><b>'+(r.p||[]).reduce((a,b)=>a+b,0)+'</b><small>All of '+(R.year-1)+'</small></div></div>'
     +'<div class="card ref-bars" aria-label="Cases by month: '+R.year+' in navy, '+(R.year-1)+' behind it">'+bars+'<p class="ref-key"><i class="m"></i>'+R.year+' <i class="p"></i>'+(R.year-1)+'</p></div>'
@@ -3298,6 +3300,50 @@ function renderReports(m){
     +'<div class="rep-grid">'+REPORTS.map(([k,t,s])=>'<button type="button" class="card rep-tile" data-act="rep-open" data-val="'+k+'"><i aria-hidden="true">'+icons[k]+'</i><b>'+esc(t)+'</b><small>'+esc(s)+'</small>'+(hint[k]?'<span class="mt-s">'+hint[k]+'</span>':'')+'</button>').join('')
     +'<button type="button" class="card rep-tile" data-act="rep-monthly"><i aria-hidden="true">🗞</i><b>Monthly Report</b><small>'+esc(MON_NAMES[L])+' on one page · print or PDF</small></button></div>'
     +'<p class="set-note">From the Referral Tracker, through '+esc(MON_NAMES[L])+'. "Cases" are completed treatments, as the tracker counts them.</p>';
+}
+// ===== Office profiles (Nov 30, Brayden's pick A) and the pace the 85% flag uses =====
+// "% of usual pace" = the last 3 months' cases against the 12 months before them (both from the Referral Tracker), so a
+// slow summer or a single good month doesn't trip it. null when the usual is under 1.5 cases a quarter (too few to judge).
+function refSeries15(r){ const R=S.mkt.referrals, s=(r.p && r.p.length===12 ? r.p : new Array(12).fill(0)).concat(r.m.slice(0, R.last+1)); while (s.length<15) s.unshift(0); return s.slice(-15); }
+function paceOf(s15){ const recent=s15.slice(-3).reduce((a,b)=>a+b,0), usual=s15.slice(0,12).reduce((a,b)=>a+b,0)/4; return usual>=1.5 ? Math.round(recent/usual*100) : null; }
+const PACE_FLAG=85;
+function offPaceTag(p){ return p==null ? '' : p<PACE_FLAG ? mkTag('r', 'Slipping') : mkTag('g', 'On Pace'); }
+function offKey(r){ return String(r.o||r.d||'').trim().toLowerCase(); }
+// Every referring office from the tracker: its doctors (row indexes), summed months and pace.
+function refOfficesAll(){
+  const R=S.mkt && S.mkt.referrals; if (!R || !R.rows) return [];
+  const by={};
+  R.rows.forEach((r,i)=>{ const k=offKey(r); if (!k) return; const o=by[k]||(by[k]={ key:k, name:String(r.o||r.d).trim(), idx:[], s15:new Array(15).fill(0), ytd:0, pytd:0, t:0 });
+    o.idx.push(i); refSeries15(r).forEach((v,j)=>{ o.s15[j]+=v; }); o.ytd+=refYtd(r); o.pytd+=(r.p||[]).slice(0, R.last+1).reduce((a,b)=>a+b,0); if (r.t && (!o.t || r.t<o.t)) o.t=r.t; });
+  return Object.keys(by).map(k=>Object.assign(by[k], { pace:paceOf(by[k].s15) }));
+}
+function offOpen(name){ S.offName=String(name||''); go('office', S.view==='report' ? 'Report' : 'Marketing'); }
+function renderOffice(m){
+  if (!S.mkt) { m.innerHTML=backLink()+'<h2>Office</h2><div class="skel" style="height:160px"></div>'; mkLoad().then(()=>{ if (S.view==='office') render(); }).catch(()=>{}); return; }
+  const R=S.mkt.referrals, key=String(S.offName||'').trim().toLowerCase(), o=refOfficesAll().find(x=>x.key===key);
+  const info=(S.mkt.offices||[]).find(x=>String(x.name||'').trim().toLowerCase()===key) || null;
+  const name=o ? o.name : (info ? info.name : S.offName);
+  const docs=o ? o.idx.map(i=>[R.rows[i], i]) : [];
+  const docRow=([r,i])=>{ const s=refSeries15(r), lastM=(()=>{ for (let j=R.last; j>=0; j--) if (r.m[j]>0) return MON_SHORT[j]; for (let j=11; j>=0; j--) if ((r.p||[])[j]>0) return MON_SHORT[j]+' '+(R.year-1); return ''; })(), pc=paceOf(s);
+    return '<button type="button" class="set-row ref-row" data-act="ref-open" data-i="'+i+'"><span class="mk-main">'+esc(r.d)+(r.t?' '+refTierTag(r.t):'')
+      +'<small>'+refYtd(r)+' this year'+(lastM?' · last referral '+esc(lastM):'')+(pc!=null?' · '+pc+'% of usual':'')+'</small></span>'+refSpark12(r)+'<span class="chev" aria-hidden="true">›</span></button>'; };
+  // Gifts: every delivery credited to one of its doctors or to the office by name, newest first, once each.
+  const seen={}, gifts=[]; docs.forEach(([r])=>refGifts(r).forEach(g=>{ if (!seen[g.id]) { seen[g.id]=1; gifts.push(g); } }));
+  (S.mkt.deliveries||[]).filter(d=>String(d.office||'').trim().toLowerCase()===key && !seen[d.id]).forEach(d=>{ seen[d.id]=1; gifts.push(d); });
+  gifts.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const off=(S.mkt.offices||[]).find(x=>String(x.name||'').trim().toLowerCase()===key);
+  const visit=off ? (off.next ? 'Next visit booked '+esc(fmtDate(off.next)) : off.last ? 'Last visit '+esc(fmtDate(off.last))+' · '+off.days_since+' days ago'+(off.due?' · <b class="due-now">due for a visit</b>':'') : 'Never visited') : 'No visits logged yet';
+  m.innerHTML=backLink()+'<h2>'+esc(name)+'</h2>'
+    +'<div class="ref-head">'+(o && o.t ? refTierTag(o.t) : '')+(o ? offPaceTag(o.pace) : '')+'</div>'
+    +(o ? '<div class="card ref-stats"><div><b>'+o.ytd+'</b><small>'+R.year+' so far</small></div><div><b>'+o.pytd+'</b><small>Same months '+(R.year-1)+'</small></div><div><b>'+(o.pace==null?'—':o.pace+'%')+'</b><small>of usual pace</small></div></div>'
+        +'<p class="set-note">Pace: the last 3 months against the 12 before them. Under '+PACE_FLAG+'% counts as slipping.</p>' : '<p class="none">No referrals from this office in the tracker.</p>')
+    +(docs.length ? '<h3 class="set-sec">Doctors · '+docs.length+'</h3><div class="set-card mrows">'+docs.sort((a,b)=>refYtd(b[0])-refYtd(a[0])).map(docRow).join('')+'</div>' : '')
+    +'<h3 class="set-sec">Office</h3><div class="set-card set-pad off-info">'
+      +(info && (info.contact||info.address||info.notes) ? [info.contact?'<div>'+esc(info.contact)+'</div>':'', info.address?'<div>'+esc(info.address)+'</div>':'', info.notes?'<div class="small">'+esc(info.notes)+'</div>':''].join('') : '<div class="small">No contact saved. Add it in the Offices tab of the Marketing sheet.</div>')
+      +'<div class="small mt-s">'+visit+'</div></div>'
+    +'<h3 class="set-sec">Gifts'+(gifts.length?' · '+gifts.length:'')+'</h3><div class="set-card mrows">'+(gifts.length ? gifts.slice(0, S.offAllGifts?99:8).map(dlRow).join('')
+      +(gifts.length>8 && !S.offAllGifts ? '<button type="button" class="set-row more-row" data-act="off-all-gifts"><span>Show All '+gifts.length+'</span><span class="chev" aria-hidden="true">›</span></button>' : '') : '<p class="none">No gifts logged yet.</p>')+'</div>'
+    +'<div class="off-acts mt-l"><button type="button" class="btn primary" data-act="off-plan">＋ Plan a Delivery</button><button type="button" class="btn ghost" data-act="off-visit">Log a Visit</button></div>';
 }
 function renderReport(m){
   const R=S.mkt && S.mkt.referrals, k=S.repKind||'pulse', title=(REPORTS.find(x=>x[0]===k)||[])[1]||'Report';
@@ -3696,6 +3742,10 @@ function mkClick(a, el, v){
   if (a==='ref-open') { S.refI=Number(el.dataset.i); S.refBack=S.sheet==='refall'; if (S.sheet) { S.sheet='refoffice'; renderSheet(); } else { S.sheet='refoffice'; showSheet(); } return true; }
   if (a==='ref-all') { S.refQ=''; S.sheet='refall'; showSheet(); return true; }
   if (a==='ref-all-back') { S.refBack=false; S.sheet='refall'; renderSheet(); return true; }
+  if (a==='off-open') { const n=el.dataset.name; if (S.sheet) closeSheet(true); S.offAllGifts=false; offOpen(n); return true; }
+  if (a==='off-all-gifts') { S.offAllGifts=true; render(); return true; }
+  if (a==='off-plan' || a==='off-visit') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me;
+    mkOpen('delivery', a==='off-plan' ? { office:S.offName, date:'', gift:'', who:who, cost:'', status:'Planned', notes:'' } : { office:S.offName, date:S.data.today, gift:'Visit', who:S.data.me, cost:'', status:'Delivered', notes:'' }, true); return true; }
   if (a==='ref-plan') { const r=S.mkt.referrals.rows[S.refI]; closeSheet(true); mkOpen('delivery', { office:r.o||r.d, date:'', gift:'', who:(mkMembers().find(p=>p.marketing)||{}).email||'', cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='dl-new') { mkOpen('delivery', { office:el.dataset.office||'', date:'', gift:'', who:(mkMembers().find(p=>p.marketing)||{}).email||'', cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='dl-open') { const d=(S.mkt.deliveries||[]).find(x=>x.id===el.dataset.id); if (d) mkOpen('delivery', d); return true; }
