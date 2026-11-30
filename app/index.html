@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"32fb239-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"b660928-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -757,8 +757,11 @@
   .plats { display:flex; flex:none; } .plat { width:26px; height:26px; border-radius:8px; display:grid; place-items:center; color:#fff; font-size:12px; font-weight:800; font-style:normal; }
   .plats .plat + .plat { margin-left:-8px; box-shadow:0 0 0 2px var(--card); }
   .plat.fb { background:#1877F2; } .plat.ig { background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF); } .plat.gb { background:#fff; border:1px solid var(--line); color:#4285F4; } .plat.none { background:var(--line-soft); color:var(--muted); }
-  .like { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:5px 10px; font-weight:600; font-size:var(--fs-cap); color:var(--muted); flex:none; min-height:32px; }
-  .like.on { border-color:var(--gold); color:var(--gold-ink); background:rgba(198,168,92,.14); }
+  .votes { display:inline-flex; align-items:center; flex:none; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+  .vote { display:grid; place-items:center; width:40px; height:40px; border:0; background:none; color:var(--muted); border-radius:999px; }
+  .vote.up.on { color:var(--green); } .vote.down.on { color:var(--red); }
+  .vote-n { min-width:18px; text-align:center; font-size:var(--fs-sub); font-variant-numeric:tabular-nums; color:var(--muted); }
+  .vote-n.pos { color:var(--green); } .vote-n.neg { color:var(--red); }
   .mk-due { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:12px; padding:12px 14px; margin:0 0 4px; }
   .mk-due-h b { color:var(--heading); } .mk-due-h small { display:block; color:var(--muted); font-size:var(--fs-cap); margin-top:2px; }
   .mk-due-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
@@ -3115,7 +3118,7 @@ function renderHomeSample(m){
 /* ---------- Marketing (Nov 17, Brayden: option A) ---------- */
 // A fourth tab with a Deliveries | Posts | To-Dos switch. Deliveries: gifts and treats taken to referring offices, with a
 // gold card for offices due for a visit. Posts: Facebook, Instagram and Google Business posts by stage; Becky (the
-// approver, S.mkt.approver) approves each one. To-Dos: the team's Ideas (anyone adds one and thumbs-up the good ones;
+// approver, S.mkt.approver) approves each one. To-Dos: the team's Ideas (anyone adds one and votes them up or down with the arrows;
 // Becky turns one into a post, delivery or task), then tasks tagged Marketing (area = marketing). Marketing-only people
 // (S.data.access === 'marketing', Ashley) see only this tab; the server enforces it.
 // With Account › Show Sample Data on, the tab shows SAMPLE data kept in memory (MkLocal on S.mkSample), so every
@@ -3706,12 +3709,18 @@ function mkPostsHtml(){
     + (!list.length ? '<p class="none">'+(S.kq?'No matches.':'No posts yet. Every post goes to '+esc(apName)+' for approval before it goes up.')+'</p>' : '');
 }
 function likesOf(i){ return String(i.likes||'').split(',').map(s=>s.trim()).filter(Boolean); }
+function downsOf(i){ return String(i.downs||'').split(',').map(s=>s.trim()).filter(Boolean); }
+function ideaScore(i){ return likesOf(i).length-downsOf(i).length; }
+const ARROW={ up:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5l7 8h-4.5v6h-5v-6H5z" fill="currentColor"/></svg>', down:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19l-7-8h4.5V5h5v6H19z" fill="currentColor"/></svg>' };
 function ideaRow(i){
-  const likes=likesOf(i), mine=likes.indexOf(S.data.me)>=0, used=i.status==='Used', arch=i.status==='Archived';
+  const up=likesOf(i).indexOf(S.data.me)>=0, down=downsOf(i).indexOf(S.data.me)>=0, n=ideaScore(i), used=i.status==='Used', arch=i.status==='Archived';
   return '<div class="set-row mk-row idea-row" role="button" tabindex="0" data-act="idea-open" data-id="'+esc(i.id)+'">'
     +'<span class="mk-main">'+esc(i.text)+'<small>'+esc(firstName(i.suggested_by)||'')+' · '+esc(fmtDate(String(i.created_at).slice(0,10)))+(used?' · '+mkBecame(i):'')+'</small></span>'
     +(used||arch ? mkTag(used?'g':'n', used?'Used':'Archived') : '')
-    +'<button type="button" class="like'+(mine?' on':'')+'" data-act="idea-like" data-id="'+esc(i.id)+'" aria-pressed="'+mine+'" aria-label="'+(mine?'Unlike':'Like')+', '+likes.length+' like'+(likes.length===1?'':'s')+'">👍'+(likes.length?' '+likes.length:'')+'</button></div>';
+    // Dec 1 (Brayden): up and down arrows with the score between them
+    +'<span class="votes" role="group" aria-label="Votes, score '+n+'"><button type="button" class="vote up'+(up?' on':'')+'" data-act="idea-like" data-val="up" data-id="'+esc(i.id)+'" aria-pressed="'+up+'" aria-label="Vote up">'+ARROW.up+'</button>'
+    +'<b class="vote-n'+(n>0?' pos':n<0?' neg':'')+'">'+n+'</b>'
+    +'<button type="button" class="vote down'+(down?' on':'')+'" data-act="idea-like" data-val="down" data-id="'+esc(i.id)+'" aria-pressed="'+down+'" aria-label="Vote down">'+ARROW.down+'</button></span></div>';
 }
 function mkBecame(i){ const m=/^(post|delivery|task):/.exec(i.became||''); return m ? 'Became a '+m[1] : 'Used'; }
 function mkTasks(){ return (S.data.tasks||[]).filter(t=>t.area==='marketing' && t.status!=='Needs Review' && (isOpen(t) || (t.status==='Done' && String(t.completed_at||'').slice(0,10)>=addDays(S.data.today,-7)))); }
@@ -3747,7 +3756,7 @@ function pickUpHtml(){
 }
 function mkTodosHtml(){
   const ideas=(S.mkt.ideas||[]).filter(i=>mkHit(i.text, i.details, nameOf(i.suggested_by||'')));
-  const open=ideas.filter(i=>i.status==='Open').sort((a,b)=>likesOf(b).length-likesOf(a).length || String(b.created_at).localeCompare(String(a.created_at)));
+  const open=ideas.filter(i=>i.status==='Open').sort((a,b)=>ideaScore(b)-ideaScore(a) || String(b.created_at).localeCompare(String(a.created_at)));
   const rest=ideas.filter(i=>i.status!=='Open').sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
   const all=S.kAllIdeas || S.kq, shown=all ? open.concat(rest) : open.slice(0,5);
   const more=!all && (open.length>5 || rest.length) ? '<button type="button" class="set-row more-row" data-act="k-all-ideas"><span>See All '+ideas.length+' Ideas</span><span class="chev" aria-hidden="true">›</span></button>' : '';
@@ -3811,11 +3820,11 @@ function mkSheet(){
       +del('Delete Post');
   }
   // idea
-  const can=E.isNew || x.suggested_by===S.data.me || mkIsApprover(), likes=likesOf(x);
+  const can=E.isNew || x.suggested_by===S.data.me || mkIsApprover(), likes=likesOf(x), downs=downsOf(x);
   return (can ? head(E.isNew?'New Idea':'Idea', E.isNew?'Add':'Save') : '<div class="grab"></div><div class="sheet-head"><h3>Idea</h3><button type="button" class="btn ghost sm" data-act="close-sheet">Done</button></div>')
     +'<div class="form"><label for="mk-text">Idea</label>'+(can?'<textarea id="mk-text" rows="2" placeholder="A delivery, a post, an event, a contest…">'+esc(x.text||'')+'</textarea>':'<p class="mk-read">'+esc(x.text)+'</p>')
     +'<label for="mk-details">Details</label>'+(can?'<textarea id="mk-details" rows="3" placeholder="Optional">'+esc(x.details||'')+'</textarea>':'<p class="mk-read">'+(x.details?esc(x.details):'<span class="muted">None</span>')+'</p>')+'</div>'
-    +(E.isNew ? '' : '<p class="small muted mt-s">Suggested by '+esc(nameOf(x.suggested_by))+' · '+esc(fmtDate(String(x.created_at).slice(0,10)))+(likes.length?' · 👍 '+esc(listNames(likes.map(firstName))):'')+(x.status==='Used'?' · '+mkBecame(x):'')+'</p>')
+    +(E.isNew ? '' : '<p class="small muted mt-s">Suggested by '+esc(nameOf(x.suggested_by))+' · '+esc(fmtDate(String(x.created_at).slice(0,10)))+(likes.length?' · Up: '+esc(listNames(likes.map(firstName))):'')+(downs.length?' · Down: '+esc(listNames(downs.map(firstName))):'')+(x.status==='Used'?' · '+mkBecame(x):'')+'</p>')
     +(!E.isNew && mkIsApprover() && x.status==='Open' ? '<h3 class="set-sec mt-l">Turn It Into</h3><div class="set-card"><button type="button" class="set-row" data-act="idea-make" data-val="post"><span>A Post</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="set-row" data-act="idea-make" data-val="delivery"><span>A Delivery</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="set-row" data-act="idea-make" data-val="task"><span>A Marketing Task</span><span class="chev" aria-hidden="true">›</span></button></div>' : '')
     +(!E.isNew && can ? '<div class="set-card mt-l">'+(x.status==='Open' ? '<button type="button" class="set-row" data-act="idea-status" data-val="Archived"><span>Archive<small>Keeps it in See All, out of the way</small></span></button>' : '<button type="button" class="set-row" data-act="idea-status" data-val="Open"><span>Move Back to Open</span></button>')
       +'<button type="button" class="set-row del-row" data-act="mk-del"><span>Delete Idea</span></button></div>' : '');
@@ -3886,7 +3895,7 @@ function mkClick(a, el, v){
   if (a==='post-open') { const p=(S.mkt.posts||[]).find(x=>x.id===el.dataset.id); if (p) mkOpen('post', p); return true; }
   if (a==='idea-new') { mkOpen('idea', { text:'', details:'' }, true); setTimeout(()=>{ const f=document.getElementById('mk-text'); if (f) f.focus(); }, 320); return true; }
   if (a==='idea-open') { const i=(S.mkt.ideas||[]).find(x=>x.id===el.dataset.id); if (i) mkOpen('idea', i); return true; }
-  if (a==='idea-like') { const id=el.dataset.id; mkCall('apiLikeIdea', id).then(r=>{ mkPut('idea', r); renderMkResults(); }).catch(e=>toast('Couldn\'t save. '+errText(e))); return true; }
+  if (a==='idea-like') { const id=el.dataset.id; mkCall('apiLikeIdea', id, el.dataset.val||'up').then(r=>{ mkPut('idea', r); renderMkResults(); }).catch(e=>toast('Couldn\'t save. '+errText(e))); return true; }
   if (a==='k-task-new') { if (S.mktFrom==='sample') { toast('This is sample data. Turn it off in Account to add real tasks.'); return true; } newTask(); S.edit.task.area='marketing'; renderSheet(); return true; }
   if (a==='mk-pick') { mkRead(); const f=el.dataset.field; S.mk.item[f]= f!=='status' && S.mk.item[f]===v ? '' : v; renderSheet(); return true; }
   if (a==='mk-plat') { mkRead(); const on=String(S.mk.item.platforms||'').split(',').map(s=>s.trim()).filter(Boolean), i=on.indexOf(v); if (i>=0) on.splice(i,1); else on.push(v); S.mk.item.platforms=PLATS.map(p=>p[0]).filter(p=>on.indexOf(p)>=0).join(', '); renderSheet(); return true; }
@@ -3940,7 +3949,7 @@ function sampleMkt(){
     ideas:[
       { id:'si1', text:'Thanksgiving pie delivery to our top 10 referring offices', details:'Order from Sweet Treats by Nov 20.', suggested_by:jared, likes:[becky,erin,drs].join(','), status:'Open' },
       { id:'si2', text:'Lunch-and-learn on cracked teeth for front desk teams', details:'', suggested_by:drs, likes:[becky].join(','), status:'Open' },
-      { id:'si3', text:'"Root Canal Myths" video series with Dr. Smith', details:'Short phone videos, 30 seconds each.', suggested_by:erin, likes:[jared].join(','), status:'Open' },
+      { id:'si3', text:'"Root Canal Myths" video series with Dr. Smith', details:'Short phone videos, 30 seconds each.', suggested_by:erin, likes:[jared].join(','), downs:[becky].join(','), status:'Open' },
       { id:'si4', text:'Holiday card contest for referring offices\' kids', details:'', suggested_by:becky, likes:'', status:'Open' },
       { id:'si5', text:'Meet the Team posts, one leader each week', details:'', suggested_by:becky, likes:[erin,jared].join(','), status:'Used', became:'post:sp1' }
     ].map((x,i)=>Object.assign({ created_at:at(-3-i), updated_at:at(-1) }, x)),
@@ -4018,8 +4027,10 @@ function MkLocal(store){
       const out=cur||{ id:id('i'), created_at:now(), suggested_by:me, likes:'', status:'Open', became:'' }; if (!cur) store.ideas.push(out);
       ['text','details','status','became'].forEach(k=>{ if (i[k]!=null) out[k]=String(i[k]); });
       if (!out.text) throw new Error('Type the idea first.'); out.updated_at=now(); out.updated_by=me; return out; },
-    apiLikeIdea(me, x){ const r=findIn('ideas', x); if (!r) throw new Error('That idea isn\'t there any more.');
-      const l=String(r.likes||'').split(',').filter(Boolean), i=l.indexOf(me); if (i>=0) l.splice(i,1); else l.push(me); r.likes=l.join(','); return r; },
+    apiLikeIdea(me, x, dir){ const r=findIn('ideas', x); if (!r) throw new Error('That idea isn\'t there any more.');
+      const mk=dir==='down'?'downs':'likes', ok=dir==='down'?'likes':'downs';
+      const l=String(r[mk]||'').split(',').filter(Boolean), i=l.indexOf(me); if (i>=0) l.splice(i,1); else l.push(me); r[mk]=l.join(',');
+      r[ok]=String(r[ok]||'').split(',').filter(e=>e && e!==me).join(','); return r; },
     apiDeleteIdea(me, x){ const r=findIn('ideas', x); if (r) { r.deleted_at=now(); r.deleted_by=me; } return { ok:true }; },
     apiRestoreMarketing(me, kind, x){ const k={ delivery:'deliveries', post:'posts', idea:'ideas' }[kind]; const r=(store[k]||[]).find(z=>z.id===x); if (r) { r.deleted_at=''; r.deleted_by=''; } return r||{ ok:true }; }
   };
@@ -5576,10 +5587,10 @@ const TEMPLATES = {
     { sec:'Introduction', title:'Pray', mins:2, kind:'note', note:'Open the meeting in prayer.' },
     { sec:'Introduction', title:'One-on-One Reports', mins:2, kind:'oneonone' },
     { sec:'Introduction', title:'Read the Motive Summary', mins:3, kind:'motive' },
-    { sec:'Introduction', title:'Accountability Report', mins:3, kind:'accountability' },
+    { sec:'Introduction', title:'Accountability Report', mins:5, kind:'accountability' },   // Nov 30 (Brayden, pick A): 5 min, 1 a person
     { sec:'Introduction', title:'Read Six Questions, Team Commitments, Team Norms, Focus Areas, Conflict Norms', mins:5, kind:'six' },
     { sec:'Meat of the Meeting', title:'Real-Time Agenda + Lightning Round', mins:15, kind:'note', note:'Form the agenda only. This is not the time to discuss anything, so protect these 15 minutes.' },
-    { sec:'Meat of the Meeting', title:'Discuss and Address Agenda Items', mins:50, kind:'discuss' },
+    { sec:'Meat of the Meeting', title:'Discuss and Address Agenda Items', mins:48, kind:'discuss' },   // the 2 minutes came from here
     { sec:'Meat of the Meeting', title:'Get Clarity and Closure', mins:10, kind:'closure' } ] },
   strategic: { title:'Monthly Strategic', draft:true, steps:[
     { sec:'Opening', title:'Pray', mins:2, kind:'note', note:'Open the meeting in prayer.' },
@@ -5633,7 +5644,7 @@ function conflictBlock(st){
     +READINGS.conflict.map(([h,l],k)=>'<details class="motive'+(k===today?' today':'')+'"'+(k===today?' open':'')+'><summary><span class="num">'+(k+1)+'</span><span>'+esc(h)+'</span>'+(k===today?'<span class="tag gold">Today</span>':'')+'</summary>'
       +'<ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>').join('');
 }
-const PERSON_SECS = { accountability:30, oneonone:20 };
+const PERSON_SECS = { accountability:60, oneonone:20 };
 const NO_DIRECT_REPORTS = ['Elice Smith', 'Brayden Smith'];
 function stepPeople(st){ const P=S.data.people; return st.steps[st.i].kind==='oneonone' ? P.filter(p=>NO_DIRECT_REPORTS.indexOf(p.name)<0) : P; }
 
@@ -8891,7 +8902,7 @@ function makeMock(REAL){
     apiChangeRequests:()=>requests,
     // Nov 17: Marketing runs in memory in the preview, on the same sample store as Show Sample Data.
     apiMarketing:()=>MK().apiMarketing(me), apiSaveDelivery:d=>MK().apiSaveDelivery(me,d), apiDeleteDelivery:x=>MK().apiDeleteDelivery(me,x),
-    apiSavePost:p=>MK().apiSavePost(me,p), apiDeletePost:x=>MK().apiDeletePost(me,x), apiSaveIdea:i=>MK().apiSaveIdea(me,i), apiLikeIdea:x=>MK().apiLikeIdea(me,x),
+    apiSavePost:p=>MK().apiSavePost(me,p), apiDeletePost:x=>MK().apiDeletePost(me,x), apiSaveIdea:i=>MK().apiSaveIdea(me,i), apiLikeIdea:(x,d)=>MK().apiLikeIdea(me,x,d),
     apiDeleteIdea:x=>MK().apiDeleteIdea(me,x), apiRestoreMarketing:(k,x)=>MK().apiRestoreMarketing(me,k,x),
     apiChats:()=>chats.filter(c=>c.email===me).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,50).map(c=>({ id:c.id, title:c.title, at:c.at, n:c.msgs.filter(m=>m.role==='user').length })),
     apiChatGet:id=>{ const c=chats.find(x=>x.id===id && x.email===me); if (!c) throw new Error('That chat isn\'t there any more.'); return { id:c.id, title:c.title, at:c.at, msgs:c.msgs }; },
