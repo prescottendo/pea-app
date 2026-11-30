@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"b660928-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"539b6a0-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3073,6 +3073,38 @@ function tipShow(t){
   if (sh.view && S.view!==sh.view) go(sh.view, ['reports','review','admin','settings','more'].indexOf(sh.view)>=0 ? 'Huddle' : null);
   setTimeout(startCoach, 450);
 }
+// Dec 1 (Brayden: "a system that creates new sample data anytime a new change warrants it"): every feature with a weekly tip
+// (and every new user-facing feature gets one) says here where Show Sample Data / the preview shows it. tests/t9-notify.js
+// fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
+// can't be faked (it sends real email or invites).
+const SAMPLE_COVERS={
+  moverest:'practice meeting › Accountability: sample people have undated items (Move the Rest, red count on Next)',
+  pickup:'sampleMkt tasks st5–st8 and the Mock\'s Marketing tasks (MKT): no owner, sized Quick/Medium/Big',
+  slip:'sampleMkt slips: Thumb Butte Family Dental, Mingus View Dental, with drafted messages',
+  office:'sampleMkt deliveries + sampleReferrals rows: tap an office name for its profile',
+  week:'sampleMkt deliveries, posts and tasks dated this week and next',
+  pace:'sampleReferrals rows: Chen (slipping), Nguyen (dormant), Patel (best month)',
+  record:'Alfred works in sample mode; the microphone types into his box',
+  alfred:'Mock alfred(): answers from the sample meetings and tasks',
+  hold:'Mock tasks: every status, including Blocked and In Progress',
+  prep:'Next Tactical card: sample tasks due before Thursday',
+  alfredtask:'Mock alfred() proposals: task cards to confirm',
+  push:'none: turning on notifications uses the real phone, even in sample mode',
+  blocked:'Mock tasks with waiting_on',
+  mention:'Mock comments with @mentions',
+  search:'Mock tasks (23) to search',
+  filter:'Mock tasks: Blocked and Done ones for the filter',
+  report:'Mock tasks and one-on-ones: the Accountability Report and One-on-Ones',
+  decisions:'Mock decisions (8)',
+  mtgsearch:'Mock meetings (8) with summaries and transcripts',
+  parking:'Mock topics (4)',
+  listen:'practice meeting: Listen plays the PRACTICE conversation',
+  calendar:'none: Alfred sends real calendar invites',
+  emaildraft:'none: Alfred sends a real email draft',
+  sounds:'task sounds play on this phone in sample mode',
+  review:'Mock tasks in Needs Review',
+  adminstatus:'Admin Tools › Status reads the sample counts'
+};
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report',
   'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
@@ -3109,6 +3141,7 @@ function renderHomeSample(m){
   const next=S.data.defaultDue || addDays(S.data.today, 2);
   m.innerHTML='<div class="head-row home-title"><h2>Huddle</h2></div>'
     +'<div class="sample-note">'+ICON.tour+'<span>Showing <b>sample data</b>, only on this device.</span><button type="button" class="linkbtn" data-act="sample-off">Turn Off</button></div>'
+    +tipCard()
     +'<h3 class="set-sec">Team Scorecard</h3>'+scorecardHtml(X.scorecard, X.month)
     +'<h3 class="set-sec">For You</h3><div class="set-card">'+X.rows.map(r=>row(r[0], r[1], r[2])).join('')+'</div>'
     +'<button type="button" class="card start-card next-tac" data-act="sample-tap"><span class="sec">Next Tactical · Tomorrow</span><b>'+esc(fmtDate(next))+' · '+TACTICAL_TIME+'</b><span class="go">3 of your items come up · Update ›</span></button>'
@@ -3729,7 +3762,7 @@ function mkTasks(){ return (S.data.tasks||[]).filter(t=>t.area==='marketing' && 
 function mkWeekHtml(){
   const today=S.data.today, wd=(new Date(today+'T12:00:00').getDay()+6)%7, mon=addDays(today, -wd+7*(S.kWeek||0)), day=S.kDay && S.kDay>=mon && S.kDay<=addDays(mon,6) ? S.kDay : (S.kWeek ? mon : today);
   const items=d=>({ dl:(S.mkt.deliveries||[]).filter(x=>x.date===d && (x.status==='Planned' || x.status==='Delivered')),
-    po:(S.mkt.posts||[]).filter(x=>x.post_on===d && x.stage!=='Idea'), tk:S.mktFrom==='sample' ? [] : mkTasks().filter(t=>t.due===d && isOpen(t)) });
+    po:(S.mkt.posts||[]).filter(x=>x.post_on===d && x.stage!=='Idea'), tk:S.mktFrom==='sample' ? (S.mkSample.tasks||[]).filter(t=>t.due===d && t.status!=='Done') : mkTasks().filter(t=>t.due===d && isOpen(t)) });
   const count=d=>{ const x=items(d); return x.dl.length+x.po.length+x.tk.length; };
   const strip='<div class="wk-nav"><button type="button" class="linkbtn" data-act="wk-move" data-val="-1" aria-label="Previous week">‹</button>'
     +'<div class="wk-strip" role="group" aria-label="Days">'+[0,1,2,3,4,5,6].map(i=>{ const d=addDays(mon,i), n=count(d);
@@ -3739,7 +3772,7 @@ function mkWeekHtml(){
   const rows=[].concat(
     x.dl.map(d=>'<button type="button" class="set-row mk-row" data-act="dl-open" data-id="'+esc(d.id)+'"><span class="mk-main">'+esc(d.office)+'<small>Delivery'+(d.gift?' · '+esc(d.gift):'')+(d.who?' · '+esc(firstName(d.who)):'')+'</small>'+(d.status==='Planned'?bell:'')+'</span>'+mkTag(DL_TAG[d.status]||'n', d.status)+'<span class="chev" aria-hidden="true">›</span></button>'),
     x.po.map(p=>'<button type="button" class="set-row mk-row" data-act="post-open" data-id="'+esc(p.id)+'">'+platIcons(p.platforms)+'<span class="mk-main">'+esc(p.title)+'<small>Post'+(p.writer?' · '+esc(firstName(p.writer)):'')+'</small>'+(p.stage==='Approved'?bell:'')+'</span>'+mkTag(POST_TAG[p.stage]||'n', p.stage)+'<span class="chev" aria-hidden="true">›</span></button>'));
-  const tasks=x.tk.length ? '<h3 class="set-sec">Tasks Due</h3>'+taskRows(x.tk, 'stack') : '';
+  const tasks=x.tk.length ? '<h3 class="set-sec">Tasks Due</h3>'+(S.mktFrom==='sample' ? sampleTaskRows(x.tk) : taskRows(x.tk, 'stack')) : '';
   return '<h3 class="set-sec">'+(S.kWeek ? 'Week of '+esc(fmtDate(mon,{month:'short',day:'numeric'})) : 'This Week')+'</h3>'+strip
     +'<h3 class="set-sec">'+esc(fmtDate(day,{weekday:'long',month:'short',day:'numeric'}))+'</h3>'
     +(rows.length ? '<div class="set-card mrows">'+rows.join('')+'</div>' : (x.tk.length ? '' : '<p class="none">Nothing planned. <button type="button" class="linkbtn" data-act="wk-plan" data-val="'+day+'">Plan a delivery</button></p>'))+tasks;
@@ -3747,12 +3780,14 @@ function mkWeekHtml(){
 // Nov 30 (Brayden's pick A): Marketing tasks nobody owns yet, by size, so anyone with a few minutes can grab one. Pick Up
 // makes it yours (with Undo). ＋ Add to Pick Up makes a Marketing task with no owner.
 const SIZES=[['Quick','Quick · under 15 minutes'],['Medium','Medium · about an hour'],['Big','Big · half a day or more'],['','Any size']];
+// Sample-data Marketing tasks (S.mkSample.tasks): plain rows that say "sample data" when tapped.
+function sampleTaskRows(list){ return '<div class="set-card mrows">'+list.map(t=>'<button type="button" class="set-row mk-row" data-act="sample-tap"><i class="tbox'+(t.status==='Done'?' on':'')+'"></i><span class="mk-main">'+esc(t.title)+'<small>'+esc(t.due?fmtDate(t.due):'No date')+' · '+esc(t.owners?firstName(t.owners):'No owner yet')+'</small></span></button>').join('')+'</div>'; }
 function pickUpHtml(){
-  const pool=S.mktFrom==='sample' ? [] : mkTasks().filter(t=>isOpen(t) && !owners(t).length && !isPriv(t) && mkHit(t.title, t.details));
+  const smp=S.mktFrom==='sample', pool=smp ? (S.mkSample.tasks||[]).filter(t=>!t.owners && t.status!=='Done' && mkHit(t.title, t.details||'')) : mkTasks().filter(t=>isOpen(t) && !owners(t).length && !isPriv(t) && mkHit(t.title, t.details));
   const head='<div class="mg-head"><h3 class="set-sec">Pick Up a Task'+(pool.length?' · '+pool.length:'')+'</h3><button type="button" class="capsule" data-act="pu-new">＋ Add to Pick Up</button></div>';
   if (!pool.length) return head+'<p class="none">Nothing to pick up. Marketing tasks with no owner show here, sorted by size.</p>';
-  return head+SIZES.map(([k,l])=>{ const L=pool.filter(t=>String(t.size||'')===k); return L.length ? '<div class="pu-lbl">'+esc(l)+'</div><div class="set-card mrows">'+L.map(t=>'<div class="set-row pu-row"><button type="button" class="pu-main" data-act="task" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b>'+(t.details?'<small>'+esc(String(t.details).slice(0,90))+'</small>':'')+(t.due?'<small>Due '+esc(fmtDate(t.due))+'</small>':'')+'</button>'
-    +'<button type="button" class="btn primary sm" data-act="pick-up" data-id="'+esc(t.id)+'">Pick Up</button></div>').join('')+'</div>' : ''; }).join('');
+  return head+SIZES.map(([k,l])=>{ const L=pool.filter(t=>String(t.size||'')===k); return L.length ? '<div class="pu-lbl">'+esc(l)+'</div><div class="set-card mrows">'+L.map(t=>'<div class="set-row pu-row"><button type="button" class="pu-main" data-act="'+(smp?'sample-tap':'task')+'" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b>'+(t.details?'<small>'+esc(String(t.details).slice(0,90))+'</small>':'')+(t.due?'<small>Due '+esc(fmtDate(t.due))+'</small>':'')+'</button>'
+    +'<button type="button" class="btn primary sm" data-act="'+(smp?'sample-tap':'pick-up')+'" data-id="'+esc(t.id)+'">Pick Up</button></div>').join('')+'</div>' : ''; }).join('');
 }
 function mkTodosHtml(){
   const ideas=(S.mkt.ideas||[]).filter(i=>mkHit(i.text, i.details, nameOf(i.suggested_by||'')));
@@ -3764,7 +3799,7 @@ function mkTodosHtml(){
     +(shown.length||more ? '<div class="set-card mrows">'+shown.map(ideaRow).join('')+more+'</div>' : '<p class="none">No ideas yet. Anyone on the team can add one; '+esc(firstName(mkApprover())||'the approver')+' turns the best into posts, deliveries and tasks.</p>');
   const tasks=S.mktFrom==='sample' ? (S.mkSample.tasks||[]) : sortTasks(mkTasks().filter(t=>mkHit(t.title, t.details)));
   html+='<div class="mg-head"><h3 class="set-sec">Marketing Tasks'+(tasks.length?' · '+tasks.filter(t=>t.status!=='Done').length:'')+'</h3><button type="button" class="capsule" data-act="k-task-new">＋ New Task</button></div>';
-  if (S.mktFrom==='sample') html+='<div class="set-card mrows">'+tasks.map(t=>'<button type="button" class="set-row mk-row" data-act="sample-tap"><i class="tbox'+(t.status==='Done'?' on':'')+'"></i><span class="mk-main">'+esc(t.title)+'<small>'+esc(t.due?fmtDate(t.due):'No date')+' · '+esc(firstName(t.owners))+'</small></span></button>').join('')+'</div>';
+  if (S.mktFrom==='sample') html+=sampleTaskRows(tasks);
   else html+=tasks.length ? taskRows(tasks, 'stack') : '<p class="none">No Marketing tasks. Turn on <b>Marketing</b> in any task, or tap ＋ New Task here.</p>';
   return html;
 }
@@ -3966,10 +4001,22 @@ function sampleMkt(){
       plan:[{ m:Number(t.slice(5,7))-1, items:'Pumpkin bread with a thank-you card', cost:1180, notes:'' }],
       notes:{ alvarez:{ name:'Dr Alvarez', notes:['Loves the Diamondbacks', 'Coffee, no sugar', 'Runs the Whiskey Row Marathon'] } } },
     tasks:[
-      { title:'Order holiday cards for referring offices', due:d(0), owners:becky, status:'Not Done' },
-      { title:'Get the office list from the referral report', due:d(2), owners:becky, status:'Not Done' },
-      { title:'Pick up the pie order', due:d(7), owners:ash, status:'Not Done' },
-      { title:'Plan the spring lunch-and-learn', due:'', owners:becky, status:'Not Done' }
+      { id:'st1', title:'Order holiday cards for referring offices', due:d(0), owners:becky, status:'Not Done', size:'Medium' },
+      { id:'st2', title:'Get the office list from the referral report', due:d(2), owners:becky, status:'Not Done', size:'Quick' },
+      { id:'st3', title:'Pick up the pie order', due:d(7), owners:ash, status:'Not Done', size:'Quick' },
+      { id:'st4', title:'Plan the spring lunch-and-learn', due:'', owners:becky, status:'Not Done', size:'Big' },
+      // Nov 30 (Pick Up a Task): Marketing tasks nobody owns yet
+      { id:'st5', title:'Drop thank-you cards at Sundog Dental', details:'Cards are in the front office drawer.', due:d(4), owners:'', status:'Not Done', size:'Quick' },
+      { id:'st6', title:'Call Willow Creek to confirm the delivery time', due:d(2), owners:'', status:'Not Done', size:'Quick' },
+      { id:'st7', title:'Draft the January referral newsletter', details:'One page: new scheduling line, holiday hours, a case of the month.', due:d(12), owners:'', status:'Not Done', size:'Medium' },
+      { id:'st8', title:'Reorganize the marketing supply closet', due:'', owners:'', status:'Not Done', size:'Big' }
+    ],
+    // Nov 30 (slipping alerts): made-up offices and numbers, with the message Alfred drafts
+    slips:[
+      { key:'thumb butte family dental', name:'Thumb Butte Family Dental', recent:7, usual:21, pace:33, last_gift:'',
+        draft:'Hi Karen and the Thumb Butte team! We just wanted to say thank you for trusting us with your patients this year. It means a lot to Dr. Smith and all of us. If there\'s ever anything we can do to make referring easier, we\'re a phone call away.' },
+      { key:'mingus view dental', name:'Mingus View Dental', recent:0, usual:15, pace:0, last_gift:d(-140),
+        draft:'Hello Mingus View team! It\'s been a while, and we miss working with you. Dr. Smith would love to stop by and say hi. Is there a good lunch day coming up?' }
     ]
   };
 }
@@ -4000,8 +4047,9 @@ function MkLocal(store){
   const findIn=(k,x)=>(store[k]||[]).find(r=>r.id===x && live(r));
   const ap=()=>store.approver;
   return {
+    apiSlipDismiss(me, key){ (store.slips||[]).forEach(x=>{ if (x.key===key) x.dismissed=true; }); return { ok:true }; },
     apiMarketing(me){ const deliveries=store.deliveries.filter(live);
-      return { deliveries:deliveries, posts:store.posts.filter(live), ideas:store.ideas.filter(live), offices:mkOffices(deliveries, []), approver:ap(), me:me, referrals:store.referrals||null, sheet:store.sheet||null, ramp:store.ramp||null, rampHist:store.rampHist||null }; },
+      return { deliveries:deliveries, posts:store.posts.filter(live), ideas:store.ideas.filter(live), offices:mkOffices(deliveries, []), approver:ap(), me:me, slips:(store.slips||[]).filter(x=>!x.dismissed), referrals:store.referrals||null, sheet:store.sheet||null, ramp:store.ramp||null, rampHist:store.rampHist||null }; },
     apiSaveDelivery(me, d){ const cur=d.id?findIn('deliveries', d.id):null; if (d.id && !cur) throw new Error('That delivery isn\'t there any more.');
       const out=cur||{ id:id('d'), created_at:now(), created_by:me }; if (!cur) store.deliveries.push(out);
       ['office','date','gift','who','notes','status','doctor'].forEach(k=>{ if (d[k]!=null) out[k]=String(d[k]); });
@@ -8634,6 +8682,11 @@ function makeMock(REAL){
     Object.assign(T('Tell your team: the new scheduling line is the only number on referral pads','EP','Done','High',-3,'m1','Cascading communication from the Weekly Tactical.'), { kind:'cascade' })];
   tasks.forEach(t=>{ if (t.status==='Needs Review') t.created_at=d(-1)+' 14:05'; });
   tasks.push(Object.assign(T('Book my CE renewal before December','BC','Not Done','Low',6,''), { source:'manual', meeting_id:'', private:'yes', created_by:E.BC }));
+  // Dec 1 (sample data for Marketing To-Dos, Pick Up a Task and Week): Marketing tasks, some with no owner yet, sized
+  const MKT=(title,who,due,size,details)=>Object.assign(T(title,who,'Not Done','Medium',due,'',details), { area:'marketing', size:size, source:'manual', meeting_id:'' });
+  tasks.push(MKT('Order holiday cards for referring offices','BC',0,'Medium'), MKT('Get the office list from the referral report','BC',2,'Quick'),
+    MKT('Drop thank-you cards at Sundog Dental','',4,'Quick','Cards are in the front office drawer.'), MKT('Call Willow Creek to confirm the delivery time','',2,'Quick'),
+    MKT('Draft the January referral newsletter','',12,'Medium','One page: new scheduling line, holiday hours, a case of the month.'), MKT('Reorganize the marketing supply closet','',null,'Big'));
   // Accountability review (Nov 10): a few overdue meeting items for everyone, a Blocked one, and some finished on time.
   tasks.push(T('Collect quotes for the reception chairs','ES','Not Done','Medium',-1,'m1'),
     T('Send the October referral thank-you notes','BC','In Progress','Medium',0,'m3'),
@@ -8731,7 +8784,8 @@ function makeMock(REAL){
     return { reply:'In the preview I only know a few canned answers. Try asking what\'s overdue, what was decided at the last tactical, how to make a task private, or tell me something isn\'t working.', drafts:[] };
   };
   return {
-    apiBootstrap:()=>({scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true}),
+    apiBootstrap:()=>({scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,
+      tip:{ id:'pickup', title:'Pick Up a Task', text:'Marketing › To-Dos starts with Marketing tasks nobody owns yet, sorted by how long they take. Have 15 minutes? Tap Pick Up on a Quick one.', show:{ view:'marketing', ktab:'todos', sel:'#main .mg-head' } }}),
     apiTasks:()=>tasks,
     apiSaveTask:t=>{ const i=tasks.findIndex(x=>x.id===t.id);
       if (i>=0) t=Object.assign({}, tasks[i], t);   // like the server: an edit only changes the fields it sends
