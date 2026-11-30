@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1657f26-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"722bbff-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -1854,6 +1854,8 @@
   .ma-log:first-child { border-top:0; }
   .live-fail { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 12px; margin-bottom:8px; border-radius:12px; background:var(--red-soft, #F7E3E0); color:var(--ink); font-weight:600; }
   .live-fail span { flex:1 1 160px; }
+  .si-stage { display:grid; gap:8px; width:280px; max-width:100%; }
+  .si-stage small { font-weight:400; opacity:.75; }
   .ask-acts { display:grid; grid-template-columns:repeat(auto-fit, minmax(0,1fr)); gap:10px; }   /* Critique 5: the notification offer's buttons, full width and spaced */
   .ask-acts .btn { width:100%; min-height:44px; }
   /* Kinder Reduce Motion (MO-14): nothing slides, scales or springs, but changes still fade in 150-200ms, and the
@@ -8524,6 +8526,7 @@ function webLoadGis(){
 }
 function webRenderButton(){
   const box=document.getElementById('siBtn'); if (!box) return;
+  if (WEB.staging) { webStagingPick(box); return; }   // Dec 1: the staging copy signs in as a made-up person
   webLoadGis().then(()=>{
     google.accounts.id.initialize({ client_id:WEB.clientId, callback:webGotCredential, ux_mode:'popup', context:'signin', hd:'prescottendo.com', auto_select:false, itp_support:true });
     box.innerHTML='';
@@ -8534,12 +8537,26 @@ function webRenderButton(){
     document.getElementById('siRetry').onclick=()=>{ document.getElementById('siErr').textContent=''; box.innerHTML='<span class="si-wait">Loading Google sign-in…</span>'; webRenderButton(); };
   });
 }
+// Dec 1: staging only. The staging server has no real people, so sign-in is a list of the sample people to pick from.
+function webStagingPick(box){
+  const note=document.querySelector('#signin .si-note'); if (note) note.textContent='Staging copy: sample people and made-up data only. Nothing here reaches the real Huddle.';
+  box.innerHTML='<span class="si-wait">Loading sample people…</span>';
+  webPost({ stagingPeople:1 }).then(r=>{
+    if (!r || !r.ok) throw new Error((r && r.error) || 'The staging server didn\'t answer.');
+    box.innerHTML='<div class="si-stage">'+r.people.map(p=>'<button type="button" class="si-retry" data-email="'+esc(p.email)+'">'+esc(p.name)+(p.role?'<small> · '+esc(p.role)+'</small>':'')+'</button>').join('')+'</div>';
+    box.querySelectorAll('button[data-email]').forEach(b=>b.onclick=()=>webSignedInWith({ stagingLogin:b.dataset.email }));
+  }).catch(e=>{ box.innerHTML='<button type="button" class="si-retry" id="siRetry">Try Again</button>'; document.getElementById('siErr').textContent=errText(e); document.getElementById('siRetry').onclick=()=>webStagingPick(box); });
+}
 // Google hands back a signed ID token. The server checks it and answers with a Huddle session token.
 function webGotCredential(resp){
-  const err=document.getElementById('siErr'), box=document.getElementById('siBtn');
+  const err=document.getElementById('siErr');
   if (!resp || !resp.credential) { err.textContent='That sign-in didn\'t finish. Try again.'; return; }
+  webSignedInWith({ login:resp.credential, ua:navigator.userAgent });
+}
+function webSignedInWith(req){
+  const err=document.getElementById('siErr'), box=document.getElementById('siBtn');
   err.textContent=''; box.classList.add('busy');
-  webPost({ login:resp.credential, ua:navigator.userAgent }).then(r=>{
+  webPost(req).then(r=>{
     box.classList.remove('busy');
     if (!r || !r.ok || !r.token) { err.textContent=(r && r.error) || 'That sign-in didn\'t work. Try again.'; return; }
     // A different person on this device: their saved lists and unsent changes must not carry over.
