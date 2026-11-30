@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"12db2eb-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"cccd13a-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -2249,6 +2249,8 @@ async function load(){
   if (S.startMeeting) { const id=S.startMeeting; S.startMeeting=null; openMeeting(id); }
   if (S.startReport) { S.startReport=false; openReport(); }
   if (S.startTask) { const id=S.startTask; S.startTask=null; if (find(id)) openTask(id); else toast('That task isn\'t available any more.'); }
+  // Nov 30: a Make Change Request button in Alfred's weekly suggestions email
+  if (S.startSuggest) { const id=S.startSuggest; S.startSuggest=null; call('apiSuggestionToRequest', id).then(r=>{ toast(r.already ? 'Already a change request: '+r.title : 'Change request made: '+r.title+'. Approve it when you\'re ready.'); S.requests=null; if (S.view==='requests') render(); }).catch(e=>toast(errText(e))); }
   flushOutbox();
   if (WEB) setTimeout(pushRefresh, 6000);
   restoreLists(); setTimeout(prefetchLists, 400);   // every tab's list is fresh before you tap it
@@ -2285,7 +2287,7 @@ function bootFailed(e){
 function startParam(){
   return new Promise(ok=>{
     // ?meeting=ID (the summary email's link) opens that meeting's summary on the Meetings screen.
-    const pick=(v,mtg,task)=>{ v=String(v||''); if (task) S.startTask=String(task);
+    const pick=(v,mtg,task,sugg)=>{ v=String(v||''); if (task) S.startTask=String(task); if (sugg) { S.startSuggest=String(sugg); v='requests'; }
       if (v==='live') { S.startLive=true; v='meetings'; }   // a "meeting started" notification
       const allowed=['mine','team','meetings','topics','marketing','settings','requests','deleted'].concat(S.data.isApprover?['review','admin']:[]);
       if (mtg && S.data.meetings && S.data.meetings[mtg]) { S.startMeeting=String(mtg); v='meetings'; }
@@ -2293,7 +2295,7 @@ function startParam(){
       ok(allowed.indexOf(v)>=0?v:''); };
     setTimeout(()=>ok(''), 1500);
     // The web address reads its own address too, then tidies it away so a later reload doesn't jump back.
-    try { if (MOCK || WEB) { const q=new URLSearchParams(location.search); pick(q.get('view'), q.get('meeting'), q.get('task')); if (WEB && location.search) history.replaceState(null, '', location.pathname); }
+    try { if (MOCK || WEB) { const q=new URLSearchParams(location.search); pick(q.get('view'), q.get('meeting'), q.get('task'), q.get('suggest')); if (WEB && location.search) history.replaceState(null, '', location.pathname); }
       else google.script.url.getLocation(l=>pick(l && l.parameter && l.parameter.view, l && l.parameter && l.parameter.meeting)); } catch(e){ ok(''); }
   });
 }
@@ -4680,6 +4682,7 @@ const ADMIN_TOOLS = [
   ['cfon','apiAdminSwitchToCloudflare','Switch to Cloudflare','Copies everything one last time, then Huddle saves to Cloudflare. The Sheet keeps a copy, updated every 5 minutes','Switch'],
   ['cfoff','apiAdminSwitchToGoogle','Switch Back to Google','Copies everything back into the Sheet, then Huddle saves to the Sheet again','Switch Back'],
   ['cfcopy','apiAdminCopyToCloudflare','Copy Data to Cloudflare','For the move to the faster server: copies every tab and setting there and checks the counts. Safe to repeat until the switch','Copy'],
+  ['weekly','apiAdminWeeklySuggestions','Send Weekly Suggestions Now','Alfred\'s Monday suggestions for improving Huddle, emailed to you now','Send'],
   ['problems','apiAdminProblems','Status','Recent problems, meetings that could not be processed, and this month\'s Alfred chat use and cost','Show'],
   ['sample-add','apiAdminAddSample','Load Sample Data','Demo meetings, tasks and topics marked [Sample], for showing the app','Load','demo'],
   ['sample-remove','apiAdminRemoveSample','Remove Sample Data','Deletes everything marked [Sample]. Real tasks are not touched','Remove','demo']
@@ -8611,6 +8614,8 @@ function makeMock(REAL){
     apiAdminResetTriggers:()=>alog('Repair Scheduled Jobs','Scheduled jobs in place, running as the operations account: Process new meetings (every 5 minutes); Morning emails (daily, 7am).'),
     apiAdminSwitchToCloudflare:()=>alog('Switch to Cloudflare','Copied 21 tabs (1,240 rows) and 64 settings. Every count matches. Huddle now saves to Cloudflare, and the Sheet gets a copy every 5 minutes.'),
     apiAdminSwitchToGoogle:()=>alog('Switch Back to Google','Back on Google. Checked 21 tabs into the Sheet and copied 64 settings back.'),
+    apiAdminWeeklySuggestions:()=>alog('Weekly Suggestions','Emailed 3 suggestions to you.'),
+    apiSuggestionToRequest:id=>({ id:'cr-sample', title:'Sample suggestion' }),
     apiAdminConnectCloudflare:()=>alog('Connect to Cloudflare','Connected to https://huddle.example.workers.dev. Cloudflare accepted the password. Next: Copy Data to Cloudflare.'),
     apiAdminCopyToCloudflare:()=>alog('Copy Data to Cloudflare','Copied 21 tabs (1,240 rows) and 64 settings. Every count matches.'),
     apiAdminTestEmail:()=>alog('Send Me a Test Email','Test email sent to '+me+'. 1480 emails left today.'),
