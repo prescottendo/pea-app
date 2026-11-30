@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"06c9d24-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"37b4a3e-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -733,6 +733,9 @@
   .ref-search { margin:4px 0 4px; }
   .mtag { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; flex:none; }
   .mtag.g { background:var(--green-soft); color:var(--green); } .mtag.a { background:rgba(198,168,92,.22); color:var(--gold-ink); } .mtag.r { background:var(--red-soft); color:var(--red); }
+  .tip-card { position:relative; padding:14px 16px; margin:0 0 16px; border-left:3px solid var(--gold); } .tip-k { font-size:var(--fs-cap); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .tip-h { display:block; font-family:var(--serif); font-size:var(--fs-title); color:var(--heading); margin:4px 32px 4px 0; line-height:1.2; } .tip-card p { margin:0; line-height:1.45; }
+  .tip-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; } .tip-x { position:absolute; top:8px; right:8px; width:36px; height:36px; display:grid; place-items:center; background:none; border:0; color:var(--muted); cursor:pointer; } .tip-x svg { width:16px; height:16px; }
   .pu-lbl { font-size:var(--fs-cap); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:12px 4px 6px; }
   .pu-row { gap:10px; } .pu-main { font:inherit; flex:1; min-width:0; text-align:left; background:none; border:0; padding:0; color:var(--ink); cursor:pointer; } .pu-main b { font-weight:600; display:block; } .pu-main small { display:block; color:var(--muted); font-size:var(--fs-cap); margin-top:2px; }
   .wk-nav { display:flex; align-items:center; gap:4px; } .wk-nav > .linkbtn { font-size:22px; padding:0 6px; text-decoration:none; }
@@ -2149,7 +2152,7 @@ function pref(k, def){ try { return localStorage.getItem(k) || def; } catch(e){ 
 function setPref(k, v){ try { localStorage.setItem(k, v); } catch(e){} syncPrefs(); }
 // The phone's storage can be wiped when the app updates, so these choices are also saved to your account and put back
 // whenever this phone's copy is missing (restorePrefs runs on every start).
-const SYNC_PREFS=['lt-tour','lt-welcomed','lt-theme','lt-text','lt-start','lt-layout','lt-chime','lt-swipe'];
+const SYNC_PREFS=['lt-tour','lt-welcomed','lt-theme','lt-text','lt-start','lt-layout','lt-chime','lt-swipe','lt-used'];
 let prefT=null;
 function syncPrefs(){
   if (MOCK || !S.data) return;
@@ -2326,7 +2329,7 @@ function maybeWelcome(){ if (mkOnly() || pref('lt-tour','')==='5' || S.view==='l
 const BOX={ todo:'<i class="tbox"></i>', prog:'<i class="tbox prog"></i>', blk:'<i class="tbox blk"></i>', done:'<i class="tbox on">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>' };
 // Nov 16 (Brayden: "the tour got cut down too far"): a step-by-step tour of each tab. Before a step on another tab, the
 // dimming fades away and the tour shows that tab's button being pressed, then the tab opens and the tour carries on there.
-const COACH=[
+let COACH=[
   { view:'home', sel:'#main .strat-block', h:'Welcome to Huddle', b:'<p>This is the <b>Huddle</b> tab, your home base: the Team Scorecard, then the team\'s <b>Rally Cry</b>, <b>Strategic Anchors</b> and <b>Defining Objectives</b>, always in view. Nothing here hides: anything without numbers yet says "Nothing here yet".</p>' },
   { view:'home', sel:'#main .set-card', h:'For You', b:'<p>What needs you today: anything <b>overdue</b>, <b>due today</b>, or a teammate <b>waiting on you</b>. Tap a row to go straight there.</p>' },
   { view:'home', sel:'#main .start-card', h:'The Next Meeting', b:'<p>The weekly tactical: when it is, and how many of your items will come up. Tap it during the week to update them before the meeting.</p>' },
@@ -2361,6 +2364,7 @@ function coachTravel(view){
     setTimeout(()=>{ ov.classList.remove('travel'); S.coachBusy=false; done(); }, REDUCED ? 450 : 1350);
   });
 }
+const COACH_TOUR=COACH;   // Nov 30: a weekly tip's Show Me swaps in a one-step COACH, then puts the tour back
 function startCoach(){
   S.coachScrolled=null; S.coachKey='';
   closeSheet(true); document.body.classList.remove('fabs-away');
@@ -2377,7 +2381,9 @@ function startCoach(){
     }); }
   ov.hidden=false; document.body.classList.add('coach-on'); S.coach=0; showCoach();
 }
-function endCoach(){ const ov=document.getElementById('coach'); if (ov) ov.hidden=true; document.body.classList.remove('coach-on'); S.coach=null; if (S.view!=='home') go('home'); setTimeout(maybePushAsk, 600); }
+function endCoach(){ const ov=document.getElementById('coach'); if (ov) ov.hidden=true; document.body.classList.remove('coach-on'); S.coach=null;
+  if (S.coachTip) { S.coachTip=false; COACH=COACH_TOUR; return; }
+  if (S.view!=='home') go('home'); setTimeout(maybePushAsk, 600); }
 function showCoach(fwd){
   const st=COACH[S.coach]; if (!st) return endCoach();
   if (st.view==='meetings' && S.mtab && S.mtab!=='meetings') { S.mtab='meetings'; if (S.view==='meetings') render(); }   // the tour shows the Meetings list
@@ -2387,7 +2393,7 @@ function showCoach(fwd){
   bub.innerHTML='<div class="coach-dots" aria-label="Step '+(i+1)+' of '+COACH.length+'">'+COACH.map((x,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div><h3>'+st.h+'</h3>'+st.b
     +'<div class="coach-acts"><button type="button" class="linkbtn" data-act="coach-done">'+(last?'':'Skip Tour')+'</button><span class="sp"></span>'
     +(i?'<button type="button" class="btn ghost sm" data-act="coach-back">Back</button>':'')
-    +'<button type="button" class="btn primary sm" data-act="'+(last?'coach-done':'coach-next')+'">'+(last?'Get Started':'Next')+'</button></div>';
+    +'<button type="button" class="btn primary sm" data-act="'+(last?'coach-done':'coach-next')+'">'+(last?(S.coachTip?'Got It':'Get Started'):'Next')+'</button></div>';
   // Lists load in a moment after a tab change, so place the bubble after the screen has drawn.
   S.coachKey=''; placeCoach(); coachFollow();
 }
@@ -3037,6 +3043,35 @@ function scorecardHtml(list, month, opts){
   }).join('');
   return '<div class="card sc-health">'+scRing(states)+'<div><b>'+(rated ? on+' of '+list.length+' On Track' : 'No Goals Set Yet')+'</b><small>'+sub+'</small></div></div><div class="sc-tiles">'+tiles+'</div>';
 }
+// ===== Weekly tips from Alfred (Nov 30) =====
+// S.data.tip (tipFor_ in Code.gs) = this week's tip for this person: a card at the top of the Huddle tab (Marketing for
+// Marketing-only people) with Show Me (one-step spotlight, the tour's own), Helpful, I Knew This and a close x. Taps on the
+// features tips teach are remembered on this person's account (lt-used, synced like the other prefs) so tips skip them.
+function tipCard(){
+  const t=S.data && S.data.tip; if (!t || S.tipDone) return '';
+  return '<div class="card tip-card" role="note"><button type="button" class="tip-x" data-act="tip-fb" data-val="dismiss" aria-label="Close this tip">'+ICON.x+'</button>'
+    +'<div class="tip-k">Tip from Alfred · this week</div><b class="tip-h">'+esc(t.title)+'</b><p>'+esc(t.text)+'</p>'
+    +'<div class="tip-acts">'+(t.show && t.show.sel ? '<button type="button" class="btn primary sm" data-act="tip-show">Show Me</button>' : '')
+    +'<button type="button" class="btn ghost sm" data-act="tip-fb" data-val="helpful">Helpful</button><button type="button" class="btn ghost sm" data-act="tip-fb" data-val="knew">I Knew This</button></div></div>';
+}
+function tipShow(t){
+  const sh=t.show||{}; if (!sh.sel) return;
+  if (sh.ktab) S.ktab=sh.ktab; if (sh.mtab) S.mtab=sh.mtab;
+  if (sh.view==='team' || sh.view==='mine') S.taskSide=sh.view==='team' ? 'team' : 'mine';
+  COACH=[{ view:sh.view||S.view, sel:sh.sel, h:esc(t.title), b:'<p>'+esc(t.text)+'</p>' }]; S.coachTip=true;
+  if (sh.view && S.view!==sh.view) go(sh.view, ['reports','review','admin','settings','more'].indexOf(sh.view)>=0 ? 'Huddle' : null);
+  setTimeout(startCoach, 450);
+}
+const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report',
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds' };
+function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
+function tipTrack(a, v, el){
+  const f=TIP_ACTS[a] || (a==='ktab' && v==='week' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
+    : a==='rep-open' && v==='pace' ? 'pace' : a==='admin' && el && el.dataset.key==='problems' ? 'adminstatus' : (a==='rv-status' || a==='rv-approve') ? 'review' : '');
+  if (f) markUsed(f);
+}
+document.addEventListener('click', e=>{ const el=e.target.closest && e.target.closest('[data-act]'); if (el && S.data) tipTrack(el.dataset.act, el.dataset.val, el); }, true);
+document.addEventListener('change', e=>{ const el=e.target; if (el && el.dataset && el.dataset.act==='tsound' && el.checked) markUsed('sounds'); }, true);
 function renderHome(m){
   if (sampleOn()) return renderHomeSample(m);
   const me=S.data.me, mineOpen=S.data.tasks.filter(t=>isOpen(t) && owners(t).indexOf(me)>=0);
@@ -3048,7 +3083,7 @@ function renderHome(m){
     +row('data-act="go-today"','Due Today',today,'')
     +row('data-act="home-waiting"','Waiting on You',waiting.length,'gold')
     +(S.data.isApprover?row('data-act="go" data-view="review" data-back="Huddle"','To Review',rc,'gold'):'');
-  m.innerHTML='<div class="head-row home-title"><h2>Huddle</h2></div>'   // Nov 16 (Brayden): the Home tab's page is titled Huddle
+  m.innerHTML='<div class="head-row home-title"><h2>Huddle</h2></div>'+tipCard()   // Nov 16 (Brayden): the Home tab's page is titled Huddle
     // Nov 16 (Brayden): Scorecard first, then the Rally Cry card, then For You, then the meeting card.
     // Critique 4 (#1): the Scorecard shows once it has numbers. Nov 17: S.data.scorecard = { month, items } from the
     // Monthly Results Scorecard sheet (scorecard_() in Code.gs); approvers tap a tile to set its goal.
@@ -3135,7 +3170,7 @@ async function renderMarketing(m){
 function renderMkResults(){
   const box=document.getElementById('kResults'); if (!box || !S.mkt) return;
   const tab=S.ktab||'deliveries';
-  box.innerHTML = tab==='posts' ? mkPostsHtml() : tab==='todos' ? mkTodosHtml() : tab==='week' ? mkWeekHtml() : mkDeliveriesHtml();
+  box.innerHTML = (mkOnly() ? tipCard() : '') + (tab==='posts' ? mkPostsHtml() : tab==='todos' ? mkTodosHtml() : tab==='week' ? mkWeekHtml() : mkDeliveriesHtml());
 }
 function mkHit(...parts){ const q=String(S.kq||'').trim().toLowerCase(); return !q || parts.join(' ').toLowerCase().indexOf(q)>=0; }
 function mkGroups(groups, capHtml){
@@ -3821,6 +3856,8 @@ function mkClick(a, el, v){
   if (a==='slip-copy') { const x=((S.mkt&&S.mkt.slips)||[]).find(z=>z.key===el.dataset.key); if (x) { const t=x.draft; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Copied. Paste it into a text or email.')).catch(()=>toast('Couldn\'t copy. Press and hold the message to select it.')); } return true; }
   if (a==='slip-plan') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me; mkOpen('delivery', { office:el.dataset.name, date:'', gift:'', who:who, cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='slip-dismiss') { const k=el.dataset.key, old=(S.mkt.slips||[]).slice(); S.mkt.slips=old.filter(z=>z.key!==k); render(); mkCall('apiSlipDismiss', k).catch(e=>{ S.mkt.slips=old; render(); toast(errText(e)); }); return true; }
+  if (a==='tip-show') { const t=S.data.tip; if (t) tipShow(t); return true; }
+  if (a==='tip-fb') { const t=S.data.tip; if (!t) return true; S.tipDone=true; render(); if (v==='helpful') toast('Thanks. Alfred will keep tips like that coming.'); call('apiTipFeedback', t.id, v).catch(()=>{}); return true; }
   if (a==='pu-new') { if (S.mktFrom==='sample') { toast('This is sample data. Turn it off in Account to add real tasks.'); return true; } newTask(); S.edit.task.area='marketing'; S.edit.task.owners=''; S.edit.task.size='Quick'; renderSheet(); return true; }
   if (a==='pick-up') { const t=find(el.dataset.id); if (!t) return true; const me=S.data.me; t.owners=me; render(); haptic();
     call('apiSaveTask', { id:t.id, owners:me }).then(()=>toast('It\'s yours: '+t.title, ()=>{ t.owners=''; render(); call('apiSaveTask', { id:t.id, owners:'' }).catch(e=>toast(errText(e))); }))
@@ -4756,7 +4793,7 @@ async function restoreTopic(id, el){
 // NN-3: at most one morning email a day. The report and Your Week replace that day's reminder; nothing goes out on the
 // tactical day or the day before. Day names follow Team Settings (dayName).
 // #3 (Nov 16): one switch per kind of news. Each goes to your phone when Huddle notifications are on, otherwise by email.
-const NOTIFY_OPTS = [['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing']];
+const NOTIFY_OPTS = [['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['tips','Weekly Tips from Alfred']];
 const EMAIL_OPTS = [
   ['digest','Monday “Your Week”','Your week at a glance and the Accountability Report before the tactical'],
   ['summary','Meeting Summaries','The full summary after each meeting (it\'s also posted in Connecteam)']
@@ -4822,6 +4859,7 @@ const ADMIN_TOOLS = [
   ['cfon','apiAdminSwitchToCloudflare','Switch to Cloudflare','Copies everything one last time, then Huddle saves to Cloudflare. The Sheet keeps a copy, updated every 5 minutes','Switch'],
   ['cfoff','apiAdminSwitchToGoogle','Switch Back to Google','Copies everything back into the Sheet, then Huddle saves to the Sheet again','Switch Back'],
   ['cfcopy','apiAdminCopyToCloudflare','Copy Data to Cloudflare','For the move to the faster server: copies every tab and setting there and checks the counts. Safe to repeat until the switch','Copy'],
+  ['tipsnow','apiAdminWeeklyTips','Pick This Week\'s Tips Now','Alfred picks a new tip for everyone this week (normally Monday mornings) and shows how past tips did','Pick'],
   ['weekly','apiAdminWeeklySuggestions','Send Weekly Suggestions Now','Alfred\'s Monday suggestions for improving Huddle, emailed to you now','Send'],
   ['problems','apiAdminProblems','Status','Recent problems, meetings that could not be processed, and this month\'s Alfred chat use and cost','Show'],
   ['sample-add','apiAdminAddSample','Load Sample Data','Demo meetings, tasks and topics marked [Sample], for showing the app','Load','demo'],
@@ -6374,6 +6412,7 @@ function agClick(a, el, v){
 // microphone or Deepgram) it plays a practice conversation instead.
 const LISTEN={ on:false, ws:null, ctx:null, stream:null, proc:null, src:null, buf:[], seq:0, sending:false, spokenAt:0, flushT:0, tries:0, proto:0, mic:'', fake:0 };
 async function listenStart(){
+  markUsed('listen');
   const st=S.live; if (!st || st.phase!=='running') { toast('Start the meeting first.'); return; }
   if (LISTEN.on) return;
   if (FAKE()) return listenPractice();
@@ -7362,6 +7401,7 @@ function proposalCard(p, i, j){
     +'<button type="button" class="btn ghost sm" data-act="alf-p-no" '+key+(p.state==='saving'?' disabled':'')+'>Cancel</button></div></div>';
 }
 async function applyProposal(p){
+  markUsed(p && p.kind==='email' ? 'emaildraft' : p && p.kind==='calendar' ? 'calendar' : 'alfredtask');
   if (p.state!=='ready') return;
   p.error='';
   if (p.kind==='update') {
@@ -8754,6 +8794,8 @@ function makeMock(REAL){
     apiAdminResetTriggers:()=>alog('Repair Scheduled Jobs','Scheduled jobs in place, running as the operations account: Process new meetings (every 5 minutes); Morning emails (daily, 7am).'),
     apiAdminSwitchToCloudflare:()=>alog('Switch to Cloudflare','Copied 21 tabs (1,240 rows) and 64 settings. Every count matches. Huddle now saves to Cloudflare, and the Sheet gets a copy every 5 minutes.'),
     apiAdminSwitchToGoogle:()=>alog('Switch Back to Google','Back on Google. Checked 21 tabs into the Sheet and copied 64 settings back.'),
+    apiAdminWeeklyTips:()=>alog('Weekly Tips','Picked a tip for 6 people this week.'),
+    apiTipFeedback:()=>({ ok:true }),
     apiAdminWeeklySuggestions:()=>alog('Weekly Suggestions','Emailed 3 suggestions to you.'),
     apiSuggestionToRequest:id=>({ id:'cr-sample', title:'Sample suggestion' }),
     apiAdminConnectCloudflare:()=>alog('Connect to Cloudflare','Connected to https://huddle.example.workers.dev. Cloudflare accepted the password. Next: Copy Data to Cloudflare.'),
