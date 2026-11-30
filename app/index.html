@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"36e86fe-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"32fb239-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -390,9 +390,7 @@
   .sum-links { display:flex; gap:16px; margin:16px 4px 4px; font-size:var(--fs-sub); }
   .menu-link small { display:block; font-weight:400; color:var(--muted); font-size:var(--fs-sub); }
   .mm-seg.oo { grid-template-columns:repeat(3, 1fr); }
-  .mm-seg button.oo-none { color:var(--red); border-color:var(--red-soft); }
-  .mm-seg button.oo-some { color:var(--st-prog-ink); border-color:var(--gold); }
-  .mm-seg button.oo-all { color:var(--st-done-ink); border-color:var(--green-soft); }
+  /* Critique 5: unpicked answers are all the same neutral, so "Some" no longer looks chosen */
   .mm-seg button.oo-none.on { background:var(--red-soft); border-color:var(--red); color:var(--red); }
   .mm-seg button.oo-some.on { background:var(--st-prog-bg); border-color:var(--gold); color:var(--st-prog-ink); }
   .mm-seg button.oo-all.on { background:var(--green-soft); border-color:var(--green); color:var(--st-done-ink); }
@@ -425,6 +423,9 @@
   .mm-seg button.on.InProgress { background:var(--st-prog-bg); color:var(--st-prog-ink); border-color:transparent; }
   .mm-seg button.on.Done { background:var(--st-done-bg); color:var(--st-done-ink); border-color:transparent; }
   .mm-seg button.on.Blocked { background:var(--st-not-bg); color:var(--st-not-ink); border:1px dashed var(--muted); }
+  .mm-seg button.cur { border:1.5px dashed var(--muted); color:var(--ink); }   /* Critique 5: the status it has now, not yet picked in this meeting */
+  .acct .tags .rv-rest { margin-left:auto; }
+  .acct .tags .rv-rest:disabled { opacity:.55; }
 
   .topic, .meeting { padding:16px; display:grid; gap:4px; }
   .topic .t, .meeting .t { font-weight:600; font-size:var(--fs-body); line-height:1.35; }
@@ -1831,6 +1832,12 @@
   .ask-over .ask-box { position:relative; width:100%; max-width:380px; background:var(--card); border-radius:18px; padding:24px; box-shadow:0 12px 40px var(--shadow); }
   .ask-over .ask-box h3 { margin:0 0 8px; }
   .ask-over .ask-box p { margin:0 0 16px; line-height:1.45; }
+  #liveCtl .btn.has-badge { position:relative; overflow:visible; }
+  .nx-badge { position:absolute; top:-7px; right:-5px; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:#B83232; color:#fff; font-size:13px; font-weight:700; line-height:22px; text-align:center; box-shadow:0 0 0 2px var(--bg); }
+  .live-fail { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 12px; margin-bottom:8px; border-radius:12px; background:var(--red-soft, #F7E3E0); color:var(--ink); font-weight:600; }
+  .live-fail span { flex:1 1 160px; }
+  .ask-acts { display:grid; grid-template-columns:repeat(auto-fit, minmax(0,1fr)); gap:10px; }   /* Critique 5: the notification offer's buttons, full width and spaced */
+  .ask-acts .btn { width:100%; min-height:44px; }
   /* Kinder Reduce Motion (MO-14): nothing slides, scales or springs, but changes still fade in 150-200ms, and the
      switch and tab pills still move (straight, no overshoot). The script swaps its own movement for fades (motion()). */
   @media (prefers-reduced-motion: reduce) {
@@ -2331,9 +2338,9 @@ const BOX={ todo:'<i class="tbox"></i>', prog:'<i class="tbox prog"></i>', blk:'
 // Nov 16 (Brayden: "the tour got cut down too far"): a step-by-step tour of each tab. Before a step on another tab, the
 // dimming fades away and the tour shows that tab's button being pressed, then the tab opens and the tour carries on there.
 let COACH=[
-  { view:'home', sel:'#main .strat-block', h:'Welcome to Huddle', b:'<p>This is the <b>Huddle</b> tab, your home base: the Team Scorecard, then the team\'s <b>Rally Cry</b>, <b>Strategic Anchors</b> and <b>Defining Objectives</b>, always in view. Nothing here hides: anything without numbers yet says "Nothing here yet".</p>' },
-  { view:'home', sel:'#main .set-card', h:'For You', b:'<p>What needs you today: anything <b>overdue</b>, <b>due today</b>, or a teammate <b>waiting on you</b>. Tap a row to go straight there.</p>' },
+  { view:'home', sel:'#main .set-card', h:'Welcome to Huddle', b:'<p>This is the <b>Huddle</b> tab, your home base. The Team Scorecard is at the top; right under it, <b>For You</b> shows what needs you today: anything <b>overdue</b>, <b>due today</b>, or a teammate <b>waiting on you</b>. Tap a row to go straight there.</p>' },
   { view:'home', sel:'#main .start-card', h:'The Next Meeting', b:'<p>The weekly tactical: when it is, and how many of your items will come up. Tap it during the week to update them before the meeting.</p>' },
+  { view:'home', sel:'#main .strat-block', h:'The Rally Cry', b:'<p>Below them, the team\'s <b>Rally Cry</b>, <b>Strategic Anchors</b> and <b>Defining Objectives</b>, always in view. Nothing here hides: anything without numbers yet says "Nothing here yet".</p>' },
   { view:'mine', sel:'article.task .circ', h:'Finish a Task', b:'<p>Tap the box when a task is <b>done</b> (Undo shows for a few seconds). <b>Hold</b> it for In Progress, Blocked or Not Started. You can also swipe a task to the right.</p>' },
   { view:'mine', sel:'article.task .title', h:'Open a Task', b:'<p>Tap a task to read it and change its status, due date, priority or owners. Comments are at the bottom; type <b>@</b> to mention someone.</p>' },
   { view:'mine', sel:'#main .capsule', h:'Add a Task', b:'<p>Tap <b>＋ New Task</b>: a title, who owns it and a date. Choose <b>Only Me</b> to keep it to yourself.</p>' },
@@ -3064,7 +3071,7 @@ function tipShow(t){
   setTimeout(startCoach, 450);
 }
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='ktab' && v==='week' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -3085,13 +3092,13 @@ function renderHome(m){
     +row('data-act="home-waiting"','Waiting on You',waiting.length,'gold')
     +(S.data.isApprover?row('data-act="go" data-view="review" data-back="Huddle"','To Review',rc,'gold'):'');
   m.innerHTML='<div class="head-row home-title"><h2>Huddle</h2></div>'+tipCard()   // Nov 16 (Brayden): the Home tab's page is titled Huddle
-    // Nov 16 (Brayden): Scorecard first, then the Rally Cry card, then For You, then the meeting card.
+    // Nov 30 (Brayden, Critique 5): Scorecard first, then For You and the meeting card (below Profitability), then the Rally Cry.
     // Critique 4 (#1): the Scorecard shows once it has numbers. Nov 17: S.data.scorecard = { month, items } from the
     // Monthly Results Scorecard sheet (scorecard_() in Code.gs); approvers tap a tile to set its goal.
     +'<h3 class="set-sec">Team Scorecard</h3>'+scorecardHtml(scItems(), (S.data.scorecard||{}).month, { edit:!!S.data.isApprover })
-    +focusCard()
     +'<h3 class="set-sec">For You</h3><div class="set-card">'+rows+'</div>'
-    +nextTacticalCard();
+    +nextTacticalCard()
+    +focusCard();
 }
 
 function renderHomeSample(m){
@@ -3100,9 +3107,9 @@ function renderHomeSample(m){
   m.innerHTML='<div class="head-row home-title"><h2>Huddle</h2></div>'
     +'<div class="sample-note">'+ICON.tour+'<span>Showing <b>sample data</b>, only on this device.</span><button type="button" class="linkbtn" data-act="sample-off">Turn Off</button></div>'
     +'<h3 class="set-sec">Team Scorecard</h3>'+scorecardHtml(X.scorecard, X.month)
-    +focusCard(f, { sample:true })
     +'<h3 class="set-sec">For You</h3><div class="set-card">'+X.rows.map(r=>row(r[0], r[1], r[2])).join('')+'</div>'
-    +'<button type="button" class="card start-card next-tac" data-act="sample-tap"><span class="sec">Next Tactical · Tomorrow</span><b>'+esc(fmtDate(next))+' · '+TACTICAL_TIME+'</b><span class="go">3 of your items come up · Update ›</span></button>';
+    +'<button type="button" class="card start-card next-tac" data-act="sample-tap"><span class="sec">Next Tactical · Tomorrow</span><b>'+esc(fmtDate(next))+' · '+TACTICAL_TIME+'</b><span class="go">3 of your items come up · Update ›</span></button>'
+    +focusCard(f, { sample:true });
 }
 
 /* ---------- Marketing (Nov 17, Brayden: option A) ---------- */
@@ -4206,6 +4213,7 @@ function dueText(t){
   return '<span class="due'+(isThisWeek(t)?' soon':'')+'">Due '+esc(fmtDate(t.due))+'</span>';
 }
 function sourceText(src){ const m=/^(\d{4}-\d{2}-\d{2}) (.*)$/.exec(src||''); return m ? m[2]+' · '+short(m[1]) : src; }
+function fromBit(t){ return t.meeting_id || (t.source && t.source!=='manual') ? 'From '+esc(meetingName(t)) : ''; }   // Critique 5: no "From manual"
 function meetingName(t){ const mt=t.meeting_id && S.data.meetings && S.data.meetings[t.meeting_id]; return mt ? (mt.title||mt.type) : sourceText(t.source).split(' · ')[0]; }
 // AP-2: one gray line under the title: "Due Thu, Nov 13 · !! · In Progress · From Weekly Tactical".
 function metaLine(t){
@@ -4619,8 +4627,8 @@ function renderSheetBody(){
   }
   if (S.sheet==='pushask') {
     const inst=pushState()==='install';
-    el.innerHTML='<div class="grab"></div><div class="sheet-head"><h3>Get a Tap on Your Phone?</h3></div>'
-      +'<p class="small">'+(inst ? 'Huddle can let you know when a meeting starts, someone mentions you or you get a new task. It works in the Huddle app on your Home Screen: in Safari, tap Share, then Add to Home Screen.'
+    el.innerHTML='<div class="grab"></div><div class="sheet-head"><h3>Turn On Notifications?</h3></div>'
+      +'<p class="small">'+(inst ? 'Huddle can let you know when a meeting starts, someone mentions you or you get a new task. It works in the Huddle app on your Home Screen. Open the install page and tap Add Huddle to My iPhone, then open Huddle from its icon.'
         : 'Huddle can let you know when a meeting starts, someone mentions you or you get a new task. You can change this any time under your initials.')+'</p>'
       +'<div class="ask-acts mt-l">'+(inst ? '<button type="button" class="btn primary" data-act="close-sheet">OK</button>'
         : '<button type="button" class="btn ghost" data-act="close-sheet">Not Now</button><button type="button" class="btn primary" data-act="push-ask-on">Turn On</button>')+'</div>';
@@ -5251,23 +5259,66 @@ function reviewItems(email, st){
   const done=mine.filter(t=>t.status==='Done' && !rv[t.id] && String(t.completed_at||'').slice(0,10)>last);
   return { open:open, done:done, left:open.filter(t=>needsDate(t, rv[t.id])).length };
 }
+// Critique 5: the tags over a person's items. "Dates All Set" takes the place of "N Need a New Date" so the row keeps its
+// size and the cards under the finger don't jump; the host gets one tap to move whatever is left to the next tactical.
+function acctTags(email, st){
+  const x=reviewItems(email, st);
+  return '<span class="tag">'+x.open.length+' to Review</span>'
+    +(x.left ? '<span class="tag gold">'+x.left+' Need'+(x.left===1?'s':'')+' a New Date</span>' : x.open.length ? '<span class="tag done">Dates All Set</span>' : '')
+    +(x.done.length?'<span class="tag done">'+x.done.length+' Done Since Last Tactical</span>':'')
+    // the button keeps its place once everything has a date (greyed), so nothing below it moves
+    +(x.open.length && isHost(st) ? '<button type="button" class="capsule rv-rest" data-act="rv-move-rest" data-email="'+esc(email)+'"'+(x.left?'':' disabled')+'>'+(x.left?'Move the Rest to Next Tactical':'Every Item Has a Date')+'</button>' : '');
+}
+// Every item of this person's that still needs a date goes to the next tactical (one save each, like tapping the chip).
+function moveRest(email){
+  const st=S.live; if (!st) return 0;
+  const rv=st.review||{}, left=reviewItems(email, st).open.filter(t=>needsDate(t, rv[t.id]));
+  left.forEach(t=>reviewSet(t.id, { due:S.data.defaultDue }));
+  return left.length;
+}
 // The host can't go Next past a person while any of their reviewed items still needs a new date.
 function reviewGate(st){
   if (!st || st.phase!=='running' || st.steps[st.i].kind!=='accountability') return '';
   const p=S.data.people[Math.min(st.person||0, S.data.people.length-1)]; if (!p) return '';
   const n=reviewItems(p.email, st).left; if (!n) return '';
-  return '<b>'+esc(firstName(p.email))+'</b> still has '+n+' item'+(n===1?'':'s')+' that need'+(n===1?'s':'')+' a new date. Mark '+(n===1?'it':'each one')+' Done, or pick a new date (Next Tactical is one tap), then tap Next.';
+  return { email:p.email, n:n, text:'<b>'+esc(firstName(p.email))+'</b> still has '+n+' item'+(n===1?'':'s')+' that need'+(n===1?'s':'')+' a new date. Move '+(n===1?'it':'them')+' to the next tactical, or go back and pick '+(n===1?'a date':'dates')+'.' };
+}
+// Next, from the button or the → key (Critique 5). Accountability offers to move what's left. Right after Finish Topic,
+// Next waits 1.5 s so a nervous second tap doesn't skip the rest of Discuss. Leaving a long step (10+ min) with more than
+// half its time left asks first.
+function liveNextTap(){
+  const st=S.live; if (!st) return;
+  const nx=liveNextBtn(st);
+  if (nx.act==='lv-topic-done') { finishTopic(); return; }
+  if (nx.act!=='lv-next') return;
+  if (Date.now()<(S.nextLock||0)) return;
+  const gate=reviewGate(st);
+  if (gate) { askLive(gate.n===1?'1 Item Needs a Date':gate.n+' Items Need a Date', gate.text, 'Move to Next Tactical', ()=>{ moveRest(gate.email); liveAct(s2=>liveStep(s2, 1)); }, null, { no:'Go Back' }); return; }
+  const step=st.steps[st.i], planned=step.mins*60+(st.extra||0), left=stepLeft(st);
+  if (st.phase==='running' && !perPerson(st) && step.mins>=10 && left>planned/2 && st.i<st.steps.length-1) {
+    const m=Math.round(left/60);
+    askLive('Skip the Rest of This Step?', '<b>'+esc(step.title)+'</b> has '+m+' minute'+(m===1?'':'s')+' left. Back on the next step brings you right back here, with its clock where it was.', 'Next Step', ()=>liveAct(s2=>liveStep(s2, 1)), null, { no:'Keep Going' });
+    return;
+  }
+  liveAct(s2=>liveStep(s2, 1));
+}
+function finishTopic(){
+  if (S.sheet==='timesup') closeSheet(true);
+  const tp=S.live && S.live.topic, secs=tp ? Math.round((liveNow(S.live)-tp.start)/1000) : 0;
+  S.nextLock=Date.now()+1500;
+  liveAct(st=>{ if (st.topic) { st.topics.push({ mins:st.topic.mins, secs:Math.round((liveNow(st)-st.topic.start)/1000), title:st.topic.title||'' }); st.topic=null; } });
+  if (tp && tp.agendaId) agSend({ op:'edit', id:tp.agendaId, done:true, secs:secs }, true).catch(()=>{});
 }
 function reviewCard(t, e, can, person){
   const v=rvView(t, e), today=S.data.today, others=owners(t).filter(o=>o!==person), moved=e && e.due_before!==undefined && v.due!==e.due_before;
   const was = e ? e.due_before : t.due;
   const meta=[ (moved ? 'Was due '+esc(short(was)) : was ? '<span class="due'+(was<=today && v.status!=='Done'?' late':'')+'">Due '+esc(short(was))+'</span>' : 'No due date'),
-    'From '+esc(meetingName(t)), others.length ? 'With '+esc(listNames(others.map(firstName))) : '' ].filter(Boolean);
+    fromBit(t), others.length ? 'With '+esc(listNames(others.map(firstName))) : '' ].filter(Boolean);
   const dis=can?'':' disabled';
   let h='<div class="mm-card rv-item" data-id="'+t.id+'"><div class="t">'+esc(t.title)+'</div>'
     +'<div class="meta">'+meta.map((b,i)=>'<span class="mb">'+(i?'<i class="dot" aria-hidden="true">·</i>':'')+b+'</span>').join('')+'</div>'
     +'<div class="mm-seg rv4" role="group" aria-label="Status">'+[['Done','Done'],['In Progress','In Progress'],['Not Done','Not Started'],['Blocked','Blocked']].map(([s,l])=>
-      '<button type="button" class="'+s.replace(/ /g,'')+(v.status===s?' on':'')+'" data-act="rv-status" data-id="'+t.id+'" data-val="'+s+'"'+dis+' aria-pressed="'+(v.status===s)+'">'+l+'</button>').join('')+'</div>';
+      '<button type="button" class="'+s.replace(/ /g,'')+(v.status===s?(e&&e.status_after?' on':' cur'):'')+'" data-act="rv-status" data-id="'+t.id+'" data-val="'+s+'"'+dis+' aria-pressed="'+(v.status===s && !!(e&&e.status_after))+'"'+(v.status===s && !(e&&e.status_after)?' aria-label="'+l+' (current status)"':'')+'>'+l+'</button>').join('')+'</div>';
   if (v.status!=='Done') {
     const need=needsDate(t, e), next=S.data.defaultDue, week=addDays(today,7);
     h+='<div class="rv-due'+(need?' need':'')+'"><div class="rv-due-h">'+(need?'Pick a New Date':'New Date: '+esc(fmtDate(v.due)))+'</div>'
@@ -5333,8 +5384,7 @@ function rvPatch(id){
   const fresh=tmp.firstElementChild; if (el.classList.contains('celebrate')) fresh.classList.add('celebrate');
   el.replaceWith(fresh);
   const tags=document.querySelector('#main .acct .tags');
-  if (tags) { const x=reviewItems(p.email, st); tags.innerHTML='<span class="tag">'+x.open.length+' to Review</span>'+(x.left?'<span class="tag gold">'+x.left+' Need'+(x.left===1?'s':'')+' a New Date</span>':'')
-    +(x.done.length?'<span class="tag done">'+x.done.length+' Done Since Last Tactical</span>':''); }
+  if (tags) tags.innerHTML=acctTags(p.email, st);
   return true;
 }
 // The saved review (LiveLogs review_list) for a meeting summary: totals, then each person's items.
@@ -5778,7 +5828,21 @@ function liveFlush(base, tries){
     if ((S.liveQ||[]).length) { if (res && res.state) { S.offset=res.now-Date.now(); liveFlush(res.state, 0); } else liveFlush(null, 0); return; }   // taps made meanwhile go next
     if (res) res.fromWrite = !S.liveDirty;
     applyLive(res);
-  }).catch(e=>{ S.liveDirty--; S.liveSending=false; S.liveQ=[]; toast('Could not sync: '+errText(e)); S.liveChecked=0; livePoll(); });
+  }).catch(e=>{
+    // Critique 5: a tap that didn't reach the server used to leave this phone showing its own copy (say, the next step)
+    // while every other phone stayed put, and the next check didn't redraw because nothing had changed there. Now the
+    // screen goes back to the server's copy and a bar at the bottom offers Try Again.
+    S.liveDirty--; S.liveSending=false;
+    S.liveFail={ q:q.concat(S.liveQ||[]), at:Date.now() }; S.liveQ=[];
+    S.liveRedo=true; renderLiveCtl(); S.liveChecked=0; livePoll();
+  });
+}
+function liveRetry(){
+  const f=S.liveFail; S.liveFail=null; renderLiveCtl();
+  if (!f || !S.live || !f.q.length) return;
+  if (!f.q.every(p=>p.always) && liveKey(S.live)!==f.q[0].seen) { toast('The meeting moved on, so that tap was dropped.'); return; }
+  S.liveQ=f.q.concat(S.liveQ||[]);
+  if (!S.liveSending) liveFlush(S.live, 0);
 }
 // Ratings, one-on-ones and action items: merged on the server one at a time, so people who aren't the host can do them too.
 function liveMark(field, key, value, move){ render(); liveWrite('apiLiveMark', field, key, value, move||null); }
@@ -5947,8 +6011,19 @@ function liveGo(st, dir){
     st.log[st.i]={ planned:st.steps[st.i].mins*60+(st.extra||0), secs:Math.round((n-st.stepStart)/1000) };
     if (st.i>=st.steps.length-1) { st.phase='done'; st.endedAt=n; return; }
     st.i++;
-  } else { if (st.i===0) return; st.i--; }
-  st.stepStart=n; st.extra=0; st.topic=null; st.person=0; st.personStart=n;
+  } else {
+    if (st.i===0) return;
+    if (st.topic) { st.topics.push({ mins:st.topic.mins, secs:Math.round((n-st.topic.start)/1000), title:st.topic.title||'' }); st.topic=null; }
+    st.log[st.i]={ planned:st.steps[st.i].mins*60+(st.extra||0), secs:Math.round((n-st.stepStart)/1000) };
+    st.i--;
+  }
+  // Critique 5: Back used to restart the step's clock and drop its added minutes. A step you've already been on picks up
+  // where it left off (its time so far and any +5 Min), and Back onto a one-person-at-a-time step lands on the last person.
+  const was=st.log[st.i];
+  st.stepStart = was ? n-(Number(was.secs)||0)*1000 : n;
+  st.extra = was ? Math.max(0, (Number(was.planned)||0)-st.steps[st.i].mins*60) : 0;
+  st.topic=null; st.personStart=n;
+  st.person = dir<0 && perPerson(st) ? Math.max(0, stepPeople(st).length-1) : 0;
 }
 
 // The meeting host (MD-3): whoever started it, or whoever tapped Take Over. Only the host sees the step controls.
@@ -5980,7 +6055,9 @@ function liveNextBtn(st){
   const step=st.steps[st.i];
   if (st.phase==='done') return { act:'lv-end-ask', label:'End Meeting' };
   if (step.kind==='discuss' && st.topic) return { act:'lv-topic-done', label:'Finish Topic ›' };
-  if (perPerson(st)) { const P=stepPeople(st), i=st.person||0; if (i<P.length-1) return { act:'lv-next', label:'Next: '+firstName(P[i+1].email)+' ›' }; return { act:'lv-next', label:st.i<st.steps.length-1?'Next Step ›':'Wrap Up ›' }; }
+  // Critique 5: on Accountability the host's Next carries a red count of this person's items that still need a date.
+  const g=step.kind==='accountability' && isHost(st) ? reviewGate(st) : '', badge=g ? g.n : 0;
+  if (perPerson(st)) { const P=stepPeople(st), i=st.person||0; if (i<P.length-1) return { act:'lv-next', label:'Next: '+firstName(P[i+1].email)+' ›', badge:badge }; return { act:'lv-next', label:st.i<st.steps.length-1?'Next Step ›':'Wrap Up ›', badge:badge }; }
   return { act:'lv-next', label:st.i>=st.steps.length-1?'Wrap Up ›':'Next ›' };
 }
 function liveBackOff(st){ return st.phase==='running' && st.i===0 && !(perPerson(st) && (st.person||0)>0); }
@@ -6004,17 +6081,18 @@ function renderLiveCtl(){
   const st=S.live, on=!!st && S.view==='live' && !S.tv;
   el.hidden=!on; document.body.classList.toggle('live-on', on);
   if (!on) { el.innerHTML=''; return; }
+  const fail=S.liveFail ? '<div class="live-fail" role="alert"><span>Your last tap didn\'t reach the others.</span><button type="button" class="btn primary sm" data-act="lv-retry">Try Again</button><button type="button" class="btn ghost sm" data-act="lv-retry-no">Dismiss</button></div>' : '';
   const narrow=window.innerWidth<400;
   const item='<button type="button" class="btn ghost" data-act="lv-item">+ Task</button>';
   const hat='';   // Nov 16 (Brayden): Alfred floats in his usual spot during a meeting, not in this bar
   const hc=hat?' has-hat':'';
   if (!isHost(st)) {
     const lead=runsTopics(st) && st.steps[st.i].kind==='discuss' && st.topic && st.phase==='running';   // Nov 23: the Topic Lead finishes topics here
-    el.innerHTML=lead ? '<div class="ctl-row'+hc+'">'+hat+item+'<button type="button" class="btn primary" data-act="lv-topic-done">Finish Topic ›</button></div>' : '<div class="ctl-row one'+hc+'">'+hat+item+'</div>';
+    el.innerHTML=fail+(lead ? '<div class="ctl-row'+hc+'">'+hat+item+'<button type="button" class="btn primary" data-act="lv-topic-done">Finish Topic ›</button></div>' : '<div class="ctl-row one'+hc+'">'+hat+item+'</div>');
     document.documentElement.style.setProperty('--ctl-h', el.offsetHeight+'px'); return; }
   const nx=liveNextBtn(st);
-  el.innerHTML='<div class="ctl-row'+hc+'">'+hat+'<button type="button" class="btn ghost" data-act="'+(st.phase==='done'?'lv-back':'lv-prev')+'"'+(liveBackOff(st)?' disabled':'')+'>‹ Back</button>'
-    +item+'<button type="button" class="btn primary" data-act="'+nx.act+'">'+esc(nx.label)+'</button></div>';
+  el.innerHTML=fail+'<div class="ctl-row'+hc+'">'+hat+'<button type="button" class="btn ghost" data-act="'+(st.phase==='done'?'lv-back':'lv-prev')+'"'+(liveBackOff(st)?' disabled':'')+'>‹ Back</button>'
+    +item+'<button type="button" class="btn primary'+(nx.badge?' has-badge':'')+'" data-act="'+nx.act+'"'+(nx.badge?' aria-label="'+esc(nx.label.replace(' ›',''))+', '+nx.badge+' still need'+(nx.badge===1?'s':'')+' a date"':'')+'>'+esc(nx.label)+(nx.badge?'<span class="nx-badge" aria-hidden="true">'+nx.badge+'</span>':'')+'</button></div>';
   document.documentElement.style.setProperty('--ctl-h', el.offsetHeight+'px');
 }
 // The tab bar's height, so the pinned bar sits right on top of it.
@@ -6054,7 +6132,7 @@ function prepSheet(){
   const ids=S.prepIds||[], next=S.data.defaultDue, after=addDays(next,7), today=S.data.today;
   const rows=ids.map(find).filter(Boolean).map(t=>{
     const ok = t.status==='Done' || (t.due && t.due>next), need=t.status!=='Done' && !(t.due && t.due>next);
-    const meta=[t.due ? '<span class="due'+(t.due<=today && t.status!=='Done'?' late':'')+'">Due '+esc(short(t.due))+'</span>' : 'No due date', 'From '+esc(meetingName(t)), ok ? 'Ready ✓' : ''].filter(Boolean);
+    const meta=[t.due ? '<span class="due'+(t.due<=today && t.status!=='Done'?' late':'')+'">Due '+esc(short(t.due))+'</span>' : 'No due date', fromBit(t), ok ? 'Ready ✓' : ''].filter(Boolean);
     return '<div class="mm-card rv-item'+(ok?' ok':'')+'"><div class="t">'+esc(t.title)+'</div>'
       +'<div class="meta">'+meta.map((b,i)=>'<span class="mb">'+(i?'<i class="dot" aria-hidden="true">·</i>':'')+b+'</span>').join('')+'</div>'
       +'<div class="mm-seg rv4" role="group" aria-label="Status">'+[['Done','Done'],['In Progress','In Progress'],['Not Done','Not Started'],['Blocked','Blocked']].map(([v,l])=>'<button type="button" class="'+v.replace(/ /g,'')+(t.status===v?' on':'')+'" data-act="prep-status" data-id="'+t.id+'" data-val="'+v+'" aria-pressed="'+(t.status===v)+'">'+l+'</button>').join('')+'</div>'
@@ -6198,9 +6276,9 @@ function renderLive(m){
         askLive('Alfred Needs to Listen', 'For the Real-Time Agenda and Discuss, Alfred listens and builds the agenda as you talk. Plug in the PanaCast and keep this phone on the meeting screen.',
           'Start Listening', ()=>listenStart(), null, { no:'Not Now', hat:true }); }, 450);
     } }
-  html += agSuggestions(st);
   const pace=paceTag(st);
   html += '<details class="card agenda-fold"><summary><span>Agenda</span><span class="muted">Step '+(st.i+1)+' of '+st.steps.length+'</span><span class="tag pace '+pace.cls+'" id="lvPace">'+pace.txt+'</span><span class="chev" aria-hidden="true">›</span></summary>'+outline.replace('class="card outline"','class="outline"')+'</details>';
+  html += agSuggestions(st);   // Critique 5: appended below, never inserted above something you might be tapping
   m.innerHTML=html; liveTick();
 }
 
@@ -6548,8 +6626,7 @@ function liveBody(st, step){
   if (k==='accountability') {
     // The review of meeting action items (see reviewItems). Everyone updates their own; the host can update anyone's.
     const host=isHost(st), P=S.data.people, p=P[Math.min(st.person||0, P.length-1)], x=reviewItems(p.email, st), rv=st.review||{};
-    const tags='<span class="tag">'+x.open.length+' to Review</span>'+(x.left?'<span class="tag gold">'+x.left+' Need'+(x.left===1?'s':'')+' a New Date</span>':'')
-      +(x.done.length?'<span class="tag done">'+x.done.length+' Done Since Last Tactical</span>':'');
+    const tags=acctTags(p.email, st);
     return '<div class="card acct"><div class="acct-head">'+avatar(p.email,40)+'<span class="name">'+esc(nameOf(p.email))+'</span><span class="bigtimer person-timer" id="lvPerson">'+fmtClock(personLeft(st))+'</span></div>'
       +'<div class="tags">'+tags+'</div>'
       +(x.open.length ? x.open.map(t=>reviewCard(t, rv[t.id], host || owners(t).indexOf(S.data.me)>=0, p.email)).join('')
@@ -7817,7 +7894,10 @@ function actClick(e, el){
   else if (a==='lv-chime') { setPref('lt-chime', pref('lt-chime','on')==='off' ? 'on' : 'off'); toast(pref('lt-chime','on')==='off' ? 'Chime muted on this device' : 'Chime on'); }
   else if (a==='lvm' && /^ag-listen-/.test(el.dataset.do)) { const d=el.dataset.do; closeSheet(true); if (d==='ag-listen-start') listenStart(); else listenStop(true); }   // Nov 17: the microphone must start inside the tap
   else if (a==='lvm') { const d=el.dataset.do; closeSheet(true); setTimeout(()=>{ const b=document.createElement('button'); b.type='button'; b.dataset.act=d; b.hidden=true; document.body.appendChild(b); b.click(); b.remove(); }, 60); }
-  else if (a==='lv-next') { const gate=reviewGate(S.live); if (gate) askLive('New Dates Needed', gate, 'OK', null, null, { single:true }); else liveAct(st=>liveStep(st, 1)); }
+  else if (a==='lv-next') liveNextTap();
+  else if (a==='rv-move-rest') { const n=moveRest(el.dataset.email); if (n) toast(n===1?'Moved to the next tactical':n+' items moved to the next tactical'); }
+  else if (a==='lv-retry') liveRetry();
+  else if (a==='lv-retry-no') { S.liveFail=null; render(); }
   else if (a==='rv-status') reviewSet(id, { status:v });
   else if (a==='rv-due') reviewSet(id, { due:v });
   else if (a==='lv-prev') liveAct(st=>liveStep(st, -1));
@@ -7847,9 +7927,7 @@ function actClick(e, el){
   else if (a==='lv-lead-no') liveAct(st=>{ st.leadAsked=true; });
   else if (a==='lv-lead-back') { liveAct(st=>{ st.lead=''; }); toast('The topics are back with '+firstName(liveHost(S.live))); }
   else if (a==='lv-mini-top') window.scrollTo({ top:0, behavior:REDUCED?'instant':'smooth' });
-  else if (a==='lv-topic-done') { if (S.sheet==='timesup') closeSheet(true); const tp=S.live && S.live.topic, secs=tp ? Math.round((liveNow(S.live)-tp.start)/1000) : 0;
-    liveAct(st=>{ if (st.topic) { st.topics.push({ mins:st.topic.mins, secs:Math.round((liveNow(st)-st.topic.start)/1000), title:st.topic.title||'' }); st.topic=null; } });
-    if (tp && tp.agendaId) agSend({ op:'edit', id:tp.agendaId, done:true, secs:secs }, true).catch(()=>{}); }
+  else if (a==='lv-topic-done') finishTopic();
   else if (a==='lv-owner') { const l=S.lvOwners=S.lvOwners||[], i=l.indexOf(el.dataset.email); if (i>=0) l.splice(i,1); else l.push(el.dataset.email); renderSheet(); }
   else if (a==='lv-due') { S.lvDue=v; renderSheet(); }
   else if (a==='lv-add') liveAddItem(el);
@@ -7922,7 +8000,7 @@ document.addEventListener('keydown', e=>{
   const typing=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
   // MD-9: on a computer, the arrow keys move Back / Next and Space pauses (host only).
   if (!typing && !S.sheet && !S.alf.open && !e.metaKey && !e.ctrlKey && !e.altKey && S.view==='live' && S.live && S.live.phase==='running' && isHost()) {
-    if (e.key==='ArrowRight') { e.preventDefault(); const nx=liveNextBtn(S.live); if (nx.act==='lv-topic-done') liveAct(st=>{ if (st.topic) { st.topics.push({ mins:st.topic.mins, secs:Math.round((liveNow(st)-st.topic.start)/1000) }); st.topic=null; } }); else { const gate=reviewGate(S.live); if (gate) askLive('New Dates Needed', gate, 'OK', null, null, { single:true }); else liveAct(st=>liveStep(st, 1)); } return; }
+    if (e.key==='ArrowRight') { e.preventDefault(); liveNextTap(); return; }
     if (e.key==='ArrowLeft') { e.preventDefault(); if (!liveBackOff(S.live)) liveAct(st=>liveStep(st, -1)); return; }
     if (e.key===' ' || e.code==='Space') { e.preventDefault(); liveAct(livePause); return; }
   }
