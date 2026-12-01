@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"40d1283-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5abee10-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3525,6 +3525,7 @@ const SAMPLE_COVERS={
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
   st_shift:'Mock mockSched(): open shifts on the sample Schedule (?as=staff)',
   st_profile:'Mock STF.boot tip: this tip on the sample Staff Home, and Mock TM My Profile (?as=staff)',
+  st_org:'Mock (?as=staff): Directory › Org Chart shows Becky and Erin with their reports (from the sample managers)',
   st_guide:'docs/staff-guide.html: Help & Guide for staff reads it in the preview (?as=staff)',
   st_gusto:'Mock (?as=staff): the Staff Home\'s Time Off and Pay card (Request Time Off, Balances, Pay Stubs) opens Gusto',
   st_mileage:'Mock: six made-up trips in Account › Mileage (also on the sample Staff Home\'s Account, ?as=staff)',
@@ -12235,6 +12236,31 @@ function renderDirectory(m){
     +'<input type="search" id="dirQ" class="tm-search" placeholder="Search names, titles, teams, offices" value="'+esc(S.dirQ||'')+'" autocomplete="off" aria-label="Search the directory">'
     +'<div id="dirList">'+dirListHtml()+'</div><p class="set-note">A personal cell shows only if its owner turned it on (your initials › My Profile).</p></div>';
 }
+// Dec 2 (Connecteam gap list C-19): Directory › Org Chart, read only, from People › manager (apiDirectory's `manager`). Everyone
+// without a manager in the Directory is at the top; each person's reports are indented under them, by name. Tap a person for
+// their card, as in the list. It's part of the Directory, so it shows only when the Staff App isn't Off (NEW_VIEWS, requireTeam_).
+function orgHtml(){
+  const L=S.dir||[], by={}, kids={}, seen={}, nm=(a,b)=>String(a.name).localeCompare(String(b.name));
+  L.forEach(p=>{ by[p.email]=p; });
+  L.forEach(p=>{ const m=p.manager && by[p.manager] ? p.manager : ''; (kids[m]=kids[m]||[]).push(p); });
+  const node=p=>{ if (seen[p.email]) return ''; seen[p.email]=1; const k=(kids[p.email]||[]).slice().sort(nm);
+    return '<li><button type="button" class="org-node" data-act="tm-person" data-email="'+esc(p.email)+'">'+avatar(p.email,28)
+      +'<span>'+esc(p.name)+'<small>'+esc([p.title||p.team, k.length ? k.length+' report'+(k.length===1?'':'s') : ''].filter(Boolean).join(' · '))+'</small></span></button>'
+      +(k.length ? '<ul>'+k.map(node).join('')+'</ul>' : '')+'</li>'; };
+  const top=(kids['']||[]).slice().sort((a,b)=>((kids[b.email]||[]).length>0)-((kids[a.email]||[]).length>0) || nm(a,b));
+  let html=top.map(node).join('');
+  html+=L.filter(p=>!seen[p.email]).sort(nm).map(node).join('');   // anyone in a manager loop still shows
+  return L.length ? '<ul class="org-tree">'+html+'</ul><p class="set-note">'+(staffOnly() ? 'Built from each person\'s manager, which leadership keeps up to date.' : 'From each person\'s manager in Team Settings › People.')+'</p>' : '<div class="empty"><b>No One Yet</b>People appear here once they join Huddle.</div>';
+}
+renderDirectory=(base=>function(m){ const r=base.apply(this, arguments); if (!S.dir || m.querySelector('.dir-tabs')) return r;
+  const tab=S.dirTab||'list', h=m.querySelector('.head-row');
+  if (h) h.insertAdjacentHTML('afterend', '<div class="mtab-band dir-tabs"><div class="seg mtab" role="group" aria-label="Show">'+[['list','List'],['org','Org Chart']].map(([k,l])=>'<button type="button" class="'+(tab===k?'on':'')+'" data-act="dir-tab" data-val="'+k+'" aria-pressed="'+(tab===k)+'">'+l+'</button>').join('')+'</div></div>');
+  if (tab==='org') { const q=document.getElementById('dirQ'), l=document.getElementById('dirList'); if (q) q.remove(); if (l) l.innerHTML=orgHtml(); }
+  return r; })(renderDirectory);
+actClick=(base=>function(e, el){ if (S.data && el.dataset.act==='dir-tab') { S.dirTab=el.dataset.val; render(); return; } return base(e, el); })(actClick);
+document.head.insertAdjacentHTML('beforeend', '<style>.org-tree,.org-tree ul{list-style:none;margin:0;padding:0}.org-tree ul{margin-left:18px;padding-left:12px;border-left:2px solid var(--line)}'
+  +'.org-node{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 8px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:10px}.org-node small{display:block;color:var(--muted)}'
+  +'.org-node:active{background:var(--hover,rgba(127,127,127,.12))}</style>');
 function dirListHtml(){
   const q=String(S.dirQ||'').trim().toLowerCase(), list=(S.dir||[]).filter(p=>!q || [p.name,p.title,p.team,p.office].join(' ').toLowerCase().indexOf(q)>=0);
   if (!list.length) return '<div class="empty"><b>No Matches</b>Try a first name, a team or an office.</div>';
@@ -13523,7 +13549,7 @@ function makeMock(REAL){
     T.hub=who=>STF.ring==='off' ? null : { celebrations:T.cel(), events:T.list(who).filter(e=>e.date>=today).slice(0,3), canAddEvents:!(Mock && Mock._asStaff), training:TRN ? TRN.hub() : { open:0, overdue:0 }, forms:FRM ? FRM.hub() : { open:0, overdue:0 }, journey:JRN ? JRN.hub() : { open:0, overdue:0, mine:false }, polls:PL.home() };
     T.profile=who=>Object.assign({ phone:'', cell:'', cell_show:false, birthday:'', start_date:'', celebrate:true }, info[who]||{});
     T.api={
-      apiDirectory:()=>STF.list.filter(p=>p.status!=='offboarded').map(p=>{ const x=info[p.email]||{}; return { name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, phone:x.phone||'', cell:(x.cell_show||p.email===who())?(x.cell||''):'', lead:p.access==='lead', leadership:!p.access }; }).sort((a,b)=>a.name.localeCompare(b.name)),
+      apiDirectory:()=>STF.list.filter(p=>p.status!=='offboarded' && p.status!=='not invited').map(p=>{ const x=info[p.email]||{}; return { manager:p.manager||'', name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, phone:x.phone||'', cell:(x.cell_show||p.email===who())?(x.cell||''):'', lead:p.access==='lead', leadership:!p.access }; }).sort((a,b)=>a.name.localeCompare(b.name)),
       apiSaveMyProfile:ch=>{ const x=info[who()]=info[who()]||{}; if (ch.phone!=null && !/^[0-9+().\-\sxext]*$/i.test(ch.phone)) throw new Error('A phone number can have digits, spaces, - ( ) + and an extension (x12).');
         Object.assign(x, { phone:ch.phone, cell:ch.cell, cell_show:!!ch.cell_show, birthday:ch.birthday||'', celebrate:ch.celebrate!==false }); return T.profile(who()); },
       apiEvents:()=>({ events:T.list(who()).filter(e=>e.date>=d(-30)), canAdd:!(Mock && Mock._asStaff), teams:['Dental Assistants','Care Coordinators','Insurance','Endodontists','Front Office','Back Office','Bookkeeping','Marketing','Leadership','Other'], offices:['Prescott','Prescott Valley','Both','Remote'] }),
