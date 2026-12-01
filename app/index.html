@@ -8,7 +8,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://cdnjs.cloudflare.com/ajax/libs/html2canvas/ https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://huddle.operations-6b3.workers.dev/api wss://huddle.operations-6b3.workers.dev/live https://accounts.google.com/gsi/ wss://api.deepgram.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/html2canvas/ https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://huddle.operations-6b3.workers.dev/api wss://huddle.operations-6b3.workers.dev/live https://accounts.google.com/gsi/ wss://api.deepgram.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Huddle</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EBE6D9">
@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5ca817f-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5dbb297-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3112,9 +3112,12 @@ function renderPage(){
   if (S.view==='reports') return done(renderReports(m));   // Nov 17: Marketing › Reports
   if (S.view==='report') return done(renderReport(m));
   if (S.view==='office') return done(renderOffice(m));   // Nov 30: office profiles
+  if (S.view==='contacts') return done(renderContacts(m));   // Dec 1: Important Contacts
   if (S.view==='live') return done(renderLive(m));
   if (S.view==='deleted') return meltAsync(m, done(renderDeleted(m)));
   if (S.view==='settings') return done(renderSettings(m));
+  if (S.view==='library') return done(renderLibrary(m));   // Dec 1: Library
+  if (S.view==='libdoc') return done(renderLibDoc(m));
   if (S.view==='requests') return meltAsync(m, done(renderRequests(m)));
   if (S.view==='admin') return done(renderAdmin(m));
   if (S.view==='pulse') return done(renderPulse(m));   // Dec 1: Monthly Pulse results (approvers)
@@ -3362,12 +3365,15 @@ const SAMPLE_COVERS={
   quiet:'Account › Notifications: every switch, with the Mock\'s sample choices',
   blocked:'Mock tasks with waiting_on',
   mention:'Mock comments with @mentions',
+  library:'Account › Library: three made-up files (a Doc, a Sheet, Slides) to open; Add by Link works in memory',
   search:'Mock tasks (23) to search',
   filter:'Mock tasks: Blocked and Done ones for the filter',
   report:'Mock tasks and one-on-ones: the Accountability Report and One-on-Ones',
   decisions:'Mock decisions (8)',
+  goals:'Huddle tab › Today\'s Goals: two offices with made-up numbers (− / + and the goal work in memory); Team Settings › Daily Goal Board',
   mtgsearch:'Mock meetings (8) with summaries and transcripts',
   parking:'Mock topics (4)',
+  issue:'Account › Report an Issue works in sample mode (nothing is sent); Important Contacts lists four made-up vendors',
   listen:'practice meeting: Listen plays the PRACTICE conversation',
   calendar:'none: Alfred sends real calendar invites',
   emaildraft:'none: Alfred sends a real email draft',
@@ -3404,6 +3410,7 @@ function renderHome(m){
     // Critique 4 (#1): the Scorecard shows once it has numbers. Nov 17: S.data.scorecard = { month, items } from the
     // Monthly Results Scorecard sheet (scorecard_() in Code.gs); approvers tap a tile to set its goal.
     +'<h3 class="set-sec">Team Scorecard</h3>'+scorecardHtml(scItems(), (S.data.scorecard||{}).month, { edit:!!S.data.isApprover })
+    +goalCard()   // Dec 1: daily goal board
     +'<h3 class="set-sec">For You</h3><div class="set-card foryou">'+rows+'</div>'
     +updHomeCard()   // Dec 1: Updates
     +nextTacticalCard()
@@ -3418,6 +3425,7 @@ function renderHomeSample(m){
     +'<div class="sample-note">'+ICON.tour+'<span>Showing <b>sample data</b>, only on this device.</span><button type="button" class="linkbtn" data-act="sample-off">Turn Off</button></div>'
     +timeCard()+tipCard()+reachCard('home')
     +'<h3 class="set-sec">Team Scorecard</h3>'+scorecardHtml(X.scorecard, X.month)
+    +goalCard()
     +'<h3 class="set-sec">For You</h3><div class="set-card foryou">'+X.rows.map(r=>row(r[0], r[1], r[2])).join('')+'</div>'
     +'<button type="button" class="card start-card next-tac" data-act="sample-tap"><span class="sec">Next Tactical · Tomorrow</span><b>'+esc(fmtDate(next))+' · '+TACTICAL_TIME+'</b><span class="go">3 of your items come up · Update ›</span></button>'
     +pulseCard()
@@ -5625,6 +5633,7 @@ function renderMore(m){
     +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
       +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
+    +'<h3 class="set-sec">Building and Equipment</h3><div class="menu more-menu">'+row('data-act="is-new"',ICON.issue,'Report an Issue')+(mkOnly() ? '' : gr('contacts',ICON.phone,'Important Contacts'))+'</div>'   // Dec 1
     +'<div class="set-card mt-s">'+switchRow('sample', sampleOn(), 'Show Sample Data', mkOnly() ? 'Made-up offices, deliveries, posts and to-dos across Marketing so you can try everything. Only on this device; nothing is saved.' : 'Made-up tasks, meetings, Marketing and numbers across the whole app so you can try everything. Only on this device; nothing is saved.')+'</div>'
     +(S.data.isApprover && !mkOnly() ? '<h3 class="set-sec">For Approvers</h3><div class="menu more-menu">'
       +gr('review',ICON.review,'Review', rc?'<span class="count" data-num="more-review">'+rc+'</span>':'')
@@ -6100,6 +6109,77 @@ function finishRow(row){
   ['pointerup','pointercancel','scroll'].forEach(ev=>document.addEventListener(ev, stop, true));
   document.addEventListener('contextmenu', e=>{ if (e.target.closest && e.target.closest('.circ')) e.preventDefault(); });
 })();
+
+/* ---------- Daily goal board (Dec 1, Brayden) ---------- */
+// "Today's Goals" on the Huddle tab, under the Team Scorecard: each office's treatments completed vs the day's goal, numbers
+// only. The office's person (Team Settings › Daily Goal Board) or an approver taps − / + and can change today's goal; everyone
+// else sees the numbers. Refreshed at most once a minute while the Huddle tab is open. Server: apiGoals, apiSetGoal,
+// apiGoalSetup, apiSaveGoalSetup.
+function goalsLoad(force){
+  if (S.goalsBusy || (!force && S.goals && S.goals.date===S.data.today && Date.now()-(S.goalsAt||0)<60000)) return;
+  S.goalsBusy=true;
+  call('apiGoals').then(r=>{ const was=JSON.stringify(S.goals); S.goals=r; S.goalsAt=Date.now(); S.goalsBusy=false; if (S.view==='home' && JSON.stringify(r)!==was && !(document.activeElement||document.body).closest('.goal-card')) render(); })
+    .catch(()=>{ S.goalsBusy=false; S.goalsAt=Date.now(); });
+}
+function goalCard(){
+  goalsLoad(); const G=S.goals;
+  if (!G) return '<h3 class="set-sec">Today\'s Goals</h3><div class="skel" style="height:96px"></div>';
+  return '<h3 class="set-sec">Today\'s Goals</h3><div class="set-card goal-card">'+G.offices.map(o=>{
+    const pct=o.goal ? Math.min(100, Math.round(o.done/o.goal*100)) : 0, met=o.goal && o.done>=o.goal, k=esc(o.office);
+    return '<div class="goal-row"><div class="goal-top"><span class="goal-name">'+k+'</span>'
+      +(o.canEdit ? '<span class="goal-ctl"><button type="button" class="goal-btn" data-act="gl-step" data-office="'+k+'" data-val="-1" aria-label="One fewer at '+k+'"'+(o.done?'':' disabled')+'>−</button>'
+        +'<b class="goal-num" aria-live="polite">'+o.done+'</b><button type="button" class="goal-btn" data-act="gl-step" data-office="'+k+'" data-val="1" aria-label="One more at '+k+'">+</button></span>'
+        : '<b class="goal-num">'+o.done+'</b>')
+      +'<span class="goal-of">of '+(o.canEdit ? '<input type="number" class="goal-in" inputmode="numeric" min="0" max="999" value="'+o.goal+'" data-goal-office="'+k+'" aria-label="Today\'s goal at '+k+'">' : '<b>'+o.goal+'</b>')+'</span></div>'
+      +'<div class="goal-bar'+(met?' met':'')+'" role="img" aria-label="'+o.done+' of '+o.goal+' treatments"><i style="width:'+pct+'%"></i></div>'
+      +'<div class="small muted">'+(met ? 'Goal met. ' : '')+(o.updated_at ? 'Updated '+esc(o.updated_at.slice(11))+(o.by_name?' by '+esc(o.by_name.split(' ')[0]):'') : 'Nothing entered yet today')+(o.entry_name?' · Entered by '+esc(o.entry_name.split(' ')[0]):'')+'</div></div>';
+  }).join('')+'</div>';
+}
+function goalPut(office, field, val){
+  const o=S.goals.offices.find(x=>x.office===office); if (!o) return; const old=o[field]; o[field]=val; o.updated_at=new Date().toTimeString().slice(0,5).padStart(5,'0'); o.updated_at=S.data.today+' '+o.updated_at; o.by_name=nameOf(S.data.me);
+  render(); S.goalsAt=Date.now();
+  call('apiSetGoal', office, field, val).then(r=>{ S.goals=r; S.goalsAt=Date.now(); if (S.view==='home') render(); })
+    .catch(err=>{ o[field]=old; render(); toast(String(err && err.message || err).replace(/^(Exception|Error):\s*/,'')); });
+}
+function goalClick(a, el, v){
+  if (a==='gl-step') { const o=S.goals && S.goals.offices.find(x=>x.office===el.dataset.office); if (!o) return true; const n=Math.max(0, o.done+Number(v)); if (n!==o.done) goalPut(o.office, 'done', n); return true; }
+  if (a==='gs-who') { const x=(S.goalSetup||[]).find(z=>z.office===el.dataset.office); if (!x) return true; const e=x.entry===v ? '' : v;
+    call('apiSaveGoalSetup', x.office, e, null).then(r=>{ S.goalSetup=r; S.goalsAt=0; if (S.view==='teamset') render(); }).catch(err=>toast(String(err && err.message || err))); x.entry=e; render(); return true; }
+  return false;
+}
+actClick=(base=>function(e, el){ if (S.data && goalClick(el.dataset.act, el, el.dataset.val)) return; return base(e, el); })(actClick);
+document.addEventListener('change', e=>{ const t=e.target; if (!t || !S.data) return;
+  if (t.dataset && t.dataset.goalOffice && S.goals) { const n=Math.round(Number(t.value)); if (n>=0 && n<=999) goalPut(t.dataset.goalOffice, 'goal', n); else { toast('Use a whole number from 0 to 999.'); render(); } }
+  if (t.dataset && t.dataset.goalSetup) { const n=Math.round(Number(t.value)); if (!(n>=0 && n<=999)) { toast('Use a whole number from 0 to 999.'); return; }
+    call('apiSaveGoalSetup', t.dataset.goalSetup, null, n).then(r=>{ S.goalSetup=r; S.goalsAt=0; toast('Usual goal saved.'); }).catch(err=>toast(String(err && err.message || err))); } });
+TIP_ACTS['gl-step']='goals';
+// Team Settings › Daily Goal Board: who enters each office's numbers, and its usual goal.
+teamSettingsHtml=(base=>function(){ const h=base.apply(this, arguments); if (!S.team) return h;
+  if (!S.goalSetup) { if (!S.goalSetupBusy) { S.goalSetupBusy=true; call('apiGoalSetup').then(r=>{ S.goalSetup=r; S.goalSetupBusy=false; if (S.view==='teamset') render(); }).catch(()=>{ S.goalSetupBusy=false; }); }
+    return h+'<h3 class="set-sec">Daily Goal Board</h3><div class="skel" style="height:96px"></div>'; }
+  return h+'<h3 class="set-sec">Daily Goal Board</h3><div class="set-card">'+S.goalSetup.map(x=>'<div class="set-field">'+esc(x.office)+'<small>Who enters treatments done (approvers can too) and the usual daily goal</small>'
+    +'<div class="chips mt-s" role="group">'+(S.data.people||[]).map(p=>'<button type="button" class="'+(x.entry===p.email?'on':'')+'" data-act="gs-who" data-office="'+esc(x.office)+'" data-val="'+esc(p.email)+'" aria-pressed="'+(x.entry===p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>'
+    +'<label class="goal-set mt-s">Usual goal <input type="number" class="goal-in" inputmode="numeric" min="0" max="999" value="'+x.goal+'" data-goal-setup="'+esc(x.office)+'"></label></div>').join('')
+    +'</div><p class="set-note">Numbers only: never a patient\'s name or details. Staff will enter their office\'s numbers once the staff app is on.</p>'; })(teamSettingsHtml);
+document.head.insertAdjacentHTML('beforeend', '<style>.goal-row{padding:12px 16px}.goal-row+.goal-row{border-top:1px solid var(--line)}.goal-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}'
+  +'.goal-name{font-weight:600;flex-basis:100%}.goal-top{row-gap:4px}.goal-ctl{display:flex;align-items:center;gap:8px}.goal-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:22px;font-weight:600;line-height:1}'
+  +'.goal-btn:disabled{opacity:.4}.goal-num{font-family:var(--serif);font-size:var(--fs-large);min-width:36px;text-align:center;color:var(--ink)}.goal-of{color:var(--muted);display:flex;align-items:center;gap:6px}'
+  +'.goal-in{width:72px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-size:16px;text-align:center}'
+  +'.goal-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 6px}.goal-bar i{display:block;height:100%;background:var(--gold);border-radius:999px}.goal-bar.met i{background:var(--p-low,#2E7D4F)}'
+  +'.goal-set{display:flex;align-items:center;gap:12px}</style>');
+// Sample data: made-up numbers, editable in memory.
+makeMock=(base=>function(REAL){
+  const B=base(REAL); let G=null;
+  const init=()=>{ if (G) return; const boot=B.apiBootstrap(), p=boot.people||[], e=i=>(p[i]||{}).email||boot.me;
+    G={ date:boot.today, offices:[{ office:'Prescott', goal:12, done:7, by:e(2), by_name:'Becky Calia', updated_at:boot.today+' 11:40', entry:e(2), entry_name:'Becky Calia', canEdit:true },
+      { office:'Prescott Valley', goal:9, done:9, by:e(3), by_name:'Erin Pickett', updated_at:boot.today+' 12:05', entry:e(3), entry_name:'Erin Pickett', canEdit:true }] }; };
+  return Object.assign(B, {
+    apiGoals:()=>{ init(); return G; },
+    apiSetGoal:(office, field, v)=>{ init(); const o=G.offices.find(x=>x.office===office); o[field]=Number(v); o.updated_at=G.date+' 12:00'; return G; },
+    apiGoalSetup:()=>{ init(); return G.offices.map(o=>({ office:o.office, entry:o.entry, goal:o.goal })); },
+    apiSaveGoalSetup:(office, entry, goal)=>{ init(); const o=G.offices.find(x=>x.office===office); if (entry!=null) o.entry=entry; if (goal!=null) o.goal=Number(goal); return G.offices.map(x=>({ office:x.office, entry:x.entry, goal:x.goal })); }
+  });
+})(makeMock);
 
 /* ---------- review ---------- */
 // WF-1: review by exception. Alfred marks the tasks it isn't sure about (uncertain_reason); those come first with the
@@ -6772,6 +6852,101 @@ async function renderDeleted(m){
     +foot;
 }
 
+/* ---------- Report an Issue and Important Contacts (Dec 1, Brayden) ---------- */
+// Account › Report an Issue (sheet `issue`): what's wrong, Prescott / Prescott Valley, how urgent, what kind of fix, an optional
+// photo link → apiReportIssue makes a task for Brayden with the matching vendor. Account › Important Contacts (view `contacts`):
+// the vendor list; approvers add and edit (sheet `contact`). Marketing-only people can report (the list is leadership only).
+NAV_ORDER.contacts=4;
+const IS_KINDS=[['Plumber','Plumbing'],['Electrician','Electrical'],['HVAC','Heating & Air'],['IT','Computers & IT'],['Landscaping','Landscaping'],['Snow Removal','Snow Removal'],['Handyman','Handyman'],['Imaging Vendor','Imaging'],['Other','Other']];
+const IS_URGENT=['Today','This Week','When You Can'];
+function isChip(act,val,label,sel){ return '<button type="button" class="'+(sel?'on':'')+'" data-act="'+act+'" data-val="'+esc(val)+'" aria-pressed="'+!!sel+'">'+esc(label)+'</button>'; }
+function issueSheet(){
+  const x=S.issue;
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Report an Issue</h3><button type="button" class="btn primary sm" data-act="is-send">Send</button></div><div class="err" id="f-err"></div>'
+    +'<div class="form"><label for="is-what">What\'s Wrong</label><textarea id="is-what" rows="3" maxlength="300" placeholder="e.g., The sink in Op 3 is leaking under the cabinet">'+esc(x.what||'')+'</textarea>'
+    +'<label>Where</label><div class="chips" role="group">'+['Prescott','Prescott Valley'].map(o=>isChip('is-where',o,o,x.where===o)).join('')+'</div>'
+    +'<label>How Urgent</label><div class="chips" role="group">'+IS_URGENT.map(u=>isChip('is-urgent',u,u,x.urgency===u)).join('')+'</div>'
+    +'<label>Kind of Fix</label><div class="chips" role="group">'+IS_KINDS.map(([k,l])=>isChip('is-kind',k,l,x.kind===k)).join('')+'</div>'
+    +'<label for="is-photo">Photo Link (optional)</label><input type="text" id="is-photo" class="box" inputmode="url" placeholder="https://… (Google Photos, Drive)" value="'+esc(x.photo||'')+'">'
+    +'<p class="small muted mt-s">It goes to Brayden as a task, with the right vendor\'s number from Important Contacts. Never include a patient\'s name or details.</p></div>';
+}
+function isRead(){ const x=S.issue, g=id=>document.getElementById(id); if (g('is-what')) x.what=g('is-what').value; if (g('is-photo')) x.photo=g('is-photo').value.trim(); return x; }
+function ctLoad(force){ if (S.ctBusy || (S.ct && !force)) return; S.ctBusy=true;
+  call('apiContacts').then(r=>{ S.ct=r; S.ctBusy=false; if (S.view==='contacts') render(); }).catch(()=>{ S.ctBusy=false; S.ctFail=true; if (S.view==='contacts') render(); }); }
+function renderContacts(m){
+  ctLoad(); const C=S.ct, head=backLink()+'<div class="head-row"><h2>Important Contacts</h2></div>';
+  if (!C) { m.innerHTML=head+(S.ctFail ? loadFail('Important Contacts') : '<div class="skel" style="height:140px"></div>'); return; }
+  const groups=C.kinds.map(k=>[k, C.contacts.filter(c=>c.kind===k)]).filter(([,l])=>l.length);
+  m.innerHTML=head+(C.canEdit ? '<button type="button" class="btn primary mt-s ct-new" data-act="ct-new">＋ Add Contact</button>' : '')
+    +(groups.length ? groups.map(([k,l])=>'<h3 class="set-sec">'+esc(k)+'</h3><div class="set-card">'+l.map(c=>'<div class="set-row ct-row">'
+      +'<span>'+esc(c.name||c.company)+'<small>'+[c.name&&c.company?esc(c.company):'', c.office==='Both'?'Both offices':esc(c.office), c.notes?esc(c.notes):''].filter(Boolean).join(' · ')+'</small>'
+      +'<small class="ct-links">'+(c.phone?'<a href="tel:'+esc(c.phone.replace(/[^\d+]/g,''))+'">'+esc(c.phone)+'</a>':'')+(c.email?' <a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+'</small></span>'
+      +(C.canEdit ? '<button type="button" class="linkbtn" data-act="ct-edit" data-id="'+esc(c.id)+'">Edit</button>' : '')+'</div>').join('')+'</div>').join('')
+      : '<div class="set-card set-pad mt-s"><p class="small muted">No contacts yet.'+(C.canEdit?' Add the plumber, electrician, HVAC, IT, landscaping, snow removal, handyman and imaging vendor.':'')+'</p></div>')
+    +'<p class="set-note">Report an Issue picks the contact for that kind of fix at that office (or one for both offices).</p>';
+}
+function contactSheet(){
+  const x=S.ctEdit, C=S.ct||{ kinds:IS_KINDS.map(k=>k[0]), offices:['Prescott','Prescott Valley','Both'] }, f=(id,l,v,t)=>'<label for="'+id+'">'+l+'</label><input type="'+(t||'text')+'" id="'+id+'" class="box" value="'+esc(v||'')+'">';
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(x.id?'Contact':'New Contact')+'</h3><button type="button" class="btn primary sm" data-act="ct-save">'+(x.id?'Save':'Add')+'</button></div><div class="err" id="f-err"></div>'
+    +'<div class="form"><label>Kind</label><div class="chips" role="group">'+C.kinds.map(k=>isChip('ct-kind',k,k,x.kind===k)).join('')+'</div>'
+    +f('ct-name','Name',x.name)+f('ct-company','Company',x.company)+f('ct-phone','Phone',x.phone,'tel')+f('ct-email','Email',x.email,'email')
+    +'<label>Office</label><div class="chips" role="group">'+C.offices.map(o=>isChip('ct-office',o,o==='Both'?'Both Offices':o,(x.office||'Both')===o)).join('')+'</div>'
+    +f('ct-notes','Notes',x.notes)+'</div>'
+    +(x.id ? '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="ct-del"><span>Delete Contact</span></button></div>' : '');
+}
+function ctRead(){ const x=S.ctEdit; ['name','company','phone','email','notes'].forEach(k=>{ const el=document.getElementById('ct-'+k); if (el) x[k]=el.value; }); return x; }
+function issueClick(a, el, v){
+  const errOf=err=>String(err && err.message || err).replace(/^(Exception|Error):\s*/,'');
+  if (a==='is-new') { S.issue={ what:'', where:'', urgency:'', kind:'', photo:'', cid:'issue'+Date.now().toString(36) }; S.sheet='issue'; showSheet(); return true; }
+  if (a==='ct-new') { S.ctEdit={ kind:'', office:'Both' }; S.sheet='contact'; showSheet(); return true; }
+  if (a==='ct-edit') { const c=(S.ct&&S.ct.contacts||[]).find(x=>x.id===el.dataset.id); if (c) { S.ctEdit=Object.assign({}, c); S.sheet='contact'; showSheet(); } return true; }
+  if (S.sheet==='issue' && S.issue) {
+    const x=S.issue;
+    if (a==='is-where') { isRead(); x.where=v; renderSheet(); return true; }
+    if (a==='is-urgent') { isRead(); x.urgency=v; renderSheet(); return true; }
+    if (a==='is-kind') { isRead(); x.kind=x.kind===v?'':v; renderSheet(); return true; }
+    if (a==='is-send') { isRead();
+      if (String(x.what||'').trim().length<3) return mkErr('Say what\'s wrong.'), true;
+      if (!x.where) return mkErr('Pick Prescott or Prescott Valley.'), true;
+      if (!x.urgency) return mkErr('Pick how urgent it is.'), true;
+      el.disabled=true;
+      call('apiReportIssue', x).then(r=>{ S.issue=null; closeSheet(); toast('Sent to '+String(r.owner||'Brayden').split(' ')[0]+(r.vendor?'. Contact: '+(r.vendor.name||r.vendor.company)+(r.vendor.phone?', '+r.vendor.phone:''):'')+'.'); })
+        .catch(err=>{ el.disabled=false; mkErr(errOf(err)); });
+      return true; }
+  }
+  if (S.sheet==='contact' && S.ctEdit) {
+    const x=S.ctEdit;
+    if (a==='ct-kind') { ctRead(); x.kind=v; renderSheet(); return true; }
+    if (a==='ct-office') { ctRead(); x.office=v; renderSheet(); return true; }
+    if (a==='ct-save') { el.disabled=true; call('apiSaveContact', ctRead()).then(()=>{ S.ctEdit=null; closeSheet(); S.ct=null; ctLoad(true); toast('Contact saved.'); }).catch(err=>{ el.disabled=false; mkErr(errOf(err)); }); return true; }
+    if (a==='ct-del') { call('apiDeleteContact', x.id).then(()=>{ S.ctEdit=null; closeSheet(); S.ct=null; ctLoad(true); toast('Contact deleted.'); }).catch(err=>mkErr(errOf(err))); return true; }
+  }
+  return false;
+}
+actClick=(base=>function(e, el){ if (S.data && issueClick(el.dataset.act, el, el.dataset.val)) return; return base(e, el); })(actClick);
+renderSheetBody=(base=>function(){ const el=document.getElementById('sheet');
+  if (S.sheet==='issue' && S.issue) { const top=el.scrollTop; el.innerHTML=issueSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='contact' && S.ctEdit) { const top=el.scrollTop; el.innerHTML=contactSheet(); el.scrollTop=top; return; }
+  return base(); })(renderSheetBody);
+TIP_ACTS['is-new']='issue';
+ICON.issue='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4"/><circle cx="12" cy="16.6" r=".6"/></svg>';
+ICON.phone='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+document.head.insertAdjacentHTML('beforeend', '<style>.ct-new{width:100%}.ct-row{align-items:flex-start}.ct-row>span{flex:1;min-width:0}.ct-links{display:flex;gap:12px;flex-wrap:wrap}.ct-links a{color:var(--primary);font-weight:600}</style>');
+// Sample data: made-up vendors; reports become sample tasks only in memory.
+makeMock=(base=>function(REAL){
+  const B=base(REAL); let n=0;
+  const contacts=[{ id:'c1', kind:'Plumber', name:'Sample Plumbing Co.', company:'', phone:'(555) 010-1001', email:'', office:'Both', notes:'Ask for the service desk' },
+    { id:'c2', kind:'HVAC', name:'Sample Heating & Air', company:'', phone:'(555) 010-1002', email:'service@example.com', office:'Prescott', notes:'' },
+    { id:'c3', kind:'IT', name:'Sample IT Partners', company:'', phone:'(555) 010-1003', email:'help@example.com', office:'Both', notes:'After hours: leave a message' },
+    { id:'c4', kind:'Imaging Vendor', name:'Sample Imaging Service', company:'', phone:'(555) 010-1004', email:'', office:'Both', notes:'Have the machine serial ready' }];
+  return Object.assign(B, {
+    apiContacts:()=>({ kinds:IS_KINDS.map(k=>k[0]), offices:['Prescott','Prescott Valley','Both'], canEdit:true, contacts:contacts.map(c=>Object.assign({}, c)) }),
+    apiSaveContact:c=>{ if (!c.kind) throw new Error('Pick what kind of contact this is.'); if (!c.name && !c.company) throw new Error('Add a name or a company.'); const row=Object.assign({}, c, { id:c.id||'cx'+(++n) }); const i=contacts.findIndex(x=>x.id===row.id); if (i>=0) contacts[i]=row; else contacts.push(row); return row; },
+    apiDeleteContact:id=>{ const i=contacts.findIndex(x=>x.id===id); if (i>=0) contacts.splice(i,1); return { ok:true }; },
+    apiReportIssue:r=>{ const v=contacts.find(c=>c.kind===r.kind && (c.office===r.where || c.office==='Both')); return { id:'is'+(++n), title:'Fix: '+r.what, owner:'Brayden Smith', vendor:v||null }; }
+  });
+})(makeMock);
+
 /* ---------- in-app meeting summary ---------- */
 // Nov 10: summaries opened before are kept on the phone (the last 12, lt-mtg), so they open at once and refresh quietly.
 // A summary that has to load glides in (fade and rise) instead of popping over the placeholders.
@@ -7206,6 +7381,145 @@ function reviewSection(list){
         const bits=[st, e.new_due && e.status_after!=='Done' ? 'New date '+short(e.new_due) : ''].filter(Boolean).join(' · ');
         return '<div class="rv-row"><div class="t">'+esc(e.title||'')+'</div><div class="small muted">'+esc(bits)+(e.note?' · <i>'+esc(e.note)+'</i>':'')+'</div></div>'; }).join('')+'</div>'; }).join('');
 }
+/* ---------- Library (Dec 1, Brayden: handpicked Google Drive files, read inside Huddle) ---------- */
+// Account › Library (view `library`): files by section; tap one to read it (view `libdoc`): Docs in a frame with no scripts,
+// Sheets as tables, Slides and PDFs as text (Open PDF for the whole file), Open in Google for its editors. Approvers add files
+// with Google's file picker (an access token with drive.file scope from Google sign-in, then the Picker) or a pasted Drive
+// link, and set title, section and who can see it (sheet `libedit`). Server: apiLibrary, apiLibraryDoc, apiLibraryPdf,
+// apiLibraryAdd, apiLibraryUpdate, apiLibraryRemove. Sample data: three made-up files in the Mock.
+NAV_ORDER.library=4; NAV_ORDER.libdoc=4;
+ICON.library='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M11 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/><path d="M14 8h3M14 12h3"/></svg>';
+const LIB_KIND={ doc:'Doc', sheet:'Sheet', slides:'Slides', pdf:'PDF' };
+function libLoad(force){
+  if (S.libBusy || (S.lib && !force)) return; S.libBusy=true;
+  call('apiLibrary').then(r=>{ S.lib=r; S.libBusy=false; S.libFail=false; if (r.picker && r.picker.apiKey) libPickerPrep(); if (S.view==='library') render(); })
+    .catch(()=>{ S.libBusy=false; S.libFail=true; if (S.view==='library') render(); });
+}
+function libDay(iso){ const d=new Date(iso); return isNaN(d) ? String(iso||'').slice(0,10) : d.toLocaleDateString('en-CA'); }
+function libVisLabel(v){ v=String(v||''); return v==='everyone'?'Everyone':v==='leadership'?'Leadership Only':v.indexOf('office:')===0?v.slice(7)+' Office':v.indexOf('team:')===0?v.slice(5):''; }
+function renderLibrary(m){
+  libLoad(); const L=S.lib, head=backLink()+'<div class="head-row"><h2>Library</h2></div>';
+  if (!L) { m.innerHTML=head+(S.libFail ? loadFail('Library') : '<div class="skel" style="height:140px"></div>'); return; }
+  const by={}; L.items.forEach(x=>(by[x.section]=by[x.section]||[]).push(x));
+  m.innerHTML=head+(typeof libAskHtml==='function' ? libAskHtml() : '')
+    +(L.canEdit ? '<div class="lib-add"><button type="button" class="btn primary" data-act="lib-pick">＋ Add From Google Drive</button><button type="button" class="btn ghost" data-act="lib-link">Add by Link</button></div>' : '')
+    +(L.items.length ? Object.keys(by).sort().map(sec=>'<h3 class="set-sec">'+esc(sec)+'</h3><div class="set-card">'+by[sec].map(x=>'<button type="button" class="set-row" data-act="lib-open" data-id="'+esc(x.id)+'"><span>'+esc(x.title)
+        +'<small>'+[LIB_KIND[x.kind]||'', L.canEdit?libVisLabel(x.visibility):'', x.modified?'Updated '+esc(fmtDate(libDay(x.modified))):''].filter(Boolean).join(' · ')+'</small></span><span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>').join('')
+      : '<div class="set-card set-pad mt-s"><p class="small muted">'+(L.canEdit?'Nothing here yet. Add the Team Handbook and the documents people look for most.':'Nothing here yet.')+'</p></div>')
+    +(typeof libAdminHtml==='function' && L.canEdit ? libAdminHtml() : '');
+}
+function libDocHtml(d){
+  if (d.kind==='doc' && d.html) return '<div class="lib-paper"><iframe class="lib-frame" title="'+esc(d.item.title)+'" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc('<base target="_blank"><meta name="viewport" content="width=device-width"><style>html{-webkit-text-size-adjust:100%}body{font:16px/1.5 -apple-system,Arial,sans-serif;color:#222;margin:0}img{max-width:100%;height:auto}table{max-width:100%}</style>'+d.html+'<style>body{max-width:none!important;padding:16px!important;margin:0!important}</style>')+'"></iframe></div>';
+  if (d.kind==='sheet' && d.tabs) { const i=Math.min(S.libTab||0, d.tabs.length-1), t=d.tabs[i]||{ rows:[] };
+    return (d.tabs.length>1 ? '<div class="chips lib-tabs" role="group">'+d.tabs.map((x,j)=>'<button type="button" class="'+(j===i?'on':'')+'" data-act="lib-tab" data-val="'+j+'">'+esc(x.name)+'</button>').join('')+'</div>' : '')
+      +'<div class="lib-table"><table>'+t.rows.map((r,k)=>'<tr>'+r.map(c=>k===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'; }
+  return (d.kind==='pdf' ? '<button type="button" class="btn ghost mt-s" data-act="lib-pdf">Open PDF</button>' : '')+(d.text ? '<div class="set-card set-pad mt-s lib-text">'+esc(d.text)+'</div>' : '<p class="small muted mt-s">No text to show. '+(d.kind==='pdf'?'Open the PDF instead.':'')+'</p>');
+}
+function renderLibDoc(m){
+  const id=S.libDocId, d=S.libDocs && S.libDocs[id], x=d && d.item;
+  const head=backLink()+'<div class="head-row"><h2>'+esc(x ? x.title : 'Library')+'</h2></div>';
+  if (!d) { m.innerHTML=head+'<div class="skel" style="height:240px"></div>';
+    call('apiLibraryDoc', id).then(r=>{ (S.libDocs=S.libDocs||{})[id]=r; if (S.view==='libdoc' && S.libDocId===id) render(); })
+      .catch(err=>{ if (S.view==='libdoc') m.innerHTML=head+'<div class="set-card set-pad"><p class="small">'+esc(String(err && err.message || err).replace(/^(Exception|Error):\s*/,''))+'</p></div>'; }); return; }
+  m.innerHTML=head+'<p class="small muted lib-meta">'+[LIB_KIND[x.kind]||'', x.modified?'Updated '+esc(fmtDate(libDay(x.modified))):''].filter(Boolean).join(' · ')+'</p>'
+    +'<div class="lib-acts">'+(x.google ? '<a class="btn ghost sm" href="'+esc(x.google)+'" target="_blank" rel="noopener">Open in Google</a>' : '')
+    +(S.lib && S.lib.canEdit ? '<button type="button" class="btn ghost sm" data-act="lib-edit" data-id="'+esc(x.id)+'">Edit</button>' : '')+'</div>'
+    +libDocHtml(d);
+  const f=m.querySelector('.lib-frame'); if (f) f.addEventListener('load', ()=>{ try { const b=f.contentDocument.documentElement; f.style.height=(b.scrollHeight+24)+'px'; } catch(e){} });
+}
+function libEditSheet(){
+  const E=S.libEdit, L=S.lib||{ sections:[], offices:[], teams:[] };
+  const vis=[['everyone','Everyone'],['leadership','Leadership Only']].concat(L.offices.map(o=>['office:'+o,o+' Office']), L.teams.map(t=>['team:'+t,t]));
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(E.isNew?'Add to Library':'Library File')+'</h3><button type="button" class="btn primary sm" data-act="lib-save">'+(E.isNew?'Add':'Save')+'</button></div><div class="err" id="f-err"></div>'
+    +'<div class="form">'+(E.isNew && !E.file_id ? '<label for="lib-link">Google Drive Link</label><input type="text" id="lib-link" class="box" inputmode="url" placeholder="https://docs.google.com/…" value="'+esc(E.link||'')+'">'
+      +'<p class="small muted mt-s">Share the file with '+esc((L.picker&&L.picker.reader)||'Huddle\'s account')+' first, or use Add From Google Drive.</p>' : '')
+    +'<label for="lib-title">Title</label><input type="text" id="lib-title" class="box" maxlength="120" value="'+esc(E.title||'')+'">'
+    +'<label for="lib-section">Section</label><input type="text" id="lib-section" class="box" maxlength="60" list="lib-sections" placeholder="e.g., Handbook, Front Desk, Forms" value="'+esc(E.section||'')+'"><datalist id="lib-sections">'+L.sections.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
+    +'<label>Who Can See It</label><div class="chips" role="group">'+vis.map(([v,l])=>'<button type="button" class="'+(E.visibility===v?'on':'')+'" data-act="lib-vis" data-val="'+esc(v)+'" aria-pressed="'+(E.visibility===v)+'">'+esc(l)+'</button>').join('')+'</div>'
+    +'<p class="small muted mt-s">Leadership and approvers see everything. Never add a file with patient information.</p></div>'
+    +(E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="lib-remove"><span>Remove From Library</span></button></div>');
+}
+function libRead(){ const E=S.libEdit, g=id=>document.getElementById(id); ['link','title','section'].forEach(k=>{ if (g('lib-'+k)) E[k]=g('lib-'+k).value.trim(); }); return E; }
+// Google's file picker: the sign-in library gives a short-lived token with drive.file scope (asked from the tap), then the
+// Picker shows the person's Drive. Only Docs, Sheets, Slides and PDFs can be picked.
+function libLoadScript(src){ return new Promise((ok,fail)=>{ if (document.querySelector('script[src="'+src+'"]')) return ok(); const s=document.createElement('script'); s.src=src; s.async=true; s.onload=()=>ok(); s.onerror=()=>{ s.remove(); fail(new Error('NetworkError')); }; document.head.appendChild(s); }); }
+function libPickerPrep(){
+  if (!WEB || S.libPickerP) return S.libPickerP;
+  return S.libPickerP=Promise.all([webLoadGis(), libLoadScript('https://apis.google.com/js/api.js').then(()=>new Promise(ok=>gapi.load('picker', ok)))]).catch(e=>{ S.libPickerP=null; throw e; });
+}
+function libPick(){
+  const P=S.lib && S.lib.picker;
+  if (!WEB || !P || !P.apiKey || !window.google || !google.accounts || !google.accounts.oauth2 || !window.google.picker) { toast(P && !P.apiKey ? 'Google\'s file picker isn\'t set up yet. Use Add by Link.' : 'The file picker is still loading. Try again in a moment, or use Add by Link.'); libPickerPrep(); return; }
+  const tc=google.accounts.oauth2.initTokenClient({ client_id:P.clientId, scope:'https://www.googleapis.com/auth/drive.file', hint:S.data.me, callback:r=>{
+    if (!r || !r.access_token) { toast('Google didn\'t give access. Try again.'); return; }
+    S.libToken=r.access_token;
+    const view=new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes('application/vnd.google-apps.document,application/vnd.google-apps.spreadsheet,application/vnd.google-apps.presentation,application/pdf').setIncludeFolders(true).setSelectFolderEnabled(false);
+    new google.picker.PickerBuilder().addView(view).setOAuthToken(r.access_token).setDeveloperKey(P.apiKey).setAppId(P.appId).setTitle('Add to the Huddle Library')
+      .setCallback(d=>{ if (d.action!==google.picker.Action.PICKED || !d.docs || !d.docs[0]) return; const f=d.docs[0];
+        S.libEdit={ isNew:true, file_id:f.id, title:String(f.name||'').replace(/\.pdf$/i,''), section:'', visibility:'leadership' }; S.sheet='libedit'; showSheet(); }).build().setVisible(true); } });
+  tc.requestAccessToken({ prompt:'' });
+}
+async function libShare(fileId, reader){
+  const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions?sendNotificationEmail=false', { method:'POST',
+    headers:{ Authorization:'Bearer '+S.libToken, 'Content-Type':'application/json' }, body:JSON.stringify({ role:'reader', type:'user', emailAddress:reader }) });
+  if (!r.ok) throw new Error('Huddle couldn\'t get read access to that file. Share it with '+reader+' in Google Drive, then try again.');
+}
+function libClick(a, el, v){
+  const errOf=err=>String(err && err.message || err).replace(/^(Exception|Error):\s*/,'');
+  if (a==='lib-open') { S.libDocId=el.dataset.id; S.libTab=0; go('libdoc', 'Library'); return true; }
+  if (a==='lib-tab') { S.libTab=Number(v); render(); return true; }
+  if (a==='lib-pick') { libPick(); return true; }
+  if (a==='lib-link') { S.libEdit={ isNew:true, link:'', title:'', section:'', visibility:'leadership' }; S.sheet='libedit'; showSheet(); return true; }
+  if (a==='lib-edit') { const x=(S.lib&&S.lib.items||[]).find(i=>i.id===el.dataset.id) || (S.libDocs[el.dataset.id]||{}).item; if (x) { S.libEdit=Object.assign({ isNew:false }, x); S.sheet='libedit'; showSheet(); } return true; }
+  if (a==='lib-pdf') { const id=S.libDocId; el.disabled=true; call('apiLibraryPdf', id).then(r=>{ el.disabled=false; const bin=atob(r.b64), u8=new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+      const u=URL.createObjectURL(new Blob([u8], { type:'application/pdf' })); window.open(u, '_blank'); setTimeout(()=>URL.revokeObjectURL(u), 60000); }).catch(err=>{ el.disabled=false; toast(errOf(err)); }); return true; }
+  if (S.sheet!=='libedit' || !S.libEdit) return false;
+  const E=S.libEdit;
+  if (a==='lib-vis') { libRead(); E.visibility=v; renderSheet(); return true; }
+  if (a==='lib-save') { libRead(); if (E.isNew && !E.file_id && !E.link) return mkErr('Paste the file\'s Google Drive link.'), true; el.disabled=true;
+    const done=r=>{ S.libEdit=null; closeSheet(); S.lib=null; S.libDocs={}; libLoad(true); toast(E.isNew?'Added "'+r.title+'".':'Saved.'); };
+    const fail=err=>{ el.disabled=false; mkErr(errOf(err)); };
+    if (!E.isNew) { call('apiLibraryUpdate', E.id, { title:E.title, section:E.section, visibility:E.visibility }).then(done).catch(fail); return true; }
+    const f={ file_id:E.file_id||'', link:E.link||'', title:E.title, section:E.section, visibility:E.visibility };
+    call('apiLibraryAdd', f).then(async r=>{ if (r && r.needShare) { if (!S.libToken || !E.file_id) throw new Error('Huddle can\'t open that file yet. Share it with '+r.reader+' in Google Drive, then try again.');
+        await libShare(E.file_id, r.reader); r=await call('apiLibraryAdd', f); if (r && r.needShare) throw new Error('Google hasn\'t passed on the access yet. Try again in a minute.'); } done(r); }).catch(fail);
+    return true; }
+  if (a==='lib-remove') { call('apiLibraryRemove', E.id).then(()=>{ S.libEdit=null; closeSheet(); S.lib=null; S.libDocs={}; libLoad(true); if (S.view==='libdoc') goBack(); toast('Removed from the library.'); }).catch(err=>mkErr(errOf(err))); return true; }
+  return false;
+}
+actClick=(base=>function(e, el){ if (S.data && libClick(el.dataset.act, el, el.dataset.val)) return; return base(e, el); })(actClick);
+renderSheetBody=(base=>function(){ if (S.sheet==='libedit' && S.libEdit) { const el=document.getElementById('sheet'), top=el.scrollTop; el.innerHTML=libEditSheet(); el.scrollTop=top; return; } return base(); })(renderSheetBody);
+// Staff see the Library row only once the staff app lists the 'library' view (before that the row led back to Staff Home).
+function staffLacks(view){ return typeof staffOnly==='function' && staffOnly() && !(typeof STAFF_VIEWS!=='undefined' && STAFF_VIEWS.indexOf(view)>=0); }
+renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (mkOnly() || staffLacks('library')) return r;
+  const g=[...m.querySelectorAll('h3.set-sec')].find(h=>/^General$/i.test(h.textContent.trim())), menu=g && g.nextElementSibling;
+  if (menu && !m.querySelector('[data-view="library"]')) menu.insertAdjacentHTML('afterend', '<h3 class="set-sec">Library</h3><div class="menu more-menu"><button type="button" data-act="go" data-view="library" data-back="Account"><span class="menu-ico">'+ICON.library+'</span><span class="grow">Library</span><span class="chev" aria-hidden="true">›</span></button></div>');
+  return r; })(renderMore);
+TIP_ACTS['lib-open']='library';
+document.head.insertAdjacentHTML('beforeend', '<style>.lib-add{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.lib-add .btn{flex:1;min-width:150px}.lib-acts{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}'
+  +'.lib-paper{background:#fff;border-radius:12px;border:1px solid var(--line);overflow:hidden}.lib-frame{display:block;width:100%;min-height:360px;border:0;background:#fff}'
+  +'.lib-table{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:70vh}.lib-table table{border-collapse:collapse;font-size:var(--fs-sub);min-width:100%}'
+  +'.lib-table th,.lib-table td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:pre-wrap}.lib-table th{position:sticky;top:0;background:var(--field);font-weight:600}'
+  +'.lib-tabs{margin:0 0 8px}.lib-text{white-space:pre-wrap;line-height:1.45}.lib-meta{margin:-4px 0 8px}</style>');
+// Sample data: three made-up files.
+makeMock=(base=>function(REAL){
+  const B=base(REAL);
+  const items=[{ id:'lb1', title:'Sample Team Handbook', section:'Handbook', visibility:'everyone', kind:'doc', modified:new Date().toISOString(), google:'#' },
+    { id:'lb2', title:'Sample Phone Tree', section:'Front Desk', visibility:'office:Prescott', kind:'sheet', modified:new Date().toISOString(), google:'#' },
+    { id:'lb3', title:'Sample Sterilization Steps', section:'Clinical', visibility:'team:Dental Assistants', kind:'slides', modified:new Date().toISOString(), google:'' }];
+  const docs={ lb1:{ kind:'doc', html:'<h1 style="font-family:Georgia">Sample Team Handbook</h1><h2>Time Off</h2><p>Sample text: ask for time off in Gusto at least two weeks ahead. Your manager approves it.</p><h2>Dress Code</h2><p>Sample text: scrubs in the practice colors, closed-toe shoes.</p><h2>Who to Ask</h2><p>Sample text: Huddle or computer problems go to Brayden; HR questions to Jared.</p>', text:'' },
+    lb2:{ kind:'sheet', tabs:[{ name:'Prescott', rows:[['Line','Who answers','Backup'],['Main','Front desk','Care coordinator'],['Referrals','Care coordinator','Office manager']] }, { name:'After Hours', rows:[['When','Message'],['Weekdays after 5pm','Sample after-hours message']] }] },
+    lb3:{ kind:'slides', text:'Sample Sterilization Steps\n\n1. Sample step one.\n2. Sample step two.\n3. Sample step three.' } };
+  return Object.assign(B, {
+    apiLibrary:()=>({ canEdit:true, items:items.slice(), sections:['Clinical','Front Desk','Handbook'], offices:['Prescott','Prescott Valley'], teams:['Dental Assistants','Care Coordinators','Insurance','Endodontists','Front Office','Back Office','Bookkeeping','Marketing'], picker:{ apiKey:'', appId:'0', clientId:'', reader:'huddle@sample' } }),
+    apiLibraryDoc:id=>{ const x=items.find(i=>i.id===id); if (!x) throw new Error('That file isn\'t in the library, or isn\'t shared with you.'); return Object.assign({ item:x, at:'' }, docs[id]||{ kind:x.kind, text:'Sample file.' }); },
+    apiLibraryPdf:()=>{ throw new Error('Sample data: there is no PDF to open.'); },
+    apiLibraryAdd:f=>{ const x={ id:'lb'+(items.length+1), title:f.title||'Sample File', section:f.section||'General', visibility:f.visibility, kind:'doc', modified:new Date().toISOString(), google:'#' }; items.push(x); docs[x.id]={ kind:'doc', html:'<p>Sample file added in sample mode.</p>' }; return x; },
+    apiLibraryUpdate:(id,f)=>{ const x=items.find(i=>i.id===id); Object.assign(x, f); return x; },
+    apiLibraryRemove:id=>{ const i=items.findIndex(x=>x.id===id); if (i>=0) items.splice(i,1); return { ok:true }; }
+  });
+})(makeMock);
+
 /* ---------- strategy topics + meetings ---------- */
 function topicsHead(){ return mHead(); }
 async function renderTopics(m){
