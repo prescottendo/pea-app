@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"fedf31b-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"8839783-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -11840,11 +11840,11 @@ function renderStaffHome(m){
   const p=S.data.profile||{}, preview=!staffOnly(), name=p.name||nameOf(S.data.me), first=name.indexOf('Dr.')===0 ? name : name.split(' ')[0];
   const where=[p.team, p.office].filter(Boolean).join(' · ');
   m.innerHTML='<div class="settings">'+(preview?backLink():'')+'<div class="head-row"><h2>'+(preview?'Staff Home':'Huddle')+'</h2></div>'
-    +(preview?'<div class="st-preview" role="note">Preview: this is the Staff Home the team sees, with your own details.</div>':'')
+    +(preview?'<div class="st-preview" role="note">Preview: this is the Staff Home the team sees, with your own details. Rows open your own screens.</div>':'')
     +'<div class="set-card set-pad st-me">'+avatar(S.data.me,56)+'<div><div class="st-hi">Good '+partOfDay()+', '+esc(first)+'</div>'
     +'<div class="small">'+esc(p.title||'')+(p.lead?' <span class="st-chip lead">Lead</span>':'')+'</div>'
     +(where?'<div class="small muted">'+esc(where)+'</div>':'')+(p.manager?'<div class="small muted">Your manager: '+esc(p.manager)+'</div>':'')+'</div></div>'
-    +(staffOnly() ? tipCard()+staffWorkHtml()+goalCard()+pulseCard()+pollHomeCards()+staffMoreHtml() : '')   // Dec 1 (wiring): this week's tip, Time Clock, Updates, Chat, Schedule; Dec 2: Today's Goals, the Monthly Pulse, Mileage and the building
+    +(staffOnly() ? tipCard() : '')+(staffOnly() || preview ? staffWorkHtml()+goalCard()+pulseCard()+pollHomeCards()+staffMoreHtml() : '')   // Dec 2 (pilot dry run): the preview shows all of it   // Dec 1 (wiring): this week's tip, Time Clock, Updates, Chat, Schedule; Dec 2: Today's Goals, the Monthly Pulse, Mileage and the building
     +(teamOn() ? teamHubHtml(preview ? 'Staff Home' : 'Huddle') : '')   // Dec 1 (Phase 1)
     +'<h3 class="set-sec">Coming to Huddle</h3><div class="set-card">'
     +STAFF_SOON.map(([t,d])=>'<div class="set-row st-soon"><span>'+esc(t)+'<small>'+esc(d)+'</small></span><span class="small muted">Soon</span></div>').join('')+'</div>'
@@ -11860,7 +11860,7 @@ function gustoHtml(){
     +'<p class="set-note">Time off, balances and pay stubs stay in Gusto. Sign in there with your Gusto account.</p>';
 }
 renderStaffHome=(base=>function(m){ const r=base.apply(this, arguments);
-  if (!staffOnly() || m.querySelector('.gusto-card')) return r;
+  if (m.querySelector('.gusto-card')) return r;   // Dec 2: the leadership preview gets it too
   const h=[...m.querySelectorAll('h3.set-sec')].find(x=>/^Your Work$/i.test(x.textContent.trim())), card=h && h.nextElementSibling;
   if (card) card.insertAdjacentHTML('afterend', gustoHtml()); else m.insertAdjacentHTML('beforeend', gustoHtml());
   return r; })(renderStaffHome);
@@ -11963,7 +11963,8 @@ const ST_FIELDS=[['name','Name','text','First and last name'],['email','Email','
 function stForm(f, opts){
   const P=S.ppl||{}, sel=(k,label,list)=>'<label for="stf-'+k+'">'+label+'</label><select id="stf-'+k+'" data-stf="'+k+'"><option value="">'+(k==='manager'?'No manager':'Pick one')+'</option>'
     +list.map(([v,l])=>'<option value="'+esc(v)+'"'+(f[k]===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';
-  const managers=stPeople().filter(p=>p.status!=='offboarded' && p.email!==f.email && (!p.access || p.access==='lead')).map(p=>[p.email,p.name]);
+  const self=f.email || (S.sheet==='stperson' && S.pe ? S.pe.email : '');   // Dec 2: the person panel's form has no email field
+  const managers=stPeople().filter(p=>p.status!=='offboarded' && p.email!==self && (!p.access || p.access==='lead')).map(p=>[p.email,p.name]);
   return '<div class="form">'+ST_FIELDS.filter(([k])=>k!=='email' || opts.email).map(([k,l,t,ph])=>'<label for="stf-'+k+'">'+l+'</label><input type="'+t+'" id="stf-'+k+'" data-stf="'+k+'" value="'+esc(f[k]||'')+'" placeholder="'+esc(ph)+'"'
       +(t==='email'?' autocapitalize="off" spellcheck="false" inputmode="email" autocomplete="off"':'')+(k==='name'?' autocomplete="off"':'')+'>').join('')
     +sel('team','Team',(P.teams||[]).map(x=>[x,x]))+sel('office','Office',(P.offices||[]).map(x=>[x,x]))+sel('manager','Manager',managers)
@@ -12038,6 +12039,8 @@ function staffAppHtml(){
 function stSetRing(ring, pilot){
   S.stBusy=true; render();
   call('apiSetStaffApp', ring, pilot).then(r=>{ S.stBusy=false; S.stRing=null; if (S.ppl) S.ppl.rings=r; S.data.staffApp=r; S.audit=null; render();
+      // Dec 2 (pilot dry run): what leadership sees changes with the ring (the Team section, Preview the Staff App), so fetch it now
+      call('apiBootstrap').then(d=>{ if (d && S.data && d.me===S.data.me) { S.data=d; if (typeof saveBoot==='function') saveBoot(); render(); } }).catch(()=>{});
       toast('Staff App: '+(STAFF_RING_OPTS.find(o=>o[0]===r.ring)||[])[1]+(r.ring==='pilot' ? ' ('+r.pilot.length+')' : '')); })
     .catch(e=>{ S.stBusy=false; render(); toast('Couldn\'t change it. '+errText(e)); });
 }
@@ -12146,7 +12149,7 @@ function staffClick(a, el, v){
     got.then(r=>{ if (a==='st-resend') toast(r.emailed===false ? 'Staging sends no email: copy the link below.' : 'Sent again to '+p.email+'.'); else if (!window.ClipboardItem) toast('Here\'s the new link. Tap Copy Link.'); }).catch(e=>toast('Couldn\'t do that. '+errText(e)));
     return true;
   }
-  if (a==='st-reinvite') { const p=stPerson(S.pe && S.pe.email); closeSheet(true); setTimeout(()=>stOpenInvite({ name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, manager:p.manager, access:p.access }), 300); return true; }
+  if (a==='st-reinvite') { const p=stPerson(S.pe && S.pe.email); closeSheet(true); setTimeout(()=>stOpenInvite({ name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, manager:p.manager, access:p.access, phone:p.phone, start_date:p.start_date }), 300); return true; }   // Dec 2: Invite Again keeps the start date (anniversaries)
   if (a==='st-offboard') {
     const p=stPerson(S.pe && S.pe.email); if (!p) return true; const first=String(p.name).split(' ')[0];
     askLive('Offboard '+first+'?', esc(first)+' is signed out on every phone and computer right away, and their password, notifications and open links are removed. The leaving checklist starts for their manager and the approvers. You can invite them again later.', 'Offboard', ()=>{
