@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"59af2de-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"cd517f8-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -742,6 +742,10 @@
   .jr-step.done .jr-check { background:var(--green); border-color:var(--green); } .jr-tap.ro .jr-check { border-style:dashed; } .jr-step.done .jr-tap.ro .jr-check { border-style:solid; opacity:.75; }
   .jr-late { color:var(--red); } .jr-who { cursor:default; }
   .au-row { cursor:default; } .au-row .sw { flex:0 0 auto; } .au-acts { display:flex; gap:8px; justify-content:flex-end; padding:0 16px 12px; } .au-day { margin-top:8px; min-height:44px; border:1px solid var(--line); border-radius:12px; padding:8px 12px; background:var(--field); color:var(--ink); }
+  /* Dec 2: fill-in forms */
+  .ff-req { color:var(--gold-ink); } .fq-card .form { border:0; padding:0; background:none; } .fq-card .set-row { padding-left:0; padding-right:0; } .ff-ro { margin:2px 0 10px; overflow-wrap:anywhere; } .fq-card .chips { margin-bottom:4px; } .fa-ans span { overflow-wrap:anywhere; }
+  .fa-bar { margin:6px 0 10px; } .fa-lab { display:flex; justify-content:space-between; gap:12px; font-size:var(--fs-body); overflow-wrap:anywhere; }
+  .fa-track { height:8px; border-radius:4px; background:var(--gold-soft); margin-top:4px; overflow:hidden; } .fa-track i { display:block; height:100%; background:var(--gold); border-radius:4px; }
   .fm-body { white-space:normal; font-size:var(--fs-body); line-height:1.6; color:var(--ink); overflow-wrap:anywhere; } .fm-trail { line-height:1.6; overflow-wrap:anywhere; } .tr-title { margin:0 0 8px; overflow-wrap:anywhere; }
   .mk-row { display:flex !important; align-items:center; gap:12px; text-align:left; }
   .set-row.mk-row > span.mk-date, .set-row.mk-row > span.plats { flex:0 0 auto; } .set-row.mk-row > .mk-main { flex:1 1 auto; min-width:0; }
@@ -2612,7 +2616,7 @@ const STAFF_TOUR=[
   { view:'staffhome', sel:'#main .time-card', h:'The Time Clock', b:'<p><b>Clock In</b>, breaks and <b>Clock Out</b> here. <b>Your Timesheet</b> is one tap away; submit it at the end of each pay period.</p>' },
   { view:'staffhome', sel:'#main [data-view="updates"]', h:'Your Work', b:'<p>Practice news in <b>Updates</b> (tap <b>I\'ve Read This</b> on policy posts; leads post them too), messages in <b>Chat</b>, and the <b>Library</b>, where Alfred answers questions from the handbook (if he doesn\'t know, tap <b>Ask a Person</b>). Never put patient information in Huddle.</p>' },
   { view:'staffhome', sel:'#main .tm-cel', h:'Celebrations and Events', b:'<p>Who\'s celebrating today, and what\'s coming up. Tap an event to say if you\'re going.</p>' },
-  { view:'staffhome', sel:'#main [data-view="directory"]', h:'Directory', b:'<p>Everyone\'s title, office and phone, with tap to call, text or email.</p>' },
+  { view:'staffhome', sel:'#main [data-view="directory"]', h:'Directory and Forms', b:'<p>Everyone\'s title, office and phone, with tap to call, text or email. Below it, <b>Forms</b> has anything to sign or fill in (like your T-shirt size), and <b>Training</b> your courses.</p>' },
   { view:'staffhome', sel:'.mebtn', h:'Your Account', b:'<p>Your initials: <b>Notifications</b>, your <b>Password</b>, <b>My Profile</b>, <b>Mileage</b>, <b>Report an Issue</b> and <b>Help &amp; Guide</b>, which explains everything in a few short sections.</p>' }
 ];
 function guideKind(){ return staffOnly() ? 'staff' : mkOnly() ? 'mk' : 'lead'; }   // Dec 1: staff get docs/staff-guide.html
@@ -3009,7 +3013,7 @@ function morph(fn, kind){
   catch (err) { S.vt=null; fn(); }
 }
 // Where a screen sits, left to right, so a tab change knows which way to slide.
-const NAV_ORDER={ home:-1, staffhome:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4, password:4, people:4, audit:4, directory:4, events:4, myprofile:4, training:4, course:4, courseedit:4, trrecords:4, forms:4, formsign:4, formedit:4, formsigs:4, journeys:4, journeyedit:4, automations:4 };
+const NAV_ORDER={ home:-1, staffhome:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4, password:4, people:4, audit:4, directory:4, events:4, myprofile:4, training:4, course:4, courseedit:4, trrecords:4, forms:4, formsign:4, formfill:4, formanswers:4, formedit:4, formsigs:4, journeys:4, journeyedit:4, automations:4 };
 const BOTTOM_TABS={ home:1, mine:1, team:1, meetings:1, marketing:1 };
 const TAB_VIEWS={ home:'Huddle', mine:'Tasks', team:'Tasks', meetings:'Meetings', marketing:'Marketing', review:'Review' };
 // Your initials (header on computers, title row on phones) open your page; a gold dot means meeting tasks wait in Review.
@@ -3254,6 +3258,8 @@ function renderPage(){
   if (S.view==='formsign') return done(renderFormSign(m));
   if (S.view==='formedit') return done(renderFormEdit(m));
   if (S.view==='formsigs') return done(renderFormSigs(m));
+  if (S.view==='formfill') return done(renderFormFill(m));   // Dec 2: fill-in forms
+  if (S.view==='formanswers') return done(renderFormAnswers(m));
   if (S.view==='journeys') return done(renderJourneys(m));   // Dec 1 (Phase 3b)
   if (S.view==='journeyedit') return done(renderJourneyEdit(m));
   if (S.view==='automations') return done(renderAutomations(m));   // Dec 1 (Phase 3d)
@@ -3501,6 +3507,8 @@ const SAMPLE_COVERS={
   nfctags:'Mock NFCT: Admin Tools › Office Tags has the Prescott front desk tag set up and a Prescott Valley sticker "just tapped" waiting with Add This Tag; typing a serial, editing and removing work',
   automations:'Mock AUT: the ready-made five (New Hire and Credentials on, Anniversary on, One-on-Ones off, Timesheet waiting for the clock) and Becky\'s 30-Day Check-In waiting for approval; Ask Alfred adds one (a pay request is explained)',
   journeys:'Mock JRN: Rosa\'s Welcome to the Team plan (starts in 2 days; steps for her, Erin and an approver; the handbook and Hand Hygiene steps link to Forms and Training), Owen\'s leaving checklist half done; ?as=staff shows Rosa\'s first 90 days; staging starts Rosa\'s journey',
+  fillforms:'Mock FRM: a live sample fill-in form (Holiday Party T-Shirts and Bio: short answer, multiple choice, checkboxes, long answer); Maria and Tom answered, three waiting; Answers shows the counts, the bios, Remind and the CSV',
+  st_fill:'Mock FRM: the sample fill-in form waits for Rosa under Forms › To Fill In (?as=staff)',
   forms:'Mock FRM: the Employee Handbook Acknowledgement is live (Maria and Tom signed with a full trail; Rosa and Becky asked; Lena overdue), a Cell Phone Policy draft; Download a PDF Copy and the CSV work; staging seeds the handbook form live',
   training:'Mock TRN: Hand Hygiene (everyone, yearly, 3-question quiz; Tom overdue, Lena 67%), Bloodborne Pathogens (live session with a made-up trainer; Maria waiting for it), a Fire Safety draft; Draft with Alfred returns a Sharps Safety draft; Records export CSV',
   st_post:'Mock apiUpdates with ?as=lead: Rosa as a Lead gets ＋ New Update and Drafts, posts to Everyone, Prescott Valley or Dental Assistants as herself, pins, drafts and schedules (?as=staff only reads)',
@@ -3581,7 +3589,7 @@ const SAMPLE_COVERS={
   pulse:'Huddle tab: the Monthly Pulse card (sample: this month unanswered); Team Settings › Monthly Pulse Results shows made-up months',
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
-const TIP_ACTS={ 'nfc-save':'nfctags', 'hire-op-save':'hiring', 'hire-card-save':'hiring', 'hire-stage':'hiring', 'rel-banner':'statusmsg', 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
+const TIP_ACTS={ 'fm-new-fill':'fillforms', 'fq-add':'fillforms', 'ff-send':'st_fill', 'nfc-save':'nfctags', 'hire-op-save':'hiring', 'hire-card-save':'hiring', 'hire-stage':'hiring', 'rel-banner':'statusmsg', 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
   'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'pd-open':'payday', 'pd-gusto':'payday', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
@@ -11410,6 +11418,7 @@ function switchChanged(a, el){
   if (a==='je-active') { if (S.je) S.je.active=el.checked; return; }   // Dec 1 (Phase 3b)
   if (a==='fm-consent') { S.fsOk=el.checked; return; }   // Dec 1 (Phase 3c)
   if (a==='fe-resign') { if (S.fe) S.fe.resign=el.checked; return; }
+  if (a==='fq-req') { const q=S.fe && S.fe.questions && S.fe.questions[Number(el.dataset.i)]; if (q) q.required=el.checked; return; }   // Dec 2
   if (a==='ce-live') { if (S.ce) { S.ce.live_required=el.checked; render(); } return; }   // Dec 1 (Phase 3a): Training
   if (a==='trs-att') { if (S.trs) { const e=el.dataset.email, l=S.trs.att=S.trs.att||[]; const i=l.indexOf(e); if (el.checked && i<0) l.push(e); if (!el.checked && i>=0) l.splice(i,1); } return; }
   if (a==='mp-show' || a==='mp-cel') { S.mp=S.mp||Object.assign({}, S.data.myProfile||{}); S.mp[a==='mp-show'?'cell_show':'celebrate']=el.checked; return; }   // Dec 1: My Profile
@@ -11782,7 +11791,7 @@ function webServiceWorker(){
 // The server refuses every other call (STAFF_ROUTES in Code.gs). Leadership manages people in Team Settings › People, switches the
 // staff app on in rings in Admin Tools › Staff App, and can preview the Staff Home from Account while it isn't Off.
 function staffOnly(){ return !!(S.data && S.data.access==='staff'); }
-const STAFF_VIEWS=['staffhome','more','settings','password','directory','events','myprofile','training','course','forms','formsign','journeys','updates','chat','room','time','schedule','guide'];   // + Dec 1 wiring: Updates, Chat, Time Clock, Schedule
+const STAFF_VIEWS=['staffhome','more','settings','password','directory','events','myprofile','training','course','forms','formsign','formfill','journeys','updates','chat','room','time','schedule','guide'];   // + Dec 1 wiring: Updates, Chat, Time Clock, Schedule
 STAFF_VIEWS.push('mileage','contacts','library','libdoc','help');   // Dec 1 (wiring, part 2): Mileage, Important Contacts, Library and Ask Alfred, Help Requests (Account rows appear once listed here)
 STAFF_VIEWS.push('checks');   // Dec 1 (gap list A-2): staff log their and their team's compliance checks
 const STAFF_SOON=[['Who\'s Out','From the Gusto calendar, so you know who\'s in']];   // Dec 1: the Library is open now (wiring, part 2)
@@ -12122,7 +12131,7 @@ const NEW_VIEWS=['anniv','automations','chat','checks','checkset','contacts','co
 // Dec 1 (post-merge walk): while Admin Tools › Staff App is Off the server refuses these pages, so they say why (and where to
 // turn it on) instead of "Couldn't Load … Check your connection". The ring is read from S.data.staffApp, which the switch updates.
 const TEAM_VIEWS={ directory:'Directory', events:'Events', training:'Training', course:'Training', courseedit:'Training', trrecords:'Training Records',
-  forms:'Forms', formsign:'Forms', formedit:'Forms', formsigs:'Forms', journeys:'Onboarding', journeyedit:'Onboarding', automations:'Automations' };
+  forms:'Forms', formsign:'Forms', formedit:'Forms', formsigs:'Forms', formfill:'Forms', formanswers:'Forms', journeys:'Onboarding', journeyedit:'Onboarding', automations:'Automations' };
 function teamClosed(){ return !staffOnly() && !mkOnly() && ((S.data && S.data.staffApp) || {}).ring==='off'; }
 function renderTeamClosed(m){
   m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>'+TEAM_VIEWS[S.view]+'</h2></div>'
@@ -12480,16 +12489,25 @@ document.addEventListener('change', e=>{ const d=e.target.dataset||{};
 // wording's version and hash go back so what's signed is what was shown) and a PDF copy made here from the stored record.
 // Approvers: write and approve forms (formedit; new wording on a live form = a new version), every signature, CSV.
 function fmLoad(force){ if (S.fmLoading || (S.fm && !force)) return; S.fmLoading=true;
-  call('apiForms').then(r=>{ S.fm=r; S.fmLoading=false; S.fmFailed=false; if (['forms','formedit','formsigs'].indexOf(S.view)>=0) render(); }).catch(()=>{ S.fmLoading=false; S.fmFailed=true; if (S.view==='forms') render(); }); }
+  call('apiForms').then(r=>{ S.fm=r; S.fmLoading=false; S.fmFailed=false; if (['forms','formedit','formsigs','formanswers'].indexOf(S.view)>=0) render(); }).catch(()=>{ S.fmLoading=false; S.fmFailed=true; if (S.view==='forms') render(); }); }
 function fmChip(s){ if (s.status==='withdrawn') return '<span class="st-chip">Withdrawn</span>'; const late=s.status!=='signed' && s.due && s.due<S.data.today; return '<span class="st-chip '+(s.status==='signed'?'active':late?'late':'invited')+'">'+(s.status==='signed'?'Signed':late?'Overdue':'To Sign')+'</span>'; }
 function renderForms(m){
   if (!S.fm) { fmLoad(); m.innerHTML='<div class="settings">'+backLink()+'<h2>Forms</h2>'+(S.fmFailed?loadFail('Forms'):'<div class="skel" style="height:200px"></div>')+'</div>'; return; }
   const F=S.fm, open=F.mine.filter(s=>s.status==='requested'), done=F.mine.filter(s=>s.status==='signed');   // Dec 1 (review): withdrawn requests aren't to sign
   const row=s=>'<button type="button" class="set-row" data-act="fm-open" data-id="'+esc(s.form_id)+'" data-sig="'+esc(s.id)+'"><span>'+esc(s.form_title)+'<small>'+(s.status==='signed'?'Signed '+esc(String(s.signed_at).slice(0,16))+(s.form_version>1?' · version '+s.form_version:''):'Please sign by '+esc(fmtDate(s.due)))+'</small></span>'+fmChip(s)+'<span class="chev" aria-hidden="true">›</span></button>';
-  let h='<div class="settings">'+backLink()+'<div class="head-row"><h2>Forms</h2></div><h3 class="set-sec">To Sign</h3>'+(open.length?'<div class="set-card">'+open.map(row).join('')+'</div>':'<div class="set-card set-pad small muted">Nothing to sign right now.</div>')
-    +(done.length?'<h3 class="set-sec">Signed</h3><div class="set-card">'+done.map(row).join('')+'</div>':'');
-  if (F.canManage) h+='<h3 class="set-sec">Forms (Approvers)</h3><button type="button" class="btn primary st-inv" data-act="fm-new">＋ New Form</button>'
-    +(F.forms.length?'<div class="set-card mt-m">'+F.forms.map(f=>'<button type="button" class="set-row" data-act="fm-edit" data-id="'+esc(f.id)+'"><span>'+esc(f.title)+'<small>'+(f.status==='live'?f.signed+' of '+f.requested+' signed'+(f.overdue?' · '+f.overdue+' overdue':'')+' · version '+f.version:f.status==='draft'?'Draft: nobody asked to sign yet':'No longer sent')+'</small></span>'
+  // Dec 2: fill-in forms asked of me: open ones under To Fill In; answered or closed ones under Filled In
+  const fill=F.fill||[], fOpen=fill.filter(x=>x.status==='requested' && !x.closed), fDone=fill.filter(x=>!(x.status==='requested' && !x.closed));
+  const frow=x=>'<button type="button" class="set-row" data-act="ff-open" data-id="'+esc(x.form_id)+'"><span>'+esc(x.form_title)+'<small>'+(x.status==='answered'?'Answered '+esc(fmtDate(String(x.answered_at).slice(0,10)))+(x.closed?' · closed':' · you can change it until '+esc(fmtDate(x.due))):x.closed?'Closed':'Please answer by '+esc(fmtDate(x.due)))+'</small></span>'
+    +'<span class="st-chip '+(x.status==='answered'?'active':x.closed?'':'invited')+'">'+(x.status==='answered'?'Answered':x.closed?'Closed':'To Fill In')+'</span><span class="chev" aria-hidden="true">›</span></button>';
+  let h='<div class="settings">'+backLink()+'<div class="head-row"><h2>Forms</h2></div>'
+    +(fOpen.length?'<h3 class="set-sec ff-sec">To Fill In</h3><div class="set-card">'+fOpen.map(frow).join('')+'</div>':'')
+    +'<h3 class="set-sec">To Sign</h3>'+(open.length?'<div class="set-card">'+open.map(row).join('')+'</div>':'<div class="set-card set-pad small muted">Nothing to sign right now.</div>')
+    +(done.length?'<h3 class="set-sec">Signed</h3><div class="set-card">'+done.map(row).join('')+'</div>':'')
+    +(fDone.length?'<h3 class="set-sec">Filled In</h3><div class="set-card">'+fDone.map(frow).join('')+'</div>':'');
+  const fsub=f=>f.kind==='fill' ? (f.status==='live'?f.answered+' of '+f.requested+' answered · '+(f.closed?'closed '+esc(fmtDate(f.closes)):'closes '+esc(fmtDate(f.closes))):f.status==='draft'?'Draft fill-in form: nobody asked yet':'Fill-in form · no longer sent')
+    : (f.status==='live'?f.signed+' of '+f.requested+' signed'+(f.overdue?' · '+f.overdue+' overdue':'')+' · version '+f.version:f.status==='draft'?'Draft: nobody asked to sign yet':'No longer sent');
+  if (F.canManage) h+='<h3 class="set-sec">Forms (Approvers)</h3><div class="tr-acts"><button type="button" class="btn primary st-inv" data-act="fm-new">＋ New Form to Sign</button><button type="button" class="btn ghost st-inv" data-act="fm-new-fill">＋ New Fill-In Form</button></div>'
+    +(F.forms.length?'<div class="set-card mt-m">'+F.forms.map(f=>'<button type="button" class="set-row" data-act="'+(f.kind==='fill' && f.status!=='draft'?'fa-open':'fm-edit')+'" data-id="'+esc(f.id)+'"><span>'+esc(f.title)+'<small>'+fsub(f)+'</small></span>'
       +'<span class="st-chip '+(f.status==='live'?'active':f.status==='draft'?'invited':'')+'">'+({ draft:'Draft', live:'Live', archived:'Archived' }[f.status])+'</span><span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>':'')
     +'<div class="set-card mt-m"><button type="button" class="set-row" data-act="go" data-view="formsigs" data-back="Forms"><span>All Signatures<small>Who signed what, when and on which device; PDF copies</small></span><span class="chev" aria-hidden="true">›</span></button></div>';
   m.innerHTML=h+'</div>';
@@ -12541,6 +12559,7 @@ function renderFormEdit(m){
   const f=S.fe; if (!f) { go('forms'); return; }
   const F=S.fm||{ teams:[], offices:[] }, a=f.audience, chips=(k,list,label)=>'<div class="chips tr-chips" role="group" aria-label="'+label+'">'+list.map(([v,l])=>'<button type="button" class="'+(a[k].indexOf(v)>=0?'on':'')+'" data-act="fe-aud" data-k="'+k+'" data-val="'+esc(v)+'">'+esc(l)+'</button>').join('')+'</div>';
   const live=f.status==='live';
+  if (f.kind==='fill') return renderFillEdit(m, f, chips, live);   // Dec 2
   m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>'+(f.id?'Edit Form':'New Form')+'</h2></div>'
     +'<div class="form"><label for="fe-title">Title</label><input type="text" id="fe-title" data-fe="title" value="'+esc(f.title||'')+'" placeholder="Employee Handbook Acknowledgement">'
     +'<label for="fe-body">Wording People Sign</label><textarea id="fe-body" data-fe="body" rows="10">'+esc(f.body||'')+'</textarea>'
@@ -12562,6 +12581,7 @@ function renderFormSigs(m){
     +'<p class="set-note">Signatures are never deleted, and the Google Sheet keeps a copy.</p></div>';
 }
 function formsClick(a, el, v){
+  if (fillClick(a, el, v)) return true;   // Dec 2: fill-in forms
   if (a==='fm-open') { openForm(el.dataset.id, el.dataset.sig); return true; }
   if (a==='fm-new') { S.fe={ title:'', body:'', link:'', due_days:7, audience:{ roles:[], teams:[], offices:[] } }; S.feErr=''; go('formedit','Forms'); return true; }
   if (a==='fm-edit') { const f=S.fm.forms.find(x=>x.id===el.dataset.id); S.fe=JSON.parse(JSON.stringify(f)); S.fe.audience=Object.assign({ roles:[], teams:[], offices:[] }, S.fe.audience||{}); S.feErr=''; go('formedit','Forms'); return true; }
@@ -12569,12 +12589,13 @@ function formsClick(a, el, v){
   if (a==='fe-save' || a==='fe-approve') { S.feBusy=true; S.feErr=''; render();
     call('apiSaveForm', S.fe).then(f=>{ S.fe.id=f.id; S.fe.version=f.version; S.fe.status=f.status;
       if (a==='fe-save') { S.feBusy=false; S.fm=null; fmLoad(true); render(); toast('Saved'); return; }
-      askLive('Approve and Send?', 'Everyone it\'s for is asked to sign, due in '+f.due_days+' days.', 'Approve and Send', ()=>call('apiApproveForm', f.id).then(r=>{ S.feBusy=false; S.fm=null; go('forms'); toast('Sent to '+r.requested+(r.requested===1?' person':' people')); }).catch(e=>{ S.feBusy=false; S.feErr=errText(e); render(); }), ()=>{ S.feBusy=false; render(); }); })
+      askLive('Approve and Send?', f.kind==='fill' ? 'Everyone it\'s for is asked to fill it in by '+fmtDate(f.closes)+'.' : 'Everyone it\'s for is asked to sign, due in '+f.due_days+' days.', 'Approve and Send', ()=>call('apiApproveForm', f.id).then(r=>{ S.feBusy=false; S.fm=null; go('forms'); toast('Sent to '+r.requested+(r.requested===1?' person':' people')); }).catch(e=>{ S.feBusy=false; S.feErr=errText(e); render(); }), ()=>{ S.feBusy=false; render(); }); })
       .catch(e=>{ S.feBusy=false; const h=guardErr(e);
         if (h) { render(); return askLive(h.kind==='password'?'Is That a Password?':'Patient Information?', esc(h.reason)+' Everyone asked to sign reads it. Please rephrase it.', 'Edit', ()=>{},   // Dec 1 (compliance review)
           ()=>{ S.fe.guardOk=true; const b=document.querySelector('[data-act="'+a+'"]'); if (b) b.click(); }, { hat:true, no:'Save Anyway' }); }
+        if (S.fe.kind==='fill' && S.fe.status==='live' && a==='fe-save') { S.feErr=errText(e); render(); return; }
         S.feErr=errText(e); render(); }); return true; }
-  if (a==='fe-archive') { askLive('Stop Sending This Form?', 'Nobody new is asked to sign it. Signatures already made are kept.', 'Stop Sending', ()=>call('apiApproveForm', S.fe.id, false).then(()=>{ S.fm=null; go('forms'); toast('Not sent any more'); }).catch(e=>toast(errText(e))), null, { danger:true }); return true; }
+  if (a==='fe-archive') { askLive('Stop Sending This Form?', S.fe && S.fe.kind==='fill' ? 'Nobody new is asked, and nobody can change their answers. Answers already sent are kept.' : 'Nobody new is asked to sign it. Signatures already made are kept.', 'Stop Sending', ()=>call('apiApproveForm', S.fe.id, false).then(()=>{ S.fm=null; go('forms'); toast('Not sent any more'); }).catch(e=>toast(errText(e))), null, { danger:true }); return true; }
   if (a==='fm-sign') { const name=(document.getElementById('fm-name')||{}).value||'', err=document.getElementById('fm-err');
     if (!S.fsOk) { err.textContent='Switch on "I agree to sign electronically" first.'; return true; }
     if (!/\S+\s+\S+/.test(name.trim())) { err.textContent='Type your full name, first and last.'; return true; }
@@ -12587,7 +12608,96 @@ function formsClick(a, el, v){
     const blob=new Blob([rows.map(r=>r.map(q).join(',')).join('\r\n')], { type:'text/csv' }), l=document.createElement('a'); l.href=URL.createObjectURL(blob); l.download='signatures-'+S.data.today+'.csv'; document.body.appendChild(l); l.click(); setTimeout(()=>{ URL.revokeObjectURL(l.href); l.remove(); }, 1000); return true; }
   return false;
 }
-document.addEventListener('input', e=>{ const d=e.target.dataset||{}; if (d.fe && S.fe) S.fe[d.fe]=e.target.value; if (e.target.id==='fm-name') S.fsName=e.target.value; });
+document.addEventListener('input', e=>{ const d=e.target.dataset||{}; if (d.fe && S.fe) S.fe[d.fe]=e.target.value; if (e.target.id==='fm-name') S.fsName=e.target.value;
+  if (d.fq!=null && S.fe && S.fe.questions) { const q=S.fe.questions[Number(d.fq)]; if (q) { if (d.k==='options') q.options=e.target.value.split('\n'); else q[d.k]=e.target.value; } }   // Dec 2
+  if (d.ffq && S.ffA) S.ffA[d.ffq]=e.target.value; });
+
+/* ---------- Fill-in forms (Dec 2, Brayden) ---------- */
+// Short answer, long answer, multiple choice and checkboxes. Approvers make one (＋ New Fill-In Form), pick who answers and the
+// day it closes, and Approve and Send. Everyone asked answers once (formfill) and can change it until it closes. The answers
+// page (formanswers): a count per choice, every written answer, who hasn't answered (Remind, once a day) and a CSV.
+const FQ_TYPES=[['short','Short Answer'],['long','Long Answer'],['choice','Multiple Choice'],['checks','Checkboxes']];
+function openFill(id){ S.ff=null; S.ffId=id; S.ffA=null; S.ffErr=''; go('formfill','Forms');
+  call('apiForm', id).then(r=>{ if (S.ffId!==id) return; S.ff=r; S.ffA=JSON.parse(JSON.stringify((r.answer&&r.answer.answers)||{})); if (S.view==='formfill') render(); }).catch(e=>{ toast(errText(e)); go('forms'); }); }
+function ffAnswerText(q, v){ return Array.isArray(v) ? v.join(', ') : String(v==null?'':v); }
+function renderFormFill(m){
+  const r=S.ff; if (!r) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Form</h2><div class="skel" style="height:260px"></div></div>'; return; }
+  const f=r.form, a=r.answer, A=S.ffA||{}, closed=f.closed || !a, done=a && a.status==='answered';
+  let h='<div class="settings">'+backLink()+'<div class="head-row"><h2>Form</h2></div><div class="st-hi tr-title">'+esc(f.title)+'</div>'
+    +(f.body?'<div class="set-card set-pad fm-body">'+esc(f.body).replace(/\n/g,'<br>')+'</div>':'')
+    +(f.link?'<div class="set-card mt-s"><a class="set-row tm-link" href="'+esc(f.link)+'" target="_blank" rel="noopener"><span>Read the Document<small>'+esc(f.link.replace(/^https:\/\//,'').slice(0,60))+'</small></span><span class="tm-act">Open</span></a></div>':'')
+    +'<p class="small muted mt-s">'+(!a?'Preview: you aren\'t asked to fill this in.':closed?'This form is closed'+(done?'. Your answers:':'.'):done?'Answered. You can change your answers until '+esc(fmtDate(f.closes))+'.':'Please answer by '+esc(fmtDate(f.closes))+'.')+'</p>';
+  h+='<div class="form ff-form">'+f.questions.map(q=>{ const v=A[q.id], lab='<label'+(q.type==='short'||q.type==='long'?' for="ffq-'+esc(q.id)+'"':'')+'>'+esc(q.label)+(q.required?' <span class="ff-req" aria-label="required">*</span>':'')+'</label>';
+    if (closed) return lab+'<p class="ff-ro">'+(v&&(!Array.isArray(v)||v.length)?esc(ffAnswerText(q,v)).replace(/\n/g,'<br>'):'<span class="muted">No answer</span>')+'</p>';
+    if (q.type==='short') return lab+'<input type="text" id="ffq-'+esc(q.id)+'" data-ffq="'+esc(q.id)+'" maxlength="200" value="'+esc(v||'')+'">';
+    if (q.type==='long') return lab+'<textarea id="ffq-'+esc(q.id)+'" data-ffq="'+esc(q.id)+'" rows="4" maxlength="4000">'+esc(v||'')+'</textarea>';
+    const multi=q.type==='checks', on=o=>multi ? [].concat(v||[]).indexOf(o)>=0 : v===o;
+    return lab+'<div class="chips" role="'+(multi?'group':'radiogroup')+'" aria-label="'+esc(q.label)+'">'+q.options.map(o=>'<button type="button" class="'+(on(o)?'on':'')+'" data-act="ff-pick" data-q="'+esc(q.id)+'" data-val="'+esc(o)+'" '+(multi?'aria-pressed':'role="radio" aria-checked')+'="'+on(o)+'">'+esc(o)+'</button>').join('')+'</div>'
+      +(multi?'<p class="set-note">Pick any that apply.</p>':'');
+  }).join('')+'</div>';
+  if (!closed) h+='<div class="err" id="ff-err" role="alert">'+esc(S.ffErr||'')+'</div><button type="button" class="btn primary mt-m" data-act="ff-send"'+(S.ffBusy?' disabled':'')+'>'+(S.ffBusy?'Sending…':done?'Save Changes':'Send')+'</button>'
+    +'<p class="set-note">Approvers see your answers with your name. Never include a patient\'s name or details.</p>';
+  m.innerHTML=h+'</div>';
+}
+function renderFillEdit(m, f, chips, live){
+  const qs=f.questions||(f.questions=[]), F=S.fm||{ teams:[], offices:[] };
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>'+(f.id?'Edit Fill-In Form':'New Fill-In Form')+'</h2></div>'
+    +'<div class="form"><label for="fe-title">Title</label><input type="text" id="fe-title" data-fe="title" value="'+esc(f.title||'')+'" placeholder="T-Shirt Sizes for the Holiday Party">'
+    +'<label for="fe-body">Note at the Top (Optional)</label><textarea id="fe-body" data-fe="body" rows="3" placeholder="What it\'s for, in a sentence">'+esc(f.body||'')+'</textarea>'
+    +'<label for="fe-link">Link (Optional)</label><input type="text" id="fe-link" data-fe="link" value="'+esc(f.link||'')+'" placeholder="https://">'
+    +'<label for="fe-closes">Closes</label><input type="date" id="fe-closes" data-fe="closes" value="'+esc(f.closes||'')+'" min="'+esc(S.data.today)+'"></div>'
+    +'<h3 class="set-sec">Questions</h3>'+qs.map((q,i)=>'<div class="set-card set-pad fq-card mt-s"><div class="form"><label for="fq-'+i+'">Question '+(i+1)+'</label><input type="text" id="fq-'+i+'" data-fq="'+i+'" data-k="label" maxlength="200" value="'+esc(q.label||'')+'" placeholder="Your T-shirt size">'
+      +'<div class="chips mt-s" role="radiogroup" aria-label="Kind of answer">'+FQ_TYPES.map(([t,l])=>'<button type="button" class="'+(q.type===t?'on':'')+'" data-act="fq-type" data-i="'+i+'" data-val="'+t+'" role="radio" aria-checked="'+(q.type===t)+'">'+l+'</button>').join('')+'</div>'
+      +(q.type==='choice'||q.type==='checks'?'<label for="fq-o-'+i+'">Choices, One per Line</label><textarea id="fq-o-'+i+'" data-fq="'+i+'" data-k="options" rows="4" placeholder="Small\nMedium\nLarge">'+esc((q.options||[]).join('\n'))+'</textarea>':'')
+      +'</div>'+switchRow('fq-req', !!q.required, 'Required', 'They can\'t send it without answering this', ' data-i="'+i+'"')
+      +'<button type="button" class="btn ghost danger-btn mt-s fq-del" data-act="fq-del" data-i="'+i+'">Remove Question</button></div>').join('')
+    +'<button type="button" class="btn ghost mt-m" data-act="fq-add">＋ Add a Question</button>'
+    +'<h3 class="set-sec">Who Answers</h3><div class="form"><label>Roles (none = everyone)</label>'+chips('roles',[['staff','Staff'],['lead','Leads'],['leadership','Leadership']],'Roles')
+    +'<label>Teams (none = all)</label>'+chips('teams',(F.teams||[]).map(x=>[x,x]),'Teams')+'<label>Offices (none = both)</label>'+chips('offices',(F.offices||[]).filter(o=>o!=='Both').map(x=>[x,x]),'Offices')+'</div>'
+    +'<div class="err" id="fe-err" role="alert">'+esc(S.feErr||'')+'</div><div class="tr-acts mt-m"><button type="button" class="btn ghost" data-act="fe-save"'+(S.feBusy?' disabled':'')+'>'+(live?'Save Changes':'Save Draft')+'</button>'
+    +(live?'<button type="button" class="btn ghost danger-btn" data-act="fe-archive">Stop Sending</button>':'<button type="button" class="btn primary" data-act="fe-approve"'+(S.feBusy?' disabled':'')+'>Approve and Send</button>')+'</div>'
+    +'<p class="set-note">'+(live?'Live. Answers already sent stay with their question if you reword it; removing a question hides its answers.':'Nobody sees a draft. Approve and Send asks everyone it\'s for, with a reminder 2 days before it closes.')+'</p></div>';
+}
+function faLoad(id){ S.fa=null; S.faId=id; call('apiFormAnswers', id).then(r=>{ if (S.faId!==id) return; S.fa=r; if (S.view==='formanswers') render(); }).catch(e=>{ toast(errText(e)); go('forms'); }); }
+function renderFormAnswers(m){
+  const r=S.fa; if (!r) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Answers</h2><div class="skel" style="height:260px"></div></div>'; return; }
+  const f=r.form, L=r.answers, n=L.length, total=n+r.waiting.length;
+  let h='<div class="settings">'+backLink()+'<div class="head-row"><h2>Answers</h2></div><div class="st-hi tr-title">'+esc(f.title)+'</div>'
+    +'<p class="small muted">'+n+' of '+total+' answered · '+(f.status!=='live'?'no longer sent':f.closed?'closed '+esc(fmtDate(f.closes)):'closes '+esc(fmtDate(f.closes)))+'</p>'
+    +'<div class="tr-acts mt-s"><button type="button" class="btn ghost" data-act="fa-csv"'+(n?'':' disabled')+'>Download CSV</button><button type="button" class="btn ghost" data-act="fm-edit" data-id="'+esc(f.id)+'">Edit Form</button></div>';
+  f.questions.forEach(q=>{ h+='<h3 class="set-sec">'+esc(q.label)+'</h3>';
+    if (q.type==='choice'||q.type==='checks') { const cnt=o=>L.filter(x=>{ const v=x.answers[q.id]; return Array.isArray(v)?v.indexOf(o)>=0:v===o; }).length;
+      h+='<div class="set-card set-pad">'+q.options.map(o=>{ const c=cnt(o), pct=n?Math.round(c*100/n):0; return '<div class="fa-bar"><div class="fa-lab"><span>'+esc(o)+'</span><b>'+c+'</b></div><div class="fa-track" aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>'; }).join('')+'</div>'; }
+    else { const got=L.filter(x=>x.answers[q.id]); h+=got.length?'<div class="set-card">'+got.map(x=>'<div class="set-row fa-ans"><span>'+esc(x.answers[q.id]).replace(/\n/g,'<br>')+'<small>'+esc(x.name)+(x.guard?' · sent anyway: '+esc(x.guard.replace(/^posted anyway: /,'')):'')+'</small></span></div>').join('')+'</div>':'<div class="set-card set-pad small muted">No answers yet.</div>'; } });
+  h+='<h3 class="set-sec">Waiting ('+r.waiting.length+')</h3>'+(r.waiting.length?'<div class="set-card set-pad small">'+r.waiting.map(x=>esc(x.name)).join(', ')+'</div>'
+      +(f.status==='live' && !f.closed?'<button type="button" class="btn ghost mt-s" data-act="fa-remind"'+(r.remindedToday?' disabled':'')+'>'+(r.remindedToday?'Reminded Today':'Remind Them')+'</button>':''):'<div class="set-card set-pad small muted">Everyone asked has answered.</div>')
+    +'<p class="set-note">Answers are kept after the form closes. Anything sent anyway after the patient-information check is marked.</p>';
+  m.innerHTML=h+'</div>';
+}
+function fillClick(a, el, v){
+  if (a==='fm-new-fill') { S.fe={ kind:'fill', title:'', body:'', link:'', closes:addDays(S.data.today,7), questions:[{ type:'short', label:'', options:[], required:true }], audience:{ roles:[], teams:[], offices:[] } }; S.feErr=''; go('formedit','Forms'); return true; }
+  if (a==='ff-open') { openFill(el.dataset.id); return true; }
+  if (a==='fa-open') { faLoad(el.dataset.id); go('formanswers','Forms'); return true; }
+  if (a==='fq-add') { S.fe.questions.push({ type:'short', label:'', options:[], required:false }); render(); setTimeout(()=>{ const x=document.getElementById('fq-'+(S.fe.questions.length-1)); if (x) x.focus(); }, 50); return true; }
+  if (a==='fq-del') { S.fe.questions.splice(Number(el.dataset.i),1); render(); return true; }
+  if (a==='fq-type') { const q=S.fe.questions[Number(el.dataset.i)]; q.type=v; if ((v==='choice'||v==='checks') && !(q.options||[]).filter(Boolean).length) q.options=[]; render(); return true; }
+  if (a==='ff-pick') { const q=S.ff.form.questions.find(x=>x.id===el.dataset.q); if (!q) return true;
+    if (q.type==='checks') { const l=[].concat(S.ffA[q.id]||[]), i=l.indexOf(v); if (i>=0) l.splice(i,1); else l.push(v); S.ffA[q.id]=l; } else S.ffA[q.id]=S.ffA[q.id]===v?'':v; render(); return true; }
+  if (a==='ff-send') { const f=S.ff.form, miss=f.questions.find(q=>q.required && (Array.isArray(S.ffA[q.id])?!S.ffA[q.id].length:!String(S.ffA[q.id]||'').trim()));
+    if (miss) { S.ffErr='Please answer: '+miss.label; render(); return true; }
+    const send=ok=>{ S.ffBusy=true; S.ffErr=''; render();
+      call('apiAnswerForm', f.id, S.ffA, !!ok).then(ans=>{ S.ffBusy=false; S.ff.answer=ans; S.fm=null; refreshHub(); render(); window.scrollTo(0,0); toast(ans.first?'Sent. Thank you!':'Changes saved'); })
+        .catch(e=>{ S.ffBusy=false; const g=guardErr(e); render();
+          if (g) return askLive(g.kind==='password'?'Is That a Password?':'Patient Information?', esc(g.reason)+' Approvers read your answers. Please rephrase it.', 'Edit', ()=>{}, ()=>send(true), { hat:true, no:'Send Anyway' });
+          S.ffErr=errText(e); render(); }); };
+    send(false); return true; }
+  if (a==='fa-remind') { el.disabled=true; call('apiRemindForm', S.fa.form.id).then(r=>{ S.fa.remindedToday=true; render(); toast('Reminded '+r.reminded+(r.reminded===1?' person':' people')); }).catch(e=>{ el.disabled=false; toast(errText(e)); }); return true; }
+  if (a==='fa-csv') { const r=S.fa, qs=r.form.questions, rows=[['Name','Email','Answered','Last Changed'].concat(qs.map(q=>q.label))];
+    r.answers.forEach(x=>rows.push([x.name,x.email,x.answered_at,x.updated_at].concat(qs.map(q=>Array.isArray(x.answers[q.id])?x.answers[q.id].join('; '):(x.answers[q.id]||'')))));
+    const blob=new Blob([rows.map(row=>row.map(c=>csvCell(c)).join(',')).join('\r\n')], { type:'text/csv' }), l=document.createElement('a'); l.href=URL.createObjectURL(blob);
+    l.download=(r.form.title.replace(/[^\w .-]+/g,'').trim()||'answers')+' - '+S.data.today+'.csv'; document.body.appendChild(l); l.click(); setTimeout(()=>{ URL.revokeObjectURL(l.href); l.remove(); }, 1000); return true; }
+  return false;
+}
 
 /* ---------- Onboarding and offboarding journeys (Dec 1, Phase 3b) ---------- */
 // The new hire's plan by phase (myJourney), the steps you own for others (mine), and for approvers every journey with progress,
@@ -13328,18 +13438,40 @@ function makeMock(REAL){
     const signed=(e,n)=>ask(e,{ status:'signed', signed_at:d(n)+' 09:41:07 America/Phoenix', typed_name:nm(e), consent:'I agree to sign electronically', device:'Mozilla/5.0 (iPhone; Sample)', body_hash:hash, body_text:body, link:F[0].link });
     signed('maria@sample',-5); signed('tom@sample',-4); ask('rosa@sample'); ask(E.BC); ask('lena@sample',{ due:d(-1) });
     const admin=()=>!(Mock && Mock._asStaff);
+    // Dec 2: a live sample fill-in form (T-shirt size, events, a bio); Maria and Tom answered, Rosa (?as=staff), Lena and Becky are waiting
+    F.push({ id:'fill1', kind:'fill', title:'Holiday Party T-Shirts and Bio (Sample)', body:'For the party shirts and the website\'s team page.', link:'', version:1, status:'live', audience:{ roles:[], teams:[], offices:[] }, due_days:7, closes:d(6), closed:false,
+      questions:[{ id:'qa', type:'short', label:'Name for your shirt', options:[], required:true }, { id:'qb', type:'choice', label:'T-shirt size', options:['S','M','L','XL','2XL'], required:true },
+        { id:'qc', type:'checks', label:'Which can you make?', options:['Holiday party','CPR refresher','Turkey Trot'], required:false }, { id:'qd', type:'long', label:'A short bio for the website', options:[], required:false }] });
+    const FA=[], fa=(e,ans,o)=>FA.push(Object.assign({ id:'a'+FA.length, form_id:'fill1', form_title:F[2].title, email:e, name:nm(e), status:ans?'answered':'requested', requested_at:d(-1), due:d(6), answers:ans||{}, answered_at:ans?d(-1)+' 09:12':'', updated_at:ans?d(-1)+' 09:12':'', guard:'' }, o||{}));
+    fa('maria@sample',{ qa:'Maria', qb:'M', qc:['Holiday party','CPR refresher'], qd:'Six years as a dental assistant. Loves hiking Thumb Butte.' }); fa('tom@sample',{ qa:'Tommy', qb:'L', qc:['Holiday party'] });
+    fa('rosa@sample'); fa('lena@sample'); fa(E.BC);
+    const fOut=x=>{ const f=F.find(y=>y.id===x.form_id); return Object.assign({}, x, { answers:JSON.parse(JSON.stringify(x.answers)), closed:!!(f && (f.status!=='live' || f.closes<today)) }); };
     const T={ api:{
-      apiForms:()=>Object.assign({ mine:S2.filter(s=>s.email===who()).map(s=>Object.assign({}, s)), canManage:admin() }, admin() ? { forms:F.map(f=>{ const r=S2.filter(s=>s.form_id===f.id); return Object.assign({}, f, { requested:r.length, signed:r.filter(s=>s.status==='signed').length, overdue:r.filter(s=>s.status!=='signed' && s.due<today).length }); }),
+      apiForms:()=>Object.assign({ mine:S2.filter(s=>s.email===who()).map(s=>Object.assign({}, s)), fill:FA.filter(a=>a.email===who() && a.status!=='withdrawn').map(fOut), canManage:admin() }, admin() ? { forms:F.map(f=>{ if (f.kind==='fill') { const r=FA.filter(a=>a.form_id===f.id && a.status!=='withdrawn'); return Object.assign({}, f, { requested:r.length, answered:r.filter(a=>a.status==='answered').length }); }
+        const r=S2.filter(s=>s.form_id===f.id); return Object.assign({}, f, { requested:r.length, signed:r.filter(s=>s.status==='signed').length, overdue:r.filter(s=>s.status!=='signed' && s.due<today).length }); }),
         teams:['Dental Assistants','Care Coordinators','Insurance','Endodontists','Front Office','Back Office','Bookkeeping','Marketing','Leadership','Other'], offices:['Prescott','Prescott Valley','Both','Remote'] } : {}),
-      apiForm:id=>({ form:Object.assign({}, F.find(f=>f.id===id)), mine:S2.filter(s=>s.form_id===id && s.email===who()).map(s=>Object.assign({}, s)) }),
+      apiForm:id=>{ const f=F.find(x=>x.id===id); if (f.kind==='fill') { const a=FA.find(x=>x.form_id===id && x.email===who() && x.status!=='withdrawn'); if (!a && !admin()) throw new Error('That form isn\'t for you.'); return { form:JSON.parse(JSON.stringify(f)), answer:a?fOut(a):null, mine:[] }; }
+        return { form:Object.assign({}, f), mine:S2.filter(s=>s.form_id===id && s.email===who()).map(s=>Object.assign({}, s)) }; },
+      apiAnswerForm:(id,ans,ok)=>{ const f=F.find(x=>x.id===id), a=FA.find(x=>x.form_id===id && x.email===who() && x.status!=='withdrawn'); if (!a) throw new Error('That form isn\'t for you.'); if (f.status!=='live' || f.closes<today) throw new Error('This form is closed.');
+        const miss=f.questions.find(q=>q.required && (Array.isArray(ans[q.id])?!ans[q.id].length:!String(ans[q.id]||'').trim())); if (miss) throw new Error('Please answer: '+miss.label);
+        const txt=f.questions.filter(q=>q.type==='short'||q.type==='long').map(q=>ans[q.id]||'').join('\n'), p=!ok && typeof textProblem==='function' ? textProblem(txt) : null; if (p) throw new Error('GUARD:'+p.kind+':'+p.reason);
+        const first=a.status!=='answered'; Object.assign(a, { answers:JSON.parse(JSON.stringify(ans)), status:'answered', answered_at:a.answered_at||today+' 12:00', updated_at:today+' 12:00', guard:ok?'posted anyway: sample':'' }); return Object.assign(fOut(a), { first }); },
+      apiFormAnswers:id=>{ const f=F.find(x=>x.id===id), r=FA.filter(a=>a.form_id===id && a.status!=='withdrawn'); return { form:JSON.parse(JSON.stringify(Object.assign({}, f, { closed:f.status!=='live' || f.closes<today }))), answers:r.filter(a=>a.status==='answered').map(fOut), waiting:r.filter(a=>a.status==='requested').map(a=>({ name:a.name, email:a.email })), remindedToday:!!f._reminded }; },
+      apiRemindForm:id=>{ const f=F.find(x=>x.id===id); if (f._reminded) throw new Error('Already reminded today. Try again tomorrow.'); f._reminded=true; return { reminded:FA.filter(a=>a.form_id===id && a.status==='requested').length }; },
       apiSignForm:(id,v,h,name,consent,ua)=>{ const s=S2.find(x=>x.form_id===id && x.email===who() && x.status==='requested'); if (!s) throw new Error('You\'ve already signed this form.'); const f=F.find(x=>x.id===id);
         Object.assign(s, { status:'signed', signed_at:today+' '+new Date().toTimeString().slice(0,8)+' America/Phoenix', typed_name:name, consent:'I agree to sign electronically', device:ua, body_hash:f.body_hash, body_text:f.body, link:f.link }); return Object.assign({}, s); },
-      apiSaveForm:f=>{ if (!String(f.title||'').trim()) throw new Error('Give the form a title.'); if (String(f.body||'').trim().length<20) throw new Error('Write the wording people sign.');
+      apiSaveForm:f=>{ if (!String(f.title||'').trim()) throw new Error('Give the form a title.');
+        if (f.kind==='fill') { const qs=(f.questions||[]).filter(q=>String(q.label||'').trim()).map((q,i)=>Object.assign({}, q, { id:q.id||'n'+Date.now()+i, options:(q.options||[]).map(o=>String(o).trim()).filter(Boolean) })); if (!qs.length) throw new Error('Add at least one question.');
+          const bad=qs.find(q=>(q.type==='choice'||q.type==='checks') && q.options.length<2); if (bad) throw new Error('"'+bad.label+'" needs at least two choices.'); if (!f.closes || f.closes<today) throw new Error('Pick the day the form closes (today or later).');
+          let cur=f.id && F.find(x=>x.id===f.id); if (cur) Object.assign(cur, { title:f.title, body:f.body||'', link:f.link||'', closes:f.closes, questions:qs, audience:f.audience }); else { cur=Object.assign({}, f, { id:'f'+Date.now(), version:1, status:'draft', questions:qs, closed:false }); F.push(cur); } return JSON.parse(JSON.stringify(cur)); }
+        if (String(f.body||'').trim().length<20) throw new Error('Write the wording people sign.');
         let cur=f.id && F.find(x=>x.id===f.id); if (cur) { if (cur.status==='live' && f.body!==cur.body) cur.version++; Object.assign(cur, { title:f.title, body:f.body, link:f.link, due_days:Number(f.due_days)||7, audience:f.audience }); } else { cur=Object.assign({}, f, { id:'f'+Date.now(), version:1, status:'draft', body_hash:hash }); F.push(cur); } return Object.assign({}, cur); },
-      apiApproveForm:(id,live)=>{ const f=F.find(x=>x.id===id); f.status=live===false?'archived':'live'; let n=0; if (f.status==='live') STF.list.filter(p=>p.status==='active').forEach(p=>{ if (!S2.some(s=>s.form_id===id && s.email===p.email)) { ask(p.email,{ form_id:id, form_title:f.title, requested_at:today, due:addDays(today,f.due_days) }); n++; } }); return { form:Object.assign({}, f), requested:n }; },
+      apiApproveForm:(id,live)=>{ const f=F.find(x=>x.id===id); f.status=live===false?'archived':'live'; let n=0;
+        if (f.kind==='fill') { if (f.status==='archived') FA.forEach(a=>{ if (a.form_id===id && a.status==='requested') a.status='withdrawn'; }); else STF.list.filter(p=>p.status==='active').forEach(p=>{ if (!FA.some(a=>a.form_id===id && a.email===p.email && a.status!=='withdrawn')) { fa(p.email,null,{ form_id:id, form_title:f.title, requested_at:today, due:f.closes }); n++; } }); return { form:Object.assign({}, f), requested:n }; }
+        if (f.status==='live') STF.list.filter(p=>p.status==='active').forEach(p=>{ if (!S2.some(s=>s.form_id===id && s.email===p.email)) { ask(p.email,{ form_id:id, form_title:f.title, requested_at:today, due:addDays(today,f.due_days) }); n++; } }); return { form:Object.assign({}, f), requested:n }; },
       apiFormSignatures:()=>S2.map(s=>Object.assign({}, s))
     } };
-    T.hub=()=>{ const o=S2.filter(s=>s.email===who() && s.status==='requested'); return { open:o.length, overdue:o.filter(s=>s.due<today).length }; };
+    T.hub=()=>{ const o=S2.filter(s=>s.email===who() && s.status==='requested'), fo=FA.filter(a=>a.email===who() && a.status==='requested'); return { open:o.length+fo.length, overdue:o.filter(s=>s.due<today).length }; };
     return T;
   })();
   // Dec 1 (Phase 3b): sample journeys. Rosa (invited) starts in 2 days: her Welcome to the Team plan with steps for her, Erin
