@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"34d1614-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5743b07-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -1742,6 +1742,10 @@
   .sh-office + .sh-row { border-top:none; } .sh-row.mine .sh-m { color:var(--heading); }
   .sh-t { flex:none; width:96px; font-weight:600; font-variant-numeric:tabular-nums; } .sh-m { flex:1; min-width:0; font-weight:600; } .sh-m small { display:block; font-weight:400; color:var(--muted); }
   .open-sh { color:var(--gold-ink); }
+  .mb-m { margin-bottom:16px; }
+  .pd-ready { padding:12px 16px; margin:0 0 12px; display:flex; flex-direction:column; gap:2px; } .pd-ready b { font-size:var(--fs-title); font-family:var(--serif); }
+  .pd-ready.ok { border-color:var(--green); } .pd-ready.ok b { color:var(--green); } .pd-ready.no { border-color:var(--gold); } .pd-ready.no b { color:var(--gold-ink); } .pd-ready span { color:var(--muted); font-size:var(--fs-sub); }
+  .pd-issue { margin:6px 0; } .pd-issue .linkbtn { text-align:left; font-weight:600; }
   /* Phase 4 part 3: the front-desk kiosk and the time clock's settings */
   html.kiosk-on body > :not(#kiosk) { display:none !important; }
   .kiosk { position:fixed; inset:0; z-index:200; background:var(--page); display:flex; flex-direction:column; align-items:center; gap:20px; padding:calc(var(--top-safe) + 16px) 24px 32px; overflow:auto; }
@@ -2892,7 +2896,7 @@ function navKind(el){
 // back: the screen this one was reached from ('More', 'Settings', 'My Tasks'), shown as "‹ More" above the title (AP-1).
 function go(v, back){
   if (v==='topics') { v='meetings'; S.mtab='topics'; back=null; }
-  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
+  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule','timetoday','payday'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
   if (S.tv && v!=='live') { S.tv=false; document.body.classList.remove('tv'); }
   // Each visit to a screen starts with no filters, so a person or priority picked on Team Tasks doesn't follow you around (BUG-12).
   if (v!==S.view) { S.q=''; S.status='open'; S.priority=''; S.meeting=''; S.sort='due'; S.person=''; S.searchOpen=false; S.mSearch=false;
@@ -3103,12 +3107,14 @@ function renderPage(){
   if (S.view==='checkset') return done(renderCheckSet(m));
   if (S.view==='review') return done(renderReview(m));
   if (S.view==='topics') return meltAsync(m, done(renderTopics(m)));
-  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule'].indexOf(S.view)<0) S.view='marketing';
+  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule','timetoday','payday'].indexOf(S.view)<0) S.view='marketing';
   if (S.view==='guide') return done(renderGuide(m));
   if (S.view==='time') return done(renderTime(m));   // Phase 4: the timesheet
   if (S.view==='timeteam') return done(renderTimeTeam(m));
   if (S.view==='timeset') return done(renderTimeSet(m));
-  if (S.view==='schedule') return done(renderSchedule(m));   // Critique 5 stage 3: Help & Guide
+  if (S.view==='schedule') return done(renderSchedule(m));
+  if (S.view==='timetoday') return done(renderTimeToday(m));
+  if (S.view==='payday') return done(renderPayday(m));   // Critique 5 stage 3: Help & Guide
   if (S.view==='meetings') return meltAsync(m, done(renderMeetings(m)));
   if (S.view==='marketing') return meltAsync(m, done(renderMarketing(m)));
   if (S.view==='reports') return done(renderReports(m));   // Nov 17: Marketing › Reports
@@ -3341,6 +3347,7 @@ const SAMPLE_COVERS={
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   postapprove:'sampleMkt: two posts wait for Becky (the sample person is the marketing approver): Approve on each row, read-only view when opened',
   reviewready:'Mock Review: two flagged cards (one Owner Unclear with owner chips) and two that look fine (Approve 2 Ready)',
+  payday:'Mock apiTimeToday / apiPayday / apiGustoCsv: today\'s board (on time, late, not in) and last pay period\'s issues (unapproved timesheets, a flagged punch, overtime) with Download for Gusto',
   schedule:'Mock apiSchedule (MSH): this week and last on Front Office and Back Office, an open Insurance Coordinator shift, a draft All Team Meeting, a 48-hour warning; Copy Last Week and Publish work',
   timeclock:'Mock apiTimeState / apiPunch: the Time Clock card on the sample Huddle tab, last pay period\'s made-up shifts with one flagged punch and overtime (Your Timesheet ‹)',
   textsize:'Account › Text Size works the same in sample mode (this device only)',
@@ -3374,7 +3381,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'pd-open':'payday', 'pd-gusto':'payday', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -5330,6 +5337,8 @@ async function renderTimeTeam(m){
   }
   const T=S.timeTeam, P=T.period, pend=(T.requests||[]).filter(r=>r.status==='pending');
   m.innerHTML=head
+    +'<div class="set-card mb-m"><button type="button" class="set-row" data-act="go" data-view="timetoday" data-back="Timesheets"><span>Today<small>Who\'s in, late or missing right now</small></span><span class="chev" aria-hidden="true">›</span></button>'
+    +'<button type="button" class="set-row" data-act="pd-open"><span>Payday Review<small>Issues to clear, then Download for Gusto</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<div class="ts-nav"><button type="button" class="iconbtn" data-act="tt-per" data-val="-14" aria-label="Previous pay period">‹</button><b>'+esc(fmtDate(P.start,{month:'short',day:'numeric'}))+' – '+esc(fmtDate(P.end,{month:'short',day:'numeric'}))+'</b><button type="button" class="iconbtn" data-act="tt-per" data-val="14" aria-label="Next pay period">›</button></div>'
     +(pend.length?'<h3 class="set-sec">Change Requests · '+pend.length+'</h3><div class="card ts-card">'+pend.map(r=>tsReqRow(r, true)).join('')+'</div>':'')
     +'<h3 class="set-sec">People</h3><div class="set-card mrows">'+((T.rows||[]).map(r=>'<button type="button" class="set-row mk-row" data-act="tt-open" data-email="'+esc(r.email)+'"><span class="mk-main">'+esc(r.name)
@@ -5485,6 +5494,49 @@ function shiftSheet(){
     +(E.id?'<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="sh-del"><span>Delete Shift</span></button></div>':'');
 }
 function shRead(){ const E=S.shEdit, v=id=>(document.getElementById(id)||{}).value; if (v('sh-date')!==undefined) { E.date=v('sh-date'); E.start=v('sh-start'); E.end=v('sh-end'); E.title=v('sh-title'); E.note=v('sh-note'); } return E; }
+
+// ===== Today board and Payday Review (Phase 4 part 5) =====
+const TODAY_ST={ 'on-time':['On Time','g'], late:['Late','r'], 'not-in':['Not In Yet','r'], missed:['Missed','r'], due:['Starting','a'], upcoming:['Later','n'], 'still-in':['Still Clocked In','a'] };
+async function renderTimeToday(m){
+  const head=backLink()+'<div class="head-row"><h2>Today</h2></div>';
+  m.innerHTML=head+'<div class="skel" style="height:160px"></div>';
+  let T; try { T=await call('apiTimeToday'); } catch(e){ if (S.view==='timetoday') m.innerHTML=head+loadFail('today\'s board'); return; }
+  if (S.view!=='timetoday') return;
+  const rank={ 'not-in':0, missed:1, late:2, 'still-in':3, due:4, 'on-time':5, upcoming:6 };
+  const rows=T.rows.slice().sort((a,b)=>(rank[a.status]-rank[b.status]) || a.shift.start.localeCompare(b.shift.start));
+  const n=k=>T.rows.filter(r=>r.status===k).length;
+  m.innerHTML=head+'<p class="lead">'+esc(fmtDate(T.date,{weekday:'long',month:'short',day:'numeric'}))+' · '+(n('not-in')+n('missed'))+' not in · '+n('late')+' late · '+n('on-time')+' on time</p>'
+    +'<div class="set-card mrows">'+(rows.map(r=>{ const st=TODAY_ST[r.status]||['',''];
+      return '<button type="button" class="set-row mk-row" data-act="tt-open" data-email="'+esc(r.email)+'"><span class="mk-main">'+esc(r.name)+'<small>'+hm12(r.shift.start)+'–'+hm12(r.shift.end)+(r.shift.title?' · '+esc(r.shift.title):'')+' · '+esc(r.shift.office)
+        +(r.in?' · in '+hhmm(r.in)+(r.late?' ('+r.late+' min late)':''):'')+(r.out?' · out '+hhmm(r.out):'')+'</small>'+(r.flags?'<small class="ts-flag">'+esc(r.flags)+'</small>':'')+'</span>'+mkTag(st[1], st[0])+'</button>'; }).join('')||'<p class="none">No shifts on the schedule today.</p>')+'</div>'
+    +(T.extra.length?'<h3 class="set-sec">Clocked In Without a Shift</h3><div class="set-card mrows">'+T.extra.map(x=>'<div class="set-row"><span>'+esc(x.name)+'<small>in '+hhmm(x.in)+(x.out?' · out '+hhmm(x.out):'')+'</small></span></div>').join('')+'</div>':'')
+    +'<p class="set-note mt-m">Late means more than '+T.grace+' minutes after the shift starts. Tap a person for their timesheet.</p>';
+}
+async function renderPayday(m){
+  const head=backLink()+'<div class="head-row"><h2>Payday Review</h2></div>';
+  if (!S.payday || (S.paydayPer && S.payday.period.start!==S.paydayPer)) {
+    m.innerHTML=head+'<div class="skel" style="height:200px"></div>';
+    try { S.payday=await call('apiPayday', S.paydayPer||''); } catch(e){ if (S.view==='payday') m.innerHTML=head+loadFail('the payday review'); return; }
+    if (S.view!=='payday') return;
+  }
+  const P=S.payday, per=P.period, ord=['missed','pending','sheet','noshow','long','flag','ot'], label={ missed:'Missed Punches', pending:'Change Requests Waiting', sheet:'Timesheets Not Approved', noshow:'Scheduled, No Time', long:'Long Shifts', flag:'Flagged Punches', ot:'Overtime' };
+  const groups=ord.map(k=>[k, P.issues.filter(i=>i.kind===k)]).filter(g=>g[1].length);
+  m.innerHTML=head
+    +'<div class="ts-nav"><button type="button" class="iconbtn" data-act="pd-per" data-val="-14" aria-label="Previous pay period">‹</button><b>'+esc(fmtDate(per.start,{month:'short',day:'numeric'}))+' – '+esc(fmtDate(per.end,{month:'short',day:'numeric'}))+'</b><button type="button" class="iconbtn" data-act="pd-per" data-val="14" aria-label="Next pay period">›</button></div>'
+    +(!P.people.length ? '<div class="card pd-ready no"><b>No Hours Yet</b><span>Nobody has time in this pay period.</span></div>'
+      : '<div class="card pd-ready '+(P.ready?'ok':'no')+'"><b>'+(P.ready?'Ready for Gusto':'Not Ready Yet')+'</b><span>'+(P.ready?'Every timesheet is approved and nothing is waiting.':'Clear the missed punches, waiting requests and unapproved timesheets below first.')+'</span></div>')
+    +groups.map(([k,L])=>'<h3 class="set-sec">'+label[k]+' · '+L.length+'</h3><div class="card ts-card">'+L.map(i=>'<p class="pd-issue"><button type="button" class="linkbtn" data-act="tt-open" data-email="'+esc(i.email)+'">'+esc(i.text)+'</button></p>').join('')+'</div>').join('')
+    +'<h3 class="set-sec">Hours</h3><div class="set-card mrows">'+P.people.map(r=>'<div class="set-row mk-row"><span class="mk-main">'+esc(r.name)+'<small>'+fmtHours(r.totals.regular)+' regular · '+fmtHours(r.totals.overtime)+' overtime</small></span>'+tsTag(r.status)+'</div>').join('')+'</div>'
+    +'<button type="button" class="btn primary mt-l" data-act="pd-gusto">Download for Gusto</button>'
+    +'<p class="set-note">A CSV with each person\'s regular and overtime hours for this pay period. The columns can be changed to match Gusto\'s import (Settings gusto_columns). Time off stays in Gusto.</p>';
+}
+async function gustoDownload(el){
+  const P=S.payday; if (!P) return;
+  if (!P.ready && !window.confirm('This pay period still has open issues. Download anyway?')) return;
+  const r=await saving(el, 'Building…', ()=>call('apiGustoCsv', P.period.start)); if (!r) return;
+  try { const b=new Blob([r.csv], { type:'text/csv' }), u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=r.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000); toast('Downloaded '+r.filename); }
+  catch(e){ toast('Couldn\'t download. '+errText(e)); }
+}
 
 /* ---------- More (a page since Nov 10, Batch 2) ---------- */
 // LB-2: one grouped list. Each row pushes its screen; "‹ More" pops back here. Phones also get Review (approvers);
@@ -9640,6 +9692,9 @@ function actClick(e, el){
   else if (a==='sh-claim') saving(el, 'Asking…', ()=>call('apiClaimShift', id)).then(r=>{ if (!r) return; S.sched=r; toast('Asked for it. A manager will assign it.'); render(); });
   else if (a==='sh-copy') saving(el, 'Copying…', ()=>call('apiCopyWeek', S.sched.schedule.id, addDays(S.sched.week,-7), S.sched.week)).then(r=>{ if (!r) return; S.sched=r; toast(r.copied ? r.copied+' shift'+(r.copied===1?'':'s')+' copied as drafts' : 'Nothing new to copy'); render(); });
   else if (a==='sh-publish') askLive('Publish This Week?', S.sched.drafts+' new or changed shift'+(S.sched.drafts===1?'':'s')+' on '+esc(S.sched.schedule.name)+'. Each person gets one notification.', 'Publish', ()=>call('apiPublishWeek', S.sched.schedule.id, S.sched.week).then(r=>{ S.sched=r; toast('Published. '+r.told+' '+(r.told===1?'person':'people')+' told.'); render(); }).catch(e=>toast(errText(e))));
+  else if (a==='pd-open') { const tp=(S.timeTeam||{}).period; S.paydayPer=tp && tp.end<S.data.today ? tp.start : ''; S.payday=null; go('payday', 'Timesheets'); }   // the last finished pay period unless one is picked
+  else if (a==='pd-per') { const p=(S.payday||{}).period; if (p) { S.paydayPer=addDays(p.start, Number(v)); S.payday=null; render(); } }
+  else if (a==='pd-gusto') gustoDownload(el);
   else if (a==='tt-per') { const p=(S.timeTeam||{}).period; if (p) { S.timeTeamPer=addDays(p.start, Number(v)); S.timeTeam=null; render(); } }
   else if (a==='ts-per') { const p=(S.timeView||{}).period; if (p) { S.timePer=addDays(p.start, Number(v)); S.timeView=null; render(); } }
   else if (a==='guide-jump') { const el=document.getElementById('g-'+v); if (el) el.scrollIntoView({ behavior:REDUCED?'auto':'smooth', block:'start' }); }
@@ -10833,6 +10888,12 @@ function makeMock(REAL){
     apiAdminWeeklyTips:()=>alog('Weekly Tips','Picked a tip for 6 people this week.'),
     apiTipFeedback:()=>({ ok:true }),
     // Phase 4: a stand-in time clock (sample shifts this pay period; punches work, nothing is saved)
+    apiTimeToday:()=>{ const d=S.data.today, L=MSH().filter(s=>s.date===d && s.email && s.status!=='draft'), now=new Date(), mins=now.getHours()*60+now.getMinutes();
+      return { date:d, now:mNow(), grace:5, extra:[], rows:L.map((s,i)=>{ const st=+s.start.slice(0,2)*60+ +s.start.slice(3); const late=i===1?12:0; const status=mins<st?'upcoming':i===0?'on-time':i===1?'late':'not-in';
+        return { email:s.email, name:nameOf(s.email), shift:{ start:s.start, end:s.end, title:s.title, office:s.office }, status:status, late:late, in:status==='on-time'||status==='late'?d+' '+String(Math.floor((st+late)/60)).padStart(2,'0')+':'+String((st+late)%60).padStart(2,'0')+':00':'', out:'', flags:'' }; }) }; },
+    apiPayday:(per)=>{ const t=mockTeam(per||addDays(S.data.today,-14)), issues=[]; t.rows.forEach(r=>{ if (r.totals.overtime) issues.push({ kind:'ot', email:r.email, text:r.name+': '+r.totals.overtime+' h overtime.' }); if (r.status!=='approved') issues.push({ kind:'sheet', email:r.email, text:r.name+'\'s timesheet is '+(r.status==='submitted'?'submitted but not approved':'not submitted')+'.' }); if (r.flags) issues.push({ kind:'flag', email:r.email, text:r.name+' · a punch outside the office.' }); });
+      return { period:t.period, people:t.rows, issues:issues, ready:!issues.some(i=>i.kind==='sheet'), columns:[], rows:[] }; },
+    apiGustoCsv:(per)=>{ const t=mockTeam(per); return { filename:'huddle-hours-'+t.period.start+'-to-'+t.period.end+'.csv', ready:false, csv:'Last Name,First Name,Email,Regular Hours,Overtime Hours,Period Start,Period End\n'+t.rows.map(r=>{ const p=r.name.replace(/^Dr\.? /,'').split(' '); return [p.slice(1).join(' '), p[0], r.email, r.totals.regular.toFixed(2), r.totals.overtime.toFixed(2), t.period.start, t.period.end].join(','); }).join('\n')+'\n' }; },
     apiSchedule:(id, wk)=>mockSched(id, wk), apiSaveShift:(x)=>{ const L=MSH(), cur=x.id && L.find(s=>s.id===x.id); const row=Object.assign(cur||{ id:'sh'+(L.length+1)+Date.now()%1000, status:'draft', claims:[] }, { schedule:x.schedule, office:x.office, email:x.email||'', date:x.date, start:x.start, end:x.end, title:x.title||'', note:x.note||'' });
       if (cur && cur.status==='published') row.status='changed'; if (!cur) L.push(row); if (row.email) row.claims=[]; return mockSched(x.schedule, x.date); },
     apiDeleteShift:(id)=>{ const L=MSH(), i=L.findIndex(s=>s.id===id), s=L[i]; L.splice(i,1); return mockSched(s.schedule, s.date); },
