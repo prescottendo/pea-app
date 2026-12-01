@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"6d4ad61-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"32f124b-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3515,6 +3515,7 @@ const SAMPLE_COVERS={
   st_shift:'Mock mockSched(): open shifts on the sample Schedule (?as=staff)',
   st_profile:'Mock STF.boot tip: this tip on the sample Staff Home, and Mock TM My Profile (?as=staff)',
   st_guide:'docs/staff-guide.html: Help & Guide for staff reads it in the preview (?as=staff)',
+  st_gusto:'Mock (?as=staff): the Staff Home\'s Time Off and Pay card (Request Time Off, Balances, Pay Stubs) opens Gusto',
   st_mileage:'Mock: six made-up trips in Account › Mileage (also on the sample Staff Home\'s Account, ?as=staff)',
   st_library:'Mock: three made-up Library files and Ask Alfred answers in the preview (Account › Library, ?as=staff)',
   st_issue:'Mock: Report an Issue (nothing is sent) and four made-up vendors in Important Contacts (?as=staff)',
@@ -11739,6 +11740,20 @@ function renderStaffHome(m){
     +STAFF_SOON.map(([t,d])=>'<div class="set-row st-soon"><span>'+esc(t)+'<small>'+esc(d)+'</small></span><span class="small muted">Soon</span></div>').join('')+'</div>'
     +'<p class="set-note">These arrive over the next few weeks. Questions? Ask your manager.</p></div>';
 }
+// Dec 2 (Connecteam gap list A-4): Time Off and Pay in Gusto. Three rows that open Gusto (S.data.gustoUrl, from the server's
+// gusto_url setting) and say where to tap there; Gusto has no stable deep links for an employee's pages.
+function gustoHtml(){
+  const u=S.data.gustoUrl||'https://app.gusto.com';
+  const row=(l,d)=>'<a class="set-row" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer"><span>'+l+'<small>'+d+'</small></span><span class="chev" aria-hidden="true">↗</span></a>';
+  return '<h3 class="set-sec">Time Off and Pay</h3><div class="set-card gusto-card">'+row('Request Time Off','Opens Gusto: tap Time off, pick the policy and the dates')
+    +row('My Time Off Balances','Opens Gusto: Time off shows your sick and vacation hours')+row('Pay Stubs','Opens Gusto: tap Pay, then a pay date')+'</div>'
+    +'<p class="set-note">Time off, balances and pay stubs stay in Gusto. Sign in there with your Gusto account.</p>';
+}
+renderStaffHome=(base=>function(m){ const r=base.apply(this, arguments);
+  if (!staffOnly() || m.querySelector('.gusto-card')) return r;
+  const h=[...m.querySelectorAll('h3.set-sec')].find(x=>/^Your Work$/i.test(x.textContent.trim())), card=h && h.nextElementSibling;
+  if (card) card.insertAdjacentHTML('afterend', gustoHtml()); else m.insertAdjacentHTML('beforeend', gustoHtml());
+  return r; })(renderStaffHome);
 // Dec 1 (wiring): the other lanes' team features on the Staff Home. The Time Clock card when the time clock is on, then Updates
 // (with the unread count), Chat, the Schedule and your timesheet. Their screens are the same ones leadership uses.
 function staffWorkHtml(){
