@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"722bbff-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"ba48865-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -580,12 +580,30 @@
   .agenda-fold summary::-webkit-details-marker { display:none; }
   .agenda-fold summary .muted { font-weight:400; }
   .agenda-fold summary .pace { margin-left:auto; white-space:nowrap; }
-  .agenda-fold summary .chev { color:var(--muted); transition:transform .2s; } .agenda-fold[open] summary .chev { transform:rotate(90deg); }
+  .agenda-fold summary .chev { margin-left:auto; color:var(--muted); transition:transform .2s; } .agenda-fold[open] summary .chev { transform:rotate(90deg); }
   .agenda-fold .outline { padding:0 16px 12px; }
   .live-head .back { margin:0; }
   .live-head .lh-mid { text-align:center; font-weight:600; color:var(--muted); font-size:var(--fs-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
   .live-head .lh-more { width:44px; height:44px; display:grid; place-items:center; border:none; background:none; color:var(--heading); border-radius:50%; }
   .live-head .lh-more svg { width:22px; height:22px; }
+  /* Critique 5 stage 2 (Dec 1): one header line ("Step 4 of 8 · On Time"), then who's hosting and Alfred's mic pill. */
+  .live-head .lh-mid .pace { margin-left:6px; vertical-align:1px; }
+  .lv-who { grid-column:1 / -1; display:flex; align-items:center; gap:8px; min-height:32px; font-size:var(--fs-sub); color:var(--muted); line-height:1.35; }
+  .lv-who .who { flex:1; min-width:0; }
+  .mic-pill { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 var(--fs-cap)/1 inherit; font-family:inherit; }
+  .mic-pill { position:relative; } .mic-pill::after { content:''; position:absolute; inset:-6px 0; }   /* 44pt hit area */
+  .mic-pill svg { width:14px; height:14px; }
+  .mic-pill.on { border-color:var(--red); color:var(--ink); } .mic-pill.on .rec { width:8px; height:8px; border-radius:50%; background:var(--red); animation:recpulse 1.4s ease-in-out infinite; }
+  .mic-pill.off { color:var(--muted); }
+  .host-gone { grid-column:1 / -1; display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:12px; background:var(--gold-soft); border:1px solid var(--gold); color:var(--gold-ink); font-size:var(--fs-sub); font-weight:600; }
+  .host-gone span { flex:1; }
+  details.howto { margin-top:8px; }
+  details.howto > summary { list-style:none; display:inline-flex; align-items:center; gap:4px; min-height:32px; color:var(--muted); font-size:var(--fs-sub); font-weight:600; cursor:pointer; }
+  details.howto > summary::-webkit-details-marker { display:none; }
+  details.howto > summary::after { content:'›'; transition:transform .2s; } details.howto[open] > summary::after { transform:rotate(90deg); }
+  details.howto > p, details.howto > div { margin:4px 0 0; }
+  .end-list { margin:8px 0 0; padding-left:18px; text-align:left; } .end-list li { margin:2px 0; }
+  .end-h { display:block; margin-top:12px; font-weight:600; }
   .live-h { margin:0 0 12px; }
   .step-card .sec.paused { color:var(--gold); }
   .full-sum { margin-top:16px; }
@@ -3105,6 +3123,7 @@ function tipShow(t){
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
+  autolisten:'practice meeting: Start plays the practice conversation at once; the mic pill under the header shows Listening / Paused (tap to pause and resume)',
   moverest:'practice meeting › Accountability: sample people have undated items (Move the Rest, red count on Next)',
   pickup:'sampleMkt tasks st5–st8 and the Mock\'s Marketing tasks (MKT): no owner, sized Quick/Medium/Big',
   slip:'sampleMkt slips: Thumb Butte Family Dental, Mingus View Dental, with drafted messages',
@@ -3133,7 +3152,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='ktab' && v==='week' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -4126,7 +4145,9 @@ function renderMore(m){
     +'<h3 class="set-sec">General</h3><div class="menu more-menu">'   // Nov 17 (Brayden): the group's name
     +gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':'')
     +(mkOnly() ? '' : gr('deleted',ICON.deleted,'Recently Deleted')+row('data-act="tour-open"',ICON.tour,'Welcome Tour'))+'</div>'
-    +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')+'</div>'
+    +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
+      // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
+      +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
     +'<div class="set-card mt-s">'+switchRow('sample', sampleOn(), 'Show Sample Data', 'Made-up numbers on the Huddle tab so you can see every card working. Only on this device; nothing is saved.')+'</div>'
     +(S.data.isApprover && !mkOnly() ? '<h3 class="set-sec">For Approvers</h3><div class="menu more-menu">'
       +gr('review',ICON.review,'Review', rc?'<span class="count" data-num="more-review">'+rc+'</span>':'')
@@ -4640,6 +4661,8 @@ function renderSheetBody(){
       +[['tactical','Weekly Tactical','90 minutes'],['strategic','Monthly Strategic','About 2 hours']]
         .map(([k,l,d])=>'<div class="set-row nm-row'+(S.pendingType===k?' pre':'')+'"><span>'+l+'<small>'+d+' · Start Otter first, titled “'+esc(tmpl(k).title)+'”.</small></span><button type="button" class="btn primary sm" data-act="lv-begin" data-val="'+k+'">Start</button></div>').join('')
       +'</div><p class="small muted">Everyone with the app open will see the meeting and the same timers.</p>'
+      // Critique 5 stage 2: Alfred listens from the start; a second phone (not the host's) near the speaker works best.
+      +'<div class="set-card mt-m">'+switchRow('nm-listen', pref('lt-autolisten','on')!=='off', 'Alfred Listens on This Phone', 'Best on a phone that isn\'t hosting, next to the PanaCast: turn this off, then tap Listen at the top of that phone\'s meeting screen.')+'</div>'
       +'<button type="button" class="linkbtn mt-s" data-act="lv-backup" data-val="'+esc(S.pendingType||'tactical')+'">Print a Backup Agenda</button><p class="small muted">In case the internet or Alfred goes down mid-meeting.</p>';
     return;
   }
@@ -5409,6 +5432,8 @@ function reviewCard(t, e, can, person){
     +'<div class="meta">'+meta.map((b,i)=>'<span class="mb">'+(i?'<i class="dot" aria-hidden="true">·</i>':'')+b+'</span>').join('')+'</div>'
     +'<div class="mm-seg rv4" role="group" aria-label="Status">'+[['Done','Done'],['In Progress','In Progress'],['Not Done','Not Started'],['Blocked','Blocked']].map(([s,l])=>
       '<button type="button" class="'+s.replace(/ /g,'')+(v.status===s?(e&&e.status_after?' on':' cur'):'')+'" data-act="rv-status" data-id="'+t.id+'" data-val="'+s+'"'+dis+' aria-pressed="'+(v.status===s && !!(e&&e.status_after))+'"'+(v.status===s && !(e&&e.status_after)?' aria-label="'+l+' (current status)"':'')+'>'+l+'</button>').join('')+'</div>';
+  // Critique 5 stage 2 (Dec 1, Brayden): only the four statuses until someone taps one (or moves the rest); then the dates and note.
+  if (!e) return h+'</div>';
   if (v.status!=='Done') {
     const need=needsDate(t, e), next=S.data.defaultDue, week=addDays(today,7);
     h+='<div class="rv-due'+(need?' need':'')+'"><div class="rv-due-h">'+(need?'Pick a New Date':'New Date: '+esc(fmtDate(v.due)))+'</div>'
@@ -5475,6 +5500,7 @@ function rvPatch(id){
   el.replaceWith(fresh);
   const tags=document.querySelector('#main .acct .tags');
   if (tags) tags.innerHTML=acctTags(p.email, st);
+  renderLiveCtl();   // the red count on Next follows the dates
   return true;
 }
 // The saved review (LiveLogs review_list) for a meeting summary: totals, then each person's items.
@@ -5773,6 +5799,7 @@ function applyLive(res){
     return;
   }
   if (S.liveGone) { S.liveGone=0; liveConn(); }
+  if (res.hostAgo!=null) S.hostSeen={ id:st.id, ago:Number(res.hostAgo)||0, at:Date.now() };   // Critique 5 stage 2: Take Over notice
   if (S.liveDirty && !res.fromWrite) return;                         // our own change is still on its way to the server
   // MT-6: after signing in again mid-meeting, the app opens back on the meeting.
   try { if (!S.live && S.view!=='live' && (S.startLive || sessionStorage.getItem('lt-was-live'))) { S.view='live'; S.liveAt=Date.now(); } } catch(e){}
@@ -5956,8 +5983,11 @@ function startLive(type, begin){
   if (begin) liveBegin(st);
   S.live=st; S.view='live'; S.liveAt=Date.now(); closeSheet(true); render(); window.scrollTo(0,0); zoomIn();
   // If someone else started a meeting a moment ago, the server keeps theirs and this phone joins it.
-  call('apiLiveSet', st).then(res=>{ if (res && res.conflict && res.state) toast('A meeting was already running, so you joined it.'); applyLive(res && res.conflict ? { state:res.state, now:res.now } : res); })
+  S.liveStartP=call('apiLiveSet', st).then(res=>{ if (res && res.conflict && res.state) toast('A meeting was already running, so you joined it.'); applyLive(res && res.conflict ? { state:res.state, now:res.now } : res); })
     .catch(e=>toast('Could not start the meeting for everyone: '+errText(e)));
+  // Critique 5 stage 2 (Dec 1, Brayden): Alfred starts listening as the meeting starts (inside the Start tap, which iPhone
+  // needs for the microphone), unless the host turned "Alfred Listens on This Phone" off in the Start sheet.
+  if (begin && pref('lt-autolisten','on')!=='off' && !LISTEN.on) listenStart();
 }
 // Batch 3 (MO-B6): starting (or joining with +) a meeting zooms the meeting screen out of the Start card or the + button.
 function zoomIn(){
@@ -6073,14 +6103,13 @@ function liveTick(){
     if (key && warn && secs>=0 && secs<=60 && !S.fired[key+':w']) { S.fired[key+':w']=1;
       motion(el.closest('.step-line') ? el.parentElement : el, [{ transform:'scale(1)' }, { transform:'scale(1.04)', offset:.45 }, { transform:'scale(1)' }], { duration:600, easing:'ease-in-out' }, false); } };
   set('lvStep', stepLeft(st), st.id+':s'+st.i+':'+(st.extra||0), true);
+  { const hg=S.view==='live' && document.getElementById('lvHostGone'); if (hg) { const g=!hostGone(st); if (hg.hidden!==g) hg.hidden=g; } }
   if (st.topic) {
     set('lvTopic', topicLeft(st), st.id+':t'+st.topics.length+':'+(st.topic.extra||0), true);
-    const nd=document.getElementById('lvNudge'); if (nd) nd.hidden = (liveNow(st)-st.topic.start)/1000 < st.topic.mins*30;
     if (topicLeft(st)<=0) timesUp(st);
     const up=document.getElementById('lvTopicUp'); if (up) up.hidden = topicLeft(st)>0;
   }
   if (PERSON_SECS[st.steps[st.i].kind] && st.personStart) set('lvPerson', personLeft(st), null);
-  const tot=document.getElementById('lvTotal'); if (tot) tot.textContent=fmtClock(totalElapsed(st)).replace('+','');
   if (S.view==='live') liveMini(st);
   endNear(st);
   const pc=S.view==='live' && document.getElementById('lvPace'); if (pc) { const p=paceTag(st); if (pc.textContent!==p.txt) pc.textContent=p.txt; const cl='tag pace '+p.cls; if (pc.className!==cl) pc.className=cl; }
@@ -6353,10 +6382,12 @@ function renderLive(m){
   // LB-14: on per-person and Discuss steps the person or topic timer is the big one, and the step timer is one line.
   const compact=perPerson(st) || step.kind==='discuss';
   const plus='';   // #4: Add 5 Minutes is in the ••• menu
-  let html=liveHead('Step '+(st.i+1)+' of '+st.steps.length+' · <span id="lvTotal"></span>')
+  const pace=paceTag(st);
+  // Critique 5 stage 2 (Dec 1): one header line, "Step 4 of 8" and the pace tag (no running clock, no second "Step N of 8").
+  let html=liveHead('Step '+(st.i+1)+' of '+st.steps.length+'<span class="tag pace '+pace.cls+'" id="lvPace">'+pace.txt+'</span>', st)
     +'<div class="card step-card live-slide'+(compact?' compact':'')+'">'+(st.pausedAt?'<div class="sec paused">Paused</div>':'')+'<div class="step-title">'+esc(step.title)+'</div>'
     // Critique 4 (#6): the step's instruction sits in this card, and there is one step clock ("1:53 left in step").
-    +(step.kind==='note'?'<p class="step-note">'+esc(step.note)+'</p>':'')
+    +(step.kind==='note'?howTo('<p class="step-note">'+esc(step.note)+'</p>'):'')
     +(compact?'<div class="step-line"><span><span id="lvStep" data-line="1">'+fmtClock(stepLeft(st)).replace('+','')+(stepLeft(st)<0?' over':' left')+'</span> in step'+(next?' · Up next: '+esc(next.title):'')+'</span>'+plus+'</div>'
       :'<div class="timer-row"><div class="bigtimer" id="lvStep">'+fmtClock(stepLeft(st))+'</div>'+plus+'</div>')
     +(next && !compact?'<div class="small muted up-next">Up next: '+esc(next.title)+' · '+next.mins+' min</div>':'')+'</div>';
@@ -6371,8 +6402,7 @@ function renderLive(m){
         askLive('Alfred Needs to Listen', 'For the Real-Time Agenda and Discuss, Alfred listens and builds the agenda as you talk. Plug in the PanaCast and keep this phone on the meeting screen.',
           'Start Listening', ()=>listenStart(), null, { no:'Not Now', hat:true }); }, 450);
     } }
-  const pace=paceTag(st);
-  html += '<details class="card agenda-fold"><summary><span>Agenda</span><span class="muted">Step '+(st.i+1)+' of '+st.steps.length+'</span><span class="tag pace '+pace.cls+'" id="lvPace">'+pace.txt+'</span><span class="chev" aria-hidden="true">›</span></summary>'+outline.replace('class="card outline"','class="outline"')+'</details>';
+  html += '<details class="card agenda-fold"><summary><span>Steps</span><span class="chev" aria-hidden="true">›</span></summary>'+outline.replace('class="card outline"','class="outline"')+'</details>';
   html += agSuggestions(st)+agChanges(st);   // Critique 5: appended below, never inserted above something you might be tapping
   m.innerHTML=html; liveTick();
 }
@@ -6388,7 +6418,7 @@ function tvHtml(st, step, next){
       +'<div class="tv-timer tv-timer-md" id="lvPerson">'+fmtClock(personLeft(st))+'</div>'
       +'<div class="tv-small">Step: <span id="lvStep" data-line="1"></span>'+(nx?' · Next: '+esc(firstName(nx.email)):'')+'</div>';
   } else if (st.topic) {
-    mid='<div class="tv-topic-label">Topic '+(st.topics.length+1)+' · '+st.topic.mins+' min</div><div class="tv-timer" id="lvTopic">'+fmtClock(topicLeft(st))+'</div><div class="nudge tv-nudge" id="lvNudge" hidden>Halfway. Is anyone holding back? Mine for conflict.</div><div class="tv-small">Step: <span id="lvStep" data-line="1"></span></div>';
+    mid='<div class="tv-topic-label">Topic '+(st.topics.length+1)+' · '+st.topic.mins+' min</div><div class="tv-timer" id="lvTopic">'+fmtClock(topicLeft(st))+'</div><div class="tv-small">Step: <span id="lvStep" data-line="1"></span></div>';
   } else if (step.kind==='motive' || step.kind==='six') {
     mid='<div class="tv-small tv-clock"><span id="lvStep" data-line="1"></span></div>'+tvReading(st, step);
   } else {
@@ -6465,18 +6495,17 @@ function agendaBoard(st, discuss){
     return '<div class="ag-card'+(edge?' e-'+edge:'')+'"><div class="ag-card-h"><b>'+esc(name)+'</b>'
       +(name===LIGHTNING || (discuss && !c) ? '' : '<button type="button" class="ag-rate'+(c?' r-'+c:'')+'" data-act="ag-area-color" data-area="'+esc(name)+'" aria-label="'+esc(name)+': '+esc(agColorName(c))+'. Tap to change">'+(c?esc(agColorName(c)):'Rate')+'</button>')+'</div>'
       +(list.length ? (discuss ? agByRank(list) : list).map(x=>agItemRow(x, discuss)).join('') : '<button type="button" class="ag-empty" data-act="ag-add" data-area="'+esc(name)+'">＋ Add to '+esc(name)+'</button>')+'</div>'; };
-  const listenRow = L ? '<div class="ag-listen slim"><i class="rec" aria-hidden="true"></i><span>Listening'+(L.by===me ? (LISTEN.mic?' · '+esc(LISTEN.mic):'') : ' on '+esc(firstName(L.by))+'\'s phone')+'</span></div>'
-    : (discuss ? '' : '<div class="ag-listen"><span>Alfred can listen and build the agenda as you talk.</span><button type="button" class="btn primary sm" data-act="ag-listen-start">Listen</button></div>');
+  const listenRow='';   // Critique 5 stage 2: Alfred's mic pill sits under the header on every step instead
   let names=A.defining.concat(A.operating, [LIGHTNING]);
   // Discuss (Brayden's pick): the cards and the items in them go red first, then yellow, then green, then the rest (spoken order within).
   if (discuss) { const rk=n=>AG_RANK[agWorst(items.filter(x=>x.area===n))]||0; names=names.map((n,i)=>[n,i]).sort((x,y)=>rk(y[0])-rk(x[0]) || x[1]-y[1]).map(x=>x[0]); }
   const cards=names.map(card).join(''), empties=names.filter(n=>!items.some(x=>x.area===n)).length;
-  const leadChip=discuss && S.live && topicLead(S.live) ? '<span class="lead-chip'+(topicLead(S.live)===S.data.me?' me':'')+'">Topics: '+(topicLead(S.live)===S.data.me?'You':esc(firstName(topicLead(S.live))))+'</span>' : '';
-  return '<div class="card ag-board"><div class="ag-top"><h3>Agenda</h3><span class="muted">'+items.length+' item'+(items.length===1?'':'s')+'</span>'+leadChip+'<button type="button" class="capsule" data-act="ag-add">＋ Add</button></div>'
+  const leadChip='';   // Critique 5 stage 2: "Dr. Smith on topics" is in the line under the header now
+  return '<div class="card ag-board"><div class="ag-top"><h3>Today\'s Topics</h3><span class="muted">'+items.length+' item'+(items.length===1?'':'s')+'</span>'+leadChip+'<button type="button" class="capsule" data-act="ag-add">＋ Add</button></div>'
     +listenRow+cards
     +(!items.length && !all ? '<p class="none">'+(discuss?'Nothing on the agenda yet.':'Items show here as they come up, under their area.')+'</p>' : '')
     +(empties || all ? '<button type="button" class="ag-all" data-act="ag-all">'+(all?'Hide Empty Areas':'Show All '+names.length+' Areas')+'</button>' : '')
-    +(discuss ? '<p class="small muted mt-s">'+(runsTopics(st)?'Tap an item to discuss it with a timer.':(topicLead(st)?esc(firstName(topicLead(st)))+' picks the next item.':'The host picks the next item.'))+'</p>' : '')
+    +(discuss ? howTo('<p class="small muted">'+(runsTopics(st)?'Tap an item to discuss it with a timer. Park sends it to the Parking Lot for a strategic meeting.':(topicLead(st)?esc(firstName(topicLead(st)))+' picks the next item.':'The host picks the next item.'))+'</p>') : '')
     +'</div>';
 }
 // Dec 1 (Brayden): agenda changes Alfred heard ("Alfred, make Accountability five minutes"). Everyone sees the card; the host
@@ -6597,8 +6626,9 @@ function agClick(a, el, v){
   if (a==='ag-sugg-x') { const id=el.dataset.id; agLocal(g=>{ const s=g.sugg.find(y=>y.id===id); if (s) s.state='dismissed'; }); agSend({ op:'sugg', id:id, state:'dismissed' }, true).catch(()=>{}); return true; }
   if (a==='ag-sugg-add') { const s=(agenda(S.live).sugg||[]).find(y=>y.id===el.dataset.id); if (!s) return true;
     if (s.kind==='decision') { saving(el, 'Adding…', ()=>call('apiAddDecision', s.text, 'Heard during '+S.live.title+'.', S.data.today, newCid())).then(r=>{ if (!r) return; S.decisions=null; agSend({ op:'sugg', id:s.id, state:'added' }, true).catch(()=>{}); toast('Decision added'); }); return true; }
-    const who=S.data.people.find(p=>s.owner && (firstName(p.email).toLowerCase()===s.owner.toLowerCase() || nameOf(p.email).toLowerCase()===s.owner.toLowerCase()));
-    S.lvTitle=s.text; S.lvOwners=who?[who.email]:[]; S.lvDue=s.due||null; S.lvSugg=s.id; openLiveItem(); return true; }
+    // Critique 5 stage 2 (Dec 1): the owner and date come from the words too ("Becky will call the vendor by Friday"), so Add is usually one tap.
+    const h=heardParse(s.text, s.owner);
+    S.lvTitle=h.title; S.lvOwners=h.owner?[h.owner]:[]; S.lvDue=s.due||h.due||null; S.lvSugg=s.id; openLiveItem(); return true; }
   if (a==='ag-act-undo') { agSend({ op:'undo-act', id:el.dataset.id }).then(()=>{ toast('Undone'); if (S.sheet==='heard') renderSheet(); }).catch(()=>{}); return true; }
   if (a==='ag-listen-start') { listenStart(); return true; }
   if (a==='ag-listen-stop') { listenStop(true); return true; }
@@ -6614,6 +6644,7 @@ async function listenStart(){
   markUsed('listen');
   const st=S.live; if (!st || st.phase!=='running') { toast('Start the meeting first.'); return; }
   if (LISTEN.on) return;
+  S.listenPaused=null;
   if (FAKE()) return listenPractice();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('This browser can\'t use the microphone.'); return; }
   let ctx;
@@ -6629,10 +6660,12 @@ async function listenStart(){
   LISTEN.proc=ctx.createScriptProcessor(4096, 1, 1);
   LISTEN.proc.onaudioprocess=e=>{ const ws=LISTEN.ws; if (ws && ws.readyState===1) ws.send(pcm16(e.inputBuffer.getChannelData(0), ctx.sampleRate)); };
   LISTEN.src.connect(LISTEN.proc); LISTEN.proc.connect(ctx.destination);
+  // A meeting that's just starting is saved first, so the listening phone is recorded on it (and not on one that was already running).
+  if (S.liveStartP) { const p=S.liveStartP; S.liveStartP=null; try { await p; } catch(e){} if (!S.live || S.live.id!==st.id) { listenStop(false); return; } }
   try { await agSend({ op:'listen', on:true, mic:LISTEN.mic }); } catch(e){ listenStop(false); return; }
   listenConnect();
   clearInterval(LISTEN.flushT); LISTEN.flushT=setInterval(listenFlush, LISTEN_EVERY);
-  toast(LISTEN.mic ? 'Listening with '+LISTEN.mic : 'Listening');
+  toast(LISTEN.mic ? 'Listening with '+LISTEN.mic : 'Listening'); micRefresh();
 }
 // 48 kHz (or whatever the phone uses) float → 16 kHz 16-bit little-endian.
 function pcm16(f32, rate){
@@ -6694,6 +6727,7 @@ function listenStop(tell){
   LISTEN.proc=LISTEN.src=LISTEN.stream=LISTEN.ctx=null;
   if (was && LISTEN.buf.length) { const text=LISTEN.buf.join('\n'); LISTEN.buf=[]; call('apiLiveListen', Date.now(), text, LISTEN.spokenAt).catch(()=>{}); }
   if (tell && S.live) agSend({ op:'listen', on:false }, true).catch(()=>{});
+  micRefresh();
 }
 // The phone went to the background (iPhones stop the microphone then): reconnect when it comes back.
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && LISTEN.on && !MOCK && (!LISTEN.ws || LISTEN.ws.readyState>1)) { try { LISTEN.ctx && LISTEN.ctx.resume(); } catch(e){} listenConnect(); } });
@@ -6709,10 +6743,10 @@ const PRACTICE=['[S0] Okay, let\'s build the agenda. Becky, what do you have?',
   '[S3] Alfred, add a two minute wins step after pray.'];
 function listenPractice(){
   LISTEN.on=true; LISTEN.mic='Practice conversation'; LISTEN.buf=[]; let i=0;
-  agSend({ op:'listen', on:true, mic:LISTEN.mic }).catch(()=>{});
+  Promise.resolve(S.liveStartP).catch(()=>{}).then(()=>agSend({ op:'listen', on:true, mic:LISTEN.mic })).catch(()=>{});
   LISTEN.fake=setInterval(()=>{ if (i>=PRACTICE.length) { clearInterval(LISTEN.fake); return; } LISTEN.buf.push(PRACTICE[i++]); LISTEN.spokenAt=Date.now(); }, 2500);
   clearInterval(LISTEN.flushT); LISTEN.flushT=setInterval(listenFlush, LISTEN_EVERY);
-  toast('Playing a practice conversation');
+  toast('Playing a practice conversation'); micRefresh();
 }
 
 function liveBody(st, step){
@@ -6765,7 +6799,6 @@ function liveBody(st, step){
       h+='<div class="card topic-timer"><div class="sec">'+(st.topic.title ? esc(st.topic.title) : 'Topic '+n)+' · '+st.topic.mins+' min</div><div class="timer-row"><div class="bigtimer" id="lvTopic">'+fmtClock(topicLeft(st))+'</div>'
         +(host?'<button type="button" class="btn ghost sm" data-act="lv-topic-plus">+5 Min</button><button type="button" class="btn ghost sm park-btn" data-act="lv-topic-park">Park</button>':'')+'</div>'
         +(host?'':'<div class="tu-note" id="lvTopicUp" hidden>Time\'s up · '+esc(firstName(topicRunner(st)))+' is deciding</div>')
-        +'<div class="nudge" id="lvNudge" hidden>Halfway. Is anyone holding back? The leader should mine for conflict.</div>'
         +'</div>';
     } else if (board) {
       h+='';
@@ -6776,14 +6809,12 @@ function liveBody(st, step){
       h+='<div class="card reading"><p>Waiting for '+esc(firstName(topicLead(st)||liveHost(st)))+' to start Topic '+n+'.</p></div>';
     }
     if (board) h+=agUpNext(st)+agendaBoard(st, true);
-    if (st.topics.length) h+='<div class="card reading"><h3>Topics Discussed</h3>'+st.topics.map((t,n)=>'<div class="rd"><b>'+(t.title ? esc(t.title) : 'Topic '+(n+1))+'</b><span class="'+(t.secs>t.mins*60?'over-t':'ok-t')+'">'+fmtClock(t.secs).replace('+','')+' of '+t.mins+' min'+(t.parked?' · Parked':'')+'</span></div>').join('')+'</div>';
-    h+='<div class="card reading"><h3>Too Big for Today?</h3><div class="addrow"><input type="text" id="lv-park" placeholder="Park it in the Parking Lot" aria-label="Park it in the Parking Lot"><button type="button" class="btn ghost sm" data-act="lv-park">Park</button></div></div>';
     return h;
   }
   if (k==='closure') {
     const added=st.items.map(id=>find(id)).filter(Boolean);
     return '<div class="card reading"><p><b>What must be done, who will do it, and when?</b></p>'
-      +'<p class="optional">Alfred captures every action item from the recording. To add one now, tap <b>+ Task</b>. Alfred will skip it, so it won\'t be duplicated.</p></div>'
+      +howTo('<p class="optional">Alfred captures every action item from what he hears. To add one now, tap <b>+ Task</b>. Alfred will skip it, so it won\'t be duplicated.</p>')+'</div>'
       +(added.length?'<div class="card reading"><h3>Added in This Meeting · '+added.length+'</h3>'+taskRows(added)+'</div>':'')
       +cascadeCard();
   }
@@ -6794,7 +6825,7 @@ function liveBody(st, step){
       return '<div class="skel" style="height:80px"></div>';
     }
     const list=S.topics.filter(t=>t.status==='Open'||t.status==='Scheduled');
-    return '<div class="card reading"><h3>Parking Lot</h3><p class="small muted">Pick the one or two that matter most today.</p>'
+    return '<div class="card reading"><h3>Parking Lot</h3>'+howTo('<p class="small muted">Pick the one or two that matter most today.</p>')
       +(list.length?list.map(t=>'<div class="rd"><b>'+esc(t.topic)+'</b><span>'+esc(t.context||'')+(t.status==='Scheduled'?' · Scheduled':'')+'</span></div>').join(''):'<p class="none">No open topics.</p>')+'</div>';
   }
   if (k==='cascade') return '<div class="card reading"><h3>What Do We Tell Our Teams?</h3><ul><li>What did we decide today?</li><li>Who tells which team, and by when?</li><li>What should stay in this room?</li></ul></div>'+cascadeCard();
@@ -6804,8 +6835,8 @@ function liveBody(st, step){
 // NF-3: no typing during the meeting. Saying it out loud is enough: Alfred hears it in the recording and gives each
 // leader a "Tell your team" task due in 48 hours.
 function cascadeCard(){
-  return '<div class="card reading cascade-note"><h3>Cascading Communication</h3><p>What does each leader tell their team, and by when? '
-    +'Say each message out loud with who and when. Alfred turns each one into a <b>Tell your team</b> task for that leader, due in 48 hours.</p></div>';
+  return '<div class="card reading cascade-note"><h3>Cascading Communication</h3><p>What does each leader tell their team, and by when?</p>'
+    +howTo('<p>Say each message out loud with who and when. Alfred turns each one into a <b>Tell your team</b> task for that leader, due in 48 hours.</p>')+'</div>';
 }
 
 // Nov 10: anyone can step out of the meeting screen (it keeps running; the gold bar on every tab brings them back), and the
@@ -6814,11 +6845,45 @@ function cascadeCard(){
 function leaveLink(){ return '<button type="button" class="back" data-act="lv-leave">‹ Leave</button>'; }
 // #4 (Nov 16): "‹ Leave · Step 4 of 8 · 0:07 · •••". Pause, Add 5 Minutes, Wrap Up Early, TV, the chime and Cancel Meeting
 // (host), or Take Over and TV (everyone else), live in the ••• menu.
-function liveHead(mid){
+function liveHead(mid, st){
   return '<div class="live-head"><button type="button" class="back" data-act="lv-leave">‹ Leave</button><span class="lh-mid">'+mid+'</span>'
     +'<button type="button" class="iconbtn lh-more" data-act="lv-menu" aria-label="More meeting options"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>'
+    +(st && st.phase==='running' ? liveWho(st) : '')
     +'<button type="button" class="lv-mini" id="lvMini" data-act="lv-mini-top" hidden><span class="t"></span><b></b><i></i></button></div>';
 }
+// Critique 5 stage 2 (Dec 1, Brayden): under the header on every phone, who's hosting ("Brayden hosting · Dr. Smith on
+// topics" on Discuss) and Alfred's mic pill (tap to pause or resume; another phone can tap it to listen instead). When the
+// host's phone hasn't checked in for about a minute, a notice offers Take Over (liveTick shows and hides it).
+function liveWho(st){
+  const me=S.data.me, h=liveHost(st), lead=topicLead(st), discuss=st.steps[st.i] && st.steps[st.i].kind==='discuss';
+  const who=(h ? (h===me ? 'You\'re hosting' : esc(firstName(h))+' hosting') : 'Anyone can run this meeting')
+    +(discuss && lead ? ' · '+(lead===me ? 'You\'re on topics' : esc(firstName(lead))+' on topics') : '');
+  return '<div class="lv-who"><span class="who">'+who+'</span>'+micPill(st)+'</div>'
+    +'<div class="host-gone" id="lvHostGone"'+(hostGone(st)?'':' hidden')+'><span>'+esc(firstName(h)||'The host')+'\'s phone stopped checking in.</span><button type="button" class="btn primary sm" data-act="lv-takeover-ask">Take Over</button></div>';
+}
+function micPill(st){
+  const L=agenda(st).listen, me=S.data.me, mic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+  if (LISTEN.on) return '<button type="button" class="mic-pill on" data-act="mic-pill" aria-label="Alfred is listening on this phone. Tap to pause"><i class="rec" aria-hidden="true"></i>Listening</button>';
+  if (L && L.by!==me) return '<button type="button" class="mic-pill on" data-act="mic-pill" aria-label="Alfred is listening on '+esc(firstName(L.by))+'\'s phone. Tap to listen on this phone instead"><i class="rec" aria-hidden="true"></i>'+esc(firstName(L.by))+'\'s Phone</button>';
+  const paused=S.listenPaused===st.id;
+  return '<button type="button" class="mic-pill off" data-act="mic-pill" aria-label="'+(paused?'Alfred is paused. Tap to resume':'Alfred isn\'t listening. Tap to listen on this phone')+'">'+mic+(paused?'Paused':'Listen')+'</button>';
+}
+// The host's phone checks in with every meeting check (apiLiveGet sends hostAgo: how long since it last did).
+function hostGone(st){
+  const h=S.hostSeen; if (!st || isHost(st) || !liveHost(st) || !h || h.id!==st.id || st.phase!=='running') return false;
+  return h.ago+(Date.now()-h.at) > 60000;
+}
+function micRefresh(){ const st=S.live; if (!st || S.view!=='live') return; document.querySelectorAll('#main .mic-pill').forEach(el=>{ el.outerHTML=micPill(st); }); }
+function micTap(){
+  const st=S.live; if (!st) return;
+  const L=agenda(st).listen, me=S.data.me;
+  if (LISTEN.on) { S.listenPaused=st.id; listenStop(true); render(); toast('Alfred paused. Tap Paused to resume.'); return; }
+  if (L && L.by!==me) { askLive('Listen on This Phone?', esc(firstName(L.by))+'\'s phone is listening now. This phone takes over, and '+esc(firstName(L.by))+'\'s stops.', 'Listen Here', ()=>{ S.listenPaused=null; listenStart(); }, null, { hat:true }); return; }
+  S.listenPaused=null; listenStart();
+}
+// Critique 5 stage 2: each step's instructions fold behind "How this step works" (open stays open while the meeting redraws).
+function howTo(inner){ return '<details class="howto"'+(S.howOpen?' open':'')+'><summary>How this step works</summary>'+inner+'</details>'; }
+document.addEventListener('toggle', e=>{ const d=e.target; if (d && d.classList && d.classList.contains('howto')) S.howOpen=d.open; }, true);
 // Nov 23 (Brayden #15, option A): once the running timer (topic, person or step) scrolls up under the top line, a slim navy
 // bar with its name, time left and a gold progress line sticks there; red when time is up; a tap scrolls back to the top.
 // Phones only (the top line is sticky only below 700px wide).
@@ -6848,14 +6913,13 @@ function liveMenuSheet(){
   const tv=window.innerWidth>=700 ? item('lv-tv','TV Mode') : '';   // Critique 4 (#10): TV Mode is for computers and tablets
   return '<div class="grab"></div><div class="sheet-head"><h3>'+esc(st.title)+'</h3><button type="button" class="btn ghost sm" data-act="close-sheet">Done</button></div><div class="menu">'
     +(host ? (run ? item('lv-pause', st.pausedAt?'Resume Timer':'Pause Timer') + (!st.topic ? item('lv-plus','Add 5 Minutes') : '') + item('lv-wrap-ask','Wrap Up Early') : '')
-        + tv + item('lv-chime', pref('lt-chime','on')==='off'?'Turn the Chime On':'Mute the Chime')
+        + tv
       : item('lv-takeover-ask','Take Over as Host') + tv)
     // Nov 23: the Topic Lead, on the Discuss step
     +(run && st.steps[st.i].kind==='discuss' ? (host ? item('lv-lead-pick', topicLead(st) ? 'Topics: '+esc(firstName(topicLead(st)))+' · Change' : 'Let Someone Run the Topics')
       : topicLead(st)===S.data.me ? item('lv-lead-back','Hand the Topics Back') : '') : '')
     // Nov 17: listening lives here too (Stop moved off the agenda)
     +(run ? (LISTEN.on ? item('ag-listen-stop','Stop Listening') : !agenda(st).listen ? item('ag-listen-start','Start Listening') : '') : '')
-    +item('lv-backup','Print Backup Agenda')
     +'</div>'+(host ? '<div class="menu mt-l">'+item('lv-cancel-ask','Cancel Meeting','danger-row-btn')+'</div>' : '');
 }
 // The host is asked once per meeting, when Discuss opens, whether the usual Topic Lead runs the topics.
@@ -7028,6 +7092,42 @@ function endLive(){
     .catch(e=>{ S.endedId=null; S.localLogs=(S.localLogs||[]).filter(l=>l.id!==st.id); toast('Couldn\'t end the meeting. '+errText(e)); S.liveChecked=0; livePoll(); });
 }
 
+// Critique 5 stage 2 (Dec 1, Brayden): a Heard by Alfred task becomes a ready-to-add task. The owner is the name Alfred gave,
+// else the first teammate named at the start ("Becky will…", "Erin to…"); the date comes from words like "by Friday",
+// "tomorrow", "end of the week", "next week", "next tactical" or "Dec 5" (and is taken out of the title); the title is
+// capitalized and loses "I'll" / "We need to".
+const HEARD_DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+const HEARD_MONTHS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function heardWho(n){ n=String(n||'').trim().toLowerCase().replace(/^dr\.?\s*/, 'dr. '); if (!n) return '';
+  const p=(S.data.people||[]).find(q=>firstName(q.email).toLowerCase()===n || nameOf(q.email).toLowerCase()===n || (/^dr\. /.test(n) && nameOf(q.email).toLowerCase().indexOf(n)===0));
+  return p ? p.email : ''; }
+function heardDate(words, today){
+  const w=' '+String(words||'').toLowerCase()+' ', dow=new Date(today+'T12:00:00').getDay(), cut=[];
+  const hit=(re, fn)=>{ if (cut.length) return; const m=w.match(re); if (m) { const d=fn(m); if (d) cut.push([m[0], d]); } };
+  hit(/\s(?:by |on |before |due )?(?:end of (?:the )?day|eod|today)\b/, ()=>today);
+  hit(/\s(?:by |on )?tomorrow\b/, ()=>addDays(today,1));
+  hit(/\s(?:by |before )?(?:the )?(?:next|this coming) (?:tactical|meeting)\b/, ()=>S.data.defaultDue);
+  hit(/\s(?:by |before )?(?:the )?end of (?:the |this )?week\b/, ()=>addDays(today, ((5-dow+7)%7)||7));
+  hit(/\s(?:by |before )?(?:the )?end of (?:the |this )?month\b/, ()=>{ const d=new Date(today+'T12:00:00'); return new Date(d.getFullYear(), d.getMonth()+1, 0, 12).toISOString().slice(0,10); });
+  hit(/\s(?:by |sometime )?next week\b/, ()=>addDays(today, ((1-dow+7)%7)||7));
+  hit(/\s(?:by |on |before |this |next )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/, m=>{ let n=(HEARD_DAYS.indexOf(m[1])-dow+7)%7; if (!n) n=7; if (/next /.test(m[0]) && n<7) n+=7; return addDays(today, n); });
+  hit(/\s(?:by |on |before )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?\b/, m=>{
+    const y=Number(today.slice(0,4)), mo=HEARD_MONTHS.indexOf(m[1]), d=Number(m[2]); if (d<1 || d>31) return '';
+    let iso=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); if (iso<today) iso=(y+1)+iso.slice(4); return iso; });
+  hit(/\s(?:with)?in (\d|a|one|two|three) (day|week)s?\b/, m=>{ const n={ a:1, one:1, two:2, three:3 }[m[1]] || Number(m[1]); return addDays(today, n*(m[2]==='week'?7:1)); });
+  return cut.length ? { phrase:cut[0][0].trim(), due:cut[0][1] } : null;
+}
+function heardParse(text, owner){
+  let t=String(text||'').trim().replace(/\s+/g,' '), who=heardWho(owner);
+  const lead=t.match(/^((?:dr\.?\s)?[a-z]+)(?:,|:| will| is going to| to| can| should)\s+/i);
+  if (lead) { const e=heardWho(lead[1]); if (e) { who=who||e; t=t.slice(lead[0].length); } }
+  t=t.replace(/^(?:i'll|i will|i'm going to|we'll|we will|we need to|we should|let's|let us|someone needs to|someone should|need to|please)\s+/i, '');
+  const d=heardDate(t, S.data.today);
+  if (d) t=t.replace(new RegExp('\\s*'+d.phrase.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b', 'i'), '');
+  t=t.replace(/[\s,;]+$/,'').replace(/\.+$/,'').trim();
+  if (t) t=t.charAt(0).toUpperCase()+t.slice(1);
+  return { title:t || String(text||''), owner:who, due:d ? d.due : null };
+}
 // MD-8: + Action Item from any step opens a short panel (what, who, when). It is always linked to the meeting.
 function openLiveItem(){
   if (!S.live) return;
@@ -7042,6 +7142,7 @@ function liveItemSheet(){
     +'<div class="err" id="lv-err" role="alert"></div><div class="form"><label for="lv-title">What needs to be done?</label><textarea id="lv-title" rows="2" placeholder="Call the lab about the new scanner">'+esc(S.lvTitle||'')+'</textarea>'
     +'<label>Who</label><div class="chips">'+S.data.people.map(p=>'<button type="button" class="'+(sel.indexOf(p.email)>=0?'on':'')+'" data-act="lv-owner" data-email="'+esc(p.email)+'" aria-pressed="'+(sel.indexOf(p.email)>=0)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>'
     +'<label>When</label><div class="quick-dates">'+dateChips(due, 'lv-due', true)+'</div>'
+    +'<input type="date" class="mt-s" data-change="lv-date" min="'+esc(S.data.today)+'" value="'+esc(due||'')+'" aria-label="Pick a due date">'
     +'<p class="small muted live-link">Linked to the '+esc(S.live?S.live.title:'meeting')+'. Alfred won\'t add it again from the recording.</p></div>';
 }
 async function liveAddItem(el){
@@ -8042,7 +8143,6 @@ function actClick(e, el){
   else if (a==='lv-pause') liveAct(livePause);
   else if (a==='lv-menu') { S.sheet='livemenu'; showSheet(); }
   else if (a==='lv-backup') { if (S.sheet) closeSheet(true); openBackupAgenda(v || (S.live && S.live.type) || 'tactical'); }
-  else if (a==='lv-chime') { setPref('lt-chime', pref('lt-chime','on')==='off' ? 'on' : 'off'); toast(pref('lt-chime','on')==='off' ? 'Chime muted on this device' : 'Chime on'); }
   else if (a==='lvm' && /^ag-listen-/.test(el.dataset.do)) { const d=el.dataset.do; closeSheet(true); if (d==='ag-listen-start') listenStart(); else listenStop(true); }   // Nov 17: the microphone must start inside the tap
   else if (a==='lvm') { const d=el.dataset.do; closeSheet(true); setTimeout(()=>{ const b=document.createElement('button'); b.type='button'; b.dataset.act=d; b.hidden=true; document.body.appendChild(b); b.click(); b.remove(); }, 60); }
   else if (a==='lv-next') liveNextTap();
@@ -8065,11 +8165,17 @@ function actClick(e, el){
   else if (a==='lv-end-ask') { const n=Object.keys(S.live.ratings||{}).length, of=S.data.people.length;
     // Nov 23 (Brayden #23): if Alfred never heard this meeting, the summary waits for Otter's recording
     const deaf=!agenda(S.live).heard && !LISTEN.on;
+    // Critique 5 stage 2 (Dec 1, Brayden): the ask lists today's decisions and anything in Heard by Alfred still waiting.
+    const sg=agenda(S.live).sugg||[], made=sg.filter(x=>x.kind==='decision' && x.state==='added'), wait=sg.filter(x=>!x.state);
+    const cap=t=>{ t=String(t||''); return t.charAt(0).toUpperCase()+t.slice(1); }, li=x=>'<li>'+esc(cap(x.text))+'</li>';
+    const lists=(made.length?'<span class="end-h">Decisions Made · '+made.length+'</span><ul class="end-list">'+made.map(li).join('')+'</ul>':'')
+      +(wait.length?'<span class="end-h">Still Waiting in Heard by Alfred · '+wait.length+'</span><ul class="end-list">'+wait.slice(0,6).map(x=>'<li>'+(x.kind==='decision'?'Decision: ':'Task: ')+esc(cap(x.text))+'</li>').join('')+(wait.length>6?'<li>and '+(wait.length-6)+' more</li>':'')+'</ul>':'');
     askLive('End the Meeting for Everyone?', '<b>Stop the Otter recording first.</b><br>'+(deaf?'<span class="ask-warn">Alfred didn\'t listen to this meeting, so the summary waits for Otter\'s recording. Make sure Otter uploads it.</span><br>':'')
-      +(n>=of?'Everyone has rated.':n+' of '+of+(n===1?' has':' have')+' rated.')+' Ending saves the meeting and closes it on every phone.', 'End Meeting', endLive); }
+      +(n>=of?'Everyone has rated.':n+' of '+of+(n===1?' has':' have')+' rated.')+' Ending saves the meeting and closes it on every phone.'+lists, 'End Meeting', endLive); }
   else if (a==='lv-takeover-ask') { const h=esc(firstName(liveHost(S.live)));
     askLive('Take Over as Host?', h+' is hosting now. You\'ll get Back, Next and the other controls, and '+h+'\'s phone will follow along.', 'Take Over', takeOver); }
   else if (a==='lv-item') openLiveItem();
+  else if (a==='mic-pill') micTap();
   else if (a==='lv-plus') liveAct(st=>{ st.extra=(st.extra||0)+300; }, true);
   else if (a==='lv-topic') liveAct(st=>{ st.topic={ mins:Number(v), start:srvNow(), extra:0 }; });
   else if (a==='lv-topic-plus') liveAct(st=>{ if (st.topic) st.topic.extra=(st.topic.extra||0)+300; }, true);
@@ -8098,8 +8204,6 @@ function actClick(e, el){
   else if (a==='ask2-ok' || a==='ask2-cancel') { const q=S.askOver; S.askOver=null; closeAskOver(); if (q) { const f=a==='ask2-ok' ? q.fn : q.cancel; if (f) f(); } }
   else if (a==='ask-cancel') { const c=S.ask && S.ask.cancel; S.ask=null; closeSheet(true); render(); if (c) c(); }
   else if (a==='ask-ok') { const f=S.ask && S.ask.fn; S.ask=null; closeSheet(true); if (f) f(); else render(); }
-  else if (a==='lv-park') { const i=document.getElementById('lv-park'), text=i && i.value.trim(), why='Parked during '+S.live.title+'.';
-    const cid=newCid(); if (text) saving(el, 'Parking…', ()=>call('apiAddTopic', text, why, cid)).then(r=>{ if (!r) return; S.topics=null; const b=document.getElementById('lv-park'); if (b) b.value=''; toast('Parked in the Parking Lot'); }); }
   else if (a==='due-quick') { S.edit.task.due=v; if (!S.edit.isNew) S.edit.open=null; renderSheet(); queueSave(0); }
   else if (a==='remind-days') { const old=S.data.reminderDays; S.data.reminderDays=Number(v); render(); toast('Reminders look '+v+' day'+(v==='1'?'':'s')+' ahead');
     call('apiSetMyReminderDays', Number(v)).catch(()=>{ S.data.reminderDays=old; render(); toast('Could not save. Try again.'); }); }
@@ -8364,6 +8468,7 @@ function switchChanged(a, el){
   if (a==='task-area') { if (S.edit) { S.edit.task.area=el.checked ? 'marketing' : ''; if (S.edit.isNew) renderSheet(); else queueSave(0); } return; }
   if (a==='sample') { sampleSwitch(el.checked); return; }
   if (a==='tsound') { setPref('lt-tsound', el.checked ? 'on' : 'off'); if (el.checked) taskSound('Done'); return; }
+  if (a==='nm-listen') { setPref('lt-autolisten', el.checked ? 'on' : 'off'); return; }
   if (a==='private-toggle') togglePrivate();
   else if (a==='sf-done') { S.status = S.status==='' ? 'open' : ''; closeSheet(); }
   else if (a==='sf-blocked') { S.status = S.status==='Blocked' ? 'open' : 'Blocked'; closeSheet(); }
@@ -8392,6 +8497,7 @@ document.addEventListener('change', e=>{
   else if (k==='due') { S.edit.task.due=e.target.value; queueSave(0); }
   else if (k==='tp-sched') { if (S.topicEdit) { S.topicEdit.scheduled_for=e.target.value; queueTopic(0); } }
   else if (k==='rv-date') { if (e.target.value) reviewSet(e.target.dataset.id, { due:e.target.value }); }
+  else if (k==='lv-date') { if (e.target.value) { S.lvDue=e.target.value; renderSheet(); } }
   else if (k==='prep-date') { const id=e.target.dataset.id, t=find(id), v=e.target.value; if (t && v && t.due!==v) { t.due=v; saveTaskEdit({ id:id, due:v }); render(); if (S.sheet==='prep') renderSheet(); } }
   else if (k==='rv-note') { const e2=((S.live && S.live.review)||{})[e.target.dataset.id]; if (e.target.value.trim()!==((e2 && e2.note)||'')) reviewSet(e.target.dataset.id, { note:e.target.value }); }
 });
@@ -8445,7 +8551,7 @@ window.addEventListener('scroll', ()=>{
 // Once a frame at most, and never for the meeting timers or Alfred's progress line ticking (MO-B10).
 let MO_Q=false;
 new MutationObserver(list=>{
-  if (list.every(m=>{ const n=m.target.nodeType===1?m.target:m.target.parentElement; return n && n.closest && n.closest('#lvStep, #lvTopic, #lvPerson, #lvTotal, #alfProg, #toast, .count-up'); })) return;
+  if (list.every(m=>{ const n=m.target.nodeType===1?m.target:m.target.parentElement; return n && n.closest && n.closest('#lvStep, #lvTopic, #lvPerson, #lvPace, #lvHostGone, #alfProg, #toast, .count-up'); })) return;
   if (MO_Q) return; MO_Q=true;
   requestAnimationFrame(()=>{ MO_Q=false; queueDots(); placeSegs();
     document.querySelectorAll(PRESSABLE).forEach(b=>{ const v=b.classList.contains('on')?'true':'false'; if (b.getAttribute('aria-pressed')!==v) b.setAttribute('aria-pressed', v); }); });
@@ -9051,7 +9157,7 @@ function makeMock(REAL){
           const who2={ S1:'Becky', S2:'Dr. Smith', S3:'Jared' }[(/^\[(S\d+)\]/.exec(line)||[])[1]]||'';
           const ch=mc ? { action:'set_minutes', step:mc[1].replace(/ report$/,''), mins:W[mc[2]]||Number(mc[2])||0 } : ad ? { action:'add', title:ad[2].replace(/\b\w/g, c=>c.toUpperCase()), mins:W[ad[1]]||Number(ad[1])||2, anchor:ad[3] } : null;
           if (ch) { const r=mApply(live.steps, ch); if (!r.error) { g.changes=g.changes||[]; g.n++; g.changes.push({ id:'c'+g.n, text:l.replace(/\.$/,''), desc:r.desc, ch:ch, scope:/just (for )?today/.test(low)?'today':'always', by:who2, at:Date.now(), state:'', first:r.first, total:r.total, nowErr:'', laterErr:'' }); } return; } }
-        if (/^i'll |^i will /.test(low)) { g.n++; g.sugg.push({ id:'s'+g.n, kind:'task', text:l.replace(/^I'll /i,'').replace(/\.$/,''), owner:'', due:'', state:'' }); return; }
+        if (/^i'll |^i will /.test(low)) { g.n++; g.sugg.push({ id:'s'+g.n, kind:'task', text:l.replace(/^I'll /i,'').replace(/\.$/,''), owner:who2, due:'', state:'' }); return; }
         if (/agreed|we decided|let's go with/.test(low)) { g.n++; g.sugg.push({ id:'s'+g.n, kind:'decision', text:l.replace(/^So /,'').replace(/\.$/,''), owner:'', due:'', state:'' }); return; }
         if (ar && /nothing to add|this week/.test(low)) { if (color) g.areaColors[ar]=color; return; }
         const m=/(?:under [a-z ]+, |for [a-z ]+, |lightning round, )(.+?)(?:\.|$)/i.exec(l);
