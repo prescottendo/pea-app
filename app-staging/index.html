@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1d1c402-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"9bf6c21-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -12153,7 +12153,7 @@ function newOn(){ return !(S.data && S.data.newOn===false); }
 const GUIDE_NEW=['updates','chat','whos-out','pulse','library','help','issues','mileage','time-clock','compliance','hiring','credentials','team','training','forms','onboarding','automations','staff-work','iphone'];   // the guide's sections for them (Code.gs GUIDE_NEW_)
 const NEW_VIEWS=['anniv','automations','chat','checks','checkset','contacts','course','courseedit','creds','directory','events','formedit','forms','formsign','formsigs',
   'help','hiring','journeyedit','journeys','libdoc','library','mileage','myprofile','nfctags','payday','pulse','room','schedule','time','timeset','timeteam','timetoday',
-  'training','trrecords','updates'];
+  'training','trrecords','updates','polls','polledit','formfill','formanswers'];   // Dec 2: + polls and fill-in forms (#281, #279 came after #282)
 // Dec 1 (post-merge walk): while Admin Tools › Staff App is Off the server refuses these pages, so they say why (and where to
 // turn it on) instead of "Couldn't Load … Check your connection". The ring is read from S.data.staffApp, which the switch updates.
 const TEAM_VIEWS={ directory:'Directory', events:'Events', training:'Training', course:'Training', courseedit:'Training', trrecords:'Training Records',
