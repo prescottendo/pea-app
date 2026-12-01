@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"cd517f8-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1d1c402-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -752,6 +752,10 @@
   .jr-late { color:var(--red); } .jr-who { cursor:default; }
   .au-row { cursor:default; } .au-row .sw { flex:0 0 auto; } .au-acts { display:flex; gap:8px; justify-content:flex-end; padding:0 16px 12px; } .au-day { margin-top:8px; min-height:44px; border:1px solid var(--line); border-radius:12px; padding:8px 12px; background:var(--field); color:var(--ink); }
   /* Dec 2: fill-in forms */
+  .poll { margin-top:10px; } .poll-q { font-weight:600; margin:0 0 8px; overflow-wrap:anywhere; } .poll-opts { display:grid; gap:8px; margin-bottom:6px; }
+  .poll-opt { text-align:left; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; min-height:44px; overflow-wrap:anywhere; }
+  .poll-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap; } .poll-card { padding:14px 16px; } .poll-card .poll { margin-top:0; }
+  .fa-bar.mine .fa-lab span { font-weight:600; }
   .ff-req { color:var(--gold-ink); } .fq-card .form { border:0; padding:0; background:none; } .fq-card .set-row { padding-left:0; padding-right:0; } .ff-ro { margin:2px 0 10px; overflow-wrap:anywhere; } .fq-card .chips { margin-bottom:4px; } .fa-ans span { overflow-wrap:anywhere; }
   .fa-bar { margin:6px 0 10px; } .fa-lab { display:flex; justify-content:space-between; gap:12px; font-size:var(--fs-body); overflow-wrap:anywhere; }
   .fa-track { height:8px; border-radius:4px; background:var(--gold-soft); margin-top:4px; overflow:hidden; } .fa-track i { display:block; height:100%; background:var(--gold); border-radius:4px; }
@@ -2623,7 +2627,7 @@ function staffTourSoon(n){ const ready=S.view==='staffhome' && !S.sheet && S.coa
 const STAFF_TOUR=[
   { view:'staffhome', sel:'#main .st-me', h:'Welcome to Huddle', b:'<p>Your home: your details, your manager and what\'s happening at the practice.</p>' },
   { view:'staffhome', sel:'#main .time-card', h:'The Time Clock', b:'<p><b>Clock In</b>, breaks and <b>Clock Out</b> here. <b>Your Timesheet</b> is one tap away; submit it at the end of each pay period.</p>' },
-  { view:'staffhome', sel:'#main [data-view="updates"]', h:'Your Work', b:'<p>Practice news in <b>Updates</b> (tap <b>I\'ve Read This</b> on policy posts; leads post them too), messages in <b>Chat</b>, and the <b>Library</b>, where Alfred answers questions from the handbook (if he doesn\'t know, tap <b>Ask a Person</b>). Never put patient information in Huddle.</p>' },
+  { view:'staffhome', sel:'#main [data-view="updates"]', h:'Your Work', b:'<p>Practice news in <b>Updates</b> (tap <b>I\'ve Read This</b> on policy posts; leads post them too), messages in <b>Chat</b>, and the <b>Library</b>, where Alfred answers questions from the handbook (if he doesn\'t know, tap <b>Ask a Person</b>). Never put patient information in Huddle. A <b>Poll</b> on your home or in an update: tap a choice to vote.</p>' },
   { view:'staffhome', sel:'#main .tm-cel', h:'Celebrations and Events', b:'<p>Who\'s celebrating today, and what\'s coming up. Tap an event to say if you\'re going.</p>' },
   { view:'staffhome', sel:'#main [data-view="directory"]', h:'Directory and Forms', b:'<p>Everyone\'s title, office and phone, with tap to call, text or email. Below it, <b>Forms</b> has anything to sign or fill in (like your T-shirt size), and <b>Training</b> your courses.</p>' },
   { view:'staffhome', sel:'.mebtn', h:'Your Account', b:'<p>Your initials: <b>Notifications</b>, your <b>Password</b>, <b>My Profile</b>, <b>Mileage</b>, <b>Report an Issue</b> and <b>Help &amp; Guide</b>, which explains everything in a few short sections.</p>' }
@@ -3022,7 +3026,7 @@ function morph(fn, kind){
   catch (err) { S.vt=null; fn(); }
 }
 // Where a screen sits, left to right, so a tab change knows which way to slide.
-const NAV_ORDER={ home:-1, staffhome:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4, password:4, people:4, audit:4, directory:4, events:4, myprofile:4, training:4, course:4, courseedit:4, trrecords:4, forms:4, formsign:4, formfill:4, formanswers:4, formedit:4, formsigs:4, journeys:4, journeyedit:4, automations:4 };
+const NAV_ORDER={ home:-1, staffhome:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4, password:4, people:4, audit:4, directory:4, events:4, myprofile:4, training:4, course:4, courseedit:4, trrecords:4, forms:4, formsign:4, formfill:4, formanswers:4, polls:4, polledit:4, formedit:4, formsigs:4, journeys:4, journeyedit:4, automations:4 };
 const BOTTOM_TABS={ home:1, mine:1, team:1, meetings:1, marketing:1 };
 const TAB_VIEWS={ home:'Huddle', mine:'Tasks', team:'Tasks', meetings:'Meetings', marketing:'Marketing', review:'Review' };
 // Your initials (header on computers, title row on phones) open your page; a gold dot means meeting tasks wait in Review.
@@ -3268,6 +3272,8 @@ function renderPage(){
   if (S.view==='formedit') return done(renderFormEdit(m));
   if (S.view==='formsigs') return done(renderFormSigs(m));
   if (S.view==='formfill') return done(renderFormFill(m));   // Dec 2: fill-in forms
+  if (S.view==='polls') return done(renderPolls(m));   // Dec 2: polls
+  if (S.view==='polledit') return done(renderPollEdit(m));
   if (S.view==='formanswers') return done(renderFormAnswers(m));
   if (S.view==='journeys') return done(renderJourneys(m));   // Dec 1 (Phase 3b)
   if (S.view==='journeyedit') return done(renderJourneyEdit(m));
@@ -3516,6 +3522,8 @@ const SAMPLE_COVERS={
   nfctags:'Mock NFCT: Admin Tools › Office Tags has the Prescott front desk tag set up and a Prescott Valley sticker "just tapped" waiting with Add This Tag; typing a serial, editing and removing work',
   automations:'Mock AUT: the ready-made five (New Hire and Credentials on, Anniversary on, One-on-Ones off, Timesheet waiting for the clock) and Becky\'s 30-Day Check-In waiting for approval; Ask Alfred adds one (a pay request is explained)',
   journeys:'Mock JRN: Rosa\'s Welcome to the Team plan (starts in 2 days; steps for her, Erin and an approver; the handbook and Hand Hygiene steps link to Forms and Training), Owen\'s leaving checklist half done; ?as=staff shows Rosa\'s first 90 days; staging starts Rosa\'s journey',
+  polls:'Mock PL: an anonymous poll waiting on the Huddle tab (results for everyone, 3 votes), a closed named one (who picked what for approvers), and one on the New Phone Hours update; Polls › ＋ New Poll and Add a Poll in the composer',
+  st_poll:'Mock PL: the holiday-party poll waits on the sample Staff Home for Rosa; vote to see the results (?as=staff)',
   fillforms:'Mock FRM: a live sample fill-in form (Holiday Party T-Shirts and Bio: short answer, multiple choice, checkboxes, long answer); Maria and Tom answered, three waiting; Answers shows the counts, the bios, Remind and the CSV',
   st_fill:'Mock FRM: the sample fill-in form waits for Rosa under Forms › To Fill In (?as=staff)',
   forms:'Mock FRM: the Employee Handbook Acknowledgement is live (Maria and Tom signed with a full trail; Rosa and Becky asked; Lena overdue), a Cell Phone Policy draft; Download a PDF Copy and the CSV work; staging seeds the handbook form live',
@@ -3598,7 +3606,7 @@ const SAMPLE_COVERS={
   pulse:'Huddle tab: the Monthly Pulse card (sample: this month unanswered); Team Settings › Monthly Pulse Results shows made-up months',
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
-const TIP_ACTS={ 'fm-new-fill':'fillforms', 'fq-add':'fillforms', 'ff-send':'st_fill', 'nfc-save':'nfctags', 'hire-op-save':'hiring', 'hire-card-save':'hiring', 'hire-stage':'hiring', 'rel-banner':'statusmsg', 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
+const TIP_ACTS={ 'poll-vote':'st_poll', 'pe-post':'polls', 'fm-new-fill':'fillforms', 'fq-add':'fillforms', 'ff-send':'st_fill', 'nfc-save':'nfctags', 'hire-op-save':'hiring', 'hire-card-save':'hiring', 'hire-stage':'hiring', 'rel-banner':'statusmsg', 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
   'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'pd-open':'payday', 'pd-gusto':'payday', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
@@ -3632,6 +3640,7 @@ function renderHome(m){
     +updHomeCard()   // Dec 1: Updates
     +nextTacticalCard()
     +pulseCard()   // Dec 1: monthly eNPS (until you've answered)
+    +pollHomeCards()   // Dec 2: open polls you haven't voted on
     +focusCard()
     +homeTeamHtml();   // Dec 1 (Phase 1): Celebrating Today, Coming Up, Directory / Contacts / Events (once the Staff App isn't Off)
 }
@@ -5368,7 +5377,7 @@ function updCard(u, compact){
   return '<article class="card up-card'+(u.pinned==='yes'?' pinned':'')+(!u.seen && u.author!==S.data.me && u.status==='published'?' unseen':'')+'" data-up="'+esc(u.id)+'">'
     +'<div class="up-head">'+(u.kind==='recognition'?'<span class="up-av rec">🏅</span>':avatar(u.author,36))+'<div><b>'+esc(pub)+'</b><small>'+esc(u.status==='published'?updWhen(u.published_at):u.status==='scheduled'?'Scheduled for '+updWhen(u.publish_at):'Draft · '+updWhen(u.updated_at))+' · To '+esc(u.to)+'</small></div>'
     +(u.pinned==='yes'?mkTag('b','Pinned'):'')+(u.author===S.data.me||S.upd.canEditAll?'<button type="button" class="linkbtn up-more" data-act="up-edit" data-id="'+esc(u.id)+'">Edit</button>':'')+'</div>'
-    +badge+(u.title && !(u.kind==='recognition' && u.badge && u.title.indexOf(u.badge+' · ')===0)?'<h3 class="up-title">'+esc(u.title)+'</h3>':'')+(u.body?'<div class="up-body'+(compact?' clamp':'')+'">'+linkify(u.body)+'</div>':'')+(compact?'':imgs+files)+ack
+    +badge+(u.title && !(u.kind==='recognition' && u.badge && u.title.indexOf(u.badge+' · ')===0)?'<h3 class="up-title">'+esc(u.title)+'</h3>':'')+(u.body?'<div class="up-body'+(compact?' clamp':'')+'">'+linkify(u.body)+'</div>':'')+(compact?'':imgs+files)+ack+(u.poll && !compact ? pollBox(u.poll) : '')
     +(u.status==='published' && !compact ? '<div class="up-acts"><button type="button" class="up-act'+(u.liked?' on':'')+'" data-act="up-like" data-id="'+esc(u.id)+'" aria-pressed="'+!!u.liked+'">'+(u.liked?'♥':'♡')+' '+(u.likes.length||'')+'</button>'
       +'<button type="button" class="up-act" data-act="up-cm" data-id="'+esc(u.id)+'">💬 '+(cm.length||'')+'</button>'
       +(lead?'<button type="button" class="up-act up-seen" data-act="up-stats" data-id="'+esc(u.id)+'">'+(u.ack==='yes'?'Read by '+u.stats.acked:'Seen by '+u.stats.seen)+' of '+u.stats.audience+' ›</button>':'')+'</div>' : '')
@@ -5404,7 +5413,7 @@ function renderUpdates(m){
   if (S.upGo) { const el=document.querySelector('[data-up="'+(window.CSS&&CSS.escape?CSS.escape(S.upGo):S.upGo)+'"]'); S.upGo=null; if (el) el.scrollIntoView({ block:'start' }); }
   if (tab==='feed') setTimeout(updSeenSend, 1200);
 }
-function upNew(extra){ S.upE={ item:Object.assign({ title:'', body:'', images:[], files:[], audience:{ all:true }, publisher:'', pinned:'', ack:'', status:'draft', publish_at:'' }, extra||{}), isNew:!(extra && extra.id), when:'now' }; S.sheet='upedit'; showSheet(); }
+function upNew(extra){ S.upE={ hadPoll:!!(extra && extra.poll), item:Object.assign({ title:'', body:'', images:[], files:[], audience:{ all:true }, publisher:'', pinned:'', ack:'', status:'draft', publish_at:'' }, extra||{}), isNew:!(extra && extra.id), when:'now' }; S.sheet='upedit'; showSheet(); }
 function upSheet(){
   const E=S.upE, x=E.item, A=x.audience||{ all:true }, U=S.upd||{ publishers:[], teams:[], offices:[] };
   const chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'" aria-pressed="'+!!on+'">'+esc(l)+'</button>';
@@ -5423,6 +5432,7 @@ function upSheet(){
       +'<label>Post As</label><div class="chips" role="group">'+pubs.map(p=>chip('up-pub',p,p||nameOf(S.data.me),(x.publisher||'')===p)).join('')+'</div>')
     +(x.status==='published' ? '' : '<label>When</label><div class="chips" role="group">'+chip('up-when','now','Post Now',E.when!=='later')+chip('up-when','later','Schedule',E.when==='later')+'</div>'
       +(E.when==='later'?'<input type="datetime-local" id="up-at" class="mt-s" value="'+esc(String(x.publish_at||'').replace(' ','T'))+'">':''))+'</div>'
+    +upPollHtml(x)   // Dec 2: a poll on this update
     +'<div class="set-card mt-m">'+switchRow('up-ack', x.ack==='yes', 'Ask Everyone to Confirm', 'Adds "I\'ve read this" (for policies). Who hasn\'t gets a reminder on day 2 and day 5')
     +(U.canPin?switchRow('up-pin', x.pinned==='yes', 'Pin to the Top', 'Stays first in Updates until you unpin it'):'')+'</div>'
     +(x.status==='published' ? '' : '<button type="button" class="btn ghost mt-m" data-act="up-draft" style="width:100%">Save as Draft</button>')
@@ -5433,6 +5443,7 @@ function upRead(){ const x=S.upE.item, v=id=>{ const el=document.getElementById(
   if (v('up-imgs')!=null) x.images=v('up-imgs').split('\n').map(s=>s.trim()).filter(Boolean).map(u=>({ url:u }));
   if (v('up-files')!=null) x.files=v('up-files').split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{ const p=l.split('|').map(s=>s.trim()); return p.length>1 ? { name:p[0], url:p[1] } : { url:p[0] }; });
   if (v('up-at')) x.publish_at=v('up-at').replace('T',' ');
+  if (x.poll && v('up-pq')!=null) { x.poll.question=v('up-pq'); x.poll.options=v('up-po').split('\n').map(o=>o.trim()).filter(Boolean); }   // Dec 2
   return x; }
 async function upSave(el, status){
   const E=S.upE; if (!E) return; const x=upRead();
@@ -5442,6 +5453,10 @@ async function upSave(el, status){
   if (status!=='draft') { g=await guardAsk((x.title||'')+'\n'+(x.body||''), x.kind==='recognition'?'recognition':'update', 'upedit'); if (!g) return; if (S.sheet!=='upedit') { S.sheet='upedit'; showSheet(); await new Promise(r=>setTimeout(r,350)); } }
   E.cid=E.cid||newCid();
   const body=Object.assign({}, x, { id:E.isNew?undefined:x.id, status:status, cid:E.cid, guardOk:!!g.guardOk, guardNote:g.note||'' });
+  // Dec 2: the poll goes with it (null removes one the update had; untouched when it had votes)
+  if (x.poll && !x.poll.n) body.poll={ question:x.poll.question, options:x.poll.options, anon:x.poll.anon!==false, results:x.poll.results||'approvers', closes:x.poll.closes||'' };
+  else if (!x.poll && E.hadPoll) body.poll=null; else delete body.poll;
+  if (body.poll && (!String(body.poll.question||'').trim() || body.poll.options.length<2)) return mkErr('Give the poll a question and at least two choices, or switch the poll off.');
   const btn=document.querySelector('#sheet [data-act="'+(status==='draft'?'up-draft':'up-post')+'"]')||el;
   const r=await saving(btn, status==='draft'?'Saving…':'Posting…', ()=>call('apiSaveUpdate', body).catch(e=>{ const h=guardErr(e); throw h ? new Error(h.reason+' Rephrase it, then post again.') : e; }));
   if (!r) return;
@@ -11427,6 +11442,8 @@ function switchChanged(a, el){
   if (a==='je-active') { if (S.je) S.je.active=el.checked; return; }   // Dec 1 (Phase 3b)
   if (a==='fm-consent') { S.fsOk=el.checked; return; }   // Dec 1 (Phase 3c)
   if (a==='fe-resign') { if (S.fe) S.fe.resign=el.checked; return; }
+  if (a==='up-poll' && S.upE) { upRead(); S.upE.item.poll=el.checked ? (S.upE.item.poll||{ question:'', options:[], anon:true, results:'approvers' }) : null; renderSheet(); return; }   // Dec 2
+  if (a==='pe-anon' && S.pe) { S.pe.anon=el.checked; return; }
   if (a==='fq-req') { const q=S.fe && S.fe.questions && S.fe.questions[Number(el.dataset.i)]; if (q) q.required=el.checked; return; }   // Dec 2
   if (a==='ce-live') { if (S.ce) { S.ce.live_required=el.checked; render(); } return; }   // Dec 1 (Phase 3a): Training
   if (a==='trs-att') { if (S.trs) { const e=el.dataset.email, l=S.trs.att=S.trs.att||[]; const i=l.indexOf(e); if (el.checked && i<0) l.push(e); if (!el.checked && i>=0) l.splice(i,1); } return; }
@@ -11800,7 +11817,7 @@ function webServiceWorker(){
 // The server refuses every other call (STAFF_ROUTES in Code.gs). Leadership manages people in Team Settings › People, switches the
 // staff app on in rings in Admin Tools › Staff App, and can preview the Staff Home from Account while it isn't Off.
 function staffOnly(){ return !!(S.data && S.data.access==='staff'); }
-const STAFF_VIEWS=['staffhome','more','settings','password','directory','events','myprofile','training','course','forms','formsign','formfill','journeys','updates','chat','room','time','schedule','guide'];   // + Dec 1 wiring: Updates, Chat, Time Clock, Schedule
+const STAFF_VIEWS=['staffhome','more','settings','password','directory','events','myprofile','training','course','forms','formsign','formfill','polls','journeys','updates','chat','room','time','schedule','guide'];   // + Dec 1 wiring: Updates, Chat, Time Clock, Schedule
 STAFF_VIEWS.push('mileage','contacts','library','libdoc','help');   // Dec 1 (wiring, part 2): Mileage, Important Contacts, Library and Ask Alfred, Help Requests (Account rows appear once listed here)
 STAFF_VIEWS.push('checks');   // Dec 1 (gap list A-2): staff log their and their team's compliance checks
 const STAFF_SOON=[['Who\'s Out','From the Gusto calendar, so you know who\'s in']];   // Dec 1: the Library is open now (wiring, part 2)
@@ -11824,7 +11841,7 @@ function renderStaffHome(m){
     +'<div class="set-card set-pad st-me">'+avatar(S.data.me,56)+'<div><div class="st-hi">Good '+partOfDay()+', '+esc(first)+'</div>'
     +'<div class="small">'+esc(p.title||'')+(p.lead?' <span class="st-chip lead">Lead</span>':'')+'</div>'
     +(where?'<div class="small muted">'+esc(where)+'</div>':'')+(p.manager?'<div class="small muted">Your manager: '+esc(p.manager)+'</div>':'')+'</div></div>'
-    +(staffOnly() ? tipCard()+staffWorkHtml()+goalCard()+pulseCard()+staffMoreHtml() : '')   // Dec 1 (wiring): this week's tip, Time Clock, Updates, Chat, Schedule; Dec 2: Today's Goals, the Monthly Pulse, Mileage and the building
+    +(staffOnly() ? tipCard()+staffWorkHtml()+goalCard()+pulseCard()+pollHomeCards()+staffMoreHtml() : '')   // Dec 1 (wiring): this week's tip, Time Clock, Updates, Chat, Schedule; Dec 2: Today's Goals, the Monthly Pulse, Mileage and the building
     +(teamOn() ? teamHubHtml(preview ? 'Staff Home' : 'Huddle') : '')   // Dec 1 (Phase 1)
     +'<h3 class="set-sec">Coming to Huddle</h3><div class="set-card">'
     +STAFF_SOON.map(([t,d])=>'<div class="set-row st-soon"><span>'+esc(t)+'<small>'+esc(d)+'</small></span><span class="small muted">Soon</span></div>').join('')+'</div>'
@@ -12140,7 +12157,7 @@ const NEW_VIEWS=['anniv','automations','chat','checks','checkset','contacts','co
 // Dec 1 (post-merge walk): while Admin Tools › Staff App is Off the server refuses these pages, so they say why (and where to
 // turn it on) instead of "Couldn't Load … Check your connection". The ring is read from S.data.staffApp, which the switch updates.
 const TEAM_VIEWS={ directory:'Directory', events:'Events', training:'Training', course:'Training', courseedit:'Training', trrecords:'Training Records',
-  forms:'Forms', formsign:'Forms', formedit:'Forms', formsigs:'Forms', formfill:'Forms', formanswers:'Forms', journeys:'Onboarding', journeyedit:'Onboarding', automations:'Automations' };
+  forms:'Forms', formsign:'Forms', formedit:'Forms', formsigs:'Forms', formfill:'Forms', formanswers:'Forms', polls:'Polls', polledit:'Polls', journeys:'Onboarding', journeyedit:'Onboarding', automations:'Automations' };
 function teamClosed(){ return !staffOnly() && !mkOnly() && ((S.data && S.data.staffApp) || {}).ring==='off'; }
 function renderTeamClosed(m){
   m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>'+TEAM_VIEWS[S.view]+'</h2></div>'
@@ -12173,7 +12190,8 @@ function teamRows(back){
   const tr=(S.data.hub && S.data.hub.training)||{ open:0, overdue:0 };
   return go('directory','Directory','Everyone on Huddle: call, text or email')+go('events','Events','What\'s coming up, with RSVP')
     +(((S.data.hub||{}).journey||{}).open || ((S.data.hub||{}).journey||{}).mine || S.data.isApprover ? go('journeys','Onboarding'+(((S.data.hub||{}).journey||{}).open?' <span class="count'+(S.data.hub.journey.overdue?' late':'')+'">'+S.data.hub.journey.open+'</span>':''), ((S.data.hub||{}).journey||{}).mine ? 'Your first 90 days' : 'People joining and leaving, and your steps') : '')
-    +go('forms','Forms'+(((S.data.hub||{}).forms||{}).open?' <span class="count'+(((S.data.hub||{}).forms||{}).overdue?' late':'')+'">'+S.data.hub.forms.open+'</span>':''), ((S.data.hub||{}).forms||{}).open ? 'Forms waiting for your signature' : 'The handbook and forms you\'ve signed')
+    +go('forms','Forms'+(((S.data.hub||{}).forms||{}).open?' <span class="count'+(((S.data.hub||{}).forms||{}).overdue?' late':'')+'">'+S.data.hub.forms.open+'</span>':''), ((S.data.hub||{}).forms||{}).open ? 'Forms waiting for you' : 'The handbook, forms you\'ve signed or filled in')
+    +go('polls','Polls'+(((S.data.hub||{}).polls||[]).length?' <span class="count">'+S.data.hub.polls.length+'</span>':''), ((S.data.hub||{}).polls||[]).length ? 'Waiting for your vote' : 'Quick questions for the team')   // Dec 2
     +go('training','Training'+(tr.open?' <span class="count'+(tr.overdue?' late':'')+'">'+tr.open+'</span>':''), tr.overdue ? tr.overdue+' overdue' : tr.open ? 'Courses to finish' : 'Courses and your records');
 }
 function teamHubHtml(back){
@@ -12619,7 +12637,8 @@ function formsClick(a, el, v){
 }
 document.addEventListener('input', e=>{ const d=e.target.dataset||{}; if (d.fe && S.fe) S.fe[d.fe]=e.target.value; if (e.target.id==='fm-name') S.fsName=e.target.value;
   if (d.fq!=null && S.fe && S.fe.questions) { const q=S.fe.questions[Number(d.fq)]; if (q) { if (d.k==='options') q.options=e.target.value.split('\n'); else q[d.k]=e.target.value; } }   // Dec 2
-  if (d.ffq && S.ffA) S.ffA[d.ffq]=e.target.value; });
+  if (d.ffq && S.ffA) S.ffA[d.ffq]=e.target.value;
+  if (d.pe && S.pe) S.pe[d.pe]=e.target.value; });
 
 /* ---------- Fill-in forms (Dec 2, Brayden) ---------- */
 // Short answer, long answer, multiple choice and checkboxes. Approvers make one (＋ New Fill-In Form), pick who answers and the
@@ -12683,7 +12702,84 @@ function renderFormAnswers(m){
     +'<p class="set-note">Answers are kept after the form closes. Anything sent anyway after the patient-information check is marked.</p>';
   m.innerHTML=h+'</div>';
 }
+/* ---------- Polls (Dec 2, Brayden) ---------- */
+// One question, 2–8 choices, on an Update (the composer's Add a Poll) or on its own (Polls › ＋ New Poll, approvers). Anonymous
+// or named; results for approvers or everyone after voting. pollBox shows the vote buttons, then the results (or a thank-you
+// when they're for approvers, or "once 3 have voted" for an anonymous one). Open polls you haven't voted on show on the
+// Staff Home and the Huddle tab (hub.polls).
+function pollBox(p, full){
+  const meta=[p.anon?'Anonymous':'Names shown to leaders', p.n+(p.n===1?' vote':' votes'), p.open?(p.closes?'closes '+fmtDate(p.closes):'open'):'closed'].join(' · ');
+  let h='<div class="poll" data-poll="'+esc(p.id)+'"><p class="poll-q">'+esc(p.question)+'</p>';
+  if (p.open && !p.voted) h+='<div class="poll-opts" role="group" aria-label="'+esc(p.question)+'">'+p.options.map((o,i)=>'<button type="button" class="poll-opt" data-act="poll-vote" data-id="'+esc(p.id)+'" data-val="'+i+'">'+esc(o)+'</button>').join('')+'</div>'
+    +'<p class="small muted">'+(p.anon?'Anonymous: nobody sees who picked what.':'Your name goes with your vote.')+' '+(p.results==='everyone'?'You\'ll see the results after you vote.':'Results go to the practice leaders.')+'</p>';
+  if (p.open && !p.voted && !(full && (p.tally || p.waiting))) {}   // the vote buttons only
+  else if (p.open && !p.voted && p.waiting) h+='<p class="small muted">Results so far show once '+p.waiting+' people have voted.</p>';
+  else if (p.tally) { const n=p.tally.reduce((a,b)=>a+b,0);
+    if (p.open && !p.voted) h+='<p class="small muted poll-sofar">Results so far:</p>';
+    h+=p.options.map((o,i)=>{ const c=p.tally[i], pct=n?Math.round(c*100/n):0; return '<div class="fa-bar'+(p.mine===i?' mine':'')+'"><div class="fa-lab"><span>'+esc(o)+(p.mine===i?' ✓':'')+'</span><b>'+c+(n?' · '+pct+'%':'')+'</b></div><div class="fa-track" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
+      +(p.who && p.who[i] && p.who[i].length?'<small class="muted">'+esc(p.who[i].join(', '))+'</small>':'')+'</div>'; }).join(''); }
+  else if (p.waiting) h+='<p class="small muted">'+(p.voted?'Thanks for voting. ':'')+'Results show once '+p.waiting+' people have voted, so nobody\'s vote can be worked out.</p>';
+  else if (p.voted) h+='<p class="small muted">Thanks for voting.'+(p.results!=='everyone'?' Results go to the practice leaders.':'')+'</p>';
+  else h+='<p class="small muted">This poll is closed.</p>';
+  return h+'<div class="poll-meta"><small class="muted">'+esc(meta)+(p.to?' · To '+esc(p.to):'')+'</small>'+(p.canClose?'<button type="button" class="linkbtn" data-act="poll-close" data-id="'+esc(p.id)+'">Close Poll</button>':'')+'</div></div>';
+}
+function pollHomeCards(){ const L=(S.data && S.data.hub && S.data.hub.polls)||[]; return L.length ? '<h3 class="set-sec">Poll</h3>'+L.map(p=>'<div class="card poll-card">'+pollBox(p)+'</div>').join('') : ''; }
+function pollPut(p){   // a vote or a close: update every place the poll shows
+  if (S.polls) S.polls.polls=S.polls.polls.map(x=>x.id===p.id?p:x);
+  ((S.upd&&S.upd.feed)||[]).forEach(u=>{ if (u.poll && u.poll.id===p.id) u.poll=p; });
+  if (S.data.hub && S.data.hub.polls) S.data.hub.polls=S.data.hub.polls.filter(x=>x.id!==p.id || (p.open && !p.voted));
+  render(); }
+function pollsLoad(){ call('apiPolls').then(r=>{ S.polls=r; if (['polls','polledit'].indexOf(S.view)>=0) render(); }).catch(()=>{ S.pollsFail=true; if (S.view==='polls') render(); }); }
+function renderPolls(m){
+  const head=backLink()+'<div class="head-row"><h2>Polls</h2></div>';
+  if (!S.polls) { pollsLoad(); m.innerHTML='<div class="settings">'+head+(S.pollsFail?loadFail('Polls'):'<div class="skel" style="height:200px"></div>')+'</div>'; return; }
+  const L=S.polls.polls, open=L.filter(p=>p.open), done=L.filter(p=>!p.open);
+  m.innerHTML='<div class="settings">'+head+(S.polls.canCreate?'<button type="button" class="btn primary st-inv" data-act="poll-new">＋ New Poll</button>':'')
+    +(open.length?'<h3 class="set-sec">Open</h3>'+open.map(p=>'<div class="card poll-card">'+pollBox(p, true)+'</div>').join(''):'<div class="empty"><b>No Open Polls</b>Polls from the practice show here and on your home. Polls on an Update show in Updates.</div>')
+    +(done.length?'<h3 class="set-sec">Closed</h3>'+done.map(p=>'<div class="card poll-card">'+pollBox(p)+'</div>').join(''):'')+'</div>';
+}
+function upPollHtml(x){
+  const P=x.poll, locked=!!(P && P.n);
+  if (!P) return '<div class="set-card mt-m">'+switchRow('up-poll', false, 'Add a Poll', 'One question with 2 to 8 choices, for everyone this update goes to')+'</div>';
+  const chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+v+'" aria-pressed="'+!!on+'"'+(locked?' disabled':'')+'>'+l+'</button>';
+  return '<div class="set-card mt-m">'+switchRow('up-poll', true, 'Add a Poll', locked ? P.n+(P.n===1?' vote':' votes')+' so far: the question and choices are locked' : 'One question with 2 to 8 choices, for everyone this update goes to', locked?'disabled':'')+'</div>'
+    +'<div class="form mt-s"><label for="up-pq">Poll Question</label><input type="text" id="up-pq" maxlength="200" value="'+esc(P.question||'')+'" placeholder="Which shirt color?"'+(locked?' disabled':'')+'>'
+    +'<label for="up-po">Choices, One per Line</label><textarea id="up-po" rows="4" placeholder="Navy\nGold"'+(locked?' disabled':'')+'>'+esc((P.options||[]).join('\n'))+'</textarea>'
+    +'<label>Votes</label><div class="chips" role="group">'+chip('up-panon','1','Anonymous',P.anon!==false)+chip('up-panon','0','With Names',P.anon===false)+'</div>'
+    +'<label>Results</label><div class="chips" role="group">'+chip('up-pres','approvers','Approvers Only',(P.results||'approvers')!=='everyone')+chip('up-pres','everyone','Everyone After Voting',P.results==='everyone')+'</div></div>';
+}
+function renderPollEdit(m){
+  const x=S.pe; if (!x) { go('polls'); return; }
+  const P=S.polls||{ offices:[], teams:[] }, A=x.audience, chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'" aria-pressed="'+!!on+'">'+esc(l)+'</button>';
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>New Poll</h2></div>'
+    +'<div class="form"><label for="pe-q">Question</label><input type="text" id="pe-q" data-pe="question" maxlength="200" value="'+esc(x.question)+'" placeholder="Which Friday works for the holiday party?">'
+    +'<label for="pe-o">Choices, One per Line (2 to 8)</label><textarea id="pe-o" data-pe="options" rows="5" placeholder="Friday, Dec 11\nFriday, Dec 18">'+esc(x.options)+'</textarea>'
+    +'<label>Results</label><div class="chips" role="group">'+chip('pe-res','approvers','Approvers Only',x.results!=='everyone')+chip('pe-res','everyone','Everyone After Voting',x.results==='everyone')+'</div>'
+    +'<label>Send To</label><div class="chips" role="group">'+chip('pe-aud','all','Everyone',!A.offices.length && !A.teams.length)+P.offices.map(o=>chip('pe-aud','offices:'+o,o,A.offices.indexOf(o)>=0)).join('')+'</div>'
+    +'<div class="chips mt-s" role="group" aria-label="Teams">'+P.teams.map(t=>chip('pe-aud','teams:'+t,t,A.teams.indexOf(t)>=0)).join('')+'</div>'
+    +'<label for="pe-c">Closes (Optional)</label><input type="date" id="pe-c" data-pe="closes" value="'+esc(x.closes||'')+'" min="'+esc(S.data.today)+'"></div>'
+    +'<div class="set-card mt-m">'+switchRow('pe-anon', x.anon!==false, 'Anonymous', 'Nobody sees who picked what; counts show once '+((S.polls&&S.polls.min)||3)+' people have voted')+'</div>'
+    +'<div class="err" id="pe-err" role="alert">'+esc(S.peErr||'')+'</div><button type="button" class="btn primary mt-m" data-act="pe-post"'+(S.peBusy?' disabled':'')+'>'+(S.peBusy?'Posting…':'Post Poll')+'</button>'
+    +'<p class="set-note">Everyone it\'s for gets a notification and sees it on their home until they vote. One vote each.</p></div>';
+}
+function pollClick(a, el, v){
+  if (a==='poll-vote') { el.disabled=true; call('apiVote', el.dataset.id, Number(v)).then(p=>{ pollPut(p); toast(p.anon?'Voted, anonymously':'Voted'); haptic(); }).catch(e=>{ el.disabled=false; toast(errText(e)); }); return true; }
+  if (a==='poll-close') { const id=el.dataset.id; askLive('Close This Poll?', 'Nobody can vote after this. The results stay.', 'Close Poll', ()=>call('apiClosePoll', id).then(p=>{ pollPut(p); toast('Poll closed'); }).catch(e=>toast(errText(e)))); return true; }
+  if (a==='poll-new') { S.pe={ question:'', options:'', anon:true, results:'everyone', audience:{ offices:[], teams:[] }, closes:'' }; S.peErr=''; go('polledit','Polls'); return true; }
+  if (a==='pe-res') { S.pe.results=v; render(); return true; }
+  if (a==='pe-aud') { const A=S.pe.audience; if (v==='all') { A.offices=[]; A.teams=[]; } else { const i=v.indexOf(':'), L=A[v.slice(0,i)], j=L.indexOf(v.slice(i+1)); if (j>=0) L.splice(j,1); else L.push(v.slice(i+1)); } render(); return true; }
+  if (a==='pe-post') { const x=S.pe, opts=String(x.options||'').split('\n').map(o=>o.trim()).filter(Boolean);
+    if (!String(x.question||'').trim() || opts.length<2) { S.peErr='Write the question and at least two choices.'; render(); return true; }
+    const post=ok=>{ S.peBusy=true; S.peErr=''; render();
+      call('apiSavePoll', { question:x.question, options:opts, anon:x.anon!==false, results:x.results, audience:x.audience, closes:x.closes||'', guardOk:!!ok }).then(p=>{ S.peBusy=false; S.pe=null; S.polls=null; go('polls'); toast('Poll posted'+(p.to?' to '+p.to:'')); })
+        .catch(e=>{ S.peBusy=false; const g=guardErr(e); render(); if (g) return askLive(g.kind==='password'?'Is That a Password?':'Patient Information?', esc(g.reason)+' Everyone it\'s for reads it. Please rephrase it.', 'Edit', ()=>{}, ()=>post(true), { hat:true, no:'Post Anyway' });
+          S.peErr=errText(e); render(); }); };
+    post(false); return true; }
+  if (S.upE && (a==='up-panon' || a==='up-pres')) { upRead(); const P=S.upE.item.poll; if (P) { if (a==='up-panon') P.anon=v==='1'; else P.results=v; } renderSheet(); return true; }
+  return false;
+}
 function fillClick(a, el, v){
+  if (pollClick(a, el, v)) return true;   // Dec 2: polls (routed through the Forms click handler)
   if (a==='fm-new-fill') { S.fe={ kind:'fill', title:'', body:'', link:'', closes:addDays(S.data.today,7), questions:[{ type:'short', label:'', options:[], required:true }], audience:{ roles:[], teams:[], offices:[] } }; S.feErr=''; go('formedit','Forms'); return true; }
   if (a==='ff-open') { openFill(el.dataset.id); return true; }
   if (a==='fa-open') { faLoad(el.dataset.id); go('formanswers','Forms'); return true; }
@@ -13131,8 +13227,34 @@ function makeMock(REAL){
     UP('u7', { kind:'recognition', badge:'Work Anniversary', title:'Happy 5-Year Anniversary, Jared!', body:'Jared joined the practice five years ago this week. Thank you for five years with the team!', publisher:'Alfred', author:'', published_at:d(-3)+' 07:00', likes:[E.BC] }),
     UP('u4', { title:'December Schedule Reminder', body:'The office closes at noon on December 24.', status:'scheduled', publish_at:d(3)+' 08:00', author:E.BC, published_at:'' }),
     UP('u5', { title:'New Retreatment Fee Starts January 1', body:'Decided at the Weekly Tactical: the new retreatment fee starts January 1. [Add how front desk should explain it.]', status:'draft', author:E.BC, published_at:'', source:'decision:dc1' })];
+  // Dec 2: sample polls. pl1 (anonymous, results for everyone) waits on your home; pl2 (named, results for approvers) is closed;
+  // pl3 sits on the New Phone Hours update. ?as=staff votes as Rosa.
+  const PL=(()=>{
+    const who=()=>Mock && Mock._asStaff ? 'rosa@sample' : me, admin=()=>!(Mock && Mock._asStaff);
+    const L=[{ id:'pl1', update_id:'', question:'Which Friday works for the holiday party? (Sample)', options:['Friday, Dec 11','Friday, Dec 18','Either is fine'], anon:true, results:'everyone', closes:d(5), status:'open', voters:['lena@sample','maria@sample','tom@sample'], tally:[1,1,1], votes:{}, by:'Becky Calia', to:'Everyone' },
+      { id:'pl2', update_id:'', question:'Lunch for the staff meeting (Sample)', options:['Tacos','Sandwiches','Salads'], anon:false, results:'approvers', closes:'', status:'closed', voters:['maria@sample','tom@sample',E.EP], tally:[], votes:{ 'maria@sample':0, 'tom@sample':0, [E.EP]:2 }, by:'Becky Calia', to:'Everyone' },
+      { id:'pl3', update_id:'u2', question:'Does a 7:30am start work for you? (Sample)', options:['Yes','No, let\'s talk'], anon:true, results:'everyone', closes:'', status:'open', voters:['maria@sample','tom@sample',E.DS], tally:[3,0], votes:{}, by:'Erin Pickett', to:'' }];
+    const nm=e=>{ const p=people.find(x=>x.email===e); return p ? p.name : ({ 'maria@sample':'Maria Lopez', 'tom@sample':'Tom Reyes', 'lena@sample':'Lena Park', 'rosa@sample':'Rosa Diaz' }[e]||e); };
+    const out=p=>{ const w=who(), voted=p.voters.indexOf(w)>=0, open=p.status!=='closed' && !(p.closes && p.closes<today), n=p.voters.length, may=admin() || (p.results==='everyone' && (voted || !open));
+      const o={ id:p.id, update_id:p.update_id, question:p.question, options:p.options.slice(), anon:p.anon, results:p.results, closes:p.closes, open, voted, n, canClose:admin() && open, mine:p.anon || !voted ? null : p.votes[w], by:p.by, to:p.to };
+      if (may && p.anon && n<3) o.waiting=3; else if (may) { o.tally=p.anon ? p.tally.slice() : p.options.map((_,i)=>Object.keys(p.votes).filter(e=>p.votes[e]===i).length); if (!p.anon && admin()) o.who=p.options.map((_,i)=>Object.keys(p.votes).filter(e=>p.votes[e]===i).map(nm).sort()); }
+      return o; };
+    const T={ api:{
+      apiPolls:()=>({ polls:L.filter(p=>!p.update_id && !p.deleted).map(out).sort((a,b)=>(b.open-a.open)||(a.voted-b.voted)), canCreate:admin(), offices:['Prescott','Prescott Valley'], teams:['Leadership','Managers','Doctors','Care Coordinators','Dental Assistants','Front Office','Back Office'], min:3 }),
+      apiVote:(id,i)=>{ const p=L.find(x=>x.id===id), w=who(); if (p.voters.indexOf(w)>=0) throw new Error('You already voted. Thanks!'); p.voters.push(w); if (p.anon) p.tally[i]=(p.tally[i]||0)+1; else p.votes[w]=i; return out(p); },
+      apiClosePoll:id=>{ const p=L.find(x=>x.id===id); p.status='closed'; return out(p); },
+      apiSavePoll:x=>{ const opts=[].concat(x.options||[]).map(o=>String(o).trim()).filter(Boolean); if (!String(x.question||'').trim() || opts.length<2) throw new Error('A poll needs a question and at least two choices.');
+        const t=typeof textProblem==='function' && !x.guardOk ? textProblem(x.question+'\n'+opts.join('\n')) : null; if (t) throw new Error('GUARD:'+t.kind+':'+t.reason);
+        const A=x.audience||{}, p={ id:'pl'+Date.now(), update_id:'', question:x.question, options:opts, anon:x.anon!==false, results:x.results==='everyone'?'everyone':'approvers', closes:x.closes||'', status:'open', voters:[], tally:opts.map(()=>0), votes:{}, by:nm(me), to:[].concat(A.offices||[], A.teams||[]).join(', ')||'Everyone' }; L.push(p); return out(p); } } };
+    T.forUpdate=id=>{ const p=L.find(x=>x.update_id===id && !x.deleted); return p ? out(p) : null; };
+    T.saveFor=(id,x)=>{ const cur=L.find(p=>p.update_id===id && !p.deleted); if (x===null) { if (cur) cur.deleted=true; return; } if (x===undefined) return;
+      const opts=[].concat(x.options||[]).map(o=>String(o).trim()).filter(Boolean); if (cur) { if (cur.voters.length) return; Object.assign(cur, { question:x.question, options:opts, anon:x.anon!==false, results:x.results, tally:opts.map(()=>0) }); }
+      else L.push({ id:'pl'+Date.now(), update_id:id, question:x.question, options:opts, anon:x.anon!==false, results:x.results==='everyone'?'everyone':'approvers', closes:'', status:'open', voters:[], tally:opts.map(()=>0), votes:{}, by:nm(me), to:'' }); };
+    T.home=()=>L.filter(p=>!p.update_id && !p.deleted && p.status!=='closed' && p.voters.indexOf(who())<0).map(out);
+    return T;
+  })();
   const upOut=u=>{ const aud=people.map(p=>p.email).filter(e=>e!==u.author), r=u.reads||{}, mine=r[me]||{};
-    return Object.assign({}, u, { to:u.audience.all?'Everyone':[].concat(u.audience.offices||[], u.audience.teams||[], (u.audience.people||[]).map(firstName)).join(', '), liked:u.likes.indexOf(me)>=0, seen:!!mine.seen_at||u.author===me, acked:mine.ack_at||'',
+    return Object.assign({}, u, { poll:PL.forUpdate(u.id), to:u.audience.all?'Everyone':[].concat(u.audience.offices||[], u.audience.teams||[], (u.audience.people||[]).map(firstName)).join(', '), liked:u.likes.indexOf(me)>=0, seen:!!mine.seen_at||u.author===me, acked:mine.ack_at||'',
       stats:{ audience:aud.length, seen:aud.filter(e=>r[e] && r[e].seen_at).length, acked:aud.filter(e=>r[e] && r[e].ack_at).length } }); };
   // Dec 1 (credentials, leadership only): made-up licenses, policies and certificates with made-up numbers
   const CR=(id,person,kind,label,number,issuer,exp,url,owner)=>({ id:id, person:person, kind:kind, label:label, number:number, issuer:issuer, expires:exp, file_url:url, owner:owner||'', notes:'' });
@@ -13373,7 +13495,7 @@ function makeMock(REAL){
       return o; };
     const visible=who=>{ const p=STF.list.find(x=>x.email===who)||{}; return e=>e.audience==='all' || !(p.access==='staff'||p.access==='lead') || (e.audience.indexOf('office:')===0 ? (p.office===e.audience.slice(7)||p.office==='Both') : p.team===e.audience.slice(5)); };
     T.list=who=>T.events.filter(visible(who)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(e=>out(e,who));
-    T.hub=who=>STF.ring==='off' ? null : { celebrations:T.cel(), events:T.list(who).filter(e=>e.date>=today).slice(0,3), canAddEvents:!(Mock && Mock._asStaff), training:TRN ? TRN.hub() : { open:0, overdue:0 }, forms:FRM ? FRM.hub() : { open:0, overdue:0 }, journey:JRN ? JRN.hub() : { open:0, overdue:0, mine:false } };
+    T.hub=who=>STF.ring==='off' ? null : { celebrations:T.cel(), events:T.list(who).filter(e=>e.date>=today).slice(0,3), canAddEvents:!(Mock && Mock._asStaff), training:TRN ? TRN.hub() : { open:0, overdue:0 }, forms:FRM ? FRM.hub() : { open:0, overdue:0 }, journey:JRN ? JRN.hub() : { open:0, overdue:0, mine:false }, polls:PL.home() };
     T.profile=who=>Object.assign({ phone:'', cell:'', cell_show:false, birthday:'', start_date:'', celebrate:true }, info[who]||{});
     T.api={
       apiDirectory:()=>STF.list.filter(p=>p.status!=='offboarded').map(p=>{ const x=info[p.email]||{}; return { name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, phone:x.phone||'', cell:(x.cell_show||p.email===who())?(x.cell||''):'', lead:p.access==='lead', leadership:!p.access }; }).sort((a,b)=>a.name.localeCompare(b.name)),
@@ -13645,6 +13767,8 @@ function makeMock(REAL){
       Mock && Mock._asStaff ? { canEditAll:false, canPost:!!Mock._asLead, canPin:!!Mock._asLead, lead:true, publishers:[], offices:['Prescott Valley'], teams:['Dental Assistants'] } : {}),
     apiSaveUpdate:x=>{ let u=ups.find(z=>z.id===x.id); if (!u) { u=UP('u'+Date.now(), { author:upWho(), status:'draft', published_at:'' }); ups.push(u); }
       ['title','body','images','files','audience','publisher','pinned','ack','publish_at','kind','badge','for_people'].forEach(k=>{ if (x[k]!=null) u[k]=x[k]; });
+      if (x.poll && x.status!=='draft' && typeof textProblem==='function' && !x.guardOk) { const t=textProblem(x.poll.question+'\n'+(x.poll.options||[]).join('\n')); if (t) throw new Error('GUARD:'+t.kind+':'+t.reason); }
+      PL.saveFor(u.id, x.poll);   // Dec 2
       if (x.status==='published' && u.status!=='published') u.published_at=today+' '+new Date().toTimeString().slice(0,5); u.status=x.status||u.status; return upOut(u); },
     apiDeleteUpdate:id=>{ const u=ups.find(z=>z.id===id); if (u) u.deleted_at=today; return { ok:true }; },
     apiRestoreUpdate:id=>{ const u=ups.find(z=>z.id===id); if (u) u.deleted_at=''; return { ok:true }; },
@@ -13878,7 +14002,7 @@ function makeMock(REAL){
     apiAdminImportOutreach:()=>'"Daily Dr. Outreach Form": 442 entries. Imported 0 (442 already in Huddle). Sample data: nothing was imported.',
     apiAdminProblems:()=>({ log:adminLog.slice(-20).reverse(),
       inbox:[{received_at:d(-3)+' 10:42',otter_id:'aB3xY9',error:'SyntaxError: Unexpected end of JSON input',processed_at:d(-3)+' 10:45'}] })
-  }, STF.api, TM.api, TRN.api, FRM.api, JRN.api, AUT.api);
+  }, STF.api, TM.api, TRN.api, FRM.api, JRN.api, AUT.api, PL.api);   // Dec 2: PL (polls)
 }
 function start(){
   if (WEB) { webStart(); return; }
