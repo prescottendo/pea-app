@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"430e882-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"03cc95e-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -744,6 +744,11 @@
   .ref-ytd { width:40px; text-align:right; flex:none; } .ref-ytd b { display:block; font-family:var(--serif); font-size:17px; color:var(--heading); line-height:1.1; } .ref-ytd small { font-size:10px; color:var(--muted); }
   .ghost-cap { background:var(--card) !important; color:var(--heading) !important; border:1px solid var(--line) !important; }
   .bud-card { padding:12px 14px; margin-bottom:8px; } .bud-card .sec-h { margin:0 0 8px; }
+  .bud-sum { padding:0; } .bud-sum > summary { list-style:none; display:flex; align-items:center; gap:12px; min-height:48px; padding:12px 16px; cursor:pointer; font-weight:600; color:var(--heading); }
+  .bud-sum > summary::-webkit-details-marker { display:none; }
+  .bud-sum .bud-t { flex:1; } .bud-sum .bud-v { font-weight:600; color:var(--green-ink, var(--ink)); font-variant-numeric:tabular-nums; } .bud-sum .bud-v.over { color:var(--red); }
+  .bud-sum .chev { color:var(--muted); transition:transform .2s; } .bud-sum[open] .chev { transform:rotate(90deg); }
+  .bud-sum > :not(summary) { margin-left:16px; margin-right:16px; } .bud-sum > :last-child { margin-bottom:12px; }
   .bud-row { display:flex; justify-content:space-between; gap:8px; font-size:var(--fs-sub); margin-top:8px; } .bud-row b { color:var(--heading); white-space:nowrap; }
   .bud-bar { height:8px; border-radius:4px; background:var(--line-soft); margin-top:4px; overflow:hidden; } .bud-bar i { display:block; height:100%; border-radius:4px; background:var(--heading); }
   .bud-bar i.g { background:var(--green); } .bud-bar i.a { background:var(--gold); } .bud-bar i.r { background:var(--red); }
@@ -2404,7 +2409,7 @@ let COACH=[
   { view:'meetings', sel:'#main .mtab', h:'Meetings', b:'<p>Three lists: past <b>Meetings</b>, every <b>Decision</b>, and the <b>Parking Lot</b> of bigger topics. Search looks inside every summary and transcript.</p>' },
   { view:'meetings', sel:'#main .capsule', h:'Start a Meeting', b:'<p>Tap <b>＋ Start Meeting</b> for the weekly tactical (start the Otter recording first). Whoever starts it runs it; everyone else follows along within a second or two, and a yellow bar lets anyone join from any tab. During Discuss the host can let someone else (usually Dr. Smith) run the topics; when a topic\'s time is up, whoever runs topics can add a minute, add five, park it or finish it. The last 10 minutes are kept for Clarity and Closure, and <b>Print a Backup Agenda</b> gives you a paper copy in case the internet goes down.</p>' },
   { view:'meetings', sel:'#mResults .set-row', h:'Read a Meeting', b:'<p>Tap any meeting for its summary: the decisions and your tasks come first, then the full notes.</p>' },
-  { view:'marketing', sel:'#main .ktab', h:'Marketing', b:'<p><b>Referrals</b>: a Watch List of referring doctors who need something (from the Referral Tracker), the month\'s budgets and your deliveries. <b>Social Posts</b> waiting for Becky\'s approval, and <b>To-Dos</b>: the team\'s marketing ideas and tasks. Anyone can add an idea. Tap a doctor or office to <b>Log a Touch</b>: a lunch, call or visit, in three taps.</p>' },
+  { view:'marketing', sel:'#main .ktab', h:'Marketing', b:'<p><b>Offices</b>: Reports, slipping offices and a Watch List of referring doctors who need something (from the Referral Tracker). <b>Deliveries</b>: the week at a glance, the month\'s budget and every delivery. <b>Posts</b> waiting for Becky\'s approval, and <b>To-Dos</b>: the team\'s marketing ideas and tasks. Anyone can add an idea. Tap a doctor or office to <b>Log a Touch</b>: a lunch, call or visit, in three taps.</p>' },
   { view:'home', sel:'.alf-fab', h:'Alfred', b:'<p>The hat is <b>Alfred</b>, your assistant. Ask about meetings and tasks, have him make a small change, or tell him about a problem or an idea. Tap the microphone to talk instead of typing. In a meeting, say "Alfred, please…" and he does it: a to-do for everyone, an emailed draft, a bug report. Drag him anywhere.</p>' },
   { view:'home', sel:'#main .ptitle .mebtn, #me .mebtn', h:'Your Account', b:'<p>Your initials open <b>Notifications</b>, Appearance, Recently Deleted, this tour and Sign Out.</p>' }
 ];
@@ -3168,7 +3173,7 @@ const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu',
   'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
-  const f=TIP_ACTS[a] || (a==='ktab' && v==='week' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
+  const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
     : a==='rep-open' && v==='pace' ? 'pace' : a==='admin' && el && el.dataset.key==='problems' ? 'adminstatus' : a==='admin' && el && /^ct/.test(el.dataset.key||'') ? 'ctimport' : (a==='rv-status' || a==='rv-approve') ? 'review' : '');
   if (f) markUsed(f);
 }
@@ -3216,14 +3221,22 @@ function renderHomeSample(m){
 // With Account › Show Sample Data on, the tab shows SAMPLE data kept in memory (MkLocal on S.mkSample), so every
 // button works and nothing is saved.
 // Nov 17 (Brayden): the first switch is Referrals (the Watch List, budgets and deliveries); Posts reads "Social Posts".
-const MK_TABS=[['deliveries','Referrals'],['posts','Posts'],['todos','To-Dos'],['week','Week']];   // Nov 30: Week (Brayden's pick C)
+// Critique 5 stage 2 (Dec 1, Brayden): Offices (Reports, Watch List, slipping offices), Deliveries (the week strip, the list,
+// one budget row), Posts, To-Dos. The old Referrals and Week tabs folded into these. Ashley (Marketing-only) starts on Deliveries.
+const MK_TABS=[['offices','Offices'],['deliveries','Deliveries'],['posts','Posts'],['todos','To-Dos']];
+function mkTab(){ const t=S.ktab==='week' ? 'deliveries' : S.ktab; return MK_TABS.some(x=>x[0]===t) ? t : (mkOnly() ? 'deliveries' : 'offices'); }
 const DL_TAG={ Idea:'n', Planned:'a', Delivered:'g', Canceled:'n' }, POST_TAG={ 'Idea':'n', 'Drafted':'n', 'Needs Approval':'a', 'Approved':'b', 'Posted':'g' };
 const POST_STAGE_LIST=['Idea','Drafted','Needs Approval','Approved','Posted'];
 const PLATS=[['Facebook','fb','f'],['Instagram','ig','◎'],['Google Business','gb','G']];
 function mkOnly(){ return !!(S.data && S.data.access==='marketing'); }
 function mkApprover(){ return (S.mkt && S.mkt.approver) || S.data.marketingApprover || ''; }
 function mkIsApprover(){ return !!S.data && mkApprover()===S.data.me; }
-function mkMembers(){ const l=(S.data.members && S.data.members.length ? S.data.members : S.data.people).slice(); if (S.mktFrom==='sample' && !l.some(p=>p.marketing)) l.push({ name:'Ashley (Sample)', email:'ashley@sample', marketing:true }); return l; }
+// Critique 5 stage 2 (Dec 1, Brayden): the Marketing coordinator (Ashley, a Marketing-only person) delivers by default.
+function mkCoordinator(){ return (mkMembers().find(p=>p.marketing)||{}).email||''; }
+// Delivery date shortcuts: This Week = this Friday (left out once it's past), Next Week = next Friday.
+function dlWeekDates(){ const t=S.data.today, wd=new Date(t+'T12:00:00').getDay(), fri=addDays(t, (5-wd+7)%7);
+  return [wd<=5 ? ['This Week', fri] : null, ['Next Week', wd<=5 ? addDays(fri,7) : addDays(t, (5-wd+14)%7 || 7)]].filter(Boolean); }
+function mkMembers(){ const l=(S.data.members && S.data.members.length ? S.data.members : S.data.people).slice(); if ((S.mktFrom==='sample' || MOCK) && !l.some(p=>p.marketing)) l.push({ name:'Ashley (Sample)', email:'ashley@sample', marketing:true }); return l; }
 function mkCall(fn, ...args){
   if (S.mktFrom==='sample') { try { const r=MkLocal(S.mkSample)[fn](S.data.me, ...JSON.parse(JSON.stringify(args))); return Promise.resolve(JSON.parse(JSON.stringify(r===undefined?null:r))); } catch(e){ return Promise.reject(e); } }
   return call(fn, ...args);
@@ -3254,7 +3267,7 @@ function mkOffices(deliveries, old){
     .sort((a,b)=>a.name.localeCompare(b.name));
 }
 function mkHead(){
-  const tab=S.ktab||'deliveries', open=S.kSearch || S.kq;
+  const tab=mkTab(), open=S.kSearch || S.kq;
   return '<div class="head-row"><h2>Marketing</h2><button type="button" class="tool-ico" data-act="k-search" aria-label="Search Marketing">'+ICON.search+'</button></div>'
     +(sampleOn() ? '<div class="sample-note">'+ICON.tour+'<span>Showing <b>sample data</b>. Changes here aren\'t saved.</span><button type="button" class="linkbtn" data-act="sample-off">Turn Off</button></div>' : '')
     +'<div class="mtab-band"><div class="seg mtab ktab" role="group" aria-label="Show">'+MK_TABS.map(([k,l])=>'<button type="button" class="'+(tab===k?'on':'')+'" data-act="ktab" data-val="'+k+'" aria-pressed="'+(tab===k)+'">'+l+'</button>').join('')+'</div></div>'
@@ -3272,8 +3285,8 @@ async function renderMarketing(m){
 }
 function renderMkResults(){
   const box=document.getElementById('kResults'); if (!box || !S.mkt) return;
-  const tab=S.ktab||'deliveries';
-  box.innerHTML = (mkOnly() ? tipCard() : '') + (tab==='posts' ? mkPostsHtml() : tab==='todos' ? mkTodosHtml() : tab==='week' ? mkWeekHtml() : mkDeliveriesHtml());
+  const tab=mkTab();
+  box.innerHTML = (mkOnly() ? tipCard() : '') + (tab==='posts' ? mkPostsHtml() : tab==='todos' ? mkTodosHtml() : tab==='offices' ? mkOfficesHtml() : mkDeliveriesHtml());
 }
 function mkHit(...parts){ const q=String(S.kq||'').trim().toLowerCase(); return !q || parts.join(' ').toLowerCase().indexOf(q)>=0; }
 function mkGroups(groups, capHtml){
@@ -3317,12 +3330,20 @@ function mkDeliveriesHtml(){
   const done=list.filter(d=>d.status==='Delivered').sort((a,b)=>by(b,a)), showAll=S.kAllDone || S.kq;
   groups.push({ label:'Delivered', items:(showAll?done:done.slice(0,8)).map(dlRow).concat(!showAll && done.length>8 ? ['<button type="button" class="set-row more-row" data-act="k-all-done"><span>Show All '+done.length+'</span><span class="chev" aria-hidden="true">›</span></button>'] : []) });
   groups.push({ label:'Canceled', items:S.kq ? list.filter(d=>d.status==='Canceled').map(dlRow) : [] });
-  const due=(K.offices||[]).filter(o=>o.due).sort((a,b)=>(b.days_since==null?1e9:b.days_since)-(a.days_since==null?1e9:a.days_since));
-  const dueCard=due.length && !S.kq && !(K.referrals && K.referrals.rows) ? '<div class="mk-due"><div class="mk-due-h"><b>Due for a Visit · '+due.length+'</b><small>No delivery in '+(due[0].visit_days||45)+' days and nothing booked. Tap one to plan it.</small></div>'
+  const body=mkGroups(groups, '<button type="button" class="capsule" data-act="dl-new">＋ New Delivery</button>');
+  // Critique 5 stage 2: the week strip (the old Week tab) on top, then one budget row, then the list.
+  return (S.kq ? '' : mkWeekHtml()+mkBudgetHtml()) + body + (!list.length && !S.kq ? '<p class="none">No deliveries yet. Tap ＋ New Delivery to plan the first one.</p>' : list.length ? '' : '<p class="none">No matches.</p>');
+}
+// Critique 5 stage 2 (Dec 1, Brayden): Offices = the Reports entry, slipping offices, the Watch List (and, without the
+// Referral Tracker, the offices due for a visit).
+function mkOfficesHtml(){
+  const K=S.mkt;
+  const due=(K.offices||[]).filter(o=>o.due && mkHit(o.name)).sort((a,b)=>(b.days_since==null?1e9:b.days_since)-(a.days_since==null?1e9:a.days_since));
+  const dueCard=due.length && !(K.referrals && K.referrals.rows) ? '<div class="mk-due"><div class="mk-due-h"><b>Due for a Visit · '+due.length+'</b><small>No delivery in '+(due[0].visit_days||45)+' days and nothing booked. Tap one to plan it.</small></div>'
     +'<div class="mk-due-list">'+due.slice(0, S.kAllDue?99:5).map(o=>'<button type="button" data-act="'+(refOfficesAll().some(x=>x.key===String(o.name).trim().toLowerCase())?'off-open':'dl-new')+'" data-name="'+esc(o.name)+'" data-office="'+esc(o.name)+'">'+esc(o.name)+'<small>'+(o.days_since==null?'Never visited':o.days_since+' days')+'</small></button>').join('')
     +(due.length>5 && !S.kAllDue ? '<button type="button" class="linkbtn" data-act="k-all-due">'+(due.length-5)+' More</button>' : '')+'</div></div>' : '';
-  const body=mkGroups(groups, '<button type="button" class="capsule" data-act="dl-new">＋ New Delivery</button>');
-  return (S.kq ? '' : slipCards()+refReportsCard()+refWatchHtml()+mkBudgetHtml()) + dueCard + body + (!list.length && !S.kq ? '<p class="none">No deliveries yet. Tap ＋ New Delivery to plan the first one.</p>' : list.length ? '' : '<p class="none">No matches.</p>');
+  const html=(S.kq ? '' : refReportsCard()+slipCards()+refWatchHtml()) + dueCard;
+  return html || '<p class="none">'+(S.kq ? 'No matches.' : 'Nothing to watch yet. Offices show here once the Referral Tracker has cases.')+'</p>';
 }
 // ===== Referrals (Nov 17, Brayden: option B "Watch List", sheets sync option Y) =====
 // S.mkt.referrals (from the Referral Tracker sheet, read every 5 minutes by the server): { year, last (latest month with
@@ -3353,7 +3374,11 @@ function mkBudgetHtml(){
   const mi=Number(S.data.today.slice(5,7))-1;
   const bar=(label, used, of, sub)=>{ const pct=of ? Math.min(100, used/of*100) : 0, cls=!of ? '' : used>of ? 'r' : used>of*.8 ? 'a' : 'g';
     return '<div class="bud-row"><span>'+label+'</span><b>'+money(used)+(of?' of '+money(of):'')+'</b></div><div class="bud-bar"><i class="'+cls+'" style="width:'+pct.toFixed(1)+'%"></i></div>'+(sub?'<div class="bud-sub">'+sub+'</div>':''); };
-  return '<div class="card bud-card"><h3 class="sec-h">'+esc(MON_NAMES[mi])+' Budget</h3>'
+  // Critique 5 stage 2 (Dec 1, Brayden): on Deliveries the budget is one summary row ("December Budget · $1,148 left ›");
+  // a tap opens each office's bar and its recent charges.
+  const cards=[].concat(...RP.accounts.map(A=>A.cards||[])), spent=cards.reduce((a,c)=>a+(Number(c.spent)||0),0), lim=cards.filter(c=>c.limit!=null), limit=lim.reduce((a,c)=>a+(Number(c.limit)||0),0);
+  const sumTxt=lim.length===cards.length && limit ? (limit-spent>=0 ? money(Math.round((limit-spent)*100)/100)+' left' : money(Math.round((spent-limit)*100)/100)+' over') : money(Math.round(spent*100)/100)+' spent';
+  return '<details class="card bud-card bud-sum"'+(S.budOpen?' open':'')+'><summary><span class="bud-t">'+esc(MON_NAMES[mi])+' Budget</span><span class="bud-v'+(limit && spent>limit?' over':'')+'">'+sumTxt+'</span><span class="chev" aria-hidden="true">›</span></summary>'
     // Nov 17 (Brayden): each office's "Marketing" fund in Ramp (each office is its own Ramp company): what's been charged to it
     // this period by anyone, against its limit, and what's left. Read from Ramp every 5 minutes (Code.gs "Ramp").
     +(RP ? RP.accounts.map(A=>(A.cards||[]).map(c=>{ const left=c.limit!=null ? c.limit-(c.spent||0) : null, per=c.interval && c.interval!=='monthly' ? ' this '+esc(c.interval.replace(/ly$/,'').replace(/^dai$/,'day')) : ' this month';
@@ -3361,7 +3386,7 @@ function mkBudgetHtml(){
         const recent=(c.recent||[]).length ? '<details class="ramp-recent"><summary>Recent Charges</summary>'+c.recent.slice(0,5).map(t=>'<span>'+esc(fmtDate(t.date))+' · '+esc(t.merchant)+(t.who?' · '+esc(t.who):'')+' <b>'+money(t.amount)+'</b></span>').join('')+'</details>' : '';
         return bar(esc(A.label+((A.cards||[]).length>1 && c.fund ? ' · '+c.fund : '')), c.spent||0, c.limit,
           (left==null ? 'No limit set in Ramp' : left>=0 ? '<b class="left">'+money(Math.round(left*100)/100)+' left</b>'+per : '<b class="over">'+money(Math.round(-left*100)/100)+' over</b>'+per)+recent); }).join('')).join('') : '')
-    +'</div>';
+    +'</details>';
 }
 function firstWord(n){ return String(n||'').trim().split(/\s+/)[0]; }
 const MON_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -3880,7 +3905,7 @@ function mkOpen(kind, item, isNew){ S.mk={ kind:kind, item:Object.assign({}, ite
 function mkSheet(){
   const E=S.mk, x=E.item;
   const head=(title, saveLabel)=>'<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+title+'</h3><button type="button" class="btn primary sm" data-act="mk-save">'+saveLabel+'</button></div><div class="err" id="f-err" role="alert"></div>';
-  const whoChips=(field, val)=>'<div class="chips" role="group">'+mkMembers().map(p=>'<button type="button" class="'+(val===p.email?'on':'')+'" data-act="mk-pick" data-field="'+field+'" data-val="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>';
+  const whoChips=(field, val, first)=>'<div class="chips" role="group">'+mkMembers().slice().sort((a,b)=>(b.email===first)-(a.email===first)).map(p=>'<button type="button" class="'+(val===p.email?'on':'')+'" data-act="mk-pick" data-field="'+field+'" data-val="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>';
   const del=(label)=>E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="mk-del"><span>'+label+'</span></button></div>';
   if (E.kind==='delivery') {
     const offices=(S.mkt.offices||[]).map(o=>'<option value="'+esc(o.name)+'">').join('');
@@ -3890,9 +3915,10 @@ function mkSheet(){
       +'<div class="set-card mrows mk-picks" id="mk-picks"></div>'
       +(x.doctor ? '<p class="mk-doc">For <b>'+esc(x.doctor)+'</b> <button type="button" class="linkbtn" data-act="mk-doc-clear">Whole office instead</button></p>' : '')
       +(o && o.last ? '<p class="small muted mt-s">Last visit: '+esc(fmtDate(o.last))+(o.days_since!=null?' ('+o.days_since+' days ago)':'')+'</p>' : '')
-      +'<label for="mk-date">Date</label><input type="date" id="mk-date" value="'+esc(x.date||'')+'">'
+      +'<label for="mk-date">Date</label><div class="quick-dates">'+dlWeekDates().map(([l,v])=>'<button type="button" class="'+(x.date===v?'on':'')+'" data-act="dl-week" data-val="'+v+'">'+l+' · '+esc(short(v))+'</button>').join('')+'</div>'
+      +'<input type="date" id="mk-date" class="mt-s" value="'+esc(x.date||'')+'">'
       +'<label for="mk-gift">Gift or Treat</label><input type="text" id="mk-gift" value="'+esc(x.gift||'')+'" placeholder="Pumpkin bread, coffee and donuts…">'
-      +'<label>Who Delivers</label>'+whoChips('who', x.who||'')
+      +'<label>Who Delivers</label>'+whoChips('who', x.who||'', mkCoordinator())
       +'<label for="mk-cost">Cost</label><input type="text" id="mk-cost" inputmode="decimal" value="'+esc(x.cost?'$'+x.cost:'')+'" placeholder="$0">'
       +'<label>Status</label><div class="seg wrap" role="group">'+['Idea','Planned','Delivered','Canceled'].map(v=>'<button type="button" class="'+((x.status||'Planned')===v?'on':'')+'" data-act="mk-pick" data-field="status" data-val="'+v+'">'+v+'</button>').join('')+'</div>'
       +'<label for="mk-notes">Notes</label><textarea id="mk-notes" rows="3" placeholder="Who to ask for, what to mention">'+esc(x.notes||'')+'</textarea></div>'
@@ -4008,7 +4034,8 @@ function mkClick(a, el, v){
     mkOpen('delivery', { office:S.offName, date:'', gift:'', who:who, cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='off-visit') { tcNew(S.offName, [], { kind:'Office Visit' }); return true; }   // Dec 1: Log a Visit became Log a Touch
   if (a==='ref-plan') { const r=S.mkt.referrals.rows[S.refI]; closeSheet(true); mkOpen('delivery', { office:r.o||r.d, date:'', gift:'', who:(mkMembers().find(p=>p.marketing)||{}).email||'', cost:'', status:'Planned', notes:'' }, true); return true; }
-  if (a==='dl-new') { mkOpen('delivery', { office:el.dataset.office||'', date:'', gift:'', who:(mkMembers().find(p=>p.marketing)||{}).email||'', cost:'', status:'Planned', notes:'' }, true); return true; }
+  if (a==='dl-new') { mkOpen('delivery', { office:el.dataset.office||'', date:'', gift:'', who:mkCoordinator(), cost:'', status:'Planned', notes:'' }, true); return true; }
+  if (a==='dl-week') { mkRead(); S.mk.item.date=S.mk.item.date===v ? '' : v; renderSheet(); return true; }
   if (a==='dl-open') { const d=(S.mkt.deliveries||[]).find(x=>x.id===el.dataset.id); if (d) mkOpen('delivery', d); return true; }
   if (a==='post-new') { mkOpen('post', { title:'', caption:'', platforms:'', post_on:'', writer:S.data.me, stage:'Idea', link:'', notes:'' }, true); return true; }
   if (a==='post-open') { const p=(S.mkt.posts||[]).find(x=>x.id===el.dataset.id); if (p) mkOpen('post', p); return true; }
@@ -4037,7 +4064,7 @@ function mkClick(a, el, v){
     const done=r=>{ if (!r) return; mkCall('apiSaveIdea', { id:idea.id, status:'Used', became:kind+':'+r.id }).then(ir=>{ mkPut('idea', ir); renderMkResults(); }).catch(()=>{}); };
     S.mkFromIdea={ done:done };
     if (kind==='post') { S.ktab='posts'; render(); mkOpen('post', { title:idea.text.slice(0,120), caption:idea.details||'', platforms:'', post_on:'', writer:S.data.me, stage:'Idea', link:'', notes:'' }, true); }
-    else if (kind==='delivery') { S.ktab='deliveries'; render(); mkOpen('delivery', { office:'', date:'', gift:idea.text.slice(0,200), who:'', cost:'', status:'Planned', notes:idea.details||'' }, true); }
+    else if (kind==='delivery') { S.ktab='deliveries'; render(); mkOpen('delivery', { office:'', date:'', gift:idea.text.slice(0,200), who:mkCoordinator(), cost:'', status:'Planned', notes:idea.details||'' }, true); }
     else { if (S.mktFrom==='sample') { done({ id:'sample-task' }); toast('This is sample data, so no real task was made.'); S.mkFromIdea=null; return true; }
       newTask(); S.edit.task.area='marketing'; S.edit.task.title=idea.text; S.edit.task.details=idea.details||''; S.edit.fromIdea=done; renderSheet(); }
     return true; }
@@ -7095,7 +7122,7 @@ function micTap(){
 }
 // Critique 5 stage 2: each step's instructions fold behind "How this step works" (open stays open while the meeting redraws).
 function howTo(inner){ return '<details class="howto"'+(S.howOpen?' open':'')+'><summary>How this step works</summary>'+inner+'</details>'; }
-document.addEventListener('toggle', e=>{ const d=e.target; if (d && d.classList && d.classList.contains('howto')) S.howOpen=d.open; }, true);
+document.addEventListener('toggle', e=>{ const d=e.target; if (d && d.classList && d.classList.contains('howto')) S.howOpen=d.open; if (d && d.classList && d.classList.contains('bud-sum')) S.budOpen=d.open; }, true);
 // Nov 23 (Brayden #15, option A): once the running timer (topic, person or step) scrolls up under the top line, a slim navy
 // bar with its name, time left and a gold progress line sticks there; red when time is up; a tap scrolls back to the top.
 // Phones only (the top line is sticky only below 700px wide).
