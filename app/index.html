@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"929c8ae-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"49d6c44-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -802,6 +802,7 @@
   .up-acts { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; } .up-act { min-height:44px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:none; color:inherit; font:inherit; font-size:var(--fs-sub); }
   .up-act.on { color:var(--red); } .up-seen { margin-left:auto; } .up-cms { margin-top:10px; }
   .up-mini { display:block; width:100%; text-align:left; padding:12px 14px; margin-bottom:8px; font:inherit; color:inherit; } .up-mini small { display:block; color:var(--muted); font-size:var(--fs-sub); } .up-mini.unseen { box-shadow:inset 3px 0 0 var(--heading); }
+  .up-caps { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; } .anniv-row input { max-width:170px; }
   .dr-tell { display:block; margin:0 0 6px 16px; font-size:var(--fs-sub); }   /* Dec 1: Tell the Team on a decision */
   /* Dec 1: Compliance Logs */
   .ck-item { padding:12px 14px; } .ck-item + .ck-item { border-top:1px solid var(--line); }
@@ -3036,6 +3037,7 @@ function renderPage(){
   if (S.view==='repeats') return done(renderRepeats(m));   // Dec 1: Repeating Tasks & Checklists
   if (S.view==='checks') return done(renderChecks(m));   // Dec 1: Compliance Logs
   if (S.view==='updates') return done(renderUpdates(m));   // Dec 1: Updates
+  if (S.view==='anniv') return done(renderAnniv(m));   // Dec 1: Work Anniversaries
   if (S.view==='creds') return done(renderCreds(m));   // Dec 1: Credentials (leadership only)
   if (S.view==='checkset') return done(renderCheckSet(m));
   if (S.view==='review') return done(renderReview(m));
@@ -3258,6 +3260,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  recognize:'Mock ups u6 (People Smart for Erin) and u7 (Alfred’s work-anniversary post); 🏅 Recognize on Updates; Team Settings › Work Anniversaries lists sample start dates',
   announce:'Mock ups u5: a draft from a meeting decision under Updates › Drafts › Announcements from Meetings; Tell the Team on any sample decision makes another',
   updates:'Mock ups: a pinned policy post that needs I\u2019ve Read This (with who has read it), news with likes and a comment, a picture post from IT/Tech, a scheduled post and a draft from a meeting decision (Huddle tab Updates card, Updates view)',
   guard:'Mock apiGuardCheck runs the same rules: type a patient name like Mrs. Lopez or a password into an Update or comment',
@@ -3303,7 +3306,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -4702,12 +4705,12 @@ function updCard(u, compact){
   const imgs=(u.images||[]).map(i=>isImg(i.url) ? '<img class="up-img" src="'+esc(i.url)+'" alt="'+esc(i.name||'Picture')+'" loading="lazy">' : '<a class="linkbtn" href="'+esc(i.url)+'" target="_blank" rel="noopener">Open the Picture ›</a>').join('');
   const files=(u.files||[]).map(f=>'<a class="up-file" href="'+esc(f.url)+'" target="_blank" rel="noopener">📎 '+esc(f.name||f.url.replace(/^https:\/\//,'').slice(0,40))+'</a>').join('');
   const ack=u.ack==='yes' && u.status==='published' ? (u.acked ? '<p class="up-ack done">✓ You confirmed you read this '+esc(updWhen(u.acked))+'</p>' : '<div class="up-ack"><span>Please confirm you\'ve read this.</span><button type="button" class="btn primary sm" data-act="up-ack" data-id="'+esc(u.id)+'">I\'ve Read This</button></div>') : '';
-  const badge=u.kind==='recognition' && u.badge ? '<span class="up-badge">'+esc(u.badge)+'</span>' : '';
+  const badge=u.kind==='recognition' && u.badge ? '<span class="up-badge">'+((BADGES.find(b=>b[0]===u.badge)||[])[1]||'🏅')+' '+esc(u.badge)+(u.for_people?' · '+esc(listNames(String(u.for_people).split(',').map(s=>s.trim()).filter(Boolean).map(firstName))):'')+'</span>' : '';
   const open=S.upOpen===u.id, cm=u.comments||[];
   return '<article class="card up-card'+(u.pinned==='yes'?' pinned':'')+(!u.seen && u.author!==S.data.me && u.status==='published'?' unseen':'')+'" data-up="'+esc(u.id)+'">'
     +'<div class="up-head">'+(u.kind==='recognition'?'<span class="up-av rec">🏅</span>':avatar(u.author,36))+'<div><b>'+esc(pub)+'</b><small>'+esc(u.status==='published'?updWhen(u.published_at):u.status==='scheduled'?'Scheduled for '+updWhen(u.publish_at):'Draft · '+updWhen(u.updated_at))+' · To '+esc(u.to)+'</small></div>'
     +(u.pinned==='yes'?mkTag('b','Pinned'):'')+(u.author===S.data.me||S.upd.canPin?'<button type="button" class="linkbtn up-more" data-act="up-edit" data-id="'+esc(u.id)+'">Edit</button>':'')+'</div>'
-    +badge+(u.title?'<h3 class="up-title">'+esc(u.title)+'</h3>':'')+(u.body?'<div class="up-body'+(compact?' clamp':'')+'">'+linkify(u.body)+'</div>':'')+(compact?'':imgs+files)+ack
+    +badge+(u.title && !(u.kind==='recognition' && u.badge && u.title.indexOf(u.badge+' · ')===0)?'<h3 class="up-title">'+esc(u.title)+'</h3>':'')+(u.body?'<div class="up-body'+(compact?' clamp':'')+'">'+linkify(u.body)+'</div>':'')+(compact?'':imgs+files)+ack
     +(u.status==='published' && !compact ? '<div class="up-acts"><button type="button" class="up-act'+(u.liked?' on':'')+'" data-act="up-like" data-id="'+esc(u.id)+'" aria-pressed="'+!!u.liked+'">'+(u.liked?'♥':'♡')+' '+(u.likes.length||'')+'</button>'
       +'<button type="button" class="up-act" data-act="up-cm" data-id="'+esc(u.id)+'">💬 '+(cm.length||'')+'</button>'
       +(lead?'<button type="button" class="up-act up-seen" data-act="up-stats" data-id="'+esc(u.id)+'">'+(u.ack==='yes'?'Read by '+u.stats.acked:'Seen by '+u.stats.seen)+' of '+u.stats.audience+' ›</button>':'')+'</div>' : '')
@@ -4732,7 +4735,7 @@ function renderUpdates(m){
   const tab=S.upTab||'feed';
   const head=backLink()+'<div class="head-row"><h2>Updates</h2></div><div class="mtab-band"><div class="seg mtab" role="group" aria-label="Show">'
     +[['feed','Feed'],['drafts','Drafts']].map(([k,l])=>'<button type="button" class="'+(tab===k?'on':'')+'" data-act="up-tab" data-val="'+k+'" aria-pressed="'+(tab===k)+'">'+l+(k==='drafts' && S.upd && S.upd.drafts.length?' · '+S.upd.drafts.length:'')+'</button>').join('')+'</div></div>'
-    +'<div class="mg-head mg-only"><button type="button" class="capsule" data-act="up-new">＋ New Update</button></div>';
+    +'<div class="mg-head mg-only up-caps"><button type="button" class="capsule ghost-cap" data-act="rec-new">🏅 Recognize</button><button type="button" class="capsule" data-act="up-new">＋ New Update</button></div>';
   if (!S.upd) { m.innerHTML=head+'<div class="skel" style="height:200px"></div>'; updLoad(true).then(()=>{ if (S.view==='updates') render(); }).catch(()=>{ if (S.view==='updates') m.innerHTML=head+loadFail('Updates'); }); return; }
   const L=tab==='drafts' ? S.upd.drafts : S.upd.feed, annc=u=>/^(decision|meeting|task):/.test(u.source||'');
   // Dec 1: drafts made from meeting decisions sit under Announcements
@@ -4818,6 +4821,51 @@ function updClick(a, el, v){
   if (a==='up-post') { upSave(el, S.upE.item.status==='published' ? 'published' : S.upE.when==='later' ? 'scheduled' : 'published'); return true; }
   if (a==='up-draft') { upSave(el, 'draft'); return true; }
   if (a==='up-del') { const id=x.id; saving(el, 'Deleting…', ()=>call('apiDeleteUpdate', id)).then(r=>{ if (!r) return; S.upd=null; closeSheet(); render(); toast('Update deleted', ()=>call('apiRestoreUpdate', id).then(()=>{ S.upd=null; render(); toast('Restored'); }).catch(e=>toast(errText(e))), { label:'Undo' }); }); return true; }
+  return false;
+}
+
+// ===== Recognitions (Dec 1, Brayden) =====
+// "＋ Recognize" on Updates (sheet 'recog'): who, a badge (Hungry, Humble, People Smart, Milestone, Work Anniversary) and a few
+// words; posted to the feed through the guard. Team Settings › Work Anniversaries (view 'anniv') keeps start dates so
+// anniversaries post themselves on the day (Team Setting "Anniversary Posts").
+const BADGES=[['Hungry','🔥'],['Humble','🤝'],['People Smart','💡'],['Milestone','🎯'],['Work Anniversary','🎉']];
+function recOpen(){ S.recE={ who:[], badge:'', body:'' }; S.sheet='recog'; showSheet(); }
+function recSheet(){
+  const E=S.recE, chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'" aria-pressed="'+!!on+'">'+l+'</button>';
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Recognize Someone</h3><button type="button" class="btn primary sm" data-act="rec-post">Post</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label>Who</label><div class="chips" role="group">'+(S.data.people||[]).filter(p=>p.email!==S.data.me).map(p=>chip('rec-who', p.email, esc(firstName(p.email)), E.who.indexOf(p.email)>=0)).join('')+'</div>'
+    +'<label>Badge</label><div class="chips" role="group">'+BADGES.map(([b,i])=>chip('rec-badge', b, i+' '+esc(b), E.badge===b)).join('')+'</div>'
+    +'<p class="small muted mt-s">Hungry, Humble and People Smart are our core values.</p>'
+    +'<label for="rec-body">What They Did</label><textarea id="rec-body" rows="4" placeholder="Stayed late to help Prescott Valley finish the sterilization audit…">'+esc(E.body)+'</textarea>'
+    +'<p class="small muted mt-s">Goes to everyone in Updates. Never patient names or health details.</p></div>';
+}
+function recRead(){ const b=document.getElementById('rec-body'); if (b && S.recE) S.recE.body=b.value; }
+async function recPost(el){
+  const E=S.recE; recRead();
+  if (!E.who.length) return mkErr('Pick who you\'re recognizing.'); if (!E.badge) return mkErr('Pick a badge.'); if (!E.body.trim()) return mkErr('Say what they did.');
+  const g=await guardAsk(E.body, 'recognition', 'recog'); if (!g) return; if (S.sheet!=='recog') { S.sheet='recog'; showSheet(); await new Promise(r=>setTimeout(r,350)); }
+  E.cid=E.cid||newCid();
+  const r=await saving(document.querySelector('#sheet [data-act="rec-post"]')||el, 'Posting…', ()=>call('apiRecognize', { for_people:E.who, badge:E.badge, body:E.body, cid:E.cid, guardOk:!!g.guardOk, guardNote:g.note||'' }).catch(e=>{ const h=guardErr(e); throw h ? new Error(h.reason+' Rephrase it, then post again.') : e; }));
+  if (!r) return; S.upd=null; S.recE=null; closeSheet(); S.upTab='feed'; if (S.view!=='updates') go('updates', S.view==='home'?'Huddle':null); else render(); toast('Posted. Thanks for recognizing them!');
+}
+function renderAnniv(m){
+  if (!S.anniv) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Work Anniversaries</h2><div class="skel" style="height:120px"></div></div>'; call('apiMilestones').then(r=>{ S.anniv=r; if (S.view==='anniv') render(); }).catch(()=>{}); return; }
+  const L=S.anniv.list||[], by={}; L.forEach(r=>{ by[r.person]=r; });
+  const row=(person,name)=>{ const r=by[person]||{}; return '<div class="set-row anniv-row"><span>'+esc(name)+'</span><input type="date" data-change="anniv" data-person="'+esc(person)+'" value="'+esc(r.start_date||'')+'" aria-label="'+esc(name)+' start date"></div>'; };
+  const others=L.filter(r=>r.person.indexOf('@')<0);
+  m.innerHTML='<div class="settings">'+backLink()+'<h2>Work Anniversaries</h2>'
+    +'<p class="set-note">Start dates. On each anniversary Alfred posts a recognition to Updates'+(S.anniv.anniversaries?'':' (turned off in Team Settings)')+'. Clear a date to remove it.</p>'
+    +'<div class="set-card">'+(S.data.people||[]).map(p=>row(p.email, p.name)).join('')+others.map(r=>row(r.person, r.name)).join('')+'</div>'
+    +'<h3 class="set-sec">Someone Else</h3><div class="set-card set-pad"><input type="text" id="anniv-name" placeholder="Name (a hygienist, an assistant)"><input type="date" id="anniv-date" class="mt-s"><button type="button" class="btn primary mt-m" data-act="anniv-add">Add</button></div></div>';
+}
+function recClick(a, el, v){
+  if (a==='rec-new') { updLoad().catch(()=>{}); recOpen(); return true; }
+  if (a==='anniv-add') { const n=(document.getElementById('anniv-name')||{}).value||'', d=(document.getElementById('anniv-date')||{}).value||''; if (!n.trim() || !d) { toast('Type a name and pick the date.'); return true; }
+    saving(el, 'Adding…', ()=>call('apiSaveMilestone', { person:n.trim(), start_date:d })).then(r=>{ if (!r) return; S.anniv=null; render(); toast('Added'); }); return true; }
+  if (!S.recE) return false;
+  if (a==='rec-who') { recRead(); const L=S.recE.who, i=L.indexOf(v); if (i>=0) L.splice(i,1); else L.push(v); renderSheet(); return true; }
+  if (a==='rec-badge') { recRead(); S.recE.badge=v; renderSheet(); return true; }
+  if (a==='rec-post') { recPost(el); return true; }
   return false;
 }
 
@@ -5525,6 +5573,7 @@ function renderSheetBody(){
   if (S.sheet==='credit' && S.credE) { el.innerHTML=credSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upedit' && S.upE) { el.innerHTML=upSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upstats') { el.innerHTML=upStatsSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='recog' && S.recE) { el.innerHTML=recSheet(); el.scrollTop=top; return; }
   if (S.sheet==='ckedit' && S.ckX) { el.innerHTML=ckEditSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refall') { el.innerHTML=refAllSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repdrill') { el.innerHTML=repDrillSheet(); el.scrollTop=top; return; }
@@ -5833,12 +5882,14 @@ function teamSettingsHtml(){
   return '<h3 class="set-sec">Meeting Agenda</h3><div class="set-card"><button type="button" class="set-row" data-act="mtg-agenda"><span>Weekly Tactical<small>'+tac.steps.length+' steps · '+tacMin+' min'+(tac.custom?' · changed from the standard':'')+'</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<p class="set-note">In a meeting, say "Alfred, make Accountability five minutes" and the host can apply it. Edit by hand here.</p>'
     +'<h3 class="set-sec">Repeating Tasks</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="repeats" data-back="Team Settings"><span>Repeating Tasks &amp; Checklists<small>Monthly updates, quarterly reviews, onboarding and welcome checklists</small></span><span class="chev" aria-hidden="true">›</span></button>'
+    +'<button type="button" class="set-row" data-act="go" data-view="anniv" data-back="Team Settings"><span>Work Anniversaries<small>Start dates, so anniversaries post to Updates on the day</small></span><span class="chev" aria-hidden="true">›</span></button>'
     +'<button type="button" class="set-row" data-act="go" data-view="checkset" data-back="Team Settings"><span>Compliance Checks<small>Spore tests, waterlines, AED, eyewash, safety log, opening and closing checklists</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<h3 class="set-sec">Team Settings</h3><div class="set-card">'
     +tog('review_mode','on','off','Review Meeting Tasks','New tasks Alfred finds wait in Review until an approver approves them')
     +tog('auto_approve','on','off','Auto-Approve After 24 Hours','While Review is on: tasks Alfred is sure about are approved by Alfred if nobody acts within a day. Ones it\'s unsure about always wait')
     +tog('status_from_meeting','auto','comment','Meeting Updates Change Status','When someone reports progress in a meeting, Alfred updates the task\'s status (always logged in History)')
     +tog('report_email','on','off','Accountability Report in Monday\'s Email','Monday\'s Your Week also brings Since Last Tactical and the rest of the team\'s items, with a print link')
+    +tog('anniversary_posts','on','off','Anniversary Posts','On each work anniversary Alfred posts a recognition to Updates (start dates are under Work Anniversaries)')
     +tog('alfred_chat','on','off','Alfred Chat','The hat button on every screen for questions and change requests. Off hides it for everyone')
     +'<div class="set-field">Tactical Day<small>Used for default due dates ("Next Tactical")</small>'+segRow('team-set', t.tactical_weekday, WEEKDAYS, 'tactical_weekday')+'</div>'
     +'<div class="set-field">Doctor Touch Window<small>Tier 1 and 2 offices with no doctor touch in this many days come up in Doctors to Reach and the Doctor Touches report</small>'+segRow('team-set', t.touch_days||'90', [['30','30'],['60','60'],['90','90'],['120','120'],['180','180']], 'touch_days')+'</div>'
@@ -8111,7 +8162,7 @@ function updateAlfredFab(){
   const fab=document.getElementById('alfFab'); if (!fab) return;
   // #43 (Nov 16): the short Account pages (and Notifications, Team Settings, Admin Tools, Recently Deleted, Change Requests)
   // have no hat, so it never sits on top of their rows; Alfred is on the task and meeting screens.
-  fab.hidden=!alfredEnabled() || ['more','settings','teamset','repeats','checkset','admin','deleted','requests'].indexOf(S.view)>=0;
+  fab.hidden=!alfredEnabled() || ['more','settings','teamset','repeats','checkset','anniv','admin','deleted','requests'].indexOf(S.view)>=0;
   placeAlfred(false);
   // Nov 10: place it again once the new screen has laid out (the tab bar and + can move a moment after a render).
   cancelAnimationFrame(updateAlfredFab.raf); updateAlfredFab.raf=requestAnimationFrame(()=>requestAnimationFrame(()=>placeAlfred(false)));
@@ -8979,7 +9030,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || updClick(a, el, v))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || updClick(a, el, v) || recClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -9456,6 +9507,7 @@ document.addEventListener('change', e=>{
   if (e.target.classList && e.target.classList.contains('sw')) { if (S.data) { holdRedraw(); switchChanged(e.target.dataset.act, e.target); } return; }
   const k=e.target.dataset && e.target.dataset.change; if (!k) return;
   if (k==='ck-f') { const f=S.ckF, g=id=>(document.getElementById(id)||{}).value||''; f.from=g('ckf-from')||f.from; f.to=g('ckf-to')||f.to; f.check=g('ckf-check'); f.office=g('ckf-office'); S.ckHist=null; S.ckAll=false; render(); ckHistLoad(); return; }   // Dec 1: Compliance Logs history
+  if (k==='anniv') { const p=e.target.dataset.person, d=e.target.value; call('apiSaveMilestone', { person:p, start_date:d }).then(()=>{ S.anniv=null; toast(d?'Saved':'Removed'); }).catch(err=>toast('Couldn\'t save. '+errText(err))); return; }   // Dec 1
   if (k==='status') setStatus(e.target.dataset.id, e.target.value);
   else if (k==='filter') { S[e.target.dataset.key]=e.target.value; if (S.sheet==='sortfilter') closeSheet(); else render(); }
   else if (k==='due') { S.edit.task.due=e.target.value; if (S.edit.isNew) renderSheet(); queueSave(0); }
@@ -9899,6 +9951,8 @@ function makeMock(REAL){
       files:[{ name:'Sharps and Spill Policy (Google Drive)', url:'https://drive.google.com/sample-policy' }], reads:{ [E.DS]:{ seen_at:d(-2)+' 08:10', ack_at:d(-2)+' 08:11' }, [E.BC]:{ seen_at:d(-1)+' 09:00', ack_at:'' } } }),
     UP('u2', { title:'New Phone Hours Start Monday', body:'Starting Monday the phones open at 7:30am at both offices. The front desk schedule is updated in Gusto.', author:E.EP, published_at:d(-1)+' 12:15', likes:[E.DS,E.JS], comments:[{ id:'uc1', author:E.DS, text:'Thanks, Erin. This will help our early patients a lot.', created_at:d(-1)+' 12:40' }] }),
     UP('u3', { title:'Holiday Party Photos', body:'Thank you all for a great night! More pictures are in the shared album.', publisher:'IT/Tech', author:E.BS, published_at:d(-4)+' 16:00', images:[{ url:'https://drive.google.com/sample-album' }], likes:[E.BC,E.EP,E.JS] }),
+    UP('u6', { kind:'recognition', badge:'People Smart', for_people:E.EP, title:'People Smart · Erin', body:'Erin stayed late to walk a new front desk teammate through the holiday schedule. Thank you!', author:E.BC, published_at:d(-1)+' 17:05', likes:[E.DS,E.BS,E.JS] }),
+    UP('u7', { kind:'recognition', badge:'Work Anniversary', title:'Happy 5-Year Anniversary, Jared!', body:'Jared joined the practice five years ago this week. Thank you for five years with the team!', publisher:'Alfred', author:'', published_at:d(-3)+' 07:00', likes:[E.BC] }),
     UP('u4', { title:'December Schedule Reminder', body:'The office closes at noon on December 24.', status:'scheduled', publish_at:d(3)+' 08:00', author:E.BC, published_at:'' }),
     UP('u5', { title:'New Retreatment Fee Starts January 1', body:'Decided at the Weekly Tactical: the new retreatment fee starts January 1. [Add how front desk should explain it.]', status:'draft', author:E.BC, published_at:'', source:'decision:dc1' })];
   const upOut=u=>{ const aud=people.map(p=>p.email).filter(e=>e!==u.author), r=u.reads||{}, mine=r[me]||{};
@@ -9995,7 +10049,7 @@ function makeMock(REAL){
   const adminLog=[{at:d(-2)+' 15:10',user:'Claude',action:'status',result:'Inbox: 0 waiting, 0 with errors.'},
     {at:d(-1)+' 07:00',user:'Scheduled job',action:'error: morningJobs',result:'Exception: Service invoked too many times for one day: email.'}];
   const alog=(action,result)=>{ adminLog.push({at:today+' 12:00',user:me,action:action,result:result}); return result; };
-  const team={review_mode:'on',auto_approve:'on',status_from_meeting:'auto',weekly_digest:'on',report_email:'on',report_weekday:'2',tactical_weekday:'4',reminder_days_ahead:'2',alfred_chat:'on',touch_days:'90'};
+  const team={review_mode:'on',auto_approve:'on',status_from_meeting:'auto',weekly_digest:'on',report_email:'on',report_weekday:'2',tactical_weekday:'4',reminder_days_ahead:'2',alfred_chat:'on',touch_days:'90',anniversary_posts:'on'};
   // Nov 17: a chat saved from another device, so the preview shows one that has to be fetched.
   let mkStore=null; const MK=()=>MkLocal(mkStore||(mkStore=sampleMkt()));
   // Dec 1: meeting agendas in the stand-in server (same rules as Code.gs, set_minutes / add only for the practice meeting)
@@ -10147,6 +10201,9 @@ function makeMock(REAL){
     apiUpdateStats:id=>{ const u=ups.find(z=>z.id===id); return { ack:u.ack==='yes', people:people.filter(p=>p.email!==u.author).map(p=>{ const r=u.reads[p.email]||{}; return { email:p.email, name:p.name, seen_at:r.seen_at||'', ack_at:r.ack_at||'' }; }) }; },
     apiUpdateRemind:id=>({ sent:3 }),
     apiGuardCheck:(text)=>textProblem(text),
+    apiRecognize:x=>{ const u=UP('u'+Date.now(), { kind:'recognition', badge:x.badge, for_people:x.for_people.join(', '), title:x.badge+' · '+x.for_people.map(firstName).join(' and '), body:x.body, author:me, published_at:today+' '+new Date().toTimeString().slice(0,5) }); ups.push(u); return upOut(u); },
+    apiMilestones:()=>({ anniversaries:true, list:[{ id:'ms1', person:E.EP, start_date:'2019-'+today.slice(5,7)+'-'+String(Math.min(28, Number(today.slice(8))+3)).padStart(2,'0'), name:'Erin Pickett' }, { id:'ms2', person:'Sam Rivera', start_date:'2022-06-14', name:'Sam Rivera' }] }),
+    apiSaveMilestone:x=>({ ok:true }),
     apiTellTeam:(kind,id)=>{ const u=UP('u'+Date.now(), { title:kind==='decision'?'A decision from the leadership team':'Tell the team', body:'[What this means for you, and when it starts.]', status:'draft', author:me, published_at:'', source:kind+':'+id }); ups.push(u); return upOut(u); },
     // Dec 1: credentials (leadership only), in memory
     apiCredentials:()=>({ kinds:['License','DEA Registration','Malpractice Policy','CPR/BLS','Radiography Certificate','Other'], list:creds.filter(c=>!c.deleted_at).map(credOut).sort((a,b)=>(a.days==null?1e9:a.days)-(b.days==null?1e9:b.days)) }),
