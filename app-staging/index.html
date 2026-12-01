@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"8fb9f4e-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"e7d5c0b-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -2647,7 +2647,7 @@ async function renderGuide(m){
   const head=backLink()+'<div class="head-row"><h2>Help &amp; Guide</h2></div>';
   if (!S.guide || S.guide.kind!==guideKind()) {
     m.innerHTML=head+'<div class="list"><div class="skel" style="height:120px"></div><div class="skel" style="height:200px"></div></div>';
-    try { const g=await (MOCK && !WEB ? guideLocal() : call('apiGuide')); if (!newOn() && g && g.sections) g.sections=g.sections.filter(x=>GUIDE_NEW.indexOf(x.id)<0).map(x=>({ id:x.id, html:x.html.replace(/<(span|p|li)\b[^>]*\bdata-staff-app\b[^>]*>[\s\S]*?<\/\1>/g,'') }));   // Dec 2: wait for the Staff App switch
+    try { const g=await (MOCK && !WEB ? guideLocal() : call('apiGuide')); if (!newOn() && g && g.sections) g.sections=g.sections.filter(x=>waitGuide().indexOf(x.id)<0).map(x=>({ id:x.id, html:x.html.replace(/<(span|p|li)\b[^>]*\bdata-staff-app\b[^>]*>[\s\S]*?<\/\1>/g,'') }));   // Dec 2: wait for the Staff App switch
       S.guide=Object.assign({ mk:mkOnly(), kind:guideKind() }, g); }
     catch(e){ if (S.view==='guide') m.innerHTML=head+loadFail('the guide'); return; }
     if (S.view!=='guide') return;
@@ -3052,7 +3052,7 @@ function go(v, back){
   if (v==='topics') { v='meetings'; S.mtab='topics'; back=null; }
   if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule','timetoday','payday','mileage'].indexOf(v)<0) { v='marketing'; back=null; }   // Dec 1 (post-merge walk): + mileage, so the Mileage tip's Show Me reaches it   // Nov 17: Ashley sees only Marketing
   if (staffOnly() && STAFF_VIEWS.indexOf(v)<0) { v='staffhome'; back=null; }   // Dec 1: the staff app
-  if (!newOn() && NEW_VIEWS.indexOf(v)>=0) { v=mkOnly() ? 'marketing' : 'home'; back=null; }   // Dec 2: waits for the Staff App switch
+  if (!newOn() && waitViews().indexOf(v)>=0) { v=mkOnly() ? 'marketing' : 'home'; back=null; }   // Dec 2: waits for the Staff App switch
   if (S.tv && v!=='live') { S.tv=false; document.body.classList.remove('tv'); }
   // Each visit to a screen starts with no filters, so a person or priority picked on Team Tasks doesn't follow you around (BUG-12).
   if (v!==S.view) { S.q=''; S.status='open'; S.priority=''; S.meeting=''; S.sort='due'; S.person=''; S.searchOpen=false; S.mSearch=false;
@@ -3253,7 +3253,7 @@ function renderPage(){
   const m=document.getElementById('main');
   const after=r=>{ decorateTitle(); setBadge(); updateSynced(); return r; };
   const done=r=>r && typeof r.then==='function' ? r.then(after) : after(r);
-  if (!newOn() && NEW_VIEWS.indexOf(S.view)>=0) S.view=mkOnly() ? 'marketing' : 'home';   // Dec 2: waits for the Staff App switch
+  if (!newOn() && waitViews().indexOf(S.view)>=0) S.view=mkOnly() ? 'marketing' : 'home';   // Dec 2: waits for the Staff App switch
   if (staffOnly() && STAFF_VIEWS.indexOf(S.view)<0) S.view='staffhome';   // Dec 1 (post-merge walk): before 'home', so staff never draw the leadership Huddle tab
   if (S.view==='home') return done(renderHome(m));
   if (teamClosed() && TEAM_VIEWS[S.view]) return done(renderTeamClosed(m));   // Dec 1 (post-merge walk)
@@ -7604,7 +7604,7 @@ function renderSettings(m){
   m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'
     +allow
     +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'
-    +NOTIFY_OPTS.filter(([k])=>(newOn() || ['chat','updates','events','nudges','training','hiring','helpdesk','time'].indexOf(k)<0) && (k!=='time' || S.data.timeClock) && (k!=='hiring' || credOk()) && ((k!=='events' && k!=='training' && k!=='nudges') || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
+    +NOTIFY_OPTS.filter(([k])=>(newOn() || waitKinds().indexOf(k)<0) && (k!=='time' || S.data.timeClock) && (k!=='hiring' || credOk()) && ((k!=='events' && k!=='training' && k!=='nudges') || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
     +'</div><p class="set-note">'+(st==='on' ? 'Sent to this '+(dev==='iPhone'?dev:dev.toLowerCase())+'.' : 'Sent by email until you allow notifications on your phone.')+' From 6pm to 7am and on weekends they wait, and come together at 7am. Meeting Started is only a phone notification and is never held.</p>'
     +'<h3 class="set-sec">Emails</h3><div class="set-card">'
     +EMAIL_OPTS.filter(([k])=>k!=='suggestions' || S.data.isRequestApprover).map(([k,l,d])=>switchRow('email-toggle', em[k]!==false, l, d, 'data-kind="'+k+'"')).join('')
@@ -12353,10 +12353,16 @@ function teamOn(){ return !!(S.data && S.data.hub) && newOn(); }
 // newOn: false, and leadership (Ashley too) sees the Huddle they had before the staff and Connecteam work: none of these cards,
 // rows, settings or screens. Leadership Preview or higher turns them all on. The server's twin is newOn_() in Code.gs.
 function newOn(){ return !(S.data && S.data.newOn===false); }
-const GUIDE_NEW=['updates','chat','whos-out','pulse','library','help','issues','mileage','time-clock','compliance','hiring','credentials','team','training','forms','onboarding','automations','staff-work','iphone'];   // the guide's sections for them (Code.gs GUIDE_NEW_)
-const NEW_VIEWS=['anniv','automations','chat','checks','checkset','contacts','course','courseedit','creds','directory','events','formedit','forms','formsign','formsigs',
-  'help','hiring','journeyedit','journeys','libdoc','library','mileage','myprofile','nfctags','payday','pulse','room','schedule','time','timeset','timeteam','timetoday',
-  'training','trrecords','updates','polls','polledit','formfill','formanswers'];   // Dec 2: + polls and fill-in forms (#281, #279 came after #282)
+const GUIDE_NEW=['team','training','forms','polls','onboarding','automations','updates','chat','time-clock','iphone','compliance','mileage','pulse','issues','library','help','whos-out','hiring','credentials','staff-work'];   // the guide's sections for them (Code.gs GUIDE_NEW_)
+// Dec 2: the server's STAFF_FEATURES_ registry is the list; the bootstrap sends it (S.data.wait) while the switch is Off. These two
+// are the preview's copy (sample data has no server); test "registry:" keeps them equal to it.
+const NEW_VIEWS=['directory','events','myprofile','training','course','courseedit','trrecords','forms','formsign','formedit','formsigs','formfill','formanswers','polls','polledit',
+  'journeys','journeyedit','automations','updates','anniv','chat','room','time','timeset','timeteam','timetoday','payday','schedule','nfctags','checks','checkset','mileage','pulse',
+  'contacts','library','libdoc','help','hiring','creds'];
+function waitViews(){ return (S.data && S.data.wait && S.data.wait.views) || NEW_VIEWS; }
+function waitGuide(){ return (S.data && S.data.wait && S.data.wait.guide) || GUIDE_NEW; }
+const NEW_KINDS=['events','training','nudges','updates','chat','time','checks','helpdesk','hiring','creds'];   // the Notifications switches that wait (Code.gs NEW_KINDS_)
+function waitKinds(){ return (S.data && S.data.wait && S.data.wait.kinds) || NEW_KINDS; }
 // Dec 1 (post-merge walk): while Admin Tools › Staff App is Off the server refuses these pages, so they say why (and where to
 // turn it on) instead of "Couldn't Load … Check your connection". The ring is read from S.data.staffApp, which the switch updates.
 const TEAM_VIEWS={ directory:'Directory', events:'Events', training:'Training', course:'Training', courseedit:'Training', trrecords:'Training Records',
