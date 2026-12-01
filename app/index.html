@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"32f124b-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"28fbcc8-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3523,6 +3523,7 @@ const SAMPLE_COVERS={
   hiring:'Mock hiring: three openings (one closed), eight made-up applicants across every stage with answers, notes and scorecards (Account › Hiring)',
   creds:'Mock creds: Dr. Smith (license expiring in 41 days, DEA, a malpractice policy that just expired), Becky and Erin BLS, Sam Rivera radiography; made-up numbers (Account › Credentials)',
   checks:'Mock checks: both offices\u2019 spore tests, eyewash, waterline, AED, opening and closing checklists with four weeks of logs (one failed spore test with its note); Account › Compliance Logs (Today, History, Export CSV) and Team Settings › Compliance Checks',
+  st_checks:'Mock (?as=staff): Rosa, a Prescott Valley dental assistant, sees the PV spore test and logs it; the Staff Home has Compliance Logs with its count',
   repeat:'Mock repeats: the four seeded repeating tasks (Scorecard and Referral Tracker by the 5th, the two quarterly reviews) with current tasks marked Repeats, and the New-Hire Onboarding and New-Referrer Welcome checklists (Team Settings › Repeating Tasks & Checklists; Start makes the tasks)',
   touchreport:'Marketing › Offices › Reports › Doctor Touches: of the sample Tier 1–2 offices, Granite and Pine Ridge are touched; Thumb Butte, Mingus View and Willow Creek are not',
   reach:'sampleMkt reach: Thumb Butte and Mingus View (slipping) and Willow Creek (no touch in 205 days) on the sample Huddle tab and Marketing › Offices; Ask Becky, Done and Not Now all work',
@@ -4875,7 +4876,7 @@ function ckLogSheet(){
       +'<button type="button" class="'+(i.result==='fail'?'on fail':'')+'" data-act="ck-pf" data-i="'+k+'" data-val="fail" aria-pressed="'+(i.result==='fail')+'">Fail</button></span></div>'
       +(i.result==='fail'?'<input type="text" class="box mt-s" id="ck-n-'+k+'" value="'+esc(i.note)+'" placeholder="What was wrong and what was done">':'')+'</div>').join('')+'</div>'
     +'<button type="button" class="linkbtn mt-s" data-act="ck-allpass">All Pass</button>'
-    +'<div class="form"><label>Done By</label><div class="chips" role="group">'+(S.data.people||[]).map(p=>'<button type="button" class="'+(E.by===p.email?'on':'')+'" data-act="ck-by" data-val="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>'
+    +'<div class="form">'+(staffOnly() ? '' : '<label>Done By</label><div class="chips" role="group">'+(S.data.people||[]).map(p=>'<button type="button" class="'+(E.by===p.email?'on':'')+'" data-act="ck-by" data-val="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>')   /* Dec 1 (gap list A-2): staff log as themselves */
     +'<label for="ck-note">Note</label><textarea id="ck-note" rows="2" placeholder="Optional">'+esc(E.note)+'</textarea></div>';
 }
 function ckRead(){ const E=S.ckE; E.items.forEach((i,k)=>{ const n=document.getElementById('ck-n-'+k); if (n) i.note=n.value; }); const n=document.getElementById('ck-note'); if (n) E.note=n.value; }
@@ -4901,6 +4902,26 @@ function ckCsv(){
   const blob=new Blob([rows.map(r=>r.map(q).join(',')).join('\r\n')], { type:'text/csv' }), a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download='compliance-logs-'+S.ckF.from+'-to-'+S.ckF.to+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
+// Dec 1 (Connecteam gap list A-2): staff log compliance checks. The server gives them only checks done by them or their team at
+// their office (apiChecks); the same Compliance Logs screen, without Done By (they log as themselves). The Staff Home gets a
+// Compliance Checks row under Your Work (with the due count) when they have any. Preview (?as=staff): Rosa (Prescott Valley
+// dental assistant) has the PV spore test.
+renderStaffHome=(base=>function(m){ const r=base.apply(this, arguments);
+  if (!staffOnly() || !S.data.checksMine || m.querySelector('[data-view="checks"]')) return r;
+  const h=[...m.querySelectorAll('h3.set-sec')].find(x=>/^Your Work$/i.test(x.textContent.trim())), card=h && h.nextElementSibling;
+  const due=S.ck ? (S.ck.checks||[]).filter(c=>c.state==='due'||c.state==='late').length : S.data.checksDue;   // after logging, the fresh list
+  const row='<button type="button" class="set-row" data-act="go" data-view="checks" data-back="Huddle"><span>Compliance Logs'+(due?' <span class="count">'+due+'</span>':'')+'<small>Spore tests and checklists for your team</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  if (card) card.insertAdjacentHTML('beforeend', row);
+  return r; })(renderStaffHome);
+makeMock=(base=>function(REAL){
+  const B=base(REAL), boot=B.apiBootstrap, ck=B.apiChecks, hist=B.apiCheckHistory, st=()=>!!(Mock && Mock._asStaff);
+  const mine=c=>c.office==='Prescott Valley' && /spore/i.test(c.title);
+  return Object.assign(B, {
+    apiBootstrap:(...a)=>{ const r=boot.apply(null, a); if (!st()) return r; const C=ck().checks.filter(mine); return Object.assign({}, r, { checksMine:C.length, checksDue:C.filter(c=>c.state==='due'||c.state==='late').length }); },
+    apiChecks:()=>{ const r=ck(); return st() ? Object.assign({}, r, { canEdit:false, checks:r.checks.filter(mine).map(c=>Object.assign({}, c, { assign:'team:dental assistants' })) }) : r; },
+    apiCheckHistory:f=>{ const L=hist(f); return st() ? L.filter(l=>l.office==='Prescott Valley' && /spore/i.test(l.title)) : L; }
+  });
+})(makeMock);
 // Team Settings › Compliance Checks
 function renderCheckSet(m){
   if (!S.ck) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Compliance Checks</h2><div class="skel" style="height:160px"></div></div>'; ckLoad().then(()=>{ if (S.view==='checkset') render(); }).catch(()=>{}); return; }
@@ -4917,7 +4938,7 @@ function ckEditSheet(){
     +'<div class="form"><label for="ckx-title">Name</label><input type="text" id="ckx-title" value="'+esc(x.title||'')+'" placeholder="Eyewash Check">'
     +'<label>Office</label><div class="chips" role="group">'+offs.map(o=>chip('ckx-office', o==='Both offices'?'':o, o, (x.office||'')===(o==='Both offices'?'':o))).join('')+'</div>'
     +'<label>How Often</label><div class="chips mt-s" role="group">'+chip('ckx-rule','weekdays','Every Weekday',x.rule==='weekdays')+'</div>'+rulePicker(x.rule==='weekdays'?'':x.rule, S.data.today, 'ckx-rule')
-    +'<label>Done By</label><div class="chips" role="group">'+(S.data.people||[]).map(p=>chip('ckx-assign', p.email, firstName(p.email), x.assign===p.email)).join('')+chip('ckx-assign','team:front office','Front Office Team',x.assign==='team:front office')+chip('ckx-assign','team:back office','Back Office Team',x.assign==='team:back office')+'</div><p class="small muted mt-s">A team gets reminders once staff can sign in to Huddle; until then anyone on leadership can log it.</p>'
+    +'<label>Done By</label><div class="chips" role="group">'+(S.data.people||[]).map(p=>chip('ckx-assign', p.email, firstName(p.email), x.assign===p.email)).join('')+chip('ckx-assign','team:front office','Front Office Team',x.assign==='team:front office')+chip('ckx-assign','team:back office','Back Office Team',x.assign==='team:back office')+chip('ckx-assign','team:dental assistants','Dental Assistants',x.assign==='team:dental assistants')+'</div><p class="small muted mt-s">A team check is logged by anyone on that team at that office, in the staff app. Leadership can always log it too, and a missed one is reported once staff can sign in.</p>'
     +'<label for="ckx-items">Items to Check</label><textarea id="ckx-items" rows="6" placeholder="One per line">'+esc((x.items||[]).join('\n'))+'</textarea></div>'
     +(E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="ck-x-del"><span>Remove Check (Logs Stay)</span></button></div>');
 }
@@ -11704,6 +11725,7 @@ function webServiceWorker(){
 function staffOnly(){ return !!(S.data && S.data.access==='staff'); }
 const STAFF_VIEWS=['staffhome','more','settings','password','directory','events','myprofile','training','course','forms','formsign','journeys','updates','chat','room','time','schedule','guide'];   // + Dec 1 wiring: Updates, Chat, Time Clock, Schedule
 STAFF_VIEWS.push('mileage','contacts','library','libdoc','help');   // Dec 1 (wiring, part 2): Mileage, Important Contacts, Library and Ask Alfred, Help Requests (Account rows appear once listed here)
+STAFF_VIEWS.push('checks');   // Dec 1 (gap list A-2): staff log their and their team's compliance checks
 const STAFF_SOON=[['Who\'s Out','From the Gusto calendar, so you know who\'s in']];   // Dec 1: the Library is open now (wiring, part 2)
 const STAFF_RING_OPTS=[['off','Off','Nobody outside leadership can sign in to the staff app.'],['leadership','Leadership Preview','Only leadership: Account › Preview the Staff App shows what the team will see.'],
   ['pilot','Pilot','Only the people picked below (start with the Front Office and Back Office Managers).'],['all','Everyone','Everyone you invite can sign in.']];
