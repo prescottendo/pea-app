@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"4b963ff-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"0d2196f-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -7308,7 +7308,7 @@ async function restoreTopic(id, el){
 // NN-3: at most one morning email a day. The report and Your Week replace that day's reminder; nothing goes out on the
 // tactical day or the day before. Day names follow Team Settings (dayName).
 // #3 (Nov 16): one switch per kind of news. Each goes to your phone when Huddle notifications are on, otherwise by email.
-const NOTIFY_OPTS = [['chat','Chat Messages'],['updates','Updates'],['events','Event Reminders'],['nudges','Reminders from Automations'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['training','Training, Forms and Onboarding'],['tips','Weekly Tips from Alfred'],['hiring','New Applicants']];
+const NOTIFY_OPTS = [['chat','Chat Messages'],['updates','Updates'],['time','Schedule and Time Clock'],['events','Event Reminders'],['nudges','Reminders from Automations'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['training','Training, Forms and Onboarding'],['tips','Weekly Tips from Alfred'],['hiring','New Applicants']];
 const EMAIL_OPTS = [
   ['digest','Monday “Your Week”','Your week at a glance and the Accountability Report before the tactical'],
   ['summary','Meeting Summaries','The full summary after each meeting (it\'s also posted in Connecteam)']
@@ -7317,7 +7317,7 @@ const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Sa
 // Critique 5 (Nov 30): Monthly Referral Report (off unless you're in marketing) and Your Change Requests have switches too;
 // from 6pm to 7am and on weekends notifications wait for the 7am run (Meeting Started excepted). Added here, away from the
 // lists above, so other changes to those lists don't collide.
-const NOTIFY_DESC = { marketing:'Posts to approve, deliveries at 4:00pm the day before, posts at 7:30am the day they\'re due', referral_report:'When a new month is in the Referral Tracker', requests:'When your Bug report or Feature request is approved, declined or live', reminders:'Overdue tasks, and tasks still in Review after a day (Brayden and Jared)' };
+const NOTIFY_DESC = { time:'Schedule posted or changed, open shifts, timesheets and change requests', marketing:'Posts to approve, deliveries at 4:00pm the day before, posts at 7:30am the day they\'re due', referral_report:'When a new month is in the Referral Tracker', requests:'When your Bug report or Feature request is approved, declined or live', reminders:'Overdue tasks, and tasks still in Review after a day (Brayden and Jared)' };
 [['referral_report','Monthly Referral Report'],['requests','Your Change Requests']].forEach(o=>{ if (NOTIFY_OPTS.some(x=>x[0]===o[0])) return; const i=NOTIFY_OPTS.findIndex(x=>x[0]==='tips'); NOTIFY_OPTS.splice(i<0?NOTIFY_OPTS.length:i, 0, o); });
 if (!EMAIL_OPTS.some(x=>x[0]==='suggestions')) EMAIL_OPTS.push(['suggestions','Alfred\'s Weekly Suggestions','Monday: ideas for improving Huddle, in your morning email (change request approvers)']);
 function dayName(v){ return v!=='' && v!=null && DAY_NAMES[Number(v)] ? DAY_NAMES[Number(v)] : ''; }
@@ -7483,10 +7483,17 @@ function renderTeamSettings(m){
 function renderSettings(m){
   const em=S.data.emails||{}, st=pushState(), dev=isIPhone() ? 'iPhone' : isPhone() ? 'Phone' : 'Computer';
   if (staffOnly()) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'+pushSettingsHtml()
-    +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'+switchRow('email-toggle', em.events!==false, 'Event Reminders', 'Before events you can go to (by email until your phone\'s notifications are on)', 'data-kind="events"')
+    // Dec 2 (staff notifications audit): a switch for every kind staff can get
+    +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'+switchRow('email-toggle', em.updates!==false, 'Updates and Polls', 'New posts for you, "Please read" reminders and new polls', 'data-kind="updates"')
+    +switchRow('email-toggle', em.chat!==false, 'Chat Messages', 'Messages in your channels and direct messages (never evenings or weekends; mute a chat in Chat)', 'data-kind="chat"')
+    +(S.data.timeClock ? switchRow('email-toggle', em.time!==false, 'Schedule and Time Clock', 'Your schedule posted or changed, open shifts, timesheet reminders, change requests answered, the end of a break', 'data-kind="time"') : '')
+    +switchRow('email-toggle', em.events!==false, 'Event Reminders', 'Before events you can go to (by email until your phone\'s notifications are on)', 'data-kind="events"')
     +switchRow('email-toggle', em.training!==false, 'Training, Forms and Onboarding', 'New courses, forms to sign and your onboarding steps', 'data-kind="training"')
     +switchRow('email-toggle', em.nudges!==false, 'Reminders from Automations', 'Reminders your managers set up', 'data-kind="nudges"')
-    +switchRow('email-toggle', em.helpdesk!==false, 'Help Requests', 'Replies to your requests', 'data-kind="helpdesk"')+'</div>'
+    +switchRow('email-toggle', em.helpdesk!==false, 'Help Requests', 'Replies to your requests', 'data-kind="helpdesk"')
+    +switchRow('email-toggle', em.reminders!==false, 'Compliance Check Reminders', 'A check assigned to you is due today', 'data-kind="reminders"')
+    +switchRow('email-toggle', em.tips!==false, 'Weekly Tips from Alfred', 'A tip card on your home each week about something in Huddle', 'data-kind="tips"')+'</div>'
+    +'<p class="set-note">From 6pm to 7am and on weekends most of these wait and come together at 7am. Event reminders and the end of a break come on time. Pull down on Huddle any time to see what\'s new.</p>'
     +'</div>'; return; }   // Dec 1
   let allow='';
   if (st==='install') allow='<div class="set-card set-pad"><p class="small">On an iPhone, notifications work in the Huddle app on your Home Screen, not in a Safari tab. In Safari, tap Share, then Add to Home Screen, and open Huddle from there.</p></div>';
@@ -7495,7 +7502,7 @@ function renderSettings(m){
   m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'
     +allow
     +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'
-    +NOTIFY_OPTS.filter(([k])=>(newOn() || ['chat','updates','events','nudges','training','hiring','helpdesk'].indexOf(k)<0) && (k!=='hiring' || credOk()) && ((k!=='events' && k!=='training' && k!=='nudges') || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
+    +NOTIFY_OPTS.filter(([k])=>(newOn() || ['chat','updates','events','nudges','training','hiring','helpdesk','time'].indexOf(k)<0) && (k!=='time' || S.data.timeClock) && (k!=='hiring' || credOk()) && ((k!=='events' && k!=='training' && k!=='nudges') || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
     +'</div><p class="set-note">'+(st==='on' ? 'Sent to this '+(dev==='iPhone'?dev:dev.toLowerCase())+'.' : 'Sent by email until you allow notifications on your phone.')+' From 6pm to 7am and on weekends they wait, and come together at 7am. Meeting Started is only a phone notification and is never held.</p>'
     +'<h3 class="set-sec">Emails</h3><div class="set-card">'
     +EMAIL_OPTS.filter(([k])=>k!=='suggestions' || S.data.isRequestApprover).map(([k,l,d])=>switchRow('email-toggle', em[k]!==false, l, d, 'data-kind="'+k+'"')).join('')
@@ -13232,7 +13239,7 @@ function pushSettingsHtml(){
   let body;
   if (st==='install') body='<div class="set-card set-pad"><p class="small">On an iPhone, notifications work in the Huddle app on your Home Screen, not in a Safari tab. In Safari, tap Share, then Add to Home Screen. Open Huddle from your Home Screen and come back here.</p></div><p class="set-note">Needs iOS 16.4 or later.</p>';
   else if (st==='denied') body='<div class="set-card set-pad"><p class="small">Notifications are turned off for Huddle on this device. To turn them on, open your phone\'s Settings, then Notifications, then Huddle, and turn on Allow Notifications. Then come back here.</p></div>';
-  else if (st==='off') body='<div class="set-card"><button type="button" class="set-row" data-act="push-on"'+(S.pushBusy?' disabled':'')+'><span>'+(S.pushBusy?'Turning On…':'Turn On Notifications')+'<small>Meeting starts, mentions, new tasks and reminders, right on this device</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
+  else if (st==='off') body='<div class="set-card"><button type="button" class="set-row" data-act="push-on"'+(S.pushBusy?' disabled':'')+'><span>'+(S.pushBusy?'Turning On…':'Turn On Notifications')+'<small>'+(staffOnly()?'Your schedule, Updates, chat and reminders':'Meeting starts, mentions, new tasks and reminders')+', right on this device</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<p class="set-note">Your phone asks once. Emails still come as set below.</p>';
   else body='<div class="set-card">'+PUSH_OPTS.map(([k,l,d])=>switchRow('push-kind', kinds.indexOf(k)>=0, l, d, 'data-kind="'+k+'"')).join('')+'</div>'
     +'<div class="set-card mt-l"><button type="button" class="set-row" data-act="push-test"><span>Send a Test Notification<small>Arrives on this device in a few seconds</small></span><span class="chev" aria-hidden="true">›</span></button>'
