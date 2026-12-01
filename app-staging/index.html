@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"69dd30e-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5f2f53c-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3532,6 +3532,7 @@ const SAMPLE_COVERS={
   st_clock:'Mock STF.boot timeClock on: the Time Clock card on the sample Staff Home (?as=staff)',
   st_read:'Mock ups: a pinned policy post that needs I\u2019ve Read This, seen by staff in Updates (?as=staff)',
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
+  chatmanage:'Mock chat: search at the top; Forward in the message menu; Group (rename, add, leave) in Holiday Party Planning; Channel › Announcement Channel for approvers (in memory)',
   chatpin:'Mock chat: tap a message to react or Pin to the Top (in memory); pins show above the conversation',
   chatreply:'Mock chat: tap a message for Reply (quoted), and on yours Edit or Delete (in memory)',
   st_reply:'Mock chat (?as=staff): tap a message to reply; tap yours to edit or delete',
@@ -5590,7 +5591,10 @@ function renderChat(m){
     +(r.unread && !r.muted ? '<span class="count">'+r.unread+'</span>' : r.unread ? '<span class="count muted-count">'+r.unread+'</span>' : '')+'<span class="chev" aria-hidden="true">›</span></button>';
   const ch=R.filter(r=>r.kind==='channel' && r.member).sort((a,b)=>a.sort-b.sort), other=R.filter(r=>r.kind==='channel' && !r.member).sort((a,b)=>a.sort-b.sort);
   const dm=R.filter(r=>r.kind!=='channel').sort((a,b)=>String((b.last||{}).at||'').localeCompare(String((a.last||{}).at||'')));
-  m.innerHTML=head+'<div class="mg-head mg-only"><button type="button" class="capsule" data-act="chat-new">＋ New Message</button></div>'
+  const SR=S.chatFind;   // Dec 2 (parity sweep): search
+  m.innerHTML=head+'<div class="chat-find"><input type="search" id="chat-find" placeholder="Search messages" value="'+esc((SR&&SR.q)||'')+'" enterkeyhint="search"></div>'
+    +(SR && SR.q ? (SR.busy ? '<div class="skel" style="height:80px"></div>' : '<h3 class="set-sec">'+(SR.results.length||'No')+' Match'+(SR.results.length===1?'':'es')+'</h3><div class="set-card mrows">'+SR.results.map(x=>'<button type="button" class="set-row" data-act="find-go" data-room="'+esc(x.room)+'" data-id="'+esc(x.id)+'"><span class="mk-main">'+(x.kind==='channel'?'# ':'')+esc(x.room_name)+'<small>'+esc(firstName(x.author))+' · '+esc(updWhen(String(x.at).slice(0,16)))+'</small><small>'+esc(x.text)+'</small></span></button>').join('')+'</div>') : '')
+    +'<div class="mg-head mg-only"><button type="button" class="capsule" data-act="chat-new">＋ New Message</button></div>'
     +'<h3 class="set-sec">Channels</h3><div class="set-card mrows">'+(ch.length?ch.map(row).join(''):'<p class="none">No channels yet.</p>')+'</div>'
     +'<h3 class="set-sec">Groups &amp; Direct Messages</h3><div class="set-card mrows">'+(dm.length?dm.map(row).join(''):'<p class="none">Start one with ＋ New Message.</p>')+'</div>'
     +(other.length?'<h3 class="set-sec">Other Channels</h3><p class="set-note">You\'re not in these yet; they fill in when staff join Huddle. Approvers can read them.</p><div class="set-card mrows">'+other.map(row).join('')+'</div>':'')
@@ -5609,25 +5613,42 @@ function renderRoom(m){
       +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,''))+(x.edited_at?' · edited':''))+'</small></button>'
       +(x.hidden?'':attShowHtml(x.files, 'chat'))
       +((x.reacts||[]).length?'<div class="chat-reacts">'+x.reacts.map(r=>'<button type="button" class="chat-react'+(r.mine?' on':'')+'" data-act="chat-react" data-id="'+esc(x.id)+'" data-val="'+esc(r.emoji)+'" aria-pressed="'+!!r.mine+'" aria-label="'+esc(r.emoji+' '+r.n+': '+listNames(r.who||[]))+'">'+r.emoji+' '+r.n+'</button>').join('')+'</div>':'')+'</div>'; }).join('');   // Dec 2: photos and files; reactions
-  const canPost=R.members.some(p=>p.email===S.data.me);
-  m.innerHTML=backLink()+'<div class="head-row room-head"><h2>'+(R.kind==='channel'?'# ':'')+esc(R.name)+'</h2><button type="button" class="linkbtn" data-act="room-mute">'+(info.muted?'Unmute':'Mute')+'</button></div>'
+  const canPost=R.canPost!=null ? !!R.canPost : R.members.some(p=>p.email===S.data.me);   // Dec 2: announcement channels
+  m.innerHTML=backLink()+'<div class="head-row room-head"><h2>'+(R.kind==='channel'?'# ':'')+esc(R.name)+'</h2>'+(R.canManage?'<button type="button" class="linkbtn" data-act="room-info">'+(R.kind==='group'?'Group':'Channel')+'</button>':'')+'<button type="button" class="linkbtn" data-act="room-mute">'+(info.muted?'Unmute':'Mute')+'</button></div>'
     +'<p class="small muted">'+esc(R.members.length+' '+(R.members.length===1?'person':'people')+(R.kind!=='channel'?': '+listNames(R.members.map(p=>firstName(p.email))):''))+'</p>'
     +((R.pins||[]).length?'<div class="chat-pins">'+R.pins.slice(0,3).map(p=>'<button type="button" class="chat-pin" data-act="pin-go" data-id="'+esc(p.id)+'">📌 <b>'+esc(firstName(p.author))+'</b> '+esc(p.text)+'</button>').join('')+'</div>':'')   // Dec 2 (parity sweep)
     +'<div class="chat-list" id="chatList">'+(msgs||'<p class="none">No messages yet. Say hello.</p>')+'</div>'
     +(canPost && S.chatReply && S.chatReply.room===id ? '<div class="chat-reply-bar"><span>Replying to <b>'+esc(firstName(S.chatReply.author))+'</b>: '+esc(clip(S.chatReply.text||'📎 Attachment', 70))+'</span><button type="button" class="att-x" data-act="reply-x" aria-label="Cancel the reply">×</button></div>' : '')
     +(canPost ? '<div class="att-items chat-att" id="att-'+('chat:'+id).replace(/[^\w-]/g,'_')+'">'+attItemsHtml('chat:'+id)+'</div><div class="cbox chat-box"><button type="button" class="chat-clip" data-act="att-add" data-key="'+esc('chat:'+id)+'" data-scope="chat" aria-label="Attach photos or files">📎</button><textarea id="chat-text" rows="1" placeholder="Message'+(R.kind==='channel'?' #'+esc(R.name):'')+'">'+esc(S.chatDraft&&S.chatDraft[id]||'')+'</textarea><button type="button" class="send" data-act="chat-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
-      : '<p class="set-note">You can read this channel; only its members post.</p>');
-  const L=document.getElementById('chatList'); if (L) setTimeout(()=>{ window.scrollTo(0, document.body.scrollHeight); }, 30);
+      : '<p class="set-note">'+(R.announce && R.members.some(p=>p.email===S.data.me)?'An announcement channel: approvers and leads post here.':'You can read this channel; only its members post.')+'</p>');
+  const L=document.getElementById('chatList'), goMsg=S.chatGoMsg; S.chatGoMsg=null;   // Dec 2: a search result scrolls to its message
+  if (L) setTimeout(()=>{ const t=goMsg && document.getElementById('cm-'+goMsg); if (t) { t.scrollIntoView({ block:'center' }); t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'), 1400); } else window.scrollTo(0, document.body.scrollHeight); }, 30);
   chatTick();
 }
 // Dec 2 (parity sweep): what you can do with a message
 const CHAT_REACTS=['👍','❤️','😂','🎉','😮','🙏'];
+function roomInfoSheet(){
+  const E=S.roomInfo||{}, R=S.room||{ members:[] }, inRoom=R.members.map(p=>p.email);
+  const people=((staffOnly() ? S.data.team : S.data.people)||[]).filter(p=>inRoom.indexOf(p.email)<0);
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(R.kind==='group'?'Group':'Channel')+'</h3><button type="button" class="btn primary sm" data-act="ri-save">Save</button></div><div class="err" id="f-err" role="alert"></div>'
+    +(R.kind==='group' ? '<div class="form"><label for="ri-name">Group Name</label><input type="text" id="ri-name" maxlength="60" value="'+esc(E.name||'')+'">'
+      +'<label>In This Group</label><p class="small">'+esc(listNames(R.members.map(p=>firstName(p.email))))+'</p>'
+      +(people.length?'<label>Add People</label><div class="chips" role="group">'+people.map(p=>'<button type="button" class="'+(E.add.indexOf(p.email)>=0?'on':'')+'" data-act="ri-add" data-val="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>':'')+'</div>'
+      +'<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="ri-leave"><span>Leave Group</span></button></div>'
+    : '<div class="set-card">'+switchRow('ri-announce', !!E.announce, 'Announcement Channel', 'Everyone in it reads; only approvers and leads post')+'</div>');
+}
+function fwdSheet(){
+  const rooms=((S.chat&&S.chat.rooms)||[]).filter(r=>r.member && !(r.announce && staffOnly()));
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Forward To</h3><span></span></div>'
+    +'<div class="set-card mrows">'+(rooms.length?rooms.map(r=>'<button type="button" class="set-row" data-act="fwd-to" data-id="'+esc(r.id)+'"><span>'+(r.kind==='channel'?'# ':'')+esc(r.name)+'</span><span class="chev" aria-hidden="true">›</span></button>').join(''):'<p class="none">Loading…</p>')+'</div>'
+    +'<p class="set-note">Only the words are forwarded, with who wrote them.</p>';
+}
 function msgMenuSheet(){
   const x=S.msgMenu||{}, row=(act,l,cls)=>'<button type="button" class="set-row'+(cls?' '+cls:'')+'" data-act="'+act+'"><span>'+l+'</span></button>';
   return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Message</h3><span></span></div>'
     +'<div class="set-card set-pad"><p class="small">'+(x.text?esc(clip(x.text,140)):'📎 Attachment')+'</p></div>'
     +'<div class="chips mt-m chat-react-pick" role="group" aria-label="React">'+CHAT_REACTS.map(e=>'<button type="button" class="'+((x.reacts||[]).some(r=>r.emoji===e && r.mine)?'on':'')+'" data-act="mm-react" data-val="'+e+'">'+e+'</button>').join('')+'</div>'
-    +'<div class="set-card mt-m">'+row('mm-reply','Reply')+(S.room && S.room.canPin ? row('mm-pin', x.pinned?'Unpin':'Pin to the Top') : '')+(x.mine?row('mm-edit','Edit')+row('mm-del','Delete Message','del-row'):row('mm-report','Report Patient Information','del-row'))+'</div>';
+    +'<div class="set-card mt-m">'+row('mm-reply','Reply')+(x.text?row('mm-fwd','Forward'):'')+(S.room && S.room.canPin ? row('mm-pin', x.pinned?'Unpin':'Pin to the Top') : '')+(x.mine?row('mm-edit','Edit')+row('mm-del','Delete Message','del-row'):row('mm-report','Report Patient Information','del-row'))+'</div>';
 }
 function msgEditSheet(){
   const E=S.msgEdit||{};
@@ -5735,6 +5756,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>.att-area{margin-top:8px}.
   +'.att-name small{font-weight:400;color:var(--muted)}.att-x{border:0;background:none;color:var(--muted);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}.att-add{display:inline-block;margin:8px 0 4px}'
   +'.att-show{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.att-photo img{display:block;max-width:100%;width:auto;height:auto;max-height:320px;border-radius:12px;background:var(--field)}'
   +'.att-show.chat .att-photo img{max-width:220px;max-height:220px}.att-file{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-weight:600;font-size:var(--fs-sub);text-decoration:none;color:inherit;background:var(--card)}'
+  +'.chat-find{margin:8px 0 4px}.chat-find input{width:100%}'
   +'.chat-reacts{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.chat-msg.mine .chat-reacts{justify-content:flex-end}.chat-react{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 8px;font-size:var(--fs-sub);min-height:28px;cursor:pointer}.chat-react.on{border-color:var(--primary);font-weight:600}'
   +'.chat-pins{display:flex;flex-direction:column;gap:4px;margin:8px 0}.chat-pin{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;text-align:left;font-size:var(--fs-sub);cursor:pointer;overflow-wrap:anywhere}.chat-msg.flash .chat-b{outline:2px solid var(--gold,#C6A85C)}.chat-react-pick button{font-size:20px}'
   +'.chat-quote{display:block;border-left:3px solid var(--gold,#C6A85C);padding:2px 0 2px 8px;margin:2px 0 6px;font-size:var(--fs-sub);color:var(--muted);text-align:left}.chat-quote b{color:inherit}'
@@ -5761,6 +5783,16 @@ function chatClick(a, el, v){
     call('apiChatReact', id, v).then(m=>{ if (S.room) { const i=S.room.messages.findIndex(z=>z.id===m.id); if (i>=0) S.room.messages[i]=m; } render(); }).catch(e=>toast(errText(e))); return true; }
   if (a==='mm-pin') { const x=S.msgMenu; closeSheet(true); if (!x) return true;
     call('apiChatPin', x.id, !x.pinned).then(()=>roomLoad(S.roomId)).then(()=>{ render(); toast(x.pinned?'Unpinned':'Pinned to the top'); }).catch(e=>toast(errText(e))); return true; }
+  // Dec 2 (parity sweep): manage, forward, search
+  if (a==='room-info') { const R=S.room; if (!R) return true; S.roomInfo={ name:R.name, add:[], announce:!!R.announce }; S.sheet='roominfo'; showSheet(); return true; }
+  if (a==='ri-add') { const L=S.roomInfo.add, i=L.indexOf(v); const n=document.getElementById('ri-name'); if (n) S.roomInfo.name=n.value; if (i>=0) L.splice(i,1); else L.push(v); renderSheet(); return true; }
+  if (a==='ri-save') { const n=document.getElementById('ri-name'), E=S.roomInfo, R=S.room; const x=R.kind==='group' ? { name:n?n.value:E.name, add:E.add } : { announce:E.announce };
+    saving(el, 'Saving…', ()=>call('apiChatRoomSet', R.id, x)).then(r=>{ if (!r) return; closeSheet(true); S.chat=null; S.room=null; render(); toast('Saved'); }); return true; }
+  if (a==='ri-leave') { const R=S.room; askLive('Leave This Group?', 'You stop getting its messages. Someone still in it can add you back.', 'Leave', ()=>call('apiChatRoomSet', R.id, { leave:true }).then(()=>{ S.chat=null; S.room=null; go('chat'); toast('You left the group'); }).catch(e=>toast(errText(e))), null, { danger:true }); return true; }
+  if (a==='mm-fwd') { const x=S.msgMenu; if (!x) return true; S.fwd={ id:x.id }; S.sheet='fwd'; (S.chat ? Promise.resolve() : chatLoad()).then(()=>renderSheet()); renderSheet(); return true; }
+  if (a==='fwd-to') { const F=S.fwd; if (!F) return true; const room=el.dataset.id;
+    guardAsk(((S.room&&S.room.messages||[]).find(z=>z.id===F.id)||{}).text||'', 'chat').then(g=>{ if (!g) return; call('apiChatForward', F.id, room, !!g.guardOk).then(()=>{ S.fwd=null; closeSheet(true); toast('Forwarded'); }).catch(e=>toast(errText(e))); }); return true; }
+  if (a==='find-go') { S.chatGoMsg=el.dataset.id; S.roomId=el.dataset.room; S.room=null; go('room','Chat'); return true; }
   if (a==='pin-go') { const t=document.getElementById('cm-'+el.dataset.id); if (t) { t.scrollIntoView({ block:'center' }); t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'), 1200); } else toast('That message is further back than this chat shows.'); return true; }
   if (a==='mm-edit') { const x=S.msgMenu; if (!x) return true; S.msgEdit={ id:x.id, text:x.text||'' }; S.sheet='msgedit'; renderSheet(); return true; }
   if (a==='mm-edit-save') { const E=S.msgEdit, ta=document.getElementById('me-text'); if (!E || !ta) return true; const t=ta.value.trim();
@@ -7157,6 +7189,8 @@ function renderSheetBody(){
   if (S.sheet==='recog' && S.recE) { el.innerHTML=recSheet(); el.scrollTop=top; return; }
   if (S.sheet==='chatnew' && S.chatNew) { el.innerHTML=chatNewSheet(); el.scrollTop=top; return; }
   if (S.sheet==='msgmenu' && S.msgMenu) { el.innerHTML=msgMenuSheet(); el.scrollTop=top; return; }   // Dec 2 (parity sweep)
+  if (S.sheet==='roominfo' && S.roomInfo) { el.innerHTML=roomInfoSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='fwd' && S.fwd) { el.innerHTML=fwdSheet(); el.scrollTop=top; return; }
   if (S.sheet==='msgedit' && S.msgEdit) { el.innerHTML=msgEditSheet(); el.scrollTop=top; return; }
   if (S.sheet==='ckedit' && S.ckX) { el.innerHTML=ckEditSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refall') { el.innerHTML=refAllSheet(); el.scrollTop=top; return; }
@@ -11060,6 +11094,8 @@ document.addEventListener('input', e=>{
   if (e.target.id==='f-title' && S.edit && S.edit.isNew) { const b=document.querySelector('#sheet [data-act="add-task"]'); if (b) b.disabled=!e.target.value.trim(); }
   if (e.target.id==='f-details' && S.edit && !S.edit.isNew) autoGrow(e.target, 320);
 });
+document.addEventListener('input', e=>{ if (e.target.id==='chat-find') { const q=e.target.value.trim(); clearTimeout(S.chatFindT); if (q.length<2) { if (S.chatFind) { S.chatFind=null; render(); setTimeout(()=>{ const i=document.getElementById('chat-find'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 0); } return; }
+  S.chatFindT=setTimeout(()=>{ S.chatFind={ q:q, busy:true, results:[] }; call('apiChatSearch', q).then(r=>{ if (!S.chatFind || S.chatFind.q!==q) return; S.chatFind={ q:q, busy:false, results:r.results||[] }; if (S.view==='chat') { render(); const i=document.getElementById('chat-find'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } }).catch(()=>{}); }, 350); } });   // Dec 2 (parity sweep): chat search
 document.addEventListener('input', e=>{ if (e.target.id==='cfSecret' && S.admin) S.admin.cfs=e.target.value; if (e.target.id==='gustoUrl' && S.admin) S.admin.gu=e.target.value; if (e.target.id==='ctContacts' && S.admin) S.admin.ctc=e.target.value; });
 document.addEventListener('input', e=>{ if (e.target.id==='lv-title') S.lvTitle=e.target.value; if (e.target.id==='mtg-ctx' && S.mtg) S.mtg.ctx=e.target.value; });
 // Phones: tapping away from an empty search box closes it (no Cancel button needed).
@@ -11657,6 +11693,7 @@ function switchChanged(a, el){
   if (a==='mp-show' || a==='mp-cel') { S.mp=S.mp||Object.assign({}, S.data.myProfile||{}); S.mp[a==='mp-show'?'cell_show':'celebrate']=el.checked; return; }   // Dec 1: My Profile
   if (a==='task-area') { if (S.edit) { S.edit.task.area=el.checked ? 'marketing' : ''; if (S.edit.isNew) renderSheet(); else queueSave(0); } return; }
   if (a==='sample') { sampleSwitch(el.checked); return; }
+  if (a==='ri-announce') { if (S.roomInfo) S.roomInfo.announce=el.checked; return; }   // Dec 2 (parity sweep)
   if (a==='up-ack' || a==='up-pin' || a==='up-cmoff') { if (S.upE) { upRead(); if (a==='up-ack') S.upE.item.ack=el.checked?'yes':''; else if (a==='up-cmoff') S.upE.item.comments_off=el.checked; else S.upE.item.pinned=el.checked?'yes':''; } return; }   // Dec 1: Updates
   if (a==='rp-area' || a==='rp-active') { if (S.rpE) { rpRead(); if (a==='rp-area') S.rpE.item.area=el.checked?'marketing':''; else S.rpE.item.active=el.checked?'yes':'no'; } return; }   // Dec 1
   if (a==='tsound') { setPref('lt-tsound', el.checked ? 'on' : 'off'); if (el.checked) taskSound('Done'); return; }
@@ -14032,9 +14069,12 @@ function makeMock(REAL){
         unread:mm.filter(x=>x.author!==me && x.created_at>(r.read||'')).length, last:last?{ text:last.hidden?'(hidden)':last.text.slice(0,80), author:last.author, at:last.created_at }:null }; }) }),
     apiChatRoom:id=>{ const r=chatRooms.find(x=>x.id===id); if (Mock && Mock._asStaff && !(r.kind==='channel' && r.name==='All Team') && r.members.indexOf('rosa@sample')<0) throw new Error('That conversation isn\'t open to you.'); return { id:r.id, kind:r.kind, name:r.kind==='dm'?nameOf(r.members.find(e=>e!==me)||me):r.name, members:r.members.map(e=>({ email:e, name:nameOf(e) })),
       messages:chatMsgsM.filter(x=>x.room_id===id && !x.deleted_at).map(x=>Object.assign({}, x, { mine:x.author===me, text:x.hidden?'':x.text })),
-      pins:chatMsgsM.filter(x=>x.room_id===id && x.pinned && !x.deleted_at).map(x=>({ id:x.id, author:x.author, text:x.text })), canPin:true }; },   // Dec 2: pins
+      pins:chatMsgsM.filter(x=>x.room_id===id && x.pinned && !x.deleted_at).map(x=>({ id:x.id, author:x.author, text:x.text })), canPin:true, canPost:!(r.announce && Mock._asStaff), announce:!!r.announce, canManage:r.kind==='group' || (r.kind==='channel' && !Mock._asStaff) }; },   // Dec 2: pins, announcement channels, manage
     apiChatRead:id=>{ const r=chatRooms.find(x=>x.id===id); r.read=today+' 23:59'; return { ok:true }; },
     apiChatMute:(id,on)=>{ chatRooms.find(x=>x.id===id).muted=!!on; return { muted:!!on }; },
+    apiChatRoomSet:(id,x)=>{ const r=chatRooms.find(y=>y.id===id); if (x.name) r.name=x.name; (x.add||[]).forEach(e=>{ if (r.members.indexOf(e)<0) r.members.push(e); }); if (x.leave) r.members=r.members.filter(e=>e!==me); if (x.announce!=null) r.announce=!!x.announce; return { ok:true }; },   // Dec 2
+    apiChatForward:(mid,to)=>{ const m=chatMsgsM.find(x=>x.id===mid), n={ id:'cm'+Date.now(), room_id:to, author:me, text:'Forwarded from '+nameOf(m.author)+':\n'+m.text, created_at:today+' 12:00:00' }; chatMsgsM.push(n); return Object.assign({ mine:true }, n); },
+    apiChatSearch:q=>{ const w=String(q).toLowerCase().split(/\s+/).filter(Boolean); return { results:chatMsgsM.filter(m=>!m.deleted_at && w.every(x=>String(m.text).toLowerCase().indexOf(x)>=0)).map(m=>{ const r=chatRooms.find(y=>y.id===m.room_id)||{}; return { id:m.id, room:m.room_id, room_name:r.name||'Direct message', kind:r.kind, author:m.author, at:m.created_at, text:m.text }; }) }; },
     apiChatReact:(mid,e)=>{ const m=chatMsgsM.find(x=>x.id===mid), R=m.reactsRaw=m.reactsRaw||{}, L=(R[e]||[]).filter(x=>x!==me); if (L.length===(R[e]||[]).length) L.push(me); if (L.length) R[e]=L; else delete R[e];
       m.reacts=CHAT_REACTS.filter(k=>(R[k]||[]).length).map(k=>({ emoji:k, n:R[k].length, mine:R[k].indexOf(me)>=0, who:R[k].map(firstName) })); return Object.assign({}, m, { mine:m.author===me }); },   // Dec 2
     apiChatPin:(mid,on)=>{ const m=chatMsgsM.find(x=>x.id===mid); m.pinned=!!on; m.pinned_at=on?today+' 12:00':''; return Object.assign({}, m, { mine:m.author===me }); },
