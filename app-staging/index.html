@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"03b69ad-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"4415637-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3592,6 +3592,7 @@ const SAMPLE_COVERS={
   blocked:'Mock tasks with waiting_on',
   mention:'Mock comments with @mentions',
   library:'Account › Library: three made-up files (a Doc, a Sheet, Slides) to open; Add by Link works in memory',
+  libmedia:'Mock Library: a Sample Logo image (shown inline) and a Sample Phone Script for two teams (Care Coordinators and Front Office)',
   helpdesk:'Account › Help Requests: two sample requests (one assigned to you, one of yours with a sample plumber); Ask a Person after Alfred\'s I don\'t know',
   ask:'Account › Library › Ask Alfred: sample answers from the sample handbook (time off, dress code); other questions show I don\'t know and land in Questions Alfred Couldn\'t Answer',
   search:'Mock tasks (23) to search',
@@ -8062,14 +8063,16 @@ function reviewSection(list){
 // apiLibraryAdd, apiLibraryUpdate, apiLibraryRemove. Sample data: three made-up files in the Mock.
 NAV_ORDER.library=4; NAV_ORDER.libdoc=4;
 ICON.library='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M11 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/><path d="M14 8h3M14 12h3"/></svg>';
-const LIB_KIND={ doc:'Doc', sheet:'Sheet', slides:'Slides', pdf:'PDF' };
+const LIB_KIND={ doc:'Doc', sheet:'Sheet', slides:'Slides', pdf:'PDF', image:'Image', video:'Video' };
+// Dec 2: a file can go to several teams ('team:Front Office|Care Coordinators'); one team reads the same as before.
+function libTeams(v){ v=String(v||''); return v.indexOf('team:')===0 ? v.slice(5).split('|').filter(Boolean) : []; }
 function libLoad(force){
   if (S.libBusy || (S.lib && !force)) return; S.libBusy=true;
   call('apiLibrary').then(r=>{ S.lib=r; S.libBusy=false; S.libFail=false; if (r.picker && r.picker.apiKey) libPickerPrep(); if (S.view==='library') render(); })
     .catch(()=>{ S.libBusy=false; S.libFail=true; if (S.view==='library') render(); });
 }
 function libDay(iso){ const d=new Date(iso); return isNaN(d) ? String(iso||'').slice(0,10) : d.toLocaleDateString('en-CA'); }
-function libVisLabel(v){ v=String(v||''); return v==='everyone'?'Everyone':v==='leadership'?'Leadership Only':v.indexOf('office:')===0?v.slice(7)+' Office':v.indexOf('team:')===0?v.slice(5):''; }
+function libVisLabel(v){ v=String(v||''); return v==='everyone'?'Everyone':v==='leadership'?'Leadership Only':v.indexOf('office:')===0?v.slice(7)+' Office':v.indexOf('team:')===0?libTeams(v).join(', '):''; }
 function renderLibrary(m){
   libLoad(); const L=S.lib, head=backLink()+'<div class="head-row"><h2>Library</h2></div>';
   if (!L) { m.innerHTML=head+(S.libFail ? loadFail('Library') : '<div class="skel" style="height:140px"></div>'); return; }
@@ -8081,7 +8084,33 @@ function renderLibrary(m){
       : '<div class="set-card set-pad mt-s"><p class="small muted">'+(L.canEdit?'Nothing here yet. Add the Team Handbook and the documents people look for most.':'Nothing here yet.')+'</p></div>')
     +(typeof libAdminHtml==='function' && L.canEdit ? libAdminHtml() : '');
 }
+// Dec 2: images and videos come from Huddle in parts (apiLibraryMedia), put together on the phone and shown inline. Kept for
+// this visit (S.libMedia) so going back and forth doesn't fetch them again.
+function libMediaHtml(d){
+  const M=(S.libMedia||{})[d.item.id];
+  if (M && M.url) return d.kind==='image' ? '<div class="lib-media"><img src="'+esc(M.url)+'" alt="'+esc(d.item.title)+'"></div>'
+    : '<div class="lib-media"><video src="'+esc(M.url)+'" controls playsinline preload="metadata"></video></div>';
+  if (M && M.err) return '<div class="set-card set-pad mt-s"><p class="small">'+esc(M.err)+'</p><button type="button" class="btn ghost sm mt-s" data-act="lib-media-retry">Try Again</button></div>';
+  const pct=M && M.total ? Math.round(100*M.got/M.total) : 0;
+  return '<div class="lib-media lib-loading"><p class="small muted">'+(d.kind==='video' ? 'Loading the video… '+pct+'%' : 'Loading…')+'</p><div class="lib-bar"><span style="width:'+pct+'%"></span></div></div>';
+}
+async function libMediaLoad(d){
+  const id=d.item.id; S.libMedia=S.libMedia||{}; if (S.libMedia[id] && (S.libMedia[id].url || S.libMedia[id].busy || S.libMedia[id].err)) return;
+  const M=S.libMedia[id]={ busy:true, got:0, total:d.size||0, parts:[] };
+  const paint=()=>{ if (S.view==='libdoc' && S.libDocId===id) { const box=document.getElementById('libMediaBox'); if (box) box.innerHTML=libMediaHtml(d); } };
+  try {
+    let start=0, mime=d.mime||'';
+    for (let i=0; i<40; i++) {
+      if (S.view!=='libdoc' || S.libDocId!==id) { delete S.libMedia[id]; return; }   // left the page: stop, start again next time
+      const r=await call('apiLibraryMedia', id, start); mime=r.mime||mime; M.total=r.total;
+      if (r.b64) { const bin=atob(r.b64), u8=new Uint8Array(bin.length); for (let k=0;k<bin.length;k++) u8[k]=bin.charCodeAt(k); M.parts.push(u8); M.got+=u8.length; }
+      paint(); if (!r.b64 || r.end+1>=r.total) break; start=r.end+1;
+    }
+    M.url=URL.createObjectURL(new Blob(M.parts, { type:mime })); M.parts=null; M.busy=false; paint();
+  } catch(err){ M.busy=false; M.err=String(err && err.message || err).replace(/^(Exception|Error):\s*/,''); paint(); }
+}
 function libDocHtml(d){
+  if (d.kind==='image' || d.kind==='video') return '<div id="libMediaBox">'+libMediaHtml(d)+'</div>';
   if (d.kind==='doc' && d.html) return '<div class="lib-paper"><iframe class="lib-frame" title="'+esc(d.item.title)+'" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc('<base target="_blank"><meta name="viewport" content="width=device-width"><style>html{-webkit-text-size-adjust:100%}body{font:16px/1.5 -apple-system,Arial,sans-serif;color:#222;margin:0}img{max-width:100%;height:auto}table{max-width:100%}</style>'+d.html+'<style>body{max-width:none!important;padding:16px!important;margin:0!important}</style>')+'"></iframe></div>';
   if (d.kind==='sheet' && d.tabs) { const i=Math.min(S.libTab||0, d.tabs.length-1), t=d.tabs[i]||{ rows:[] };
     return (d.tabs.length>1 ? '<div class="chips lib-tabs" role="group">'+d.tabs.map((x,j)=>'<button type="button" class="'+(j===i?'on':'')+'" data-act="lib-tab" data-val="'+j+'">'+esc(x.name)+'</button>').join('')+'</div>' : '')
@@ -8099,22 +8128,24 @@ function renderLibDoc(m){
     +(S.lib && S.lib.canEdit ? '<button type="button" class="btn ghost sm" data-act="lib-edit" data-id="'+esc(x.id)+'">Edit</button>' : '')+'</div>'
     +libDocHtml(d);
   const f=m.querySelector('.lib-frame'); if (f) f.addEventListener('load', ()=>{ try { const b=f.contentDocument.documentElement; f.style.height=(b.scrollHeight+24)+'px'; } catch(e){} });
+  if (d.kind==='image' || d.kind==='video') libMediaLoad(d);
 }
 function libEditSheet(){
   const E=S.libEdit, L=S.lib||{ sections:[], offices:[], teams:[] };
-  const vis=[['everyone','Everyone'],['leadership','Leadership Only']].concat(L.offices.map(o=>['office:'+o,o+' Office']), L.teams.map(t=>['team:'+t,t]));
+  const vis=[['everyone','Everyone'],['leadership','Leadership Only']].concat(L.offices.map(o=>['office:'+o,o+' Office']), L.teams.map(t=>['team:'+t,t])), picked=libTeams(E.visibility);
+  const on=v=>v.indexOf('team:')===0 ? picked.indexOf(v.slice(5))>=0 : E.visibility===v;
   return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(E.isNew?'Add to Library':'Library File')+'</h3><button type="button" class="btn primary sm" data-act="lib-save">'+(E.isNew?'Add':'Save')+'</button></div><div class="err" id="f-err"></div>'
     +'<div class="form">'+(E.isNew && !E.file_id ? '<label for="lib-link">Google Drive Link</label><input type="text" id="lib-link" class="box" inputmode="url" placeholder="https://docs.google.com/…" value="'+esc(E.link||'')+'">'
       +'<p class="small muted mt-s">Share the file with '+esc((L.picker&&L.picker.reader)||'Huddle\'s account')+' first, or use Add From Google Drive.</p>' : '')
     +'<label for="lib-title">Title</label><input type="text" id="lib-title" class="box" maxlength="120" value="'+esc(E.title||'')+'">'
     +'<label for="lib-section">Section</label><input type="text" id="lib-section" class="box" maxlength="60" list="lib-sections" placeholder="e.g., Handbook, Front Desk, Forms" value="'+esc(E.section||'')+'"><datalist id="lib-sections">'+L.sections.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
-    +'<label>Who Can See It</label><div class="chips" role="group">'+vis.map(([v,l])=>'<button type="button" class="'+(E.visibility===v?'on':'')+'" data-act="lib-vis" data-val="'+esc(v)+'" aria-pressed="'+(E.visibility===v)+'">'+esc(l)+'</button>').join('')+'</div>'
-    +'<p class="small muted mt-s">Leadership and approvers see everything. Never add a file with patient information.</p></div>'
+    +'<label>Who Can See It</label><div class="chips" role="group">'+vis.map(([v,l])=>'<button type="button" class="'+(on(v)?'on':'')+'" data-act="lib-vis" data-val="'+esc(v)+'" aria-pressed="'+on(v)+'">'+esc(l)+'</button>').join('')+'</div>'
+    +'<p class="small muted mt-s">Pick one or more teams, or one choice above them. Leadership and approvers see everything. Never add a file with patient information.</p></div>'
     +(E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="lib-remove"><span>Remove From Library</span></button></div>');
 }
 function libRead(){ const E=S.libEdit, g=id=>document.getElementById(id); ['link','title','section'].forEach(k=>{ if (g('lib-'+k)) E[k]=g('lib-'+k).value.trim(); }); return E; }
 // Google's file picker: the sign-in library gives a short-lived token with drive.file scope (asked from the tap), then the
-// Picker shows the person's Drive. Only Docs, Sheets, Slides and PDFs can be picked.
+// Picker shows the person's Drive. Docs, Sheets, Slides, PDFs, and (Dec 2) images and videos can be picked.
 function libLoadScript(src){ return new Promise((ok,fail)=>{ if (document.querySelector('script[src="'+src+'"]')) return ok(); const s=document.createElement('script'); s.src=src; s.async=true; s.onload=()=>ok(); s.onerror=()=>{ s.remove(); fail(new Error('NetworkError')); }; document.head.appendChild(s); }); }
 function libPickerPrep(){
   if (!WEB || S.libPickerP) return S.libPickerP;
@@ -8126,10 +8157,10 @@ function libPick(){
   const tc=google.accounts.oauth2.initTokenClient({ client_id:P.clientId, scope:'https://www.googleapis.com/auth/drive.file', hint:S.data.me, callback:r=>{
     if (!r || !r.access_token) { toast('Google didn\'t give access. Try again.'); return; }
     S.libToken=r.access_token;
-    const view=new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes('application/vnd.google-apps.document,application/vnd.google-apps.spreadsheet,application/vnd.google-apps.presentation,application/pdf').setIncludeFolders(true).setSelectFolderEnabled(false);
+    const view=new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes('application/vnd.google-apps.document,application/vnd.google-apps.spreadsheet,application/vnd.google-apps.presentation,application/pdf,image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm').setIncludeFolders(true).setSelectFolderEnabled(false);
     new google.picker.PickerBuilder().addView(view).setOAuthToken(r.access_token).setDeveloperKey(P.apiKey).setAppId(P.appId).setTitle('Add to the Huddle Library')
       .setCallback(d=>{ if (d.action!==google.picker.Action.PICKED || !d.docs || !d.docs[0]) return; const f=d.docs[0];
-        S.libEdit={ isNew:true, file_id:f.id, title:String(f.name||'').replace(/\.pdf$/i,''), section:'', visibility:'leadership' }; S.sheet='libedit'; showSheet(); }).build().setVisible(true); } });
+        S.libEdit={ isNew:true, file_id:f.id, title:String(f.name||'').replace(/\.(pdf|jpe?g|png|gif|webp|mp4|mov|m4v|webm)$/i,''), section:'', visibility:'leadership' }; S.sheet='libedit'; showSheet(); }).build().setVisible(true); } });
   tc.requestAccessToken({ prompt:'' });
 }
 async function libShare(fileId, reader){
@@ -8144,11 +8175,15 @@ function libClick(a, el, v){
   if (a==='lib-pick') { libPick(); return true; }
   if (a==='lib-link') { S.libEdit={ isNew:true, link:'', title:'', section:'', visibility:'leadership' }; S.sheet='libedit'; showSheet(); return true; }
   if (a==='lib-edit') { const x=(S.lib&&S.lib.items||[]).find(i=>i.id===el.dataset.id) || (S.libDocs[el.dataset.id]||{}).item; if (x) { S.libEdit=Object.assign({ isNew:false }, x); S.sheet='libedit'; showSheet(); } return true; }
+  if (a==='lib-media-retry') { if (S.libMedia) delete S.libMedia[S.libDocId]; render(); return true; }
   if (a==='lib-pdf') { const id=S.libDocId; el.disabled=true; call('apiLibraryPdf', id).then(r=>{ el.disabled=false; const bin=atob(r.b64), u8=new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
       const u=URL.createObjectURL(new Blob([u8], { type:'application/pdf' })); window.open(u, '_blank'); setTimeout(()=>URL.revokeObjectURL(u), 60000); }).catch(err=>{ el.disabled=false; toast(errOf(err)); }); return true; }
   if (S.sheet!=='libedit' || !S.libEdit) return false;
   const E=S.libEdit;
-  if (a==='lib-vis') { libRead(); E.visibility=v; renderSheet(); return true; }
+  if (a==='lib-vis') { libRead();   // Dec 2: team chips add or take away a team; the other choices replace the selection
+    if (v.indexOf('team:')===0) { const L=libTeams(E.visibility), t=v.slice(5), i=L.indexOf(t); if (i>=0) L.splice(i,1); else L.push(t); const order=(S.lib&&S.lib.teams)||[]; E.visibility=L.length ? 'team:'+order.filter(x=>L.indexOf(x)>=0).join('|') : 'leadership'; }
+    else E.visibility=v;
+    renderSheet(); return true; }
   if (a==='lib-save') { libRead(); if (E.isNew && !E.file_id && !E.link) return mkErr('Paste the file\'s Google Drive link.'), true; el.disabled=true;
     const done=r=>{ S.libEdit=null; closeSheet(); S.lib=null; S.libDocs={}; libLoad(true); toast(E.isNew?'Added "'+r.title+'".':'Saved.'); };
     const fail=err=>{ el.disabled=false; mkErr(errOf(err)); };
@@ -8173,20 +8208,28 @@ document.head.insertAdjacentHTML('beforeend', '<style>.lib-add{display:flex;gap:
   +'.lib-paper{background:#fff;border-radius:12px;border:1px solid var(--line);overflow:hidden}.lib-frame{display:block;width:100%;min-height:360px;border:0;background:#fff}'
   +'.lib-table{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:70vh}.lib-table table{border-collapse:collapse;font-size:var(--fs-sub);min-width:100%}'
   +'.lib-table th,.lib-table td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:pre-wrap}.lib-table th{position:sticky;top:0;background:var(--field);font-weight:600}'
-  +'.lib-tabs{margin:0 0 8px}.lib-text{white-space:pre-wrap;line-height:1.45}.lib-meta{margin:-4px 0 8px}</style>');
+  +'.lib-tabs{margin:0 0 8px}.lib-text{white-space:pre-wrap;line-height:1.45}.lib-meta{margin:-4px 0 8px}'
+  +'.lib-media{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;text-align:center}.lib-media img,.lib-media video{display:block;max-width:100%;max-height:75vh;margin:0 auto;background:#000}.lib-media img{background:transparent}'
+  +'.lib-loading{padding:24px 16px}.lib-bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px auto 0;max-width:240px}.lib-bar span{display:block;height:100%;background:var(--primary)}</style>');
 // Sample data: three made-up files.
 makeMock=(base=>function(REAL){
   const B=base(REAL);
   const items=[{ id:'lb1', title:'Sample Team Handbook', section:'Handbook', visibility:'everyone', kind:'doc', modified:new Date().toISOString(), google:'#' },
     { id:'lb2', title:'Sample Phone Tree', section:'Front Desk', visibility:'office:Prescott', kind:'sheet', modified:new Date().toISOString(), google:'#' },
-    { id:'lb3', title:'Sample Sterilization Steps', section:'Clinical', visibility:'team:Dental Assistants', kind:'slides', modified:new Date().toISOString(), google:'' }];
+    { id:'lb3', title:'Sample Sterilization Steps', section:'Clinical', visibility:'team:Dental Assistants', kind:'slides', modified:new Date().toISOString(), google:'' },
+    { id:'lb4', title:'Sample Phone Script', section:'Front Desk', visibility:'team:Care Coordinators|Front Office', kind:'doc', modified:new Date().toISOString(), google:'#' },   // Dec 2: two teams
+    { id:'lb5', title:'Sample Logo', section:'Logos', visibility:'everyone', kind:'image', modified:new Date().toISOString(), google:'#' }];   // Dec 2: an image
   const docs={ lb1:{ kind:'doc', html:'<h1 style="font-family:Georgia">Sample Team Handbook</h1><h2>Time Off</h2><p>Sample text: ask for time off in Gusto at least two weeks ahead. Your manager approves it.</p><h2>Dress Code</h2><p>Sample text: scrubs in the practice colors, closed-toe shoes.</p><h2>Who to Ask</h2><p>Sample text: Huddle or computer problems go to Brayden; HR questions to Jared.</p>', text:'' },
     lb2:{ kind:'sheet', tabs:[{ name:'Prescott', rows:[['Line','Who answers','Backup'],['Main','Front desk','Care coordinator'],['Referrals','Care coordinator','Office manager']] }, { name:'After Hours', rows:[['When','Message'],['Weekdays after 5pm','Sample after-hours message']] }] },
-    lb3:{ kind:'slides', text:'Sample Sterilization Steps\n\n1. Sample step one.\n2. Sample step two.\n3. Sample step three.' } };
+    lb3:{ kind:'slides', text:'Sample Sterilization Steps\n\n1. Sample step one.\n2. Sample step two.\n3. Sample step three.' },
+    lb4:{ kind:'doc', html:'<h2>Sample Phone Script</h2><p>Sample text: "Thank you for calling, this is … How can I help you today?"</p>', text:'' },
+    lb5:{ kind:'image', mime:'image/png', size:127 } };
+  const SAMPLE_PNG='iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAARklEQVR42u3UMQ0AIAwAwc7oQU2DQJSgCxEsbbjkBdz0MWaWKoCAgICAgICAgICagc5epQICAvoP5NRAQEBAQEBAQEBAT13ZmSNqDYYrvwAAAABJRU5ErkJggg==';
   return Object.assign(B, {
     apiLibrary:()=>({ canEdit:true, items:items.slice(), sections:['Clinical','Front Desk','Handbook'], offices:['Prescott','Prescott Valley'], teams:['Dental Assistants','Care Coordinators','Insurance','Endodontists','Front Office','Back Office','Bookkeeping','Marketing'], picker:{ apiKey:'', appId:'0', clientId:'', reader:'huddle@sample' } }),
     apiLibraryDoc:id=>{ const x=items.find(i=>i.id===id); if (!x) throw new Error('That file isn\'t in the library, or isn\'t shared with you.'); return Object.assign({ item:x, at:'' }, docs[id]||{ kind:x.kind, text:'Sample file.' }); },
     apiLibraryPdf:()=>{ throw new Error('Sample data: there is no PDF to open.'); },
+    apiLibraryMedia:(id)=>{ if (id!=='lb5') throw new Error('Sample data: there is no video to play.'); const n=atob(SAMPLE_PNG).length; return { b64:SAMPLE_PNG, start:0, end:n-1, total:n, mime:'image/png' }; },
     apiLibraryAdd:f=>{ const x={ id:'lb'+(items.length+1), title:f.title||'Sample File', section:f.section||'General', visibility:f.visibility, kind:'doc', modified:new Date().toISOString(), google:'#' }; items.push(x); docs[x.id]={ kind:'doc', html:'<p>Sample file added in sample mode.</p>' }; return x; },
     apiLibraryUpdate:(id,f)=>{ const x=items.find(i=>i.id===id); Object.assign(x, f); return x; },
     apiLibraryRemove:id=>{ const i=items.findIndex(x=>x.id===id); if (i>=0) items.splice(i,1); return { ok:true }; }
@@ -8355,7 +8398,7 @@ makeMock=(base=>function(REAL){
   const B=base(REAL), lib=B.apiLibrary, doc=B.apiLibraryDoc, help=B.apiHelpRequests, hnew=B.apiHelpNew, hup=B.apiHelpUpdate, st=()=>!!(Mock && Mock._asStaff);
   const route=x=>{ const [e,n]=x.category==='hr' || x.category==='payroll' ? ['jared@sample','Jared Smith'] : ['brayden@sample','Brayden Smith'];
     return Object.assign({}, x, { assignee:e, assignee_name:n, canWork:false, mine:true, updates:(x.updates||[]).map(u=>u.status ? Object.assign({}, u, { by:e }) : u) }); };
-  const mayRead=v=>v==='everyone' || v==='office:Prescott Valley' || v==='team:Dental Assistants';
+  const mayRead=v=>v==='everyone' || v==='office:Prescott Valley' || libTeams(v).indexOf('Dental Assistants')>=0;
   return Object.assign(B, {
     apiLibrary:()=>{ const r=lib(); return st() ? Object.assign({}, r, { canEdit:false, picker:null, items:r.items.filter(x=>mayRead(x.visibility)).map(x=>Object.assign({}, x, { google:'' })) }) : r; },
     apiLibraryDoc:id=>{ const r=doc(id); if (!st()) return r; if (!mayRead(r.item.visibility)) throw new Error('That file isn\'t in the library, or isn\'t shared with you.'); return Object.assign({}, r, { item:Object.assign({}, r.item, { google:'' }) }); },
