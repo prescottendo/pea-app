@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"c64d09d-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"d251f37-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -5374,7 +5374,7 @@ function updCard(u, compact){
   const imgs=(u.images||[]).filter(i=>!i.fid).map(i=>isImg(i.url) ? '<img class="up-img" src="'+esc(i.url)+'" alt="'+esc(i.name||'Picture')+'" loading="lazy">' : '<a class="linkbtn" href="'+esc(i.url)+'" target="_blank" rel="noopener">Open the Picture ›</a>').join('')
     +attShowHtml((u.images||[]).concat(u.files||[]), 'up');   // Dec 2: uploaded photos and files
   const files=(u.files||[]).filter(f=>!f.fid).map(f=>'<a class="up-file" href="'+esc(f.url)+'" target="_blank" rel="noopener">📎 '+esc(f.name||f.url.replace(/^https:\/\//,'').slice(0,40))+'</a>').join('');
-  const ack=u.ack==='yes' && u.status==='published' ? (u.acked ? '<p class="up-ack done">✓ You confirmed you read this '+esc(updWhen(u.acked))+'</p>' : '<div class="up-ack"><span>Please confirm you\'ve read this.</span><button type="button" class="btn primary sm" data-act="up-ack" data-id="'+esc(u.id)+'">I\'ve Read This</button></div>') : '';
+  const ack=u.ack==='yes' && u.status==='published' && u.author!==S.data.me ? (u.acked ? '<p class="up-ack done">✓ You confirmed you read this '+esc(updWhen(u.acked))+'</p>' : '<div class="up-ack"><span>Please confirm you\'ve read this.</span><button type="button" class="btn primary sm" data-act="up-ack" data-id="'+esc(u.id)+'">I\'ve Read This</button></div>') : '';
   const badge=u.kind==='recognition' && u.badge ? '<span class="up-badge">'+((BADGES.find(b=>b[0]===u.badge)||[])[1]||'🏅')+' '+esc(u.badge)+(u.for_people?' · '+esc(listNames(String(u.for_people).split(',').map(s=>s.trim()).filter(Boolean).map(firstName))):'')+'</span>' : '';
   const open=S.upOpen===u.id, cm=u.comments||[];
   return '<article class="card up-card'+(u.pinned==='yes'?' pinned':'')+(!u.seen && u.author!==S.data.me && u.status==='published'?' unseen':'')+'" data-up="'+esc(u.id)+'">'
@@ -5412,7 +5412,7 @@ function renderUpdates(m){
   const L=tab==='drafts' ? S.upd.drafts : S.upd.feed, annc=u=>/^(decision|meeting|task):/.test(u.source||'');
   // Dec 1: drafts made from meeting decisions sit under Announcements
   const drafts=()=>{ const A=L.filter(annc), B=L.filter(u=>!annc(u)); return (A.length?'<h3 class="set-sec">Announcements from Meetings · '+A.length+'</h3>'+A.map(u=>updCard(u)).join(''):'')+(B.length?(A.length?'<h3 class="set-sec">Your Drafts</h3>':'')+B.map(u=>updCard(u)).join(''):''); };
-  m.innerHTML=head+(L.length ? (tab==='drafts' ? drafts() : L.map(u=>updCard(u)).join('')) : '<div class="empty"><b>'+(tab==='drafts'?'No Drafts':'No Updates Yet')+'</b>'+(tab==='drafts'?'Drafts, scheduled updates and announcements Alfred drafted from meetings wait here.':'Post news, policies and celebrations for the team. They replace the Connecteam feed.')+'</div>');
+  m.innerHTML=head+(L.length ? (tab==='drafts' ? drafts() : L.map(u=>updCard(u)).join('')) : '<div class="empty"><b>'+(tab==='drafts'?'No Drafts':'No Updates Yet')+'</b>'+(tab==='drafts'?'Drafts, scheduled updates and announcements Alfred drafted from meetings wait here.':(updCanPost()?'Post news, policies and celebrations for the team. They replace the Connecteam feed.':'News from the practice shows here: policies to confirm, celebrations and reminders.'))+'</div>');
   if (S.upGo) { const el=document.querySelector('[data-up="'+(window.CSS&&CSS.escape?CSS.escape(S.upGo):S.upGo)+'"]'); S.upGo=null; if (el) el.scrollIntoView({ block:'start' }); }
   if (tab==='feed') setTimeout(updSeenSend, 1200);
 }
@@ -5989,8 +5989,9 @@ async function timePunch(el, action, type){
     // Dec 1 (reliability): no connection → the punch waits on this phone with the time it was tapped (sent when back online)
     if (!navigator.onLine && !MOCK) { queuePunch(action, type, where, method); return { queued:true }; }
     try { return await call('apiPunch', action, Object.assign({}, where||{}, type?{ type:type }:{}, where?{}:{ lat:null }), method); }
-    catch(e){ if (isNetErr(e)) { queuePunch(action, type, where, method); return { queued:true }; } throw e; } });
+    catch(e){ if (isNetErr(e)) { queuePunch(action, type, where, method); return { queued:true }; } return { failed:errText(e) }; } });
   if (!r) return;
+  if (r.failed) { toast('Couldn\'t '+({ in:'clock in', out:'clock out', 'break-start':'start the break', 'break-end':'end the break' }[action]||'save the punch')+'. '+r.failed); return; }   // Dec 2: says what failed, not Couldn't save
   if (r.queued) { haptic(); toast('No connection. Your '+(PUNCH_WORDS[action]||'punch')+' at '+hhmm(localStamp())+' is saved on this phone and sends when you\'re back online.'); render(); return; }
   S.time=r; S.timeAt=Date.now(); haptic();
   const flag=action==='in' && r.open && r.open.flags ? ' · '+r.open.flags : '';
@@ -6407,8 +6408,8 @@ function miPlaceHtml(side){
   const x=S.trip.item, lab=x[side+'_label'], addr=x[side+'_address'], P=miPlaces(), ours=P.filter(p=>p.kind==='office'), refs=P.filter(p=>p.kind==='referring');
   const typed=!lab || !P.some(p=>p.label===lab);
   return '<div class="chips" role="group">'+ours.map(p=>'<button type="button" class="'+(lab===p.label?'on':'')+'" data-act="mi-place" data-side="'+side+'" data-val="'+esc(p.label)+'">'+esc(p.label)+'</button>').join('')+'</div>'
-    +'<select class="mi-sel mt-s" id="mi-'+side+'-ref" data-act-change="mi-ref" data-side="'+side+'" aria-label="Referring office"><option value="">'+(refs.length?'A referring office…':'No referring offices with an address yet')+'</option>'
-    +refs.map(p=>'<option'+(lab===p.label?' selected':'')+'>'+esc(p.label)+'</option>').join('')+'</select>'
+    +(staffOnly() && !refs.length ? '' : '<select class="mi-sel mt-s" id="mi-'+side+'-ref" data-act-change="mi-ref" data-side="'+side+'" aria-label="Referring office"><option value="">'+(refs.length?'A referring office…':'No referring offices with an address yet')+'</option>'
+    +refs.map(p=>'<option'+(lab===p.label?' selected':'')+'>'+esc(p.label)+'</option>').join('')+'</select>')   // Dec 2: staff get no empty referring-office picker
     +'<input type="text" class="box mt-s" id="mi-'+side+'-addr" placeholder="Or type an address" value="'+esc(typed?addr:'')+'" autocomplete="street-address">';
 }
 function tripSheet(){
@@ -8178,7 +8179,7 @@ function renderLibrary(m){
     +(L.canEdit ? '<div class="lib-add"><button type="button" class="btn primary" data-act="lib-pick">＋ Add From Google Drive</button><button type="button" class="btn ghost" data-act="lib-link">Add by Link</button></div>' : '')
     +(L.items.length ? Object.keys(by).sort().map(sec=>'<h3 class="set-sec">'+esc(sec)+'</h3><div class="set-card">'+by[sec].map(x=>'<button type="button" class="set-row" data-act="lib-open" data-id="'+esc(x.id)+'"><span>'+esc(x.title)
         +'<small>'+[LIB_KIND[x.kind]||'', L.canEdit?libVisLabel(x.visibility):'', x.modified?'Updated '+esc(fmtDate(libDay(x.modified))):''].filter(Boolean).join(' · ')+'</small></span><span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>').join('')
-      : '<div class="set-card set-pad mt-s"><p class="small muted">'+(L.canEdit?'Nothing here yet. Add the Team Handbook and the documents people look for most.':'Nothing here yet.')+'</p></div>')
+      : '<div class="set-card set-pad mt-s"><p class="small muted">'+(L.canEdit?'Nothing here yet. Add the Team Handbook and the documents people look for most.':'Nothing here yet. The handbook, procedures and how-tos show here once the practice adds them.')+'</p></div>')
     +(typeof libAdminHtml==='function' && L.canEdit ? libAdminHtml() : '');
 }
 // Dec 2: images and videos come from Huddle in parts (apiLibraryMedia), put together on the phone and shown inline. Kept for
@@ -8442,7 +8443,7 @@ function helpClick(a, el, v){
     if (a==='help-office') { rd(); E.office=v; renderSheet(); return true; }
     if (a==='help-kind') { rd(); E.kind=E.kind===v?'':v; renderSheet(); return true; }
     if (a==='help-send') { rd(); if (!E.category) return mkErr('Pick what it\'s about.'), true; if (String(E.subject).trim().length<3) return mkErr('Say what you need help with.'), true; el.disabled=true;
-      call('apiHelpNew', E).then(r=>{ S.helpNew=null; closeSheet(); S.help=null; helpLoad(true); toast('Sent to '+firstName(r.assignee)+'. You\'ll hear back here.'); }).catch(err=>{ el.disabled=false; mkErr(errOf(err)); }); return true; } }
+      call('apiHelpNew', E).then(r=>{ S.helpNew=null; closeSheet(); S.help=null; helpLoad(true); toast('Sent to '+firstName(r.assignee)+'. Replies show in Help Requests (your initials › Help Requests).'); }).catch(err=>{ el.disabled=false; mkErr(errOf(err)); }); return true; } }
   if (S.sheet==='helpview' && S.helpId && (a==='help-status' || a==='help-note')) { const n=document.getElementById('help-note'), text=n?n.value.trim():'';
     if (a==='help-note' && !text) { toast('Type a note first.'); return true; }
     el.disabled=true; call('apiHelpUpdate', S.helpId, a==='help-status' ? { status:v, text:text } : { text:text }).then(r=>{ helpPut(r); renderSheet(); render(); toast(a==='help-status'?'Marked '+r.status+'.':'Sent.'); })
@@ -12585,7 +12586,7 @@ function renderCourse(m){
   const c=r.course, t=r.mine, res=S.qres, quiz=c.quiz||[];
   // the page title stays one short line (it glides into the top bar); the course's own name wraps underneath
   let h='<div class="settings">'+backLink()+'<div class="head-row"><h2>Course</h2></div><div class="st-hi tr-title">'+esc(c.title)+'</div>'+(c.summary?'<p class="set-note">'+esc(c.summary)+'</p>':'')
-    +(t?'<div class="st-facts">'+trChip(t)+'<div class="small muted">'+(t.status==='complete'?'Done '+esc(fmtDate(String(t.completed_at).slice(0,10))):'Due '+esc(fmtDate(t.due)))+(c.live_required?' · Includes a live session with '+esc(c.trainer_name):'')+'</div></div>':'')
+    +(t?'<div class="st-facts">'+trChip(t)+'<div class="small muted">'+(t.status==='complete'?'Finished '+esc(fmtDate(String(t.completed_at).slice(0,10))):'Due '+esc(fmtDate(t.due)))+(c.live_required?' · Includes a live session with '+esc(c.trainer_name):'')+'</div></div>':'')
     +c.lessons.map(lessonHtml).join('');
   if (t && t.status==='assigned') {
     if (quiz.length) h+='<h3 class="set-sec">Quiz · '+c.pass_pct+'% to Pass</h3>'+quiz.map((q,i)=>'<fieldset class="set-card set-pad tr-q'+(res && res.missed.indexOf(i)>=0?' miss':'')+'"><legend>'+(i+1)+'. '+esc(q.q)+'</legend>'
