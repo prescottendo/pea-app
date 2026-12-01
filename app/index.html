@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"a05f7d7-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5ca817f-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3086,6 +3086,7 @@ function renderPage(){
   const after=r=>{ decorateTitle(); setBadge(); updateSynced(); return r; };
   const done=r=>r && typeof r.then==='function' ? r.then(after) : after(r);
   if (S.view==='home') return done(renderHome(m));
+  if (S.view==='mileage') return done(renderMileage(m));   // Dec 1: Mileage Report
   if (S.view==='more') return done(renderMore(m));
   if (S.view==='teamset') return done(renderTeamSettings(m));
   if (S.view==='repeats') return done(renderRepeats(m));   // Dec 1: Repeating Tasks & Checklists
@@ -3116,6 +3117,7 @@ function renderPage(){
   if (S.view==='settings') return done(renderSettings(m));
   if (S.view==='requests') return meltAsync(m, done(renderRequests(m)));
   if (S.view==='admin') return done(renderAdmin(m));
+  if (S.view==='pulse') return done(renderPulse(m));   // Dec 1: Monthly Pulse results (approvers)
   done(renderTasks(m));
 }
 // #38: the Home Screen icon shows a count: your overdue tasks, plus meeting tasks to review for approvers.
@@ -3349,6 +3351,7 @@ const SAMPLE_COVERS={
   slip:'sampleMkt slips: Thumb Butte Family Dental, Mingus View Dental, with drafted messages',
   office:'sampleMkt deliveries + sampleReferrals rows: tap an office name for its profile',
   week:'sampleMkt deliveries, posts and tasks dated this week and next',
+  mileage:'Account › Mileage: six sample trips this month (yours and two teammates\', made-up addresses), Calculate gives made-up miles, Everyone + Export for approvers',
   pace:'sampleReferrals rows: Chen (slipping), Nguyen (dormant), Patel (best month)',
   record:'Alfred works in sample mode; the microphone types into his box',
   alfred:'Mock alfred(): answers from the sample meetings and tasks',
@@ -3370,6 +3373,7 @@ const SAMPLE_COVERS={
   emaildraft:'none: Alfred sends a real email draft',
   sounds:'task sounds play on this phone in sample mode',
   review:'Mock tasks in Needs Review',
+  pulse:'Huddle tab: the Monthly Pulse card (sample: this month unanswered); Team Settings › Monthly Pulse Results shows made-up months',
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
@@ -3403,6 +3407,7 @@ function renderHome(m){
     +'<h3 class="set-sec">For You</h3><div class="set-card foryou">'+rows+'</div>'
     +updHomeCard()   // Dec 1: Updates
     +nextTacticalCard()
+    +pulseCard()   // Dec 1: monthly eNPS (until you've answered)
     +focusCard();
 }
 
@@ -3415,8 +3420,75 @@ function renderHomeSample(m){
     +'<h3 class="set-sec">Team Scorecard</h3>'+scorecardHtml(X.scorecard, X.month)
     +'<h3 class="set-sec">For You</h3><div class="set-card foryou">'+X.rows.map(r=>row(r[0], r[1], r[2])).join('')+'</div>'
     +'<button type="button" class="card start-card next-tac" data-act="sample-tap"><span class="sec">Next Tactical · Tomorrow</span><b>'+esc(fmtDate(next))+' · '+TACTICAL_TIME+'</b><span class="go">3 of your items come up · Update ›</span></button>'
+    +pulseCard()
     +focusCard(f, { sample:true });
 }
+
+/* ---------- Monthly eNPS survey (Dec 1, Brayden) ---------- */
+// A "Monthly Pulse" card on the Huddle tab (top of Marketing for Marketing-only people) until you've answered this month:
+// 0–10, an optional comment, Send Anonymously. The server keeps the answer with no name (apiPulse, apiPulseAnswer).
+// Approvers: Team Settings › Monthly Pulse Results (view `pulse`, apiPulseResults). The eNPS tile on the Team Scorecard
+// switches to the survey once a month has 3+ answers (server side).
+NAV_ORDER.pulse=4;
+function pulseLoad(){
+  const m=S.data.today.slice(0,7); if ((S.pulse && S.pulse.month===m) || S.pulseLoading) return;
+  S.pulseLoading=true;
+  call('apiPulse').then(r=>{ S.pulse=r; S.pulseLoading=false; if (!r.answered && (S.view==='home' || S.view==='marketing')) render(); }).catch(()=>{ S.pulseLoading=false; });
+}
+function pulseCard(){
+  pulseLoad(); const p=S.pulse; if (!p || p.answered) return '';
+  const pick=S.pulsePick;
+  return '<h3 class="set-sec">Monthly Pulse</h3><div class="set-card set-pad pulse-card"><p class="pu-q">'+esc(p.question)+'</p>'
+    +'<div class="pu-scale" role="group" aria-label="0 to 10">'+[0,1,2,3,4,5,6,7,8,9,10].map(n=>'<button type="button" class="'+(pick===n?'on':'')+'" data-act="pu-score" data-val="'+n+'" aria-pressed="'+(pick===n)+'">'+n+'</button>').join('')+'</div>'
+    +'<div class="pu-ends small muted"><span>Not likely</span><span>Very likely</span></div>'
+    +'<textarea class="box mt-s" id="pu-comment" rows="2" maxlength="500" placeholder="Anything you\'d like to add? (optional)">'+esc(S.pulseNote||'')+'</textarea>'
+    +'<button type="button" class="btn primary mt-s pu-send" data-act="pu-send"'+(pick==null?' disabled':'')+'>Send Anonymously</button>'
+    +'<p class="small muted mt-s">Anonymous: Huddle keeps your answer with no name. It only notes that you answered this month, so nobody can answer twice.</p></div>';
+}
+function renderPulse(m){
+  if (!S.pulseRes) { m.innerHTML=backLink()+'<div class="head-row"><h2>Monthly Pulse</h2></div><div class="skel" style="height:140px"></div>';
+    call('apiPulseResults').then(r=>{ S.pulseRes=r; if (S.view==='pulse') render(); }).catch(()=>{ if (S.view==='pulse') m.innerHTML=backLink()+'<div class="head-row"><h2>Monthly Pulse</h2></div>'+loadFail('Monthly Pulse'); }); return; }
+  const R=S.pulseRes, mon=k=>new Date(k+'-15T12:00:00').toLocaleDateString('en-US',{ month:'long', year:'numeric' });
+  m.innerHTML=backLink()+'<div class="head-row"><h2>Monthly Pulse</h2></div><p class="set-note">"'+esc(R.question)+'" Scores show once a month has '+R.min+' or more answers, so nobody can be picked out. Answers never carry a name.</p>'
+    +(R.months.length ? R.months.map(x=>'<h3 class="set-sec">'+esc(mon(x.month))+'</h3><div class="set-card set-pad">'
+      +(x.hidden ? '<p class="small muted">'+x.n+' of '+x.team+' answered so far. The score shows at '+R.min+'.</p>'
+        : '<div class="pu-res"><b>'+(x.enps>0?'+':'')+x.enps+'</b><span class="small muted">eNPS · '+x.n+' of '+x.team+' answered</span></div>'
+          +'<p class="small">'+[[x.promoters,'promoter','9–10'],[x.passives,'passive','7–8'],[x.detractors,'detractor','0–6']].map(([n,w,r])=>n+' '+w+(n===1?'':'s')+' ('+r+')').join(' · ')+'</p>'
+          +(x.comments.length ? '<ul class="pu-com">'+x.comments.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>' : '<p class="small muted">No comments.</p>'))+'</div>').join('')
+      : '<div class="set-card set-pad"><p class="small muted">No answers yet. Everyone sees the question on the Huddle tab each month.</p></div>');
+}
+function pulseClick(a, el, v){
+  if (a==='pu-score') { const c=document.getElementById('pu-comment'); if (c) S.pulseNote=c.value; S.pulsePick=Number(v); render(); return true; }
+  if (a==='pu-send') { const c=document.getElementById('pu-comment'), note=c?c.value:''; if (S.pulsePick==null) return true; el.disabled=true;
+    call('apiPulseAnswer', S.pulsePick, note).then(()=>{ S.pulse=Object.assign({}, S.pulse, { answered:true }); S.pulsePick=null; S.pulseNote=''; S.pulseRes=null; toast('Thanks. Your answer is in, with no name on it.'); render(); })
+      .catch(err=>{ el.disabled=false; const msg=String(err && err.message || err).replace(/^(Exception|Error):\s*/,''); if (/already answered/.test(msg)) { S.pulse=Object.assign({}, S.pulse, { answered:true }); render(); } toast(msg); });
+    return true; }
+  return false;
+}
+actClick=(base=>function(e, el){ if (S.data && pulseClick(el.dataset.act, el, el.dataset.val)) return; return base(e, el); })(actClick);
+TIP_ACTS['pu-send']='pulse';
+// Marketing-only people (no Huddle tab) see the card at the top of Marketing.
+renderMarketing=(base=>function(m){ const r=base.apply(this, arguments); Promise.resolve(r).then(()=>{ if (!mkOnly() || S.view!=='marketing') return; const h=pulseCard(); if (!h || m.querySelector('.pulse-card')) return;
+  const head=m.querySelector('.head-row'); if (head) head.insertAdjacentHTML('afterend', h); }); return r; })(renderMarketing);
+// Approvers open the results from Team Settings.
+teamSettingsHtml=(base=>function(){ const h=base.apply(this, arguments); return S.team ? h+'<h3 class="set-sec">Monthly Pulse</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="pulse" data-back="Team Settings"><span>Monthly Pulse Results<small>The anonymous eNPS survey, month by month</small></span><span class="chev" aria-hidden="true">›</span></button></div>' : h; })(teamSettingsHtml);
+document.head.insertAdjacentHTML('beforeend', '<style>.pu-q{margin:0 0 12px;font-weight:600;line-height:1.35}.pu-scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}'
+  +'.pu-scale button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-weight:600;font-size:var(--fs-sub);padding:0}'
+  +'@media (max-width:480px){.pu-scale{grid-template-columns:repeat(6,1fr);gap:6px}}.pu-scale button.on{background:var(--primary);border-color:var(--primary);color:#fff}.pu-ends{display:flex;justify-content:space-between;margin-top:4px}.pu-send{width:100%}'
+  +'.pu-res{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}.pu-res b{font-family:var(--serif);font-size:var(--fs-large);color:var(--ink)}.pu-com{margin:8px 0 0;padding-left:18px;line-height:1.45}.pu-com li{margin:4px 0}</style>');
+// Sample data: this month unanswered; made-up results for approvers.
+makeMock=(base=>function(REAL){
+  const B=base(REAL); let answered=false;
+  const mon=n=>{ const d=new Date(); d.setDate(15); d.setMonth(d.getMonth()+n); return d.toISOString().slice(0,7); };
+  return Object.assign(B, {
+    apiPulse:()=>({ month:mon(0), question:'On a scale of 0 to 10, how likely are you to recommend us as a place to work?', answered:answered, min:3 }),
+    apiPulseAnswer:(s)=>{ if (answered) throw new Error('You already answered this month. Thanks!'); if (!(s>=0 && s<=10)) throw new Error('Pick a number from 0 to 10.'); answered=true; return { ok:true }; },
+    apiPulseResults:()=>({ question:'On a scale of 0 to 10, how likely are you to recommend us as a place to work?', min:3, months:[
+      { month:mon(0), n:answered?3:2, team:6, hidden:!answered, ...(answered?{ enps:33, promoters:2, passives:0, detractors:1, comments:['Sample comment: more cross-training would help.'] }:{}) },
+      { month:mon(-1), n:6, team:6, enps:50, promoters:4, passives:1, detractors:1, comments:['Sample comment: the new schedule is working.','Sample comment: lunch coverage is tight on Thursdays.'] },
+      { month:mon(-2), n:5, team:6, enps:20, promoters:2, passives:2, detractors:1, comments:[] } ] })
+  });
+})(makeMock);
 
 /* ---------- Marketing (Nov 17, Brayden: option A) ---------- */
 // A fourth tab with a Deliveries | Posts | To-Dos switch. Deliveries: gifts and treats taken to referring offices, with a
@@ -5545,6 +5617,7 @@ function renderMore(m){
     +'<h3 class="set-sec">Text Size</h3><div class="set-card" role="radiogroup" aria-label="Text size">'+TEXT_SIZES.map(([v,l,d])=>'<button type="button" class="set-row" role="radio" aria-checked="'+(textMode()===v)+'" data-act="text-size" data-val="'+v+'"><span'+(v!=='auto'?' style="font-size:calc(var(--fs-body) / var(--ts, 1) * '+v+')"':'')+'>'+l+(d?'<small>'+d+'</small>':'')+'</span><span class="chk" aria-hidden="true">✓</span></button>').join('')+'</div>'
     +'<h3 class="set-sec">General</h3><div class="menu more-menu">'   // Nov 17 (Brayden): the group's name
     +gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':'')
+    +(typeof staffOnly==='function' && staffOnly() && !(typeof STAFF_VIEWS!=='undefined' && STAFF_VIEWS.indexOf('mileage')>=0) ? '' : row('data-act="mi-go"',ICON.car,'Mileage'))   // Dec 1: Mileage Report (Marketing-only people too; mi-go skips go()'s Marketing-only list; staff once the staff app lists 'mileage')
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
     +(mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
     +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
@@ -5560,6 +5633,156 @@ function renderMore(m){
     +'<div class="menu mt-l">'+(WEB ? '<button type="button" class="danger-row-btn" data-act="signout"><span class="grow">Sign Out</span></button>'
       : '<a class="menu-link" href="https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(S.data.appUrl)+'" target="_top"><span class="grow">Switch Google Account</span></a>')+'</div>';
 }
+
+/* ---------- Mileage Report (Dec 1, Brayden: replaces Connecteam's mileage form) ---------- */
+// Account › Mileage: this month's trips and total, ＋ Log a Trip (from / to: one of our offices, a referring office, or an
+// address; why; miles worked out by Google Maps or typed; Round Trip; a certification box). Approvers switch to Everyone for
+// per-person totals and Export for Reimbursement (a CSV). Marketing-only people (Ashley) have it too. Server: apiMileage,
+// apiSaveTrip, apiDeleteTrip, apiTripDistance. Sample data: the Mock below keeps trips in memory.
+NAV_ORDER.mileage=4;
+ICON.car='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg>';
+const MI_PURPOSES=['Delivery','Office Visit','Bank','Supplies','Other'];
+function miMonthName(m){ return new Date(m+'-15T12:00:00').toLocaleDateString('en-US',{ month:'long', year:'numeric' }); }
+function miShift(m, n){ const d=new Date(m+'-15T12:00:00'); d.setMonth(d.getMonth()+n); return d.toISOString().slice(0,7); }
+function miTotal(t){ return t.total!=null ? t.total : Math.round(Number(t.miles||0)*(t.round_trip?2:1)*10)/10; }
+function miMoney(n){ return '$'+Number(n).toFixed(2); }
+function miFmt(n){ return (Math.round(Number(n||0)*10)/10).toLocaleString('en-US',{ maximumFractionDigits:1 }); }
+function miLoad(force){
+  const st=S.mi||(S.mi={ month:S.data.today.slice(0,7), all:false, data:null });
+  if (st.data && !force && st.data.month===st.month && st.data.all===st.all) return;
+  if (st.loading) return; st.loading=true;
+  call('apiMileage', st.month, st.all).then(d=>{ st.data=d; st.loading=false; st.fail=false; if (S.view==='mileage') render(); })
+    .catch(()=>{ st.loading=false; st.fail=true; if (S.view==='mileage') render(); });
+}
+function miTripRow(t, showWho){
+  const way=esc(t.from_label||t.from_address)+' → '+esc(t.to_label||t.to_address);
+  return '<button type="button" class="set-row mi-row" data-act="mi-open" data-id="'+esc(t.id)+'"><span>'+way
+    +'<small>'+[fmtDate(t.date), showWho?esc(firstName(t.email)):'', esc(t.purpose)+(t.note?': '+esc(t.note):''), t.round_trip?'Round Trip':''].filter(Boolean).join(' · ')+'</small></span>'
+    +'<span class="hcount">'+miFmt(miTotal(t))+' mi</span><span class="chev" aria-hidden="true">›</span></button>';
+}
+function renderMileage(m){
+  miLoad(); const st=S.mi, d=st.data;
+  const head=backLink()+'<div class="head-row"><h2>Mileage</h2></div>'
+    +'<div class="mi-month"><button type="button" class="tool-ico" data-act="mi-month" data-val="-1" aria-label="Previous month">‹</button><b>'+esc(miMonthName(st.month))+'</b>'
+    +'<button type="button" class="tool-ico" data-act="mi-month" data-val="1" aria-label="Next month"'+(st.month>=S.data.today.slice(0,7)?' disabled':'')+'>›</button></div>';
+  if (!d) { m.innerHTML=head+(st.fail ? loadFail('Mileage') : '<div class="skel" style="height:120px"></div>'); return; }
+  const tot=d.trips.reduce((n,t)=>n+miTotal(t),0), money=d.rate ? ' · '+miMoney(tot*d.rate) : '';
+  let h=head+(d.canAll ? '<div class="seg mtab mt-s" role="group" aria-label="Show">'+[['0','Mine'],['1','Everyone']].map(([k,l])=>'<button type="button" class="'+(String(+st.all)===k?'on':'')+'" data-act="mi-all" data-val="'+k+'">'+l+'</button>').join('')+'</div>' : '')
+    +'<div class="set-card set-pad mt-s mi-total"><span class="small muted">'+(st.all?'Everyone':'Your')+' total</span><b>'+miFmt(tot)+' miles</b><span class="small muted">'+d.trips.length+' trip'+(d.trips.length===1?'':'s')+money+'</span></div>'
+    +'<button type="button" class="btn primary mt-s mi-new" data-act="mi-new">＋ Log a Trip</button>';
+  if (st.all) {
+    h+='<h3 class="set-sec">By Person</h3><div class="set-card">'+(d.totals.length ? d.totals.map(x=>'<div class="set-row"><span>'+esc(x.name)+'<small>'+x.trips+' trip'+(x.trips===1?'':'s')+'</small></span><span class="hcount">'+miFmt(x.miles)+' mi'+(d.rate?' · '+miMoney(x.miles*d.rate):'')+'</span></div>').join('') : '<p class="small muted set-pad">No trips this month.</p>')+'</div>'
+      +'<button type="button" class="btn ghost mt-s" data-act="mi-export"'+(d.trips.length?'':' disabled')+'>Export for Reimbursement</button>';
+  }
+  h+='<h3 class="set-sec">Trips</h3><div class="set-card">'+(d.trips.length ? d.trips.map(t=>miTripRow(t, st.all)).join('') : '<p class="small muted set-pad">No trips logged for '+esc(miMonthName(st.month))+'.</p>')+'</div>'
+    +'<p class="set-note">Miles come from Google Maps when both places have an address; otherwise type them. '+(d.rate?'Reimbursed at '+miMoney(d.rate)+' a mile.':'')+'</p>';
+  m.innerHTML=h;
+}
+// The trip form. Places: our offices and referring offices with an address, or type an address.
+function miPlaces(){ return (S.mi && S.mi.data && S.mi.data.places)||[]; }
+function miNew(){ S.trip={ isNew:true, item:{ date:S.data.today, from_label:'Prescott', from_address:(miPlaces().find(p=>p.label==='Prescott')||{}).address||'', to_label:'', to_address:'', purpose:'', note:'', miles:'', miles_how:'', round_trip:false, certified:false, cid:'trip'+Date.now().toString(36) } }; S.sheet='trip'; showSheet(); }
+function miPlaceHtml(side){
+  const x=S.trip.item, lab=x[side+'_label'], addr=x[side+'_address'], P=miPlaces(), ours=P.filter(p=>p.kind==='office'), refs=P.filter(p=>p.kind==='referring');
+  const typed=!lab || !P.some(p=>p.label===lab);
+  return '<div class="chips" role="group">'+ours.map(p=>'<button type="button" class="'+(lab===p.label?'on':'')+'" data-act="mi-place" data-side="'+side+'" data-val="'+esc(p.label)+'">'+esc(p.label)+'</button>').join('')+'</div>'
+    +'<select class="mi-sel mt-s" id="mi-'+side+'-ref" data-act-change="mi-ref" data-side="'+side+'" aria-label="Referring office"><option value="">'+(refs.length?'A referring office…':'No referring offices with an address yet')+'</option>'
+    +refs.map(p=>'<option'+(lab===p.label?' selected':'')+'>'+esc(p.label)+'</option>').join('')+'</select>'
+    +'<input type="text" class="box mt-s" id="mi-'+side+'-addr" placeholder="Or type an address" value="'+esc(typed?addr:'')+'" autocomplete="street-address">';
+}
+function tripSheet(){
+  const E=S.trip, x=E.item, chip=(act,val,label,sel)=>'<button type="button" class="'+(sel?'on':'')+'" data-act="'+act+'" data-val="'+esc(val)+'" aria-pressed="'+!!sel+'">'+esc(label)+'</button>';
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(E.isNew?'Log a Trip':'Trip')+'</h3><button type="button" class="btn primary sm" data-act="mi-save">'+(E.isNew?'Done':'Save')+'</button></div><div class="err" id="f-err"></div>'
+    +'<div class="form"><label for="mi-date">Date</label><input type="date" id="mi-date" max="'+S.data.today+'" value="'+esc(x.date||'')+'">'
+    +'<label>From</label>'+miPlaceHtml('from')+'<label>To</label>'+miPlaceHtml('to')
+    +'<label>Purpose</label><div class="chips" role="group" aria-label="Purpose">'+MI_PURPOSES.map(k=>chip('mi-purpose',k,k,x.purpose===k)).join('')+'</div>'
+    +'<label for="mi-note">Note'+(x.purpose==='Other'?'':' (optional)')+'</label><input type="text" id="mi-note" class="box" maxlength="200" placeholder="'+(x.purpose==='Other'?'What was the trip for?':'Anything to add')+'" value="'+esc(x.note||'')+'">'
+    +'<label for="mi-miles">Miles (one way)</label><div class="mi-miles"><input type="text" inputmode="decimal" id="mi-miles" class="box" placeholder="0.0" value="'+esc(x.miles||'')+'"><button type="button" class="btn ghost sm" data-act="mi-calc">'+(E.calc?'Working…':'Calculate')+'</button></div>'
+    +'<p class="small muted mt-s" id="mi-hint">'+esc(E.hint||(x.miles_how==='maps'?'From Google Maps.':'Tap Calculate to get the miles from Google Maps, or type them.'))+'</p>'
+    +switchRow('mi-round', !!x.round_trip, 'Round Trip', 'Counts the miles both ways')
+    +'<label class="mi-cert"><input type="checkbox" id="mi-cert"'+(x.certified?' checked':'')+'> I certify this trip was for work and the miles are accurate.</label></div>'
+    +(E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="mi-del"><span>Delete Trip</span></button></div>');
+}
+// Reads the form into S.trip.item (typed addresses win over a picked place).
+function miRead(){
+  const x=S.trip.item, g=id=>document.getElementById(id);
+  ['from','to'].forEach(side=>{ const a=g('mi-'+side+'-addr'); if (a && a.value.trim()) { x[side+'_label']=''; x[side+'_address']=a.value.trim(); } });
+  if (g('mi-date') && g('mi-date').value) x.date=g('mi-date').value;
+  if (g('mi-note')) x.note=g('mi-note').value;
+  if (g('mi-miles')) { const v=g('mi-miles').value.trim(); if (v!==String(x.miles||'')) { x.miles=v; x.miles_how='typed'; } }
+  if (g('mi-cert')) x.certified=g('mi-cert').checked;
+  return x;
+}
+function miCsv(d){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"', rows=[['Person','Date','From','To','Purpose','Note','Miles One Way','Round Trip','Miles Counted','Miles From']];
+  d.trips.slice().sort((a,b)=>nameOf(a.email).localeCompare(nameOf(b.email)) || a.date.localeCompare(b.date)).forEach(t=>rows.push([nameOf(t.email), t.date, t.from_label||t.from_address, t.to_label||t.to_address, t.purpose, t.note, miFmt(t.miles), t.round_trip?'Yes':'No', miFmt(miTotal(t)), t.miles_how==='maps'?'Google Maps':'Typed']));
+  rows.push([]); rows.push(['Totals','','','','','','Trips','','Miles Counted', d.rate?'Reimbursement ('+miMoney(d.rate)+'/mile)':'']);
+  d.totals.forEach(x=>rows.push([x.name,'','','','','',x.trips,'',miFmt(x.miles), d.rate?(x.miles*d.rate).toFixed(2):'']));
+  return rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+function miClick(a, el, v){
+  if (a==='mi-go') { if (mkOnly()) { S.back='Account'; S.view='mileage'; window.scrollTo(0,0); render(); } else go('mileage', 'Account'); return true; }
+  if (a==='mi-month') { const st=S.mi, n=miShift(st.month, Number(v)); if (n>S.data.today.slice(0,7)) return true; st.month=n; st.data=null; render(); return true; }
+  if (a==='mi-all') { S.mi.all=v==='1'; S.mi.data=null; render(); return true; }
+  if (a==='mi-new') { miNew(); return true; }
+  if (a==='mi-open') { const t=((S.mi.data||{}).trips||[]).find(x=>x.id===el.dataset.id); if (t) { S.trip={ isNew:false, item:Object.assign({}, t) }; S.sheet='trip'; showSheet(); } return true; }
+  if (a==='mi-export') { const d=S.mi.data; if (!d) return true; const b=new Blob(['﻿'+miCsv(d)], { type:'text/csv' }), u=URL.createObjectURL(b), l=document.createElement('a');
+    l.href=u; l.download='Mileage '+d.month+'.csv'; document.body.appendChild(l); l.click(); setTimeout(()=>{ URL.revokeObjectURL(u); l.remove(); }, 1000); toast('Saved Mileage '+miMonthName(d.month)+'.'); return true; }
+  if (!S.trip || S.sheet!=='trip') return false;
+  const x=S.trip.item;
+  if (a==='mi-place') { miRead(); const p=miPlaces().find(q=>q.label===v); const side=el.dataset.side; x[side+'_label']=v; x[side+'_address']=p?p.address:''; renderSheet(); return true; }
+  if (a==='mi-purpose') { miRead(); x.purpose=v; renderSheet(); return true; }
+  if (a==='mi-calc') { miRead(); const E=S.trip;
+    if (!x.from_address || !x.to_address) { E.hint=(!x.from_address?'The start':'The destination')+' has no address. Type one, or type the miles.'; renderSheet(); return true; }
+    E.calc=true; E.hint=''; renderSheet();
+    call('apiTripDistance', x.from_address, x.to_address).then(r=>{ E.calc=false; if (r && r.miles) { x.miles=String(r.miles); x.miles_how='maps'; E.hint='From Google Maps: '+miFmt(r.miles)+' miles one way.'; } else E.hint=(r&&r.why)||'Type the miles instead.'; if (S.trip===E) renderSheet(); })
+      .catch(()=>{ E.calc=false; E.hint='Miles can\'t be worked out right now. Type them instead.'; if (S.trip===E) renderSheet(); });
+    return true; }
+  if (a==='mi-save') { const E=S.trip, t=Object.assign({}, miRead());
+    if (!t.purpose) return mkErr('Pick what the trip was for.'), true;
+    if (!t.certified) return mkErr('Tick the box to certify the trip.'), true;
+    el.disabled=true;
+    call('apiSaveTrip', t).then(r=>{ const d=S.mi && S.mi.data; if (d && r.date.slice(0,7)===d.month) { const i=d.trips.findIndex(z=>z.id===r.id); if (i>=0) d.trips[i]=r; else d.trips.unshift(r); }
+        if (S.mi) S.mi.data=d && d.all ? null : d; if (S.trip===E) { S.trip=null; closeSheet(); } toast('Trip saved: '+miFmt(miTotal(r))+' miles'+(r.round_trip?' (round trip)':'')+'.'); render(); })
+      .catch(err=>{ el.disabled=false; mkErr(String(err && err.message || err).replace(/^(Exception|Error):\s*/,'')); });
+    return true; }
+  if (a==='mi-del') { const id=x.id; call('apiDeleteTrip', id).then(()=>{ const d=S.mi && S.mi.data; if (d) d.trips=d.trips.filter(z=>z.id!==id); S.trip=null; closeSheet(); toast('Trip deleted.'); render(); })
+      .catch(err=>mkErr(String(err && err.message || err))); return true; }
+  return false;
+}
+switchChanged=(base=>function(a, el){ if (a==='mi-round' && S.trip) { S.trip.item.round_trip=el.checked; return; } return base(a, el); })(switchChanged);
+TIP_ACTS['mi-new']='mileage';
+document.head.insertAdjacentHTML('beforeend', '<style>.mi-month{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 4px}.mi-month b{min-width:150px;text-align:center}'
+  +'.mi-total{display:flex;flex-direction:column;gap:2px}.mi-total b{font-family:var(--serif);font-size:24px;color:var(--ink);line-height:1.2}.mi-new{width:100%}'
+  +'.mi-miles{display:flex;gap:8px;align-items:center}.mi-miles input{flex:1;min-width:0}.mi-cert{display:flex;gap:10px;align-items:flex-start;margin-top:16px;line-height:1.35}'
+  +'.mi-cert input{width:22px;height:22px;flex:none;margin:0}.form label.mi-cert{text-transform:none;letter-spacing:normal;font-size:var(--fs-body);font-weight:400;color:var(--ink)}.form select.mi-sel{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--field);color:var(--ink);font-size:var(--fs-body);min-height:46px}</style>');
+actClick=(base=>function(e, el){ if (S.data && miClick(el.dataset.act, el, el.dataset.val)) return; return base(e, el); })(actClick);
+renderSheetBody=(base=>function(){ if (S.sheet==='trip' && S.trip) { const el=document.getElementById('sheet'), top=el.scrollTop; el.innerHTML=tripSheet(); el.scrollTop=top; return; } return base(); })(renderSheetBody);
+document.addEventListener('change', e=>{ const t=e.target; if (!t || t.dataset.actChange!=='mi-ref' || !S.trip) return; miRead(); const side=t.dataset.side, p=miPlaces().find(q=>q.label===t.value);
+  if (p) { S.trip.item[side+'_label']=p.label; S.trip.item[side+'_address']=p.address; const a=document.getElementById('mi-'+side+'-addr'); if (a) a.value=''; renderSheet(); } });
+// Sample data: trips kept in memory, made-up places and miles.
+makeMock=(base=>function(REAL){
+  const B=base(REAL); let me, today, mon, people, trips;
+  const init=()=>{ if (trips) return; const boot=B.apiBootstrap(); me=boot.me; today=boot.today; mon=today.slice(0,7); people=boot.people||[]; trips=[];
+    const d=n=>addDays(today,n), who=i=>(people[i]||{}).email||me;
+    const add=(n,e,f,t,p,mi,note,rt)=>trips.push({ id:'mi'+trips.length, date:d(n), email:e, from_label:f, from_address:(places.find(x=>x.label===f)||{}).address||'', to_label:t, to_address:(places.find(x=>x.label===t)||{}).address||'', purpose:p, note:note||'', miles:mi, miles_how:'maps', round_trip:!!rt, certified:true, created_at:d(n)+' 12:00' });
+    add(-1,me,'Prescott','Thumb Butte Family Dental','Delivery',4.2,'',true); add(-3,me,'Prescott','Prescott Valley','Supplies',8.9); add(-6,me,'Prescott Valley','Mingus View Dental','Office Visit',3.1);
+    add(-2,who(2),'Prescott','Granite Dells Dentistry','Delivery',5.6,'',true); add(-4,who(3),'Prescott Valley','Prescott','Bank',8.9); add(-8,who(2),'Prescott','Prescott Valley','Other',8.9,'Staff lunch pickup'); };
+  const places=[{label:'Prescott',address:'100 Sample St, Prescott, AZ',kind:'office'},{label:'Prescott Valley',address:'200 Sample Ave, Prescott Valley, AZ',kind:'office'},
+    {label:'Thumb Butte Family Dental',address:'300 Example Rd, Prescott, AZ',kind:'referring'},{label:'Mingus View Dental',address:'400 Example Way, Prescott Valley, AZ',kind:'referring'},
+    {label:'Granite Dells Dentistry',address:'500 Example Blvd, Prescott, AZ',kind:'referring'}];
+  const fake=(a,b)=>{ let h=0; String(a+b).split('').forEach(c=>{ h=(h*31+c.charCodeAt(0))%997; }); return Math.round((2+h%140/10)*10)/10; };
+  const out=t=>Object.assign({}, t);
+  return Object.assign(B, {
+    apiMileage:(m,all)=>{ init(); m=m||mon; const list=trips.filter(t=>t.date.slice(0,7)===m && (all || t.email===me)).sort((a,b)=>b.date.localeCompare(a.date)).map(out), tot={};
+      list.forEach(t=>{ const x=tot[t.email]||(tot[t.email]={ email:t.email, name:(people.find(p=>p.email===t.email)||{name:t.email}).name, trips:0, miles:0 }); x.trips++; x.miles=Math.round((x.miles+miTotal(t))*10)/10; });
+      return { month:m, all:!!all, canAll:true, trips:list, totals:Object.keys(tot).map(k=>tot[k]), places:places, purposes:MI_PURPOSES, rate:0.7 }; },
+    apiTripDistance:(a,b)=>({ miles:fake(a,b) }),
+    apiSaveTrip:t=>{ init(); if (!t.certified) throw new Error('Tick the box to certify the trip.'); const miles=Math.round(parseFloat(String(t.miles).replace(/[^\d.]/g,''))*10)/10; if (!(miles>0)) throw new Error('Add the miles (tap Calculate, or type them).');
+      const row=Object.assign({}, t, { id:t.id||'mi'+trips.length+'x', email:t.email||me, miles:miles, round_trip:!!t.round_trip, certified:true, created_at:t.created_at||today+' 12:00' }); delete row.cid;
+      const i=trips.findIndex(x=>x.id===row.id); if (i>=0) trips[i]=row; else trips.push(row); return out(row); },
+    apiDeleteTrip:id=>{ init(); const i=trips.findIndex(x=>x.id===id); if (i>=0) trips.splice(i,1); return { ok:true }; }
+  });
+})(makeMock);
 
 /* ---------- task lists ---------- */
 function scoped(){
