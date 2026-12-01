@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"0517e7d-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1e6e850-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -313,6 +313,7 @@
   .sheet-head h3 { margin:0; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:52%; text-align:center;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:var(--fs-body); font-family:var(--sans); font-weight:700; pointer-events:none; }
   .sheet-head h3 + * { margin-left:auto; }
+  .ts-big .sheet-head { min-height:56px; } .ts-big .sheet-head h3 { white-space:normal; line-height:1.15; text-overflow:clip; }   /* Dec 1: titles wrap at big text */
   .sheet-head .sh-next { margin-left:0 !important; }
   .sheet-head .sh-ttl { opacity:0; transition:opacity .15s; } .sheet-head .sh-ttl.show { opacity:1; }
   .saved { font-size:var(--fs-sub); color:var(--muted); }
@@ -435,6 +436,8 @@
   .mm-seg button.cur { border:1.5px dashed var(--muted); color:var(--ink); }   /* Critique 5: the status it has now, not yet picked in this meeting */
   .acct .tags .rv-rest { margin-left:auto; }
   .acct .tags .rv-rest:disabled { opacity:.55; }
+  .acct .tags .rv-rest { max-width:100%; white-space:normal; text-align:center; }   /* Dec 1: never wider than the card at big text */
+  .ts-big .capsule { max-width:100%; white-space:normal; }
 
   .topic, .meeting { padding:16px; display:grid; gap:4px; }
   .topic .t, .meeting .t { font-weight:600; font-size:var(--fs-body); line-height:1.35; }
@@ -917,6 +920,9 @@
   .ag-sugg { padding:12px 14px; } .ag-sugg h3 { margin:0 0 8px; }
   .ag-s { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line-soft); } .ag-s:first-of-type { border-top:none; }
   .ag-s-t { flex:1; min-width:0; font-weight:600; line-height:1.3; } .ag-s-t small { display:block; font-weight:400; color:var(--muted); font-size:var(--fs-cap); }
+  /* Dec 1 (Thursday check): at big text a heard item stacks: the tag, then the words full width, then its buttons. */
+  .ts-big .ag-s { flex-wrap:wrap; } .ts-big .ag-s > .tag { order:0; } .ts-big .ag-s-t { order:1; flex:1 1 100%; }
+  .ts-big .ag-s > .btn { order:2; margin-left:auto; } .ts-big .ag-s > .iconbtn { order:3; }
   .ag-s .iconbtn { width:36px; height:36px; display:grid; place-items:center; background:none; border:none; color:var(--muted); } .ag-s .iconbtn svg { width:16px; height:16px; }
   .sb-st.none span { color:var(--sb-none); }
   .strat-block + .set-sec { margin-top:20px; }
@@ -7457,8 +7463,9 @@ function agHeardSheet(st){
     +agActsHtml(st)
     +(list.length ? '<div class="card ag-sugg">' : '<p class="none">Nothing new. Tasks and decisions Alfred hears show here; say "Alfred, please…" and he does it.</p>')+list.slice(-6).reverse().map(s=>'<div class="ag-s"><span class="tag '+(s.kind==='task'?'':'gold')+'">'+(s.kind==='task'?'Task':s.kind==='touch'?'Doctor Touch':'Decision')+'</span>'
     +'<span class="ag-s-t">'+esc(s.text)+(s.owner||s.due?'<small>'+[esc(s.owner||''), s.due?esc(fmtDate(s.due)):''].filter(Boolean).join(' · ')+'</small>':'')
-    +(s.dup?'<small class="ag-dup">Already a task: '+esc(s.dup)+'</small>':'')+'</span>'
-    +(s.kind==='touch' && (s.touch||{}).note ? '<small>'+esc(s.touch.note)+'</small>' : '')+(s.hold?'<small class="ag-dup">'+esc(s.hold)+'</small>':'')
+    +(s.dup?'<small class="ag-dup">Already a task: '+esc(s.dup)+'</small>':'')
+    // Dec 1 (Thursday check): the touch's note and any hold message sit inside the words, so the row doesn't squeeze them
+    +(s.kind==='touch' && (s.touch||{}).note ? '<small>'+esc(s.touch.note)+'</small>' : '')+(s.hold?'<small class="ag-dup">'+esc(s.hold)+'</small>':'')+'</span>'
     +'<button type="button" class="btn primary sm" data-act="ag-sugg-add" data-id="'+esc(s.id)+'">'+(s.kind==='touch'?'Log It':'Add')+'</button><button type="button" class="iconbtn" data-act="ag-sugg-x" data-id="'+esc(s.id)+'" aria-label="Dismiss">'+ICON.x+'</button></div>').join('')+(list.length?'</div>':'');
 }
 // Every change goes to the server at once (merged one at a time, like ratings), then the meeting redraws.
@@ -7982,6 +7989,7 @@ function cancelCard(host){
 }
 function cancelLive(){
   const st=S.live; if (!st) return;
+  if (LISTEN.on) listenStop(false);
   try { sessionStorage.removeItem('lt-was-live'); } catch(e){}   // bug #10
   S.endedId=st.id; S.live=null; S.tv=false; document.body.classList.remove('tv');
   S.view='meetings'; render(); window.scrollTo(0,0); fadeIn(document.getElementById('main'), 200);   // Batch 3: Cancel Meeting fades
@@ -7993,6 +8001,7 @@ function cancelLive(){
 // Ending is instant on this phone: the meeting card appears right away and the server catches up in the background.
 function endLive(){
   const st=S.live; if (!st) return;
+  if (LISTEN.on) listenStop(false);   // Dec 1 (Thursday check): the microphone stops with the meeting on this phone, not at the next check
   try { sessionStorage.removeItem('lt-was-live'); } catch(e){}   // bug #10
   if (st.startedAt) {
     const r=Object.values(st.ratings||{});
@@ -10207,9 +10216,9 @@ function makeMock(REAL){
       String(text).split('\n').forEach(line=>{ const l=line.replace(/^\[S\d+\]\s*/,''), low=l.toLowerCase();
         const color=/\bred\b/.test(low)?'red':/yellow/.test(low)?'yellow':/\bgreen\b/.test(low)?'green':'';
         const ar=areas.find(x=>low.indexOf(x.toLowerCase().split(' (')[0])>=0);
+        const who2={ S1:'Becky', S2:'Dr. Smith', S3:'Jared' }[(/^\[(S\d+)\]/.exec(line)||[])[1]]||'';   // the practice voices (used by every kind below)
         { const W={ one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, twelve:12, fifteen:15, twenty:20 };
           const mc=/alfred,? (?:let's |please )?make (?:the )?(.+?) (\w+) minutes/.exec(low), ad=/alfred,? add an? (\w+)[- ]minute (.+?) step after (.+?)(?:\.|$)/.exec(low);
-          const who2={ S1:'Becky', S2:'Dr. Smith', S3:'Jared' }[(/^\[(S\d+)\]/.exec(line)||[])[1]]||'';
           const ch=mc ? { action:'set_minutes', step:mc[1].replace(/ report$/,''), mins:W[mc[2]]||Number(mc[2])||0 } : ad ? { action:'add', title:ad[2].replace(/\b\w/g, c=>c.toUpperCase()), mins:W[ad[1]]||Number(ad[1])||2, anchor:ad[3] } : null;
           if (ch) { const r=mApply(live.steps, ch); if (!r.error) { g.changes=g.changes||[]; g.n++; g.changes.push({ id:'c'+g.n, text:l.replace(/\.$/,''), desc:r.desc, ch:ch, scope:/just (for )?today/.test(low)?'today':'always', by:who2, at:Date.now(), state:'', first:r.first, total:r.total, nowErr:'', laterErr:'' }); } return; } }
         // Dec 1 (Doctor Outreach Log): a touch someone mentions becomes a Doctor Touch in Heard by Alfred
