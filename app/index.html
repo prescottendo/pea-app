@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1a606e8-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"733544e-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3238,7 +3238,8 @@ function renderPage(){
   if (S.view==='password') return done(renderPassword(m));
   if (S.view==='people') return done(renderPeople(m));
   if (S.view==='audit') return done(renderAudit(m));
-  if (S.view==='backups') return done(renderBackups(m));   // Dec 1 (reliability)
+  if (S.view==='backups') return done(renderBackups(m));
+  if (S.view==='nfctags') return done(renderNfcTags(m));   // Dec 1: Admin Tools › Office Tags   // Dec 1 (reliability)
   if (S.view==='directory') return done(renderDirectory(m));   // Dec 1 (Phase 1): Team
   if (S.view==='events') return done(renderEvents(m));
   if (S.view==='myprofile') return done(renderMyProfile(m));
@@ -3494,6 +3495,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  nfctags:'Mock NFCT: Admin Tools › Office Tags has the Prescott front desk tag set up and a Prescott Valley sticker "just tapped" waiting with Add This Tag; typing a serial, editing and removing work',
   automations:'Mock AUT: the ready-made five (New Hire and Credentials on, Anniversary on, One-on-Ones off, Timesheet waiting for the clock) and Becky\'s 30-Day Check-In waiting for approval; Ask Alfred adds one (a pay request is explained)',
   journeys:'Mock JRN: Rosa\'s Welcome to the Team plan (starts in 2 days; steps for her, Erin and an approver; the handbook and Hand Hygiene steps link to Forms and Training), Owen\'s leaving checklist half done; ?as=staff shows Rosa\'s first 90 days; staging starts Rosa\'s journey',
   forms:'Mock FRM: the Employee Handbook Acknowledgement is live (Maria and Tom signed with a full trail; Rosa and Becky asked; Lena overdue), a Cell Phone Policy draft; Download a PDF Copy and the CSV work; staging seeds the handbook form live',
@@ -3570,7 +3572,7 @@ const SAMPLE_COVERS={
   pulse:'Huddle tab: the Monthly Pulse card (sample: this month unanswered); Team Settings › Monthly Pulse Results shows made-up months',
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
-const TIP_ACTS={ 'hire-op-save':'hiring', 'hire-card-save':'hiring', 'hire-stage':'hiring', 'rel-banner':'statusmsg', 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
+const TIP_ACTS={ 'nfc-save':'nfctags', 'hire-op-save':'hiring', 'hire-card-save':'hiring', 'hire-stage':'hiring', 'rel-banner':'statusmsg', 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
   'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'pd-open':'payday', 'pd-gusto':'payday', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
@@ -5725,6 +5727,10 @@ function MkLocal(store){
 // The preview's stand-in time clock (sample data): last week's shifts and this week's so far, made up.
 let MTIME=null; const MTP={}, MSHEETS={}, MREQS=[];
 function mNow(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); }
+// Dec 1: Office Tags sample (Mock apiNfcTags)
+let NFCD=null;
+function NFCT(){ return NFCD||(NFCD={ offices:[{ id:'PRC', name:'Prescott' }, { id:'PV', name:'Prescott Valley' }],
+  tags:[{ tag:'nfc:04a1b2c3d4e5f6', office:'PRC', officeName:'Prescott', label:'Prescott front desk' }], justTapped:{ tag:'nfc:04ffe0a1b2c3d4', at:S.data.today+' 08:02:00' } }); }
 function MT(email){ email=email||S.data.me; if (email===S.data.me && MTIME) return MTIME; if (MTP[email]) return MTP[email]; const today=S.data.today, e=[], b=[]; let k=0, h=email.length;
   for (let i=1;i<=9;i++) { const d=addDays(today,-i), wd=new Date(d+'T12:00:00').getDay(); if (wd===0 || wd===6) continue; k++;
     const id=email.slice(0,3)+k; e.push({ id:id, email:email, start:d+' 07:'+((i+h)%2?'58':'02')+':00', end:d+' '+(h%3===0?'15':'17')+':'+(i===2?'45':'04')+':00', method_in:'phone', office_in:(i+h)%3?'PRC':'PV', flags:i===4 && h%2?'Outside the office (420 m from Prescott)':'' });
@@ -11547,6 +11553,68 @@ if (NATIVE) {
   };
   setTimeout(()=>nativePost({ type:'hook', signedIn: WEB ? !!webToken() : true }), 0);
 }
+// Dec 1: Admin Tools › Office Tags (approvers): which office each Huddle sticker is at, for the iPhone app's tag punch. A
+// browser can't read a tag, so: tap the sticker with the iPhone app (Time Clock card › Tap the Office Tag); an unregistered
+// tag waits here for 15 minutes as "The Tag You Just Tapped". A serial can also be typed. Saved in Settings nfc_tags.
+NAV_ORDER.nfctags=4;
+function nfcLoad(force){
+  if (S.nfcLoading || (S.nfc && !force)) return;
+  S.nfcLoading=true;
+  call('apiNfcTags').then(r=>{ S.nfc=r; S.nfcLoading=false; if (S.view==='nfctags' || S.view==='admin') render(); })
+    .catch(()=>{ S.nfcLoading=false; S.nfcFail=true; if (S.view==='nfctags') render(); });
+}
+function renderNfcTags(m){
+  const head=backLink()+'<div class="head-row"><h2>Office Tags</h2></div>';
+  if (!S.nfc) { if (S.nfcFail) { S.nfcFail=false; m.innerHTML='<div class="settings">'+head+loadFail('the office tags')+'</div>'; return; }
+    m.innerHTML='<div class="settings">'+head+'<div class="skel" style="height:180px"></div></div>'; nfcLoad(); return; }
+  const N=S.nfc, jt=N.justTapped;
+  m.innerHTML='<div class="settings">'+head
+    +'<p class="set-note">Each office\'s Huddle sticker lets people clock in with the iPhone app: they tap <b>Tap the Office Tag</b> on the Time Clock card and hold the phone to it. A tag punch counts as being at that office.</p>'
+    +(jt ? '<div class="set-card set-pad nfc-new"><b>The Tag You Just Tapped</b><p class="small">'+esc(nfcShow(jt.tag))+' · tapped '+esc(hm12(String(jt.at||'').slice(11,16)))+'</p>'
+      +'<button type="button" class="btn primary mt-s" data-act="nfc-add" data-val="'+esc(jt.tag)+'">Add This Tag</button></div>' : '')
+    +'<h3 class="set-sec">Tags</h3>'
+    +(N.tags.length ? '<div class="set-card">'+N.tags.map(t=>'<button type="button" class="set-row" data-act="nfc-edit" data-val="'+esc(t.tag)+'"><span>'+esc(t.label||t.officeName)
+        +'<small>'+esc(t.officeName)+' · '+esc(nfcShow(t.tag))+'</small></span><span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>'
+      : '<div class="empty"><b>No Tags Yet</b>Tap a sticker with the iPhone app (Time Clock card › Tap the Office Tag), then come back here to add it.</div>')
+    +'<button type="button" class="btn ghost mt-m" data-act="nfc-add">＋ Type a Tag Number</button>'
+    +'<p class="set-note">A tag nobody registered does nothing. Removing a tag stops it working at once; punches already made with it stay in the time log.</p></div>';
+}
+function hm12(hhmm){ const h=Number(String(hhmm).slice(0,2)), mm=String(hhmm).slice(3,5); return isNaN(h) ? '' : (h%12||12)+':'+mm+(h<12?'am':'pm'); }
+function nfcShow(tag){ return String(tag||'').replace(/^nfc:/,'').toUpperCase().replace(/(..)(?=.)/g,'$1:'); }   // 04:A1:B2:C3, as phones show it
+function nfcTagSheet(){
+  const E=S.nfcEdit||{}, offs=(S.nfc&&S.nfc.offices)||[];
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(E.old?'Office Tag':'Add a Tag')+'</h3><button type="button" class="btn primary sm" data-act="nfc-save">Save</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label for="nfc-tag">Tag Number</label><input type="text" id="nfc-tag" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="04:A1:B2:C3" value="'+esc(E.tag?nfcShow(E.tag):'')+'">'
+    +'<label>Office</label>'+segRow('nfc-office', E.office||'', offs.map(o=>[o.id, esc(o.name)]))
+    +'<label for="nfc-label">Where It Is <span class="muted">(optional)</span></label><input type="text" id="nfc-label" maxlength="40" placeholder="Prescott front desk" value="'+esc(E.label||'')+'">'
+    +'<p class="small muted mt-s">People see "Clocked in at '+esc(E.label||'Prescott front desk')+'" when they tap it.</p>'
+    +'</div>'+(E.old ? '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="nfc-del"><span>Remove This Tag</span></button></div>' : '');
+}
+function nfcKeep(){ const E=S.nfcEdit; if (!E) return; const t=document.getElementById('nfc-tag'), l=document.getElementById('nfc-label'); if (t) E.tag=t.value; if (l) E.label=l.value; }
+function nfcClick(a, el, v){
+  if (a==='nfc-add') { S.nfcEdit={ tag:v||'', office:'', label:'', old:'' }; S.sheet='nfctag'; showSheet(); return true; }
+  if (a==='nfc-edit') { const t=((S.nfc&&S.nfc.tags)||[]).find(x=>x.tag===v); if (!t) return true; S.nfcEdit={ tag:t.tag, office:t.office, label:t.label, old:t.tag }; S.sheet='nfctag'; showSheet(); return true; }
+  if (a==='nfc-office') { nfcKeep(); S.nfcEdit.office=v; renderSheet(); return true; }
+  if (a==='nfc-save') { nfcKeep(); const E=S.nfcEdit;
+    if (!String(E.tag||'').trim()) { mkErr('Type the tag number, or tap the tag with the iPhone app first.'); return true; }
+    if (!E.office) { mkErr('Pick the office this tag is at.'); return true; }
+    saving(el, 'Saving…', ()=>call('apiSaveNfcTag', { tag:E.tag, office:E.office, label:E.label }, E.old||'')).then(r=>{ if (!r) return; S.nfc=r; closeSheet(true); render(); toast('Tag saved. A tap there now clocks people in.'); });
+    return true; }
+  if (a==='nfc-del') { const E=S.nfcEdit;
+    if (!el.dataset.armed) { el.dataset.armed='1'; el.firstChild.textContent='Tap Again to Remove'; setTimeout(()=>{ if (el.isConnected) { delete el.dataset.armed; el.firstChild.textContent='Remove This Tag'; } }, 3500); return true; }
+    saving(el, 'Removing…', ()=>call('apiDeleteNfcTag', E.old)).then(r=>{ if (!r) return; S.nfc=r; closeSheet(true); render(); toast('Tag removed.'); });
+    return true; }
+  return false;
+}
+actClick=(base=>function(e, el){ if (S.data && nfcClick(el.dataset.act, el, el.dataset.val)) return; return base(e, el); })(actClick);
+renderSheetBody=(base=>function(){ if (S.sheet==='nfctag' && S.nfcEdit) { const el=document.getElementById('sheet'), top=el.scrollTop; el.innerHTML=nfcTagSheet(); el.scrollTop=top; return; } return base(); })(renderSheetBody);
+// The Admin Tools row (above Tools), with how many tags are set up.
+adminToolsHtml=(base=>function(){ const h=base.apply(this, arguments), n=S.nfc ? S.nfc.tags.length : null;
+  if (!S.nfc) nfcLoad();
+  const row='<h3 class="set-sec">iPhone App</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="nfctags" data-back="Admin Tools"><span>Office Tags<small>'
+    +(n==null ? 'Which office each Huddle sticker is at' : n ? n+' tag'+(n===1?'':'s')+' set up'+(S.nfc.justTapped?' · one just tapped, waiting to be added':'') : 'None yet: tap a sticker with the iPhone app to add it')+'</small></span><span class="chev" aria-hidden="true">›</span></button></div>';
+  const i=h.indexOf('<h3 class="set-sec">Tools</h3>'); return i<0 ? h+row : h.slice(0,i)+row+h.slice(i); })(adminToolsHtml);
+document.head.insertAdjacentHTML('beforeend','<style>.nfc-new{border-left:3px solid var(--gold)}</style>');
 // The app updates itself: sw.js keeps this page on the phone (instant open, works with no signal) and fetches a newer
 // version in the background. When one is ready it applies right away if the app was only just opened, and otherwise
 // offers "Update Ready · Reload" so nobody loses what they're typing.
@@ -13453,6 +13521,14 @@ function makeMock(REAL){
         else return { ask:true, message:'Clocked in since '+hhmm(open.start)+'. What now?', options:[{ action:'out', type:'', label:'Clock Out' }, { action:'break-start', type:'rest', label:'Start a Rest Break (10 min)' }, { action:'break-start', type:'meal', label:'Start a Meal Break (30 min)' }] }; }
       const state=Mock.apiPunch(action, { type:type }); if (action==='in') { const e=MT().e.find(x=>!x.end); if (e) e.method_in='nfc'; }
       return { message:({ in:'Clocked in at Prescott (Sample)', out:'Clocked out at Prescott (Sample)', 'break-start':(type==='meal'?'Meal':'Rest')+' Break started', 'break-end':'Break over. Back on the clock' }[action])+' · '+hhmm(mNow()), state:state }; },
+    // Dec 1: Admin Tools › Office Tags (sample: Prescott's front desk is set up; a Prescott Valley sticker was just tapped)
+    apiNfcTags:()=>clone(NFCT()),
+    apiSaveNfcTag:(x, old)=>{ const N=NFCT(), hex=String(x.tag||'').trim().toLowerCase().replace(/^nfc:/,'').replace(/[\s:.-]/g,'');
+      if (!/^[0-9a-f]{4,40}$/.test(hex)) throw new Error('That doesn\'t look like a tag number. Tap the tag with the iPhone app, or type the serial shown for it (letters a–f and numbers).');
+      const o=N.offices.find(y=>y.id===x.office); if (!o) throw new Error('Pick the office this tag is at.');
+      const tag='nfc:'+hex; N.tags=N.tags.filter(t=>t.tag!==tag && t.tag!==old); N.tags.push({ tag:tag, office:o.id, officeName:o.name, label:String(x.label||'').trim().slice(0,40) });
+      if (N.justTapped && N.justTapped.tag===tag) N.justTapped=null; return clone(N); },
+    apiDeleteNfcTag:tag=>{ const N=NFCT(); N.tags=N.tags.filter(t=>t.tag!==tag); return clone(N); },
     apiMeetingTemplates:()=>({ templates:MTPL(), changes:mLog.slice(0,20), personSecs:PERSON_SECS }),
     apiSaveMeetingTemplate:(type, steps)=>{ const T=MTPL(); T[type]=Object.assign(clone(TEMPLATES[type]), steps ? { steps:clone(steps), custom:true } : { custom:false }); mLog.unshift({ at:today+' 12:00', desc:steps?'Edited by hand in Team Settings':'Reset to the standard agenda', by:'You', ok:'You', how:'next' }); return { templates:T, changes:mLog.slice(0,20), personSecs:PERSON_SECS }; },
     apiMeetingChange:(id, how)=>{ const c=live && live.agenda && (live.agenda.changes||[]).find(x=>x.id===id); if (!c || c.state) return { state:live, now:Date.now() };
