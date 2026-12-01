@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"61dd7ee-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1a4a9e0-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -796,6 +796,11 @@
   .slip-name { font-weight:600; font-size:var(--fs-body); } .slip-lbl { font-size:var(--fs-cap); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:10px 0 4px; }
   .slip-draft { background:rgba(198,168,92,.18); border-radius:8px; padding:8px 10px; font-size:var(--fs-sub); line-height:1.45; user-select:text; -webkit-user-select:text; }
   .slip-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  /* Dec 1: Compliance Logs */
+  .ck-item { padding:12px 14px; } .ck-item + .ck-item { border-top:1px solid var(--line); }
+  .ck-line { display:flex; align-items:center; gap:12px; justify-content:space-between; } .ck-line > span:first-child { flex:1; }
+  .ck-pf { flex:none; } .ck-pf button.on.fail { background:var(--red); color:#fff; }
+  .ck-dates { display:flex; gap:8px; } .ck-dates > * { flex:1; min-width:0; } .ck-dates label { font-size:var(--fs-sub); } .ck-dates input, .ck-dates select { width:100%; }
   /* Dec 1: Doctors to Reach (Dr. Smith's weekly nudges) */
   .reach-card { padding:4px 14px; margin-bottom:12px; border-left:3px solid var(--gold); }
   .reach-row { padding:12px 0; } .reach-row + .reach-row { border-top:1px solid var(--line); } .reach-row.done { opacity:.7; }
@@ -2984,6 +2989,8 @@ function renderPage(){
   if (S.view==='more') return done(renderMore(m));
   if (S.view==='teamset') return done(renderTeamSettings(m));
   if (S.view==='repeats') return done(renderRepeats(m));   // Dec 1: Repeating Tasks & Checklists
+  if (S.view==='checks') return done(renderChecks(m));   // Dec 1: Compliance Logs
+  if (S.view==='checkset') return done(renderCheckSet(m));
   if (S.view==='review') return done(renderReview(m));
   if (S.view==='topics') return meltAsync(m, done(renderTopics(m)));
   if (mkOnly() && ['marketing','more','settings','reports','report','office'].indexOf(S.view)<0) S.view='marketing';
@@ -3203,6 +3210,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  checks:'Mock checks: both offices\u2019 spore tests, eyewash, waterline, AED, opening and closing checklists with four weeks of logs (one failed spore test with its note); Account › Compliance Logs (Today, History, Export CSV) and Team Settings › Compliance Checks',
   repeat:'Mock repeats: the four seeded repeating tasks (Scorecard and Referral Tracker by the 5th, the two quarterly reviews) with current tasks marked Repeats, and the New-Hire Onboarding and New-Referrer Welcome checklists (Team Settings › Repeating Tasks & Checklists; Start makes the tasks)',
   touchreport:'Marketing › Offices › Reports › Doctor Touches: of the sample Tier 1–2 offices, Granite and Pine Ridge are touched; Thumb Butte, Mingus View and Willow Creek are not',
   reach:'sampleMkt reach: Thumb Butte and Mingus View (slipping) and Willow Creek (no touch in 205 days) on the sample Huddle tab and Marketing › Offices; Ask Becky, Done and Not Now all work',
@@ -3243,7 +3251,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -3262,6 +3270,7 @@ function renderHome(m){
   const rows=row('data-act="go" data-view="mine"','Overdue',late,'late')
     +row('data-act="go-today"','Due Today',today,'')
     +row('data-act="home-waiting"','Waiting on You',waiting.length,'gold')
+    +(typeof S.data.checksDue==='number' ? row('data-act="go" data-view="checks" data-back="Huddle"','Checks Due',S.data.checksDue,'gold') : '')   // Dec 1: Compliance Logs
     +(S.data.isApprover?row('data-act="go" data-view="review" data-back="Huddle"','To Review',rc,'gold'):'');
   m.innerHTML='<div class="head-row home-title"><h2>Huddle</h2></div>'+tipCard()+reachCard('home')   // Dec 1: Dr. Smith's Doctors to Reach. Nov 16 (Brayden): the Home tab's page is titled Huddle
     // Nov 30 (Brayden, Critique 5): Scorecard first, then For You and the meeting card (below Profitability), then the Rally Cry.
@@ -4328,6 +4337,7 @@ function ordinal(n){ n=Number(n); return n+(n%10===1&&n%100!==11?'st':n%10===2&&
 function repeatText(rule){
   const p=String(rule||'').split(':');
   if (p[0]==='daily') return 'Every day';
+  if (p[0]==='weekdays') return 'Every weekday';
   if (p[0]==='weekly') return 'Weekly on '+WD_LONG[Number(p[1])];
   if (p[0]==='monthly') return 'Monthly, by the '+ordinal(p[1]);
   if (p[0]==='quarterly') return 'Quarterly, by the '+ordinal(p[1])+' (Jan, Apr, Jul, Oct)';
@@ -4408,6 +4418,131 @@ function repeatClick(a, el, v){
   if (a==='rp-del') { saving(el, 'Deleting…', ()=>call('apiDeleteRepeat', x.id)).then(r=>{ if (!r) return; S.rep=null; closeSheet(); render(); toast('Deleted. Its open task stays.'); }); return true; }
   if (a==='rp-start') { rpRead(); if (!String(S.rpE.label||'').trim()) { mkErr('Who or what is it for?'); return true; }
     saving(el, 'Starting…', ()=>call('apiStartChecklist', x.id, S.rpE.label, S.rpE.start)).then(r=>{ if (!r) return; (r.tasks||[]).forEach(replaceTask); closeSheet(); render(); toast((r.tasks||[]).length+' tasks added for '+S.rpE.label.trim()); }); return true; }
+  return false;
+}
+
+// ===== Compliance logs (Dec 1, Brayden) =====
+// View 'checks' (Account › Compliance Logs, the Huddle tab's "Checks Due" row, ?view=checks): Today = each office's checks with
+// Due / Late / Done / Failed; tap one to log it (sheet 'cklog': Pass or Fail per item, a note for each failure, who did it).
+// History = the permanent record (apiCheckHistory) with filters and Export CSV. Logs are only ever added; Correct adds a new
+// log that replaces the old one for that date. Team Settings › Compliance Checks (view 'checkset', sheet 'ckedit') edits them.
+const CK_TAG={ due:['a','Due Today'], late:['r','Late'], done:['g','Done'], failed:['r','Failed'], none:['n','Not Scheduled'] };
+function ckWho(a){ a=String(a||''); return a.indexOf('team:')===0 ? a.slice(5).replace(/\b\w/g,c=>c.toUpperCase())+' team' : a ? firstName(a) : 'No one'; }
+function ckLoad(force){ if (S.ck && !force) return Promise.resolve(S.ck); return call('apiChecks').then(r=>{ S.ck=r; return r; }); }
+function renderChecks(m){
+  const tab=S.ckTab||'today';
+  const head=backLink()+'<div class="head-row"><h2>Compliance Logs</h2></div><div class="mtab-band"><div class="seg mtab" role="group" aria-label="Show">'
+    +[['today','Today'],['history','History']].map(([k,l])=>'<button type="button" class="'+(tab===k?'on':'')+'" data-act="ck-tab" data-val="'+k+'" aria-pressed="'+(tab===k)+'">'+l+'</button>').join('')+'</div></div>';
+  if (!S.ck) { m.innerHTML=head+'<div class="skel" style="height:160px"></div>'; ckLoad().then(()=>{ if (S.view==='checks') render(); }).catch(()=>{ if (S.view==='checks') m.innerHTML=head+loadFail('Compliance Logs'); }); return; }
+  if (tab==='history') { m.innerHTML=head+ckHistoryHtml(); if (!S.ckHist) ckHistLoad(); return; }
+  const C=S.ck.checks||[], offices=S.ck.offices||[];
+  const row=c=>{ const tg=CK_TAG[c.state]||CK_TAG.none;
+    return '<button type="button" class="set-row ck-row" data-act="ck-open" data-id="'+esc(c.id)+'"><span class="mk-main">'+esc(c.title)+'<small>'+esc(c.text)
+      +(c.log?' · '+esc(firstName(c.log.by))+' '+esc(fmtDate(String(c.log.logged_at).slice(0,10)))+' '+esc(String(c.log.logged_at).slice(11,16)):c.state==='late'?' · was due '+esc(fmtDate(c.due)):'')
+      +(c.assign && !c.log?' · '+esc(ckWho(c.assign)):'')+'</small></span>'+mkTag(tg[0], tg[1])+'<span class="chev" aria-hidden="true">›</span></button>'; };
+  const open=C.filter(c=>c.state==='due'||c.state==='late').length;
+  m.innerHTML=head+'<p class="set-note">'+(open ? '<b>'+open+'</b> to do. ' : 'Everything due is logged. ')+'Logs are permanent: a mistake is fixed by logging again, and both stay in the history.</p>'
+    +offices.concat(C.some(c=>offices.indexOf(c.office)<0)?['Both Offices']:[]).map(o=>{ const L=C.filter(c=>o==='Both Offices' ? offices.indexOf(c.office)<0 : c.office===o);
+      return L.length ? '<h3 class="set-sec">'+esc(o)+'</h3><div class="set-card mrows">'+L.map(row).join('')+'</div>' : ''; }).join('')
+    +(S.ck.canEdit ? '<p class="set-note">Team Settings › Compliance Checks changes what is checked, how often and by whom.</p>' : '');
+}
+function ckOpen(c, corrects){
+  const prev=c.log && corrects ? (()=>{ try { return JSON.parse(c.log.items||'[]'); } catch(e){ return []; } })() : [];
+  S.ckE={ c:c, due:c.due, by:S.data.me, note:'', corrects:corrects||'', items:c.items.map(i=>{ const p=prev.find(x=>x.text===i.text)||{}; return { text:i.text, result:p.result||'', note:p.note||'' }; }) };
+  S.sheet='cklog'; showSheet();
+}
+function ckLogSheet(){
+  const E=S.ckE, c=E.c, done=c.log && !E.corrects;
+  const head='<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">'+(done?'Done':'Cancel')+'</button><h3>'+esc(c.title)+'</h3>'+(done?'':'<button type="button" class="btn primary sm" data-act="ck-save">Save</button>')+'</div><div class="err" id="f-err" role="alert"></div>';
+  if (done) { let items=[]; try { items=JSON.parse(c.log.items||'[]'); } catch(e){}
+    return head+'<p class="small muted sheet-sub">'+esc(c.office)+' · '+esc(fmtDate(c.due))+' · logged by '+esc(nameOf(c.log.logged_by))+(c.log.by!==c.log.logged_by?' for '+esc(nameOf(c.log.by)):'')+' at '+esc(String(c.log.logged_at).slice(11,16))+'</p>'
+      +'<div class="set-card mrows">'+items.map(i=>'<div class="set-row"><span>'+esc(i.text)+(i.note?'<small>'+esc(i.note)+'</small>':'')+'</span>'+mkTag(i.result==='fail'?'r':'g', i.result==='fail'?'Fail':'Pass')+'</div>').join('')+'</div>'
+      +(c.log.note?'<p class="small mt-s">'+esc(c.log.note)+'</p>':'')
+      +'<button type="button" class="linkbtn mt-m" data-act="ck-correct">Correct This Log</button><p class="small muted">A correction is added as a new log; this one stays in the history.</p>'; }
+  return head+'<p class="small muted sheet-sub">'+esc(c.office)+' · '+esc(c.state==='late'?'was due '+fmtDate(c.due):'due '+fmtDate(c.due))+(E.corrects?' · correcting the earlier log':'')+'</p>'
+    +'<div class="set-card mrows">'+E.items.map((i,k)=>'<div class="ck-item"><div class="ck-line"><span>'+esc(i.text)+'</span><span class="seg ck-pf" role="group">'
+      +'<button type="button" class="'+(i.result==='pass'?'on':'')+'" data-act="ck-pf" data-i="'+k+'" data-val="pass" aria-pressed="'+(i.result==='pass')+'">Pass</button>'
+      +'<button type="button" class="'+(i.result==='fail'?'on fail':'')+'" data-act="ck-pf" data-i="'+k+'" data-val="fail" aria-pressed="'+(i.result==='fail')+'">Fail</button></span></div>'
+      +(i.result==='fail'?'<input type="text" class="box mt-s" id="ck-n-'+k+'" value="'+esc(i.note)+'" placeholder="What was wrong and what was done">':'')+'</div>').join('')+'</div>'
+    +'<button type="button" class="linkbtn mt-s" data-act="ck-allpass">All Pass</button>'
+    +'<div class="form"><label>Done By</label><div class="chips" role="group">'+(S.data.people||[]).map(p=>'<button type="button" class="'+(E.by===p.email?'on':'')+'" data-act="ck-by" data-val="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>'
+    +'<label for="ck-note">Note</label><textarea id="ck-note" rows="2" placeholder="Optional">'+esc(E.note)+'</textarea></div>';
+}
+function ckRead(){ const E=S.ckE; E.items.forEach((i,k)=>{ const n=document.getElementById('ck-n-'+k); if (n) i.note=n.value; }); const n=document.getElementById('ck-note'); if (n) E.note=n.value; }
+function ckHistLoad(){ const f=S.ckF=S.ckF||{ from:addDays(S.data.today,-30), to:S.data.today, check:'', office:'' };
+  call('apiCheckHistory', f).then(r=>{ S.ckHist=r; if (S.view==='checks' && S.ckTab==='history') render(); }).catch(e=>toast('Couldn\'t load the history. '+errText(e))); }
+function ckHistoryHtml(){
+  const f=S.ckF=S.ckF||{ from:addDays(S.data.today,-30), to:S.data.today, check:'', office:'' }, H=S.ckHist;
+  const names=[...new Set((S.ck.checks||[]).map(c=>c.title))].sort();
+  const sel=(id, val, opts, all)=>'<select id="'+id+'" data-change="ck-f">'+'<option value="">'+all+'</option>'+opts.map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+  const filt='<div class="set-card set-pad ck-filt"><div class="ck-dates"><label>From<input type="date" id="ckf-from" data-change="ck-f" value="'+esc(f.from)+'"></label><label>To<input type="date" id="ckf-to" data-change="ck-f" value="'+esc(f.to)+'"></label></div>'
+    +'<div class="ck-dates mt-s">'+sel('ckf-check', f.check, names, 'All Checks')+sel('ckf-office', f.office, S.ck.offices||[], 'Both Offices')+'</div></div>';
+  if (!H) return filt+'<div class="skel mt-m" style="height:120px"></div>';
+  const fails=H.filter(l=>l.result==='fail').length;
+  return filt+'<div class="mg-head"><h3 class="set-sec">'+H.length+' Log'+(H.length===1?'':'s')+(fails?' · '+fails+' Failed':'')+'</h3><button type="button" class="capsule ghost-cap" data-act="ck-export"'+(H.length?'':' disabled')+'>Export CSV</button></div>'
+    +'<div class="set-card mrows">'+(H.length ? H.slice(0, S.ckAll?3000:100).map(l=>{ let it=[]; try { it=JSON.parse(l.items||'[]'); } catch(e){} const bad=it.filter(i=>i.result==='fail');
+      return '<div class="set-row ck-hist">'+mkDate(l.due)+'<span class="mk-main">'+esc(l.title)+'<small>'+esc(l.office)+' · '+esc(firstName(l.by))+' · '+esc(String(l.logged_at).slice(5,16).replace('-','/'))+(l.corrects?' · correction':'')
+        +(bad.length?'<br>'+bad.map(i=>esc(i.text)+': '+esc(i.note)).join('; '):'')+(l.note?'<br>'+esc(l.note):'')+'</small></span>'+mkTag(l.result==='fail'?'r':'g', l.result==='fail'?'Fail':'Pass')+'</div>'; }).join('')
+      +(H.length>100 && !S.ckAll ? '<button type="button" class="set-row more-row" data-act="ck-all"><span>Show All '+H.length+'</span><span class="chev" aria-hidden="true">›</span></button>' : '') : '<p class="none">No logs in this time.</p>')+'</div>';
+}
+function ckCsv(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"', rows=[['Date Due','Check','Office','Result','Done By','Logged At','Logged By','Item','Item Result','Item Note','Note','Correction Of']];
+  (S.ckHist||[]).forEach(l=>{ let it=[]; try { it=JSON.parse(l.items||'[]'); } catch(e){} (it.length?it:[{}]).forEach(i=>rows.push([l.due,l.title,l.office,l.result==='fail'?'Fail':'Pass',nameOf(l.by),l.logged_at,nameOf(l.logged_by),i.text||'',i.result==='fail'?'Fail':i.result?'Pass':'',i.note||'',l.note,l.corrects?'Yes':''])); });
+  const blob=new Blob([rows.map(r=>r.map(q).join(',')).join('\r\n')], { type:'text/csv' }), a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='compliance-logs-'+S.ckF.from+'-to-'+S.ckF.to+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+// Team Settings › Compliance Checks
+function renderCheckSet(m){
+  if (!S.ck) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Compliance Checks</h2><div class="skel" style="height:160px"></div></div>'; ckLoad().then(()=>{ if (S.view==='checkset') render(); }).catch(()=>{}); return; }
+  const C=S.ck.checks||[];
+  m.innerHTML='<div class="settings">'+backLink()+'<h2>Compliance Checks</h2><div class="mg-head"><h3 class="set-sec">Checks · '+C.length+'</h3><button type="button" class="capsule" data-act="ck-new">＋ New</button></div>'
+    +'<div class="set-card">'+C.map(c=>'<button type="button" class="set-row" data-act="ck-edit" data-id="'+esc(c.id)+'"><span>'+esc(c.title)+'<small>'+esc(c.office||'Both offices')+' · '+esc(c.text)+' · '+esc(ckWho(c.assign))+'</small></span><span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>'
+    +'<p class="set-note">Who does each check gets a reminder on its due day. '+esc(firstName(S.ck.owner)||'The compliance owner')+' hears about anything failed or missed. Removing a check keeps its logs.</p></div>';
+}
+function ckEditOpen(c, isNew){ S.ckX={ item:Object.assign({}, c, { items:(c.items||[]).map(i=>i.text) }), isNew:!!isNew }; S.sheet='ckedit'; showSheet(); }
+function ckEditSheet(){
+  const E=S.ckX, x=E.item, offs=(S.ck.offices||[]).concat(['Both offices']);
+  const chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'">'+esc(l)+'</button>';
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(E.isNew?'New Check':'Check')+'</h3><button type="button" class="btn primary sm" data-act="ck-x-save">'+(E.isNew?'Add':'Save')+'</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label for="ckx-title">Name</label><input type="text" id="ckx-title" value="'+esc(x.title||'')+'" placeholder="Eyewash Check">'
+    +'<label>Office</label><div class="chips" role="group">'+offs.map(o=>chip('ckx-office', o==='Both offices'?'':o, o, (x.office||'')===(o==='Both offices'?'':o))).join('')+'</div>'
+    +'<label>How Often</label><div class="chips mt-s" role="group">'+chip('ckx-rule','weekdays','Every Weekday',x.rule==='weekdays')+'</div>'+rulePicker(x.rule==='weekdays'?'':x.rule, S.data.today, 'ckx-rule')
+    +'<label>Done By</label><div class="chips" role="group">'+(S.data.people||[]).map(p=>chip('ckx-assign', p.email, firstName(p.email), x.assign===p.email)).join('')+chip('ckx-assign','team:front office','Front Office Team',x.assign==='team:front office')+chip('ckx-assign','team:back office','Back Office Team',x.assign==='team:back office')+'</div><p class="small muted mt-s">A team gets reminders once staff can sign in to Huddle; until then anyone on leadership can log it.</p>'
+    +'<label for="ckx-items">Items to Check</label><textarea id="ckx-items" rows="6" placeholder="One per line">'+esc((x.items||[]).join('\n'))+'</textarea></div>'
+    +(E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="ck-x-del"><span>Remove Check (Logs Stay)</span></button></div>');
+}
+function ckXRead(){ const x=S.ckX.item, t=document.getElementById('ckx-title'), it=document.getElementById('ckx-items'); if (t) x.title=t.value; if (it) x.items=it.value.split('\n').map(s=>s.trim()).filter(Boolean); }
+function checksClick(a, el, v){
+  if (a==='ck-tab') { S.ckTab=v; if (v==='history') S.ckHist=null; render(); return true; }
+  if (a==='ck-open') { const c=((S.ck&&S.ck.checks)||[]).find(x=>x.id===el.dataset.id); if (c) ckOpen(c); return true; }
+  if (a==='ck-all') { S.ckAll=true; render(); return true; }
+  if (a==='ck-export') { ckCsv(); return true; }
+  if (a==='ck-new') { ckEditOpen({ title:'', office:(S.ck.offices||[])[0]||'', rule:'weekly:1', assign:S.ck.owner||S.data.me, items:[] }, true); return true; }
+  if (a==='ck-edit') { const c=((S.ck&&S.ck.checks)||[]).find(x=>x.id===el.dataset.id); if (c) ckEditOpen(c, false); return true; }
+  if (S.ckX && ['ckx-office','ckx-rule','ckx-assign','ck-x-save','ck-x-del'].indexOf(a)>=0) {
+    const x=S.ckX.item; ckXRead();
+    if (a==='ckx-office') { x.office=v; renderSheet(); }
+    if (a==='ckx-rule') { x.rule=v||'weekly:1'; renderSheet(); }
+    if (a==='ckx-assign') { x.assign=v; renderSheet(); }
+    if (a==='ck-x-save') { if (!String(x.title||'').trim()) { mkErr('Give the check a name first.'); return true; } if (!(x.items||[]).length) { mkErr('Add at least one item to check.'); return true; }
+      saving(el, 'Saving…', ()=>call('apiSaveCheck', { id:S.ckX.isNew?undefined:x.id, title:x.title, office:x.office||'', rule:x.rule, assign:x.assign, items:x.items })).then(r=>{ if (!r) return; S.ck=null; closeSheet(); render(); toast('Saved'); }); }
+    if (a==='ck-x-del') saving(el, 'Removing…', ()=>call('apiDeleteCheck', x.id)).then(r=>{ if (!r) return; S.ck=null; closeSheet(); render(); toast('Removed. Its logs stay in the history.'); });
+    return true; }
+  if (!S.ckE) return false;
+  const E=S.ckE;
+  if (a==='ck-pf') { ckRead(); E.items[Number(el.dataset.i)].result=v; renderSheet(); return true; }
+  if (a==='ck-allpass') { ckRead(); E.items.forEach(i=>{ if (!i.result) i.result='pass'; }); renderSheet(); return true; }
+  if (a==='ck-by') { ckRead(); E.by=v; renderSheet(); return true; }
+  if (a==='ck-correct') { ckOpen(E.c, E.c.log.id); return true; }
+  if (a==='ck-save') { ckRead();
+    if (E.items.some(i=>!i.result)) { mkErr('Mark every item Pass or Fail first.'); return true; }
+    if (E.items.some(i=>i.result==='fail' && !String(i.note||'').trim())) { mkErr('Add a note to each item that failed: what was wrong and what was done.'); return true; }
+    E.cid=E.cid||newCid();
+    saving(el, 'Saving…', ()=>call('apiLogCheck', { check_id:E.c.id, due:E.due, by:E.by, items:E.items, note:E.note, corrects:E.corrects, cid:E.cid })).then(r=>{ if (!r) return;
+      const c=(S.ck.checks||[]).find(x=>x.id===E.c.id); if (c) { c.log=r; c.state=r.result==='fail'?'failed':'done'; }
+      S.ckHist=null; if (typeof S.data.checksDue==='number' && E.c.assign===S.data.me && (E.c.state==='due'||E.c.state==='late') && !E.corrects) S.data.checksDue=Math.max(0, S.data.checksDue-1);
+      closeSheet(); render(); haptic(); toast(r.result==='fail' ? 'Logged as failed. '+(firstName(S.ck.owner)||'The compliance owner')+' was told.' : 'Logged'); });
+    return true; }
   return false;
 }
 
@@ -4589,7 +4724,7 @@ function renderMore(m){
     +'<h3 class="set-sec">General</h3><div class="menu more-menu">'   // Nov 17 (Brayden): the group's name
     +gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':'')
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
-    +(mkOnly() ? '' : gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
+    +(mkOnly() ? '' : gr('checks',ICON.review,'Compliance Logs')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
     +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')+'</div>'
     +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
@@ -5111,6 +5246,8 @@ function renderSheetBody(){
   if (S.sheet==='refoffice') { el.innerHTML=refOfficeSheet(); el.scrollTop=top; return; }
   if (S.sheet==='touch' && S.tc) { el.innerHTML=touchSheet(); el.scrollTop=top; return; }
   if (S.sheet==='rpedit' && S.rpE) { el.innerHTML=rpSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='cklog' && S.ckE) { el.innerHTML=ckLogSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='ckedit' && S.ckX) { el.innerHTML=ckEditSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refall') { el.innerHTML=refAllSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repdrill') { el.innerHTML=repDrillSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repfilter') { el.innerHTML=repFilterSheet(); el.scrollTop=top; return; }
@@ -5416,7 +5553,8 @@ function teamSettingsHtml(){
   const tac=tmpl('tactical'), tacMin=tac.steps.reduce((n,x)=>n+(Number(x.mins)||0),0);
   return '<h3 class="set-sec">Meeting Agenda</h3><div class="set-card"><button type="button" class="set-row" data-act="mtg-agenda"><span>Weekly Tactical<small>'+tac.steps.length+' steps · '+tacMin+' min'+(tac.custom?' · changed from the standard':'')+'</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<p class="set-note">In a meeting, say "Alfred, make Accountability five minutes" and the host can apply it. Edit by hand here.</p>'
-    +'<h3 class="set-sec">Repeating Tasks</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="repeats" data-back="Team Settings"><span>Repeating Tasks &amp; Checklists<small>Monthly updates, quarterly reviews, onboarding and welcome checklists</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
+    +'<h3 class="set-sec">Repeating Tasks</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="repeats" data-back="Team Settings"><span>Repeating Tasks &amp; Checklists<small>Monthly updates, quarterly reviews, onboarding and welcome checklists</small></span><span class="chev" aria-hidden="true">›</span></button>'
+    +'<button type="button" class="set-row" data-act="go" data-view="checkset" data-back="Team Settings"><span>Compliance Checks<small>Spore tests, waterlines, AED, eyewash, safety log, opening and closing checklists</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<h3 class="set-sec">Team Settings</h3><div class="set-card">'
     +tog('review_mode','on','off','Review Meeting Tasks','New tasks Alfred finds wait in Review until an approver approves them')
     +tog('auto_approve','on','off','Auto-Approve After 24 Hours','While Review is on: tasks Alfred is sure about are approved by Alfred if nobody acts within a day. Ones it\'s unsure about always wait')
@@ -7690,7 +7828,7 @@ function updateAlfredFab(){
   const fab=document.getElementById('alfFab'); if (!fab) return;
   // #43 (Nov 16): the short Account pages (and Notifications, Team Settings, Admin Tools, Recently Deleted, Change Requests)
   // have no hat, so it never sits on top of their rows; Alfred is on the task and meeting screens.
-  fab.hidden=!alfredEnabled() || ['more','settings','teamset','repeats','admin','deleted','requests'].indexOf(S.view)>=0;
+  fab.hidden=!alfredEnabled() || ['more','settings','teamset','repeats','checkset','admin','deleted','requests'].indexOf(S.view)>=0;
   placeAlfred(false);
   // Nov 10: place it again once the new screen has laid out (the tab bar and + can move a moment after a render).
   cancelAnimationFrame(updateAlfredFab.raf); updateAlfredFab.raf=requestAnimationFrame(()=>requestAnimationFrame(()=>placeAlfred(false)));
@@ -8558,7 +8696,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -9031,6 +9169,7 @@ document.addEventListener('change', e=>{
   if (e.target.id==='mtg-rewrite') { if (S.mtg) S.mtg.rewrite=e.target.checked; return; }
   if (e.target.classList && e.target.classList.contains('sw')) { if (S.data) { holdRedraw(); switchChanged(e.target.dataset.act, e.target); } return; }
   const k=e.target.dataset && e.target.dataset.change; if (!k) return;
+  if (k==='ck-f') { const f=S.ckF, g=id=>(document.getElementById(id)||{}).value||''; f.from=g('ckf-from')||f.from; f.to=g('ckf-to')||f.to; f.check=g('ckf-check'); f.office=g('ckf-office'); S.ckHist=null; S.ckAll=false; render(); ckHistLoad(); return; }   // Dec 1: Compliance Logs history
   if (k==='status') setStatus(e.target.dataset.id, e.target.value);
   else if (k==='filter') { S[e.target.dataset.key]=e.target.value; if (S.sheet==='sortfilter') closeSheet(); else render(); }
   else if (k==='due') { S.edit.task.due=e.target.value; if (S.edit.isNew) renderSheet(); queueSave(0); }
@@ -9452,6 +9591,21 @@ function makeMock(REAL){
     Object.assign(T('Tell your team: the new scheduling line is the only number on referral pads','EP','Done','High',-3,'m1','Cascading communication from the Weekly Tactical.'), { kind:'cascade' })];
   tasks.forEach(t=>{ if (t.status==='Needs Review') t.created_at=d(-1)+' 14:05'; });
   tasks.push(Object.assign(T('Book my CE renewal before December','BC','Not Done','Low',6,''), { source:'manual', meeting_id:'', private:'yes', created_by:E.BC }));
+  // Dec 1 (compliance logs): made-up checks for both offices and a few weeks of logs (one failure)
+  const wd0=new Date(today+'T12:00:00').getDay(), lastMon=d(-((wd0+6)%7)), firstOf=today.slice(0,8)+'01', lastWeekday=wd0===0?d(-2):wd0===6?d(-1):today;
+  const CK=(id,title,office,rule,due,items)=>({ id:id, title:title, office:office, rule:rule, due:due, assign:E.BC, active:'yes', items:items.map(t=>({ text:t })) });
+  const checks=[];
+  ['Prescott','Prescott Valley'].forEach((o,k)=>{ const p='c'+k;
+    checks.push(CK(p+'1','Sterilizer Spore Test',o,'weekly:1',lastMon,['Spore test run on each sterilizer','Result: no growth (pass)','Logged in the sterilizer binder']),
+      CK(p+'2','Eyewash Check',o,'weekly:1',lastMon,['Flushed for 3 minutes','Water runs clear','Caps on and area clear']),
+      CK(p+'3','Waterline Test',o,'monthly:1',firstOf,['Sample taken from each operatory','Result under 500 CFU/mL']),
+      CK(p+'4','AED Check',o,'monthly:1',firstOf,['Status light green','Pads in date','Battery in date']),
+      Object.assign(CK(p+'5','Opening Checklist',o,'weekdays',lastWeekday,['Alarm off, lights on','Compressor and vacuum on','Sterilizers on','Waterlines flushed']), { assign:'team:front office' }),
+      Object.assign(CK(p+'6','Closing Checklist',o,'weekdays',lastWeekday,['Last sterilizer load logged','Compressor and vacuum off','Doors locked and alarm set']), { assign:'team:front office' })); });
+  const ckLogs=[]; const LOG=(c,due,by,fail)=>{ const items=c.items.map((i,j)=>({ text:i.text, result:fail && j===fail-1?'fail':'pass', note:fail && j===fail-1?'Seal cracked on unit 2; replaced and retested next day.':'' }));
+    ckLogs.push({ id:'cl'+ckLogs.length, check_id:c.id, title:c.title, office:c.office, due:due, result:fail?'fail':'pass', items:JSON.stringify(items), note:'', by:by, logged_at:due+' 08:1'+(ckLogs.length%10), logged_by:by, corrects:'' }); };
+  checks.forEach(c=>{ if (/Spore|Eyewash/.test(c.title)) [7,14,21,28].forEach((n,i)=>LOG(c, addDays(c.due,-n), i%2?E.BC:E.EP, c.id==='c11' && n===14 ? 3 : 0)); if (/Opening/.test(c.title)) [1,2,3].forEach(n=>LOG(c, addDays(c.due,-n), E.EP, 0)); });
+  LOG(checks[0], checks[0].due, E.BC, 0); LOG(checks[4], checks[4].due, E.EP, 0);
   // Dec 1 (repeating tasks): the starting set, with their current tasks; two checklist templates
   const nextDay=(day)=>{ const x=new Date(today+'T12:00:00'); if (x.getDate()>day) x.setMonth(x.getMonth()+1); x.setDate(day); return x.toLocaleDateString('en-CA'); };
   const repeats=[
@@ -9580,6 +9734,7 @@ function makeMock(REAL){
   };
   return {
     apiBootstrap:()=>({scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),
+      checksDue:checks.filter(c=>c.assign===me && !ckLogs.some(l=>l.check_id===c.id && l.due===c.due)).length,   // Dec 1
       repeatRules:repeats.reduce((o,r)=>{ if (r.kind==='task' && !r.deleted_at) o[r.id]=r.rule; return o; }, {}),   // Dec 1
       tip:{ id:'pickup', title:'Pick Up a Task', text:'Marketing › To-Dos starts with Marketing tasks nobody owns yet, sorted by how long they take. Have 15 minutes? Tap Pick Up on a Quick one.', show:{ view:'marketing', ktab:'todos', sel:'#main .mg-head' } }}),
     apiTasks:()=>tasks,
@@ -9665,6 +9820,15 @@ function makeMock(REAL){
     apiSetMyPrefs:o=>o,
     apiSetMyReminderDays:n=>n,
     apiTeamSettings:()=>Object.assign({}, team),
+    // Dec 1: compliance checks and their permanent log, in memory (made-up)
+    apiChecks:()=>({ today:today, offices:['Prescott','Prescott Valley'], owner:E.BC, canEdit:true, checks:checks.filter(c=>!c.deleted_at).map(c=>{ const log=ckLogs.filter(l=>l.check_id===c.id && l.due===c.due).slice(-1)[0]||null;
+      return Object.assign({}, c, { text:repeatText(c.rule), log:log, state:log ? (log.result==='fail'?'failed':'done') : (c.due===today?'due':'late') }); }) }),
+    apiLogCheck:x=>{ const c=checks.find(z=>z.id===x.check_id); const items=x.items.map(i=>({ text:i.text, result:i.result, note:i.note||'' }));
+      const l={ id:'cl'+Date.now(), check_id:c.id, title:c.title, office:c.office, due:x.due||c.due, result:items.some(i=>i.result==='fail')?'fail':'pass', items:JSON.stringify(items), note:x.note||'', by:x.by||me, logged_at:today+' '+new Date().toTimeString().slice(0,5), logged_by:me, corrects:x.corrects||'' };
+      ckLogs.push(l); return l; },
+    apiCheckHistory:f=>ckLogs.filter(l=>l.due>=(f.from||'') && l.due<=(f.to||'9') && (!f.check||l.title===f.check) && (!f.office||l.office===f.office)).slice().sort((a,b)=>(b.due+b.logged_at).localeCompare(a.due+a.logged_at)),
+    apiSaveCheck:x=>{ let c=checks.find(z=>z.id===x.id); if (!c) { c={ id:'ck'+Date.now(), due:today }; checks.push(c); } Object.assign(c, x, { items:(x.items||[]).map(t=>({ text:t })) }); return c; },
+    apiDeleteCheck:id=>{ const c=checks.find(z=>z.id===id); if (c) c.deleted_at=today; return { ok:true }; },
     // Dec 1: repeating tasks and checklists, in memory
     apiRepeats:()=>({ canEdit:true, list:repeats.filter(r=>!r.deleted_at).map(r=>Object.assign({}, r, { text:r.kind==='checklist' ? r.items.length+' steps' : repeatText(r.rule), next_due:(tasks.find(t=>t.id===r.current_task_id)||{}).due||'' })) }),
     apiSaveRepeat:x=>{ let r=repeats.find(z=>z.id===x.id); if (!r) { r={ id:'rp'+Date.now(), kind:x.kind, active:'yes', items:[] }; repeats.push(r); } Object.keys(x).forEach(k=>{ if (x[k]!=null) r[k]=x[k]; }); return r; },
