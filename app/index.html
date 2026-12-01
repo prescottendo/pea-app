@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"28fbcc8-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"912e60a-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3515,7 +3515,7 @@ const SAMPLE_COVERS={
   teamhub:'Mock TM: Maria\'s birthday today, Tom\'s 3-year anniversary in 2 days, 4 events with RSVPs, phones on the Directory; Huddle tab › Team and the Staff Home (?as=staff); staging seeds the same (stagingTeamSeed_)',
   whosout:'Mock outThisWeek: Sam Rivera (two days) and Erin (Friday into next week) on the Huddle tab\u2019s Out This Week and the practice Weekly Tactical\u2019s first step; Admin Tools › Gusto Calendar Feed answers with a sample status',
   ctmigrate:'Admin Tools › Check Connecteam Staff / Vendor Contacts / Archive and the three Undo buttons answer with made-up reports in the preview (nothing is read from Connecteam)',
-  chat:'Mock chatRooms / chatMsgsM: All Team and Leadership channels with messages, a Holiday Party Planning group, a direct message from Dr. Smith; send, mute, report and quiet hours work in memory (Account › Chat, For You › Chat Messages)',
+  chat:'Mock chatRooms / chatMsgsM: All Team and Leadership channels with messages, a Front Office channel, a Holiday Party Planning group, a direct message from Dr. Smith; send, mute, report and quiet hours work in memory (Account › Chat, For You › Chat Messages)',
   recognize:'Mock ups u6 (People Smart for Erin) and u7 (Alfred’s work-anniversary post); 🏅 Recognize on Updates (Milestone asks its kind); Team Settings › Milestones lists a sample promotion',
   announce:'Mock ups u5: a draft from a meeting decision under Updates › Drafts › Announcements from Meetings; Tell the Team on any sample decision makes another',
   updates:'Mock ups: a pinned policy post that needs I\u2019ve Read This (with who has read it), news with likes and a comment, a picture post from IT/Tech, a scheduled post and a draft from a meeting decision (Huddle tab Updates card, Updates view)',
@@ -13023,7 +13023,7 @@ function makeMock(REAL){
   let me=REAL && REAL.me && Object.values(E).indexOf(REAL.me)>=0 ? REAL.me : E.BC;
   // Dec 1 (chat): made-up channels, a group and a direct message
   const allE=people.map(p=>p.email), chatRooms=[{ id:'cr1', kind:'channel', name:'All Team', members:allE, sort:0 }, { id:'cr2', kind:'channel', name:'Leadership', members:allE, sort:1 },
-    { id:'cr3', kind:'channel', name:'Prescott Valley', members:[E.DS], sort:7 }, { id:'cr4', kind:'group', name:'Holiday Party Planning', members:[me,E.EP,E.JS] }, { id:'cr5', kind:'dm', name:'', members:[me,E.DS] }];
+    { id:'cr3', kind:'channel', name:'Prescott Valley', members:[E.DS], sort:7 }, { id:'cr6', kind:'channel', name:'Front Office', members:[me,E.JS], sort:11 }, { id:'cr4', kind:'group', name:'Holiday Party Planning', members:[me,E.EP,E.JS] }, { id:'cr5', kind:'dm', name:'', members:[me,E.DS] }];
   const CM=(id,room,author,text,dd,t)=>({ id:id, room_id:room, author:author, text:text, created_at:d(dd)+' '+t });
   const chatMsgsM=[CM('cm1','cr1',E.JS,'Reminder: holiday party RSVPs are due Friday.',-1,'08:02:10'), CM('cm2','cr1',E.EP,'Done! Bringing my famous green chile dip.',-1,'08:15:44'),
     CM('cm3','cr2',E.DS,'Great tactical today. Let\'s keep the scheduling line the only number on the pads.',0,'10:05:00'), CM('cm4','cr4',E.EP,'Booked the back room at the restaurant for the 19th.',0,'09:12:00'),
