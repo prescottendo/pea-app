@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"2fc3861-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"80c2840-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -1667,6 +1667,8 @@
   .coach-acts { display:flex; align-items:center; gap:8px; margin-top:12px; }
   .coach-acts .sp { flex:1; }
   .coach-acts .linkbtn { padding:8px 0; }
+  .coach-sample { width:100%; margin-top:8px; }
+  .empty-acts { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; }
   .tour-legend.row { display:flex; gap:16px; flex-wrap:wrap; }
   .tour-legend.row > div { gap:8px; }
   body.coach-on .alf-fab { pointer-events:none; }
@@ -2397,26 +2399,53 @@ function startParam(){
 // color Google's page, so on phones in that mode the very top of the header is the same light gray: the fade lands on a
 // matching color and the navy starts cleanly below it. (Moving Huddle to its own web address removes this for good.)
 // (markStandalone, the old Google-frame strip, was removed on Nov 10.)
-function maybeWelcome(){ if (mkOnly() || pref('lt-tour','')==='5' || S.view==='live' || S.sheet) return; setPref('lt-tour','5'); setPref('lt-welcomed','1'); startCoach(); }
+// Critique 5 stage 3: everyone gets a tour on first launch (Ashley her Marketing one); "6" marks the shorter tour, so people who
+// saw the old one aren't shown it again ('5' counts as seen). The notification offer follows the tour, or comes on its own.
+function maybeWelcome(){
+  if (S.view==='live' || S.sheet) return;
+  if (pref('lt-tour','')==='5' || pref('lt-tour','')==='6') { if (isStandalone()) setTimeout(maybePushAsk, 1500); return; }
+  setPref('lt-tour','6'); setPref('lt-welcomed','1'); tourOpen();
+}
+// Critique 5 stage 3: the team guide (docs/team-how-to.html, published with the app). Tips link to their section.
+const GUIDE_URL='';
+function openGuide(anchor){ if (!GUIDE_URL) return; const u=GUIDE_URL+(anchor?'#'+anchor:''); try { window.open(u, '_blank', 'noopener'); } catch(e){ location.href=u; } }
+function isStandalone(){ try { return !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch(e){ return false; } }
+function tourOpen(){ COACH=mkOnly() ? MK_TOUR : COACH_TOUR; S.coachTip=false; S.coachMtg=false; startCoach(); }
+// The first time this person joins or starts a meeting (any phone), Huddle offers the meeting tour.
+function maybeMtgTour(){
+  if (pref('lt-tour-mtg','')==='1' || S.tv || !S.live || S.live.phase!=='running' || S.view!=='live') return;
+  if (S.coach!=null || S.sheet) { S.mtgTourAt=null; return; }   // busy: offered on the next redraw instead
+  setPref('lt-tour-mtg','1');
+  askLive('Your First Tactical?', 'A four-step look at the meeting screen: the top line, who\'s hosting, each step and the bottom bar.', 'Show Me', ()=>{ COACH=MTG_TOUR; S.coachTip=true; S.coachMtg=true; setTimeout(startCoach, 300); }, null, { no:'Not Now', hat:true });
+}
 const BOX={ todo:'<i class="tbox"></i>', prog:'<i class="tbox prog"></i>', blk:'<i class="tbox blk"></i>', done:'<i class="tbox on">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>' };
 // Nov 16 (Brayden: "the tour got cut down too far"): a step-by-step tour of each tab. Before a step on another tab, the
 // dimming fades away and the tour shows that tab's button being pressed, then the tab opens and the tour carries on there.
+// Critique 5 stage 3 (Dec 1, Brayden): seven steps, ending with "Try It With Sample Data" and the notification offer. Hosting
+// a meeting moved to its own short tour (MTG_TOUR, offered the first time you join or start one); Ashley gets MK_TOUR.
 let COACH=[
-  { view:'home', sel:'#main .set-card', h:'Welcome to Huddle', b:'<p>This is the <b>Huddle</b> tab, your home base. The Team Scorecard is at the top; right under it, <b>For You</b> shows what needs you today: anything <b>overdue</b>, <b>due today</b>, or a teammate <b>waiting on you</b>. Tap a row to go straight there.</p>' },
-  { view:'home', sel:'#main .start-card', h:'The Next Meeting', b:'<p>The weekly tactical: when it is, and how many of your items will come up. Tap it during the week to update them before the meeting.</p>' },
-  { view:'home', sel:'#main .strat-block', h:'The Rally Cry', b:'<p>Below them, the team\'s <b>Rally Cry</b>, <b>Strategic Anchors</b> and <b>Defining Objectives</b>, always in view. Nothing here hides: anything without numbers yet says "Nothing here yet".</p>' },
-  { view:'mine', sel:'article.task .circ', h:'Finish a Task', b:'<p>Tap the box when a task is <b>done</b> (Undo shows for a few seconds). <b>Hold</b> it for In Progress, Blocked or Not Started. You can also swipe a task to the right.</p>' },
-  { view:'mine', sel:'article.task .title', h:'Open a Task', b:'<p>Tap a task to read it and change its status, due date, priority or owners. Comments are at the bottom; type <b>@</b> to mention someone.</p>' },
-  { view:'mine', sel:'#main .capsule', h:'Add a Task', b:'<p>Tap <b>＋ New Task</b>: a title, who owns it and a date. Choose <b>Only Me</b> to keep it to yourself.</p>' },
-  { view:'mine', sel:'#main .ptitle .sort-ico, #main .sort-ico', h:'Search and Sort', b:'<p>The magnifier searches your tasks. The sort icon sorts by due date or priority, shows only Blocked tasks, or shows finished ones.</p>' },
-  { view:'team', sel:'#main .people', h:'Team', b:'<p>The switch at the top flips between your <b>Personal</b> tasks and the whole <b>Team</b>. On Team, tap a person to see just theirs; a red number means they have overdue tasks.</p>' },
-  { view:'team', sel:'#main .team-report', h:'Report & One-on-Ones', b:'<p>The <b>Accountability Report</b> and each leader\'s <b>One-on-Ones</b> are the first row on Team: tap it to read or print them.</p>' },
-  { view:'meetings', sel:'#main .mtab', h:'Meetings', b:'<p>Three lists: past <b>Meetings</b>, every <b>Decision</b>, and the <b>Parking Lot</b> of bigger topics. Search looks inside every summary and transcript.</p>' },
-  { view:'meetings', sel:'#main .capsule', h:'Start a Meeting', b:'<p>Tap <b>＋ Start Meeting</b> for the weekly tactical (start the Otter recording first). Whoever starts it runs it; everyone else follows along within a second or two, and a yellow bar lets anyone join from any tab. During Discuss the host can let someone else (usually Dr. Smith) run the topics; when a topic\'s time is up, whoever runs topics can add a minute, add five, park it or finish it. The last 10 minutes are kept for Clarity and Closure, and <b>Print a Backup Agenda</b> gives you a paper copy in case the internet goes down.</p>' },
-  { view:'meetings', sel:'#mResults .set-row', h:'Read a Meeting', b:'<p>Tap any meeting for its summary: the decisions and your tasks come first, then the full notes.</p>' },
-  { view:'marketing', sel:'#main .ktab', h:'Marketing', b:'<p><b>Offices</b>: Reports, slipping offices and a Watch List of referring doctors who need something (from the Referral Tracker). <b>Deliveries</b>: the week at a glance, the month\'s budget and every delivery. <b>Posts</b> waiting for Becky\'s approval, and <b>To-Dos</b>: the team\'s marketing ideas and tasks. Anyone can add an idea. Tap a doctor or office to <b>Log a Touch</b>: a lunch, call or visit, in three taps.</p>' },
-  { view:'home', sel:'.alf-fab', h:'Alfred', b:'<p>The hat is <b>Alfred</b>, your assistant. Ask about meetings and tasks, have him make a small change, or tell him about a problem or an idea. Tap the microphone to talk instead of typing. In a meeting, say "Alfred, please…" and he does it: a to-do for everyone, an emailed draft, a bug report. Drag him anywhere.</p>' },
-  { view:'home', sel:'#main .ptitle .mebtn, #me .mebtn', h:'Your Account', b:'<p>Your initials open <b>Notifications</b>, Appearance, Recently Deleted, this tour and Sign Out.</p>' }
+  { view:'home', sel:'#main .sc-health, #main .home-title', h:'Welcome to Huddle', b:'<p>This is the <b>Huddle</b> tab, your home base: the Team Scorecard, the next meeting and the Rally Cry.</p>' },
+  { view:'home', sel:'#main .foryou', h:'For You', b:'<p>What needs you today: anything <b>overdue</b>, <b>due today</b>, or a teammate <b>waiting on you</b>. Tap a row to go there.</p>' },
+  { view:'mine', sel:'article.task .circ, #main .empty', h:'Your Tasks', b:'<p>Tap the box when a task is <b>done</b>; <b>hold</b> it for In Progress or Blocked. Tap a task to open it, change the date or owners, and comment (type <b>@</b> to mention someone).</p>' },
+  { view:'mine', sel:'#main .capsule', h:'＋ New Task', b:'<p>A title, who owns it and a date. Choose <b>Only Me</b> to keep it to yourself.</p>' },
+  { view:'team', sel:'#main .people', h:'Team', b:'<p>The switch at the top flips between your <b>Personal</b> tasks and the whole <b>Team</b>. Tap a person to see theirs; <b>Report &amp; One-on-Ones</b> is the first row.</p>' },
+  { view:'meetings', sel:'#main .mtab', h:'Meetings', b:'<p>Past <b>Meetings</b>, every <b>Decision</b> and the <b>Parking Lot</b>. On Thursday you\'ll get a yellow <b>Join</b> bar at the top of every tab when the tactical starts; Huddle shows you around the meeting the first time.</p>' },
+  { view:'home', sel:'.alf-fab', h:'Alfred and Your Account', b:'<p>The hat is <b>Alfred</b>: ask about any meeting or task, or have him make a change. Your initials (top right) open <b>Account</b>: notifications, this tour, and <b>Show Sample Data</b> to see every screen with made-up numbers.</p>', sample:true }
+];
+// The first time you join or start a meeting: how the meeting screen works (it used to be part of the main tour).
+const MTG_TOUR=[
+  { view:'live', sel:'#main .live-head .lh-mid', h:'Your First Tactical', b:'<p>The top line shows the step ("Step 4 of 8") and whether the meeting is on time.</p>' },
+  { view:'live', sel:'#main .lv-who', h:'Who\'s Hosting', b:'<p>Who runs the meeting, and on Discuss who runs the topics. The <b>mic</b> shows where Alfred is listening; tap it to pause.</p>' },
+  { view:'live', sel:'#main .step-card', h:'Each Step', b:'<p>One card per step with its clock. <b>How this step works</b> opens the instructions. Everyone\'s phone follows the host within a second or two.</p>' },
+  { view:'live', sel:'#liveCtl', h:'The Bottom Bar', b:'<p>The host has <b>‹ Back</b> and <b>Next ›</b>. Everyone has <b>＋ Task</b> to add an action item for the meeting. <b>‹ Leave</b> at the top steps out; the yellow bar brings you back.</p>' }
+];
+// Ashley (Marketing-only): Marketing's own short tour.
+const MK_TOUR=[
+  { view:'marketing', sel:'#main .ktab', h:'Welcome to Huddle', b:'<p>Everything Marketing in one place: <b>Offices</b>, <b>Deliveries</b>, <b>Posts</b> and <b>To-Dos</b>.</p>' },
+  { view:'marketing', ktab:'deliveries', sel:'#main .wk-strip', h:'Your Week', b:'<p>The days of the week at the top of Deliveries. Tap a day for its deliveries, posts and tasks. You get a reminder the evening before and that morning.</p>' },
+  { view:'marketing', ktab:'deliveries', sel:'#main [data-act="dl-new"]', h:'＋ New Delivery', b:'<p>The office, the date, the gift and who delivers. <b>Mark Delivered</b> is one tap.</p>' },
+  { view:'marketing', ktab:'todos', sel:'#main .mg-head', h:'To-Dos', b:'<p>Marketing tasks anyone can <b>Pick Up</b>, the team\'s ideas (vote with the arrows) and your Marketing tasks.</p>' },
+  { view:'marketing', sel:'.alf-fab', h:'Alfred and Your Account', b:'<p>The hat is <b>Alfred</b>: gift ideas, card puns, captions. Your initials open <b>Account</b>: notifications, this tour and <b>Show Sample Data</b>.</p>', sample:true }
 ];
 // The tab button for a view (the bottom bar on a phone, the top bar on a computer).
 function coachTab(view){ if (view==='team' && S.view==='mine') return document.querySelector('#main .tside [data-val="team"]');   // Personal → Team is the switch
@@ -2454,18 +2483,22 @@ function startCoach(){
   ov.hidden=false; document.body.classList.add('coach-on'); S.coach=0; showCoach();
 }
 function endCoach(){ const ov=document.getElementById('coach'); if (ov) ov.hidden=true; document.body.classList.remove('coach-on'); S.coach=null;
-  if (S.coachTip) { S.coachTip=false; COACH=COACH_TOUR; return; }
-  if (S.view!=='home') go('home'); setTimeout(maybePushAsk, 600); }
+  if (S.coachTip) { const mtg=S.coachMtg; S.coachTip=false; S.coachMtg=false; COACH=COACH_TOUR; if (mtg) setTimeout(maybePushAsk, 600); return; }
+  const home=mkOnly() ? 'marketing' : 'home'; COACH=COACH_TOUR;
+  if (S.view!==home) go(home); setTimeout(maybePushAsk, 600); }
 function showCoach(fwd){
   const st=COACH[S.coach]; if (!st) return endCoach();
   if (st.view==='meetings' && S.mtab && S.mtab!=='meetings') { S.mtab='meetings'; if (S.view==='meetings') render(); }   // the tour shows the Meetings list
+  if (st.ktab && S.ktab!==st.ktab) { S.ktab=st.ktab; if (S.view==='marketing') render(); }
   if (st.view && S.view!==st.view) { if (fwd) { coachTravel(st.view).then(()=>showCoach(false)); return; } go(st.view); }
   document.querySelector('#coach .coach-bub').classList.remove('hide');
   const i=S.coach, last=i===COACH.length-1, bub=document.querySelector('#coach .coach-bub');
   bub.innerHTML='<div class="coach-dots" aria-label="Step '+(i+1)+' of '+COACH.length+'">'+COACH.map((x,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div><h3>'+st.h+'</h3>'+st.b
     +'<div class="coach-acts"><button type="button" class="linkbtn" data-act="coach-done">'+(last?'':'Skip Tour')+'</button><span class="sp"></span>'
     +(i?'<button type="button" class="btn ghost sm" data-act="coach-back">Back</button>':'')
-    +'<button type="button" class="btn primary sm" data-act="'+(last?'coach-done':'coach-next')+'">'+(last?(S.coachTip?'Got It':'Get Started'):'Next')+'</button></div>';
+    +'<button type="button" class="btn primary sm" data-act="'+(last?'coach-done':'coach-next')+'">'+(last?(S.coachTip?'Got It':'Get Started'):'Next')+'</button></div>'
+    // Critique 5 stage 3: the last step offers the whole app with made-up data (Marketing for Ashley)
+    +(last && st.sample && !sampleOn() && !S.coachTip ? '<button type="button" class="btn ghost coach-sample" data-act="coach-sample">Try It With Sample Data</button>' : '');
   // Lists load in a moment after a tab change, so place the bubble after the screen has drawn.
   S.coachKey=''; placeCoach(); coachFollow();
 }
@@ -3125,7 +3158,8 @@ function tipCard(){
   return '<div class="card tip-card" role="note"><button type="button" class="tip-x" data-act="tip-fb" data-val="dismiss" aria-label="Close this tip">'+ICON.x+'</button>'
     +'<div class="tip-k">Tip from Alfred · this week</div><b class="tip-h">'+esc(t.title)+'</b><p>'+esc(t.text)+'</p>'
     +'<div class="tip-acts">'+(t.show && t.show.sel ? '<button type="button" class="btn primary sm" data-act="tip-show">Show Me</button>' : '')
-    +'<button type="button" class="btn ghost sm" data-act="tip-fb" data-val="helpful">Helpful</button><button type="button" class="btn ghost sm" data-act="tip-fb" data-val="knew">I Knew This</button></div></div>';
+    +'<button type="button" class="btn ghost sm" data-act="tip-fb" data-val="helpful">Helpful</button><button type="button" class="btn ghost sm" data-act="tip-fb" data-val="knew">I Knew This</button></div>'
+    +(GUIDE_URL && t.guide ? '<button type="button" class="linkbtn tip-more" data-act="guide-open" data-val="'+esc(t.guide)+'">Learn More in the Guide ›</button>' : '')+'</div>';
 }
 function tipShow(t){
   const sh=t.show||{}; if (!sh.sel) return;
@@ -3148,6 +3182,7 @@ const SAMPLE_COVERS={
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   postapprove:'sampleMkt: two posts wait for Becky (the sample person is the marketing approver): Approve on each row, read-only view when opened',
   reviewready:'Mock Review: two flagged cards (one Owner Unclear with owner chips) and two that look fine (Approve 2 Ready)',
+  sampledata:'the switch itself: Account › Show Sample Data turns on the whole Mock (Marketing for Ashley); the tour\'s last step and the empty Tasks / Meetings lists offer it too',
   autolisten:'practice meeting: Start plays the practice conversation at once; the mic pill under the header shows Listening / Paused (tap to pause and resume)',
   moverest:'practice meeting › Accountability: sample people have undated items (Move the Rest, red count on Next)',
   pickup:'sampleMkt tasks st5–st8 and the Mock\'s Marketing tasks (MKT): no owner, sized Quick/Medium/Big',
@@ -3177,7 +3212,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -3202,7 +3237,7 @@ function renderHome(m){
     // Critique 4 (#1): the Scorecard shows once it has numbers. Nov 17: S.data.scorecard = { month, items } from the
     // Monthly Results Scorecard sheet (scorecard_() in Code.gs); approvers tap a tile to set its goal.
     +'<h3 class="set-sec">Team Scorecard</h3>'+scorecardHtml(scItems(), (S.data.scorecard||{}).month, { edit:!!S.data.isApprover })
-    +'<h3 class="set-sec">For You</h3><div class="set-card">'+rows+'</div>'
+    +'<h3 class="set-sec">For You</h3><div class="set-card foryou">'+rows+'</div>'
     +nextTacticalCard()
     +focusCard();
 }
@@ -3214,7 +3249,7 @@ function renderHomeSample(m){
     +'<div class="sample-note">'+ICON.tour+'<span>Showing <b>sample data</b>, only on this device.</span><button type="button" class="linkbtn" data-act="sample-off">Turn Off</button></div>'
     +tipCard()+reachCard('home')
     +'<h3 class="set-sec">Team Scorecard</h3>'+scorecardHtml(X.scorecard, X.month)
-    +'<h3 class="set-sec">For You</h3><div class="set-card">'+X.rows.map(r=>row(r[0], r[1], r[2])).join('')+'</div>'
+    +'<h3 class="set-sec">For You</h3><div class="set-card foryou">'+X.rows.map(r=>row(r[0], r[1], r[2])).join('')+'</div>'
     +'<button type="button" class="card start-card next-tac" data-act="sample-tap"><span class="sec">Next Tactical · Tomorrow</span><b>'+esc(fmtDate(next))+' · '+TACTICAL_TIME+'</b><span class="go">3 of your items come up · Update ›</span></button>'
     +focusCard(f, { sample:true });
 }
@@ -4429,11 +4464,13 @@ function renderMore(m){
     +['auto','light','dark'].map(v=>'<button type="button" class="'+(theme()===v?'on':'')+'" data-act="theme-set" data-val="'+v+'"><span class="th-ico">'+THEME_ICON[v]+'</span> '+THEME_NAME[v]+'</button>').join('')+'</div></div>'
     +'<h3 class="set-sec">General</h3><div class="menu more-menu">'   // Nov 17 (Brayden): the group's name
     +gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':'')
-    +(mkOnly() ? '' : gr('deleted',ICON.deleted,'Recently Deleted')+row('data-act="tour-open"',ICON.tour,'Welcome Tour'))+'</div>'
+    // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
+    +(mkOnly() ? '' : gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
+    +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')+'</div>'
     +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
       +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
-    +'<div class="set-card mt-s">'+switchRow('sample', sampleOn(), 'Show Sample Data', 'Made-up numbers on the Huddle tab so you can see every card working. Only on this device; nothing is saved.')+'</div>'
+    +'<div class="set-card mt-s">'+switchRow('sample', sampleOn(), 'Show Sample Data', mkOnly() ? 'Made-up offices, deliveries, posts and to-dos across Marketing so you can try everything. Only on this device; nothing is saved.' : 'Made-up tasks, meetings, Marketing and numbers across the whole app so you can try everything. Only on this device; nothing is saved.')+'</div>'
     +(S.data.isApprover && !mkOnly() ? '<h3 class="set-sec">For Approvers</h3><div class="menu more-menu">'
       +gr('review',ICON.review,'Review', rc?'<span class="count" data-num="more-review">'+rc+'</span>':'')
       +gr('teamset',GEAR,'Team Settings')
@@ -4582,7 +4619,13 @@ function renderResults(){
   const doneWeek=(S.view==='team' && S.person && S.status==='open' && !S.quick && S.sort==='due') ? sortTasks(tasks.filter(doneRecently)) : [];
   if (!S.quick) { if (S.status==='open') tasks=tasks.filter(isOpen); else if (S.status) tasks=tasks.filter(t=>t.status===S.status); }
   if (!tasks.length && !doneWeek.length) {
-    box.innerHTML = '<div class="mg-head mg-only">'+taskCap()+'</div><div class="empty'+(!S.q && S.view==='mine'?' empty-mid':'')+'"><b>'+(S.q?'No Matches':S.view==='mine'?'You\'re All Caught Up':'Nothing Matches')+'</b>'+(S.q?'Try a different word.':S.view==='mine'?'No open tasks right now.':'Try a different filter.')
+    // Critique 5 stage 3 (Dec 1, Brayden): an empty Personal list invites the next step instead of "You're All Caught Up";
+    // on day one (no tasks at all yet) it also offers sample data.
+    const first=S.view==='mine' && !S.q && !S.data.tasks.some(t=>owners(t).indexOf(S.data.me)>=0);
+    box.innerHTML = '<div class="mg-head mg-only">'+taskCap()+'</div><div class="empty'+(!S.q && S.view==='mine'?' empty-mid':'')+'"><b>'+(S.q?'No Matches':S.view==='mine'?(first?'No Tasks Yet':'Nothing Open Right Now'):'Nothing Matches')+'</b>'
+      +(S.q?'Try a different word.':S.view==='mine'?(first?'Add your first one, or see how Huddle looks with made-up data.':'Add the next thing on your mind.'):'Try a different filter.')
+      +(S.view==='mine' && !S.q ? '<div class="empty-acts"><button type="button" class="btn primary sm" data-act="new">＋ Add '+(first?'Your First Task':'a Task')+'</button>'
+        +(first && !sampleOn() ? '<button type="button" class="btn ghost sm" data-act="sample-on">See It With Sample Data</button>' : '')+'</div>' : '')
       +'</div>';
     return;
   }
@@ -5966,7 +6009,7 @@ function renderMeetingResults(){
   if (q) items=items.filter(it=>(it.title+' '+it.type).toLowerCase().indexOf(q)>=0 || (it.kind==='mtg' && hits && hits[it.x.id]));
   items.sort((a,b)=>String(b.date).localeCompare(String(a.date)) || (a.kind==='mtg'?-1:1));
   const searching = q.length>=2 && !hits;
-  if (!S.meetings.length && !pending.length) { box.innerHTML=rowGroups([], null)+'<div class="empty"><b>No Meetings Yet</b>Summaries appear here after Alfred processes a recording.</div>'; return; }
+  if (!S.meetings.length && !pending.length) { box.innerHTML=rowGroups([], null)+'<div class="empty"><b>No Meetings Yet</b>Tap ＋ Start Meeting for the first one; its summary shows here when it ends.'+(sampleOn()?'':'<div class="empty-acts"><button type="button" class="btn ghost sm" data-act="sample-on">See It With Sample Data</button></div>')+'</div>'; return; }
   box.innerHTML=(searching?'<p class="small muted mt-s">Searching summaries and transcripts…</p>':'')
     +(items.length?meetingGroups(items, hits):(searching ? '' : rowGroups([], null)+'<div class="empty"><b>No Matching Meetings</b>Try a different word.</div>'));
 }
@@ -6714,6 +6757,7 @@ function renderLive(m){
   html += '<details class="card agenda-fold"><summary><span>Steps</span><span class="chev" aria-hidden="true">›</span></summary>'+outline.replace('class="card outline"','class="outline"')+'</details>';
   html += agSuggestions(st)+agChanges(st);   // Critique 5: appended below, never inserted above something you might be tapping
   m.innerHTML=html; liveTick();
+  if (pref('lt-tour-mtg','')!=='1' && S.mtgTourAt!==st.id) { S.mtgTourAt=st.id; setTimeout(maybeMtgTour, 1200); }   // Critique 5 stage 3
 }
 
 // TV mode (MD-9): the timer, whose turn it is on per-person steps, and the reading on the Motive and Six Questions steps.
@@ -8469,7 +8513,11 @@ function actClick(e, el){
   else if (a==='tp-link-cancel') { S.topicEdit.picking=false; renderSheet(); }
   else if (a==='tp-link') linkTopicDecision(id, el);
   else if (a==='tp-unlink') linkTopicDecision('', el);
-  else if (a==='tour-open') startCoach();
+  else if (a==='tour-open') tourOpen();
+  else if (a==='sample-on') sampleSwitch(true);
+  else if (a==='guide-open') openGuide(v);
+  else if (a==='help-open') openGuide(mkOnly() ? 'marketing' : '');
+  else if (a==='coach-sample') { endCoach(); if (!sampleOn()) sampleSwitch(true); }
   else if (a==='mtab') { S.mtab=v; render(); }
   else if (a==='sample-tap') toast('This is sample data. Turn it off in Account.');
   else if (a==='sample-off') sampleSwitch(false);
@@ -8960,7 +9008,7 @@ function webSignIn(msg, reloadAfter){
   }
   el=document.createElement('div'); el.id='signin'; el.className='signin'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','si-h');
   el.innerHTML='<div class="si-box"><img class="si-icon" src="icon-192.png" alt="" width="88" height="88"><h1 id="si-h">Huddle</h1>'
-    +'<p class="si-sub">Tasks and meetings for the leadership team</p>'
+    +'<p class="si-sub">Tasks, meetings and marketing for our team</p>'
     +'<div class="si-btn" id="siBtn"><span class="si-wait">Loading Google sign-in…</span></div>'
     +'<p class="si-note">Sign in with your @prescottendo.com Google account.</p>'
     +'<p class="si-err" id="siErr" role="alert"></p></div>';
