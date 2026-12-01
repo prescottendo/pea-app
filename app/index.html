@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"9aad066-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"c2fdb5c-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -2241,7 +2241,8 @@ function person(email){ return S.data.people.find(p=>p.email===email) || (S.data
   || (S.data.hub && S.data.hub.celebrations && S.data.hub.celebrations.today.concat(S.data.hub.celebrations.soon).find(p=>p.email===email)) || (email==='ashley@sample' ? { name:'Ashley (Sample)', email:email } : undefined); }
 function nameOf(email){ const p=person(email); return p ? p.name : email; }
 function firstName(email){ const n=nameOf(email); return n.indexOf('Dr.')===0 ? n : n.split(' ')[0]; }
-function initials(email){ const n=nameOf(email); if (n.indexOf('Dr.')===0) return 'CS'; const p=n.split(' '); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
+function initials(email){ const n=nameOf(email); if (n.indexOf('Dr.')===0) return 'CS'; const p=(n.replace(/\s*\([^)]*\)/g,'').trim()||n||'?').split(' ');   // Dec 1: "Maria (Sample DA)" is M, not M(
+  return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
 // Initials are drawn, not typeset, so they sit dead-center at every size: the text baseline is placed
 // 0.368em below the middle, half of Inter's cap height (0.737em).
 function avatar(email, size){
@@ -2557,7 +2558,7 @@ function bootFailed(e){
   if (WEB && e && e.auth) return;   // the sign-in screen is already showing
   const msg=String(e && e.message || e || ''), signIn=!WEB && !isNetErr(e) && /authoriz|sign.?in|log.?in|permission|not on the|401|403/i.test(msg);
   const url=pref('lt-app-url','');
-  document.getElementById('main').innerHTML='<div class="empty"><b>'+(signIn?'Please Sign In Again':'Can\'t Reach Google Right Now')+'</b>'
+  document.getElementById('main').innerHTML='<div class="empty"><b>'+(signIn?'Please Sign In Again':'Can\'t Reach Huddle Right Now')+'</b>'
     +(signIn?'Your Google sign-in has expired, or this is the wrong Google account.':'Check your connection, then try again.')
     +'<div class="empty-acts">'+(signIn?'<a class="btn primary" href="https://accounts.google.com/AccountChooser'+(url?'?continue='+encodeURIComponent(url):'')+'" target="_top">Sign In Again</a>':'')
     +'<button type="button" class="btn '+(signIn?'ghost':'primary')+'" data-act="boot-retry">Try Again</button></div></div>';
@@ -3024,7 +3025,7 @@ function navKind(el){
 // back: the screen this one was reached from ('More', 'Settings', 'My Tasks'), shown as "‹ More" above the title (AP-1).
 function go(v, back){
   if (v==='topics') { v='meetings'; S.mtab='topics'; back=null; }
-  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule','timetoday','payday'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
+  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule','timetoday','payday','mileage'].indexOf(v)<0) { v='marketing'; back=null; }   // Dec 1 (post-merge walk): + mileage, so the Mileage tip's Show Me reaches it   // Nov 17: Ashley sees only Marketing
   if (staffOnly() && STAFF_VIEWS.indexOf(v)<0) { v='staffhome'; back=null; }   // Dec 1: the staff app
   if (S.tv && v!=='live') { S.tv=false; document.body.classList.remove('tv'); }
   // Each visit to a screen starts with no filters, so a person or priority picked on Team Tasks doesn't follow you around (BUG-12).
@@ -3225,8 +3226,9 @@ function renderPage(){
   const m=document.getElementById('main');
   const after=r=>{ decorateTitle(); setBadge(); updateSynced(); return r; };
   const done=r=>r && typeof r.then==='function' ? r.then(after) : after(r);
+  if (staffOnly() && STAFF_VIEWS.indexOf(S.view)<0) S.view='staffhome';   // Dec 1 (post-merge walk): before 'home', so staff never draw the leadership Huddle tab
   if (S.view==='home') return done(renderHome(m));
-  if (staffOnly() && STAFF_VIEWS.indexOf(S.view)<0) S.view='staffhome';
+  if (teamClosed() && TEAM_VIEWS[S.view]) return done(renderTeamClosed(m));   // Dec 1 (post-merge walk)
   if (S.view==='mileage') return done(renderMileage(m));   // Dec 1: Mileage Report
   if (S.view==='more') return done(renderMore(m));
   if (S.view==='staffhome') return done(renderStaffHome(m));   // Dec 1: the staff app (and leadership's preview)
@@ -11726,7 +11728,7 @@ function staffAppHtml(){
         : '<div class="set-pad small">Invite someone first (Team Settings › People).</div>')+'</div>'
       +(r.ring!=='pilot' ? '<p class="set-note">Pick at least one person; the pilot starts when you do.</p>' : '') : '')
     +'<div class="set-card mt-l"><button type="button" class="set-row" data-act="go" data-view="people" data-back="Admin Tools"><span>People<small>Invite, edit and offboard</small></span><span class="chev" aria-hidden="true">›</span></button>'
-    +'<button type="button" class="set-row" data-act="go" data-view="automations" data-back="Admin Tools"><span>Automations<small>Ready-made reminders to switch on, and new ones from Alfred</small></span><span class="chev" aria-hidden="true">›</span></button>'
+    +'<button type="button" class="set-row" data-act="go" data-view="automations" data-back="Admin Tools"><span>Automations<small>'+(r.ring==='off' ? 'Opens with the Staff App' : 'Ready-made reminders to switch on, and new ones from Alfred')+'</small></span><span class="chev" aria-hidden="true">›</span></button>'
     +'<button type="button" class="set-row" data-act="go" data-view="audit" data-back="Admin Tools"><span>Audit Log<small>Invitations, sign-ins, password changes, offboarding and switches</small></span><span class="chev" aria-hidden="true">›</span></button></div>';
 }
 function stSetRing(ring, pilot){
@@ -11782,6 +11784,7 @@ function renderBackups(m){
   }
   const kb=n=>n>1e6 ? (n/1e6).toFixed(1)+' MB' : Math.max(1, Math.round(n/1e3))+' KB';
   m.innerHTML='<div class="settings">'+head
+    +(S.bk.staging ? '<p class="set-note">This is the staging copy: backups, Export Everything and Restore work only in the real Huddle.</p>' : '')
     +'<div class="set-card set-pad"><p class="small">Every morning Huddle saves a backup of every table and setting in Drive (Huddle Backups, the last 14 days). Export Everything makes a full dated copy you keep: the same file, plus one spreadsheet file (CSV) per table.</p>'
     +'<button type="button" class="btn primary mt-m" data-act="bk-export">Export Everything</button>'
     +(S.bkLast ? '<p class="small mt-s">Saved: <a href="'+esc(S.bkLast.url)+'" target="_blank" rel="noopener">'+esc(S.bkLast.name)+'</a> ('+S.bkLast.tabs+' tables)</p>' : S.bk.exportFolder ? '<p class="small mt-s"><a href="'+esc(S.bk.exportFolder)+'" target="_blank" rel="noopener">Open Huddle Exports in Drive</a></p>' : '')+'</div>'
@@ -11872,6 +11875,16 @@ document.addEventListener('change', e=>{ const k=e.target.dataset && e.target.da
 // Huddle tab's Team section and Account. Lists load on their pages (apiDirectory, apiEvents). Important Contacts come from
 // Report an Issue (#223) in a follow-up.
 function teamOn(){ return !!(S.data && S.data.hub); }
+// Dec 1 (post-merge walk): while Admin Tools › Staff App is Off the server refuses these pages, so they say why (and where to
+// turn it on) instead of "Couldn't Load … Check your connection". The ring is read from S.data.staffApp, which the switch updates.
+const TEAM_VIEWS={ directory:'Directory', events:'Events', training:'Training', course:'Training', courseedit:'Training', trrecords:'Training Records',
+  forms:'Forms', formsign:'Forms', formedit:'Forms', formsigs:'Forms', journeys:'Onboarding', journeyedit:'Onboarding', automations:'Automations' };
+function teamClosed(){ return !staffOnly() && !mkOnly() && ((S.data && S.data.staffApp) || {}).ring==='off'; }
+function renderTeamClosed(m){
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>'+TEAM_VIEWS[S.view]+'</h2></div>'
+    +'<div class="empty"><b>Opens With the Staff App</b>Directory, Events, Training, Forms, Onboarding and Automations open once Admin Tools › Staff App isn\'t Off. Leadership Preview is enough to try them.'
+    +(S.data.isApprover ? '<div class="empty-acts"><button type="button" class="btn ghost sm" data-act="go" data-view="admin" data-back="'+esc(TEAM_VIEWS[S.view])+'">Open Admin Tools</button></div>' : '')+'</div></div>';
+}
 function tmText(hhmm){ if (!hhmm) return ''; const h=Number(hhmm.slice(0,2)), m=hhmm.slice(3); return (h%12||12)+(m==='00'?'':':'+m)+(h<12?'am':'pm'); }
 function evWhen(e, long){ const d=fmtDate(e.date, long ? { weekday:'long', month:'long', day:'numeric' } : undefined);
   return d+(e.time ? ' · '+tmText(e.time)+(e.end_time ? '–'+tmText(e.end_time) : '') : ' · All day'); }
