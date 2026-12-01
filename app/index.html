@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"e71f719-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"2fc3861-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3140,6 +3140,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  touchreport:'Marketing › Offices › Reports › Doctor Touches: of the sample Tier 1–2 offices, Granite and Pine Ridge are touched; Thumb Butte, Mingus View and Willow Creek are not',
   reach:'sampleMkt reach: Thumb Butte and Mingus View (slipping) and Willow Creek (no touch in 205 days) on the sample Huddle tab and Marketing › Offices; Ask Becky, Done and Not Now all work',
   ctimport:'Mock apiAdminCheckOutreach / apiAdminImportOutreach answer with a made-up report (Admin Tools); the imported touches are the sampleMkt touches marked connecteam',
   touchvoice:'Mock alfred(): "I had lunch with Dr. Patel, follow up in two weeks" returns a Doctor Touch card; the last line of the practice meeting becomes a Doctor Touch in Heard by Alfred',
@@ -3180,7 +3181,7 @@ const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu',
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
-    : a==='rep-open' && v==='pace' ? 'pace' : a==='admin' && el && el.dataset.key==='problems' ? 'adminstatus' : a==='admin' && el && /^ct/.test(el.dataset.key||'') ? 'ctimport' : (a==='rv-status' || a==='rv-approve') ? 'review' : '');
+    : a==='rep-open' && v==='pace' ? 'pace' : a==='rep-open' && v==='touches' ? 'touchreport' : a==='admin' && el && el.dataset.key==='problems' ? 'adminstatus' : a==='admin' && el && /^ct/.test(el.dataset.key||'') ? 'ctimport' : (a==='rv-status' || a==='rv-approve') ? 'review' : '');
   if (f) markUsed(f);
 }
 document.addEventListener('click', e=>{ const el=e.target.closest && e.target.closest('[data-act]'); if (el && S.data) tipTrack(el.dataset.act, el.dataset.val, el); }, true);
@@ -3457,7 +3458,7 @@ function refAllList(){
 const AREA_NAMES={ PRC:'Prescott', PV:'Prescott Valley', EAST:'East of Mingus', CV:'Chino Valley', PHX:'Phoenix', BAGDAD:'Bagdad', 'SELF REFERRED':'Self-Referred' };
 const AREA_COLORS=['#0A345A','#2F5F8A','#C6A85C','#2E7D4F','#7C9CBB','#D9822B','#9AA5B1','#B8C7D6'];
 const TIER_COLORS={ 1:'#2E7D4F', 2:'#C6A85C', 3:'#D9822B', 4:'#B3261E', 5:'#8E6BB0', 0:'#9AA5B1' };
-const REPORTS=[['pace','Referral Pace','Who\'s behind their usual pace'],['pulse','Referral Pulse','This year vs last year'],['moving','Who\'s Moving','Biggest gains and drops'],['dependent','How Dependent','Where cases come from'],
+const REPORTS=[['pace','Referral Pace','Who\'s behind their usual pace'],['touches','Doctor Touches','Tier 1–2 offices touched lately'],['pulse','Referral Pulse','This year vs last year'],['moving','Who\'s Moving','Biggest gains and drops'],['dependent','How Dependent','Where cases come from'],
   ['tiers','Tiers & Areas','By tier and by location'],['offices','Offices','Every office, all its doctors'],
   ['working','Is It Working?','Gift spend vs cases'],['budget','Budget','Ramp spending by month'],['social','Social Posts','Posts by month and place']];
 function areaOf(r){ const k=String(r.l||'').trim().toUpperCase(); return AREA_NAMES[k] || (k ? String(r.l).trim().replace(/\b\w/g,c=>c.toUpperCase()) : 'Unknown'); }
@@ -3495,7 +3496,7 @@ function renderReports(m){
   if (!R || !R.rows || R.last<0) { m.innerHTML=backLink()+'<h2>Reports</h2><div class="empty"><b>No Numbers Yet</b>Reports fill in once the Referral Tracker has cases for this year.</div>'; return; }
   const L=R.last, ytd=R.rows.reduce((a,r)=>a+r.m.slice(0,L+1).reduce((x,y)=>x+y,0),0), then=R.rows.reduce((a,r)=>a+(r.p||[]).slice(0,L+1).reduce((x,y)=>x+y,0),0);
   const hint={ pulse:chTag(pctCh(ytd,then),' vs last year') };
-  const icons={ pace:'⏱', pulse:'📈', moving:'↕︎', dependent:'🎯', tiers:'🏷', offices:'🏢', working:'💡', budget:'💳', social:'📣' };
+  const icons={ touches:'🤝', pace:'⏱', pulse:'📈', moving:'↕︎', dependent:'🎯', tiers:'🏷', offices:'🏢', working:'💡', budget:'💳', social:'📣' };
   m.innerHTML=backLink()+'<h2>Reports</h2>'
     +repCard(MON_NAMES[L].toUpperCase()+' · YEAR TO DATE', repBig(ytd.toLocaleString(),'cases')+'<div class="mt-s">'+chTag(pctCh(ytd,then),' vs '+then.toLocaleString()+' last year')+'</div>')
     +'<div class="rep-grid">'+REPORTS.map(([k,t,s])=>'<button type="button" class="card rep-tile" data-act="rep-open" data-val="'+k+'"><i aria-hidden="true">'+icons[k]+'</i><b>'+esc(t)+'</b><small>'+esc(s)+'</small>'+(hint[k]?'<span class="mt-s">'+hint[k]+'</span>':'')+'</button>').join('')
@@ -3571,8 +3572,30 @@ function renderReport(m){
   if (!S.mkt) { m.innerHTML=backLink()+'<h2>'+esc(title)+'</h2><div class="skel" style="height:160px"></div>'; mkLoad().then(()=>{ if (S.view==='report') render(); }).catch(()=>{}); return; }
   if (!R || !R.rows || R.last<0) { go('reports', 'Marketing'); return; }
   if (k==='pace') { m.innerHTML=backLink()+'<h2>'+esc(title)+'</h2>'+repPace(); return; }   // its own switch; the time filter doesn't apply
+  if (k==='touches') { m.innerHTML=backLink()+'<h2>'+esc(title)+'</h2>'+repTouches(); return; }   // Dec 1: its own window (Team Settings)
   const body={ pulse:repPulse, moving:repMoving, dependent:repDependent, tiers:repTiers, offices:repOffices, working:repWorking, budget:repBudget, social:repSocial }[k]();
   m.innerHTML=backLink()+'<h2>'+esc(title)+'</h2>'+repFilterChips()+body;
+}
+// Dec 1 (Brayden, Doctor Outreach Log): Tier 1–2 offices with a doctor touch in the last touch_days (Team Settings, 90).
+// Touched / Not Touched lists (longest without first); kinds and who made them in the window. Tap an office for its profile.
+function repTouches(){
+  const days=Number((S.mkt && S.mkt.touchDays) || ((S.mkt && S.mkt.reach) || {}).days) || 90, today=S.data.today, from=addDays(today, -days);
+  const R=S.mkt.referrals, offs=refOfficesAll().filter(o=>o.t && o.t<=2).map(o=>{ const docs=o.idx.map(i=>R.rows[i].d), list=officeTouches(o.key, docs), L=lastTouch(list, legacyVisits(o.key));
+    return { o:o, last:L, since:L ? daysBetween(L.date, today) : null, recent:list.filter(x=>x.date>=from) }; });
+  const touched=offs.filter(x=>x.since!=null && x.since<=days).sort((a,b)=>a.since-b.since), not=offs.filter(x=>!(x.since!=null && x.since<=days)).sort((a,b)=>(b.since==null?1e9:b.since)-(a.since==null?1e9:a.since));
+  const pct=offs.length ? Math.round(touched.length/offs.length*100) : 0, inWin=touchList().filter(x=>x.date>=from && x.date<=today);
+  const count=f=>{ const o={}; inWin.forEach(x=>{ const k=f(x); if (k) o[k]=(o[k]||0)+1; }); return Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>[k,o[k]]); };
+  const kinds=count(x=>x.kind), who=count(x=>x.by ? firstName(x.by) : '');
+  const row=x=>'<button type="button" class="set-row ref-row" data-act="off-open" data-name="'+esc(x.o.name)+'"><span class="mk-main">'+esc(x.o.name)+' '+refTierTag(x.o.t)
+    +'<small>'+(x.last ? esc(x.last.kind)+' '+agoText(x.last.date)+(x.last.by?' · '+esc(firstName(x.last.by)):'') : 'No doctor touch logged')+(x.recent.length>1?' · '+x.recent.length+' touches':'')+'</small></span>'
+    +offPaceTag(x.o.pace)+'<span class="chev" aria-hidden="true">›</span></button>';
+  return repCard('TIER 1–2 OFFICES TOUCHED · LAST '+days+' DAYS', repBig(touched.length+' of '+offs.length, pct+'%', pct>=80?'up':pct<50?'dn':'')
+      +'<div class="bud-bar mt-s"><i class="'+(pct>=80?'g':pct>=50?'a':'r')+'" style="width:'+pct+'%"></i></div>')
+    +(kinds.length ? '<div class="rep-two"><div class="card rep-mini"><h3 class="sec-h">BY KIND</h3>'+kinds.slice(0,5).map(k=>'<small>'+esc(k[0])+' <b>'+k[1]+'</b></small>').join('')+'</div>'
+      +'<div class="card rep-mini"><h3 class="sec-h">BY WHO</h3>'+who.slice(0,5).map(k=>'<small>'+esc(k[0])+' <b>'+k[1]+'</b></small>').join('')+'</div></div>' : '')
+    +'<h3 class="set-sec">Not Touched · '+not.length+'</h3><div class="set-card mrows">'+(not.length ? not.map(row).join('') : '<p class="none">Every Tier 1 and 2 office had a doctor touch. Nice work.</p>')+'</div>'
+    +'<h3 class="set-sec">Touched · '+touched.length+'</h3><div class="set-card mrows">'+(touched.length ? touched.map(row).join('') : '<p class="none">No Tier 1 or 2 office has a doctor touch logged in this time.</p>')+'</div>'
+    +'<p class="set-note">A doctor touch is a lunch, call, text or email, visit, study club, CE event, social event or case follow-up logged for the office or one of its doctors. Tiers come from the Referral Tracker. Team Settings › Doctor Touch Window changes the '+days+' days.</p>';
 }
 // SVG helpers. Every chart is drawn here (no outside library) so it's fast on phones and follows dark mode.
 function repLine(a, b, drill){
@@ -4342,7 +4365,7 @@ function MkLocal(store){
     apiSlipDismiss(me, key){ (store.slips||[]).forEach(x=>{ if (x.key===key) x.dismissed=true; }); return { ok:true }; },
     apiMarketing(me){ const deliveries=store.deliveries.filter(live);
       return { deliveries:deliveries, posts:store.posts.filter(live), ideas:store.ideas.filter(live), offices:mkOffices(deliveries, []), approver:ap(), me:me, slips:(store.slips||[]).filter(x=>!x.dismissed), referrals:store.referrals||null, sheet:store.sheet||null, ramp:store.ramp||null, rampHist:store.rampHist||null,
-        touches:(store.touches||[]).filter(live), drSmith:store.drSmith||'', reach:store.reach||null }; },
+        touches:(store.touches||[]).filter(live), drSmith:store.drSmith||'', reach:store.reach||null, touchDays:90 }; },
     apiReach(me){ return store.reach||null; },
     apiReachAct(me, key, act){ const p=((store.reach||{}).picks||[]).find(x=>x.key===key); if (!p) throw new Error('That suggestion is gone.'); p.state=act==='ask'?'asked':act==='undo'?'':act; return { ok:true, task:null }; },
     // Dec 1 (Doctor Outreach Log): same rules as apiSaveTouch, simplified; a follow-up date adds a sample Marketing task.
