@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"d251f37-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"ab7ec60-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -179,6 +179,9 @@
   h2, .head-row h2 { overflow-wrap:normal; word-break:normal; hyphens:none; }
   .ts-big .head-row.ptitle { flex-wrap:wrap; } .ts-big .head-row.ptitle .ptools { margin-left:auto; }
   .mtab button { white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  /* Dec 2 (staff quality pass): overflow:hidden (for long labels) clips the ::after tap area below, so on phones the switch's own
+     buttons are 44pt tall: Feed | Drafts, Today | History, List | Org Chart and the rest measured 35pt. */
+  @media (max-width:699px) { .mtab button { min-height:44px; } }
   nav.bottom button.on { color:var(--heading); }
   nav.bottom button::before { content:""; position:absolute; inset:0 8px; border-radius:12px; background:var(--heading); opacity:0; transition:opacity .2s; z-index:-1; }
   nav.bottom button.on::before { opacity:.08; }
