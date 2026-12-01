@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1df3fc6-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1a606e8-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -2558,11 +2558,13 @@ function bootFailed(e){
   if (WEB && e && e.auth) return;   // the sign-in screen is already showing
   const msg=String(e && e.message || e || ''), signIn=!WEB && !isNetErr(e) && /authoriz|sign.?in|log.?in|permission|not on the|401|403/i.test(msg);
   const url=pref('lt-app-url','');
+  document.body.classList.add('boot-failed');   // Dec 1: no tab bar on this screen (no tab works until Huddle loads; renderPage takes it off)
   document.getElementById('main').innerHTML='<div class="empty"><b>'+(signIn?'Please Sign In Again':'Can\'t Reach Huddle Right Now')+'</b>'
     +(signIn?'Your Google sign-in has expired, or this is the wrong Google account.':'Check your connection, then try again.')
     +'<div class="empty-acts">'+(signIn?'<a class="btn primary" href="https://accounts.google.com/AccountChooser'+(url?'?continue='+encodeURIComponent(url):'')+'" target="_top">Sign In Again</a>':'')
     +'<button type="button" class="btn '+(signIn?'ghost':'primary')+'" data-act="boot-retry">Try Again</button></div></div>';
 }
+document.head.insertAdjacentHTML('beforeend','<style>body.boot-failed #navBottom,body.boot-failed #navTop,body.boot-failed #alfFab{display:none!important}</style>');
 // LB-7: ?view=review (the approver email's link) opens straight to Review. Google passes the address's parameters through
 // google.script.url; the preview reads its own address.
 function startParam(){
@@ -3218,6 +3220,7 @@ function renderPage(){
   document.body.classList.add('v-'+S.view);
   document.body.classList.toggle('mk-only', mkOnly());
   document.body.classList.toggle('staff-only', staffOnly());
+  document.body.classList.remove('boot-failed');
   setNavH();
   if (window.HUDDLE_WEB) webTint();
   if (S.view!=='live') { renderLiveCtl(); S.liveShown=null; }
