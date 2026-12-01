@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"3df418e-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"7903c64-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -8202,6 +8202,14 @@ renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (!helpRow
   if (!m.querySelector('[data-view="help"]')) { if (lib) lib.insertAdjacentHTML('afterend', btn); else { const g=[...m.querySelectorAll('h3.set-sec')].find(h=>/^General$/i.test(h.textContent.trim())), menu=g && g.nextElementSibling; if (menu) menu.insertAdjacentHTML('beforeend', btn); } }
   return r; })(renderMore);
 TIP_ACTS['help-from-ask']='helpdesk'; TIP_ACTS['help-new']='helpdesk';
+// Dec 1 (wiring, part 2; found on staging): staff get Building and Equipment too (Report an Issue, Important Contacts). In
+// renderMore it sits inside the leadership-only part, so for staff it's added here, after the Library section (else before Sign Out).
+renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (!staffOnly() || staffLacks('contacts') || m.querySelector('[data-act="is-new"]')) return r;
+  const row=(attrs,icon,l)=>'<button type="button" '+attrs+'><span class="menu-ico">'+icon+'</span><span class="grow">'+l+'</span><span class="chev" aria-hidden="true">›</span></button>';
+  const html='<h3 class="set-sec">Building and Equipment</h3><div class="menu more-menu">'+row('data-act="is-new"',ICON.issue,'Report an Issue')+row('data-act="go" data-view="contacts" data-back="Account"',ICON.phone,'Important Contacts')+'</div>';
+  const lib=[...m.querySelectorAll('h3.set-sec')].find(h=>/^Library$/i.test(h.textContent.trim())), libMenu=lib && lib.nextElementSibling, out=m.querySelector('.menu.mt-l');
+  if (libMenu) libMenu.insertAdjacentHTML('afterend', html); else if (out) out.insertAdjacentHTML('beforebegin', html); else m.insertAdjacentHTML('beforeend', html);
+  return r; })(renderMore);
 // Dec 1: Alfred's chat cites Library files as #doc-<id>; tapping one closes the chat and opens the file.
 actClick=(base=>function(e, el){ if (S.data && el.dataset.act==='alf-doc') { const id=el.dataset.id; closeAlfred().then(()=>{ S.libDocId=id; S.libTab=0; go('libdoc', 'Library'); }); return; } return base(e, el); })(actClick);
 // Help desk notices have their own switch in Account › Notifications.
