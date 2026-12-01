@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"2ab2ef8-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"c94c8cf-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3122,6 +3122,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  touchvoice:'Mock alfred(): "I had lunch with Dr. Patel, follow up in two weeks" returns a Doctor Touch card; the last line of the practice meeting becomes a Doctor Touch in Heard by Alfred',
   touch:'sampleMkt touches: Granite Dental (a lunch with a follow-up task, a case follow-up), Pine Ridge, Sundog, Thumb Butte, Willow Creek; Mingus View has none. Open an office or doctor for Log a Touch and the Timeline',
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   autolisten:'practice meeting: Start plays the practice conversation at once; the mic pill under the header shows Listening / Paused (tap to pause and resume)',
@@ -4052,7 +4053,7 @@ function touchRow(x){
     +mkTag('b','Touch')+'<span class="chev" aria-hidden="true">›</span></button>';
 }
 function touchPut(row){ const L=S.mkt.touches||(S.mkt.touches=[]), i=L.findIndex(x=>x.id===row.id); if (i>=0) L[i]=row; else L.push(row); }
-function touchDrop(id){ S.mkt.touches=touchList().filter(x=>x.id!==id); }
+function touchDrop(id){ if (S.mkt) S.mkt.touches=touchList().filter(x=>x.id!==id); }
 function drSmithEmail(){ return (S.mkt && S.mkt.drSmith) || ((S.data.people||[]).find(p=>String(p.name).indexOf('Dr.')===0)||{}).email || S.data.me; }
 // The office's doctors in the Referral Tracker (names as the tracker writes them).
 function officeDoctors(office){ const R=S.mkt && S.mkt.referrals, k=touchKey(office); return R && R.rows && k ? R.rows.filter(r=>touchKey(r.o)===k).map(r=>r.d) : []; }
@@ -4095,7 +4096,8 @@ async function tcSave(el){
   const body={ doctors:touchDocs(x), office:x.office, kind:x.kind, date:x.date, by:x.by, 'with':x['with']||'', note:String(x.note||'').trim(), follow_up:x.follow_up||'', follow_who:x.follow_up ? (x.follow_who||mkApprover()) : (x.follow_who||'') };
   if (E.isNew) { body.cid=E.cid||(E.cid=newCid()); body.source=x.source||'tap'; } else body.id=x.id;
   const r=await saving(el, 'Saving…', ()=>mkCall('apiSaveTouch', body)); if (!r || !r.touch) return;
-  touchPut(r.touch); if (r.task && S.mktFrom!=='sample') replaceTask(r.task);
+  if (S.mkt) touchPut(r.touch); if (r.task && S.mktFrom!=='sample') replaceTask(r.task);
+  if (E.sugg && S.live) agSend({ op:'sugg', id:E.sugg, state:'added' }, true).catch(()=>{});
   tcAfter(E); haptic();
   if (E.isNew) toast('Touch logged'+(r.task?' · follow-up task for '+firstName(r.task.owners):''), ()=>mkCall('apiDeleteTouch', r.touch.id).then(()=>{
       touchDrop(r.touch.id); if (r.task && S.mktFrom!=='sample') { const i=S.data.tasks.findIndex(t=>t.id===r.task.id); if (i>=0) S.data.tasks.splice(i,1); call('apiDeleteTask', r.task.id).catch(()=>{}); }
@@ -6692,10 +6694,11 @@ function agHeardSheet(st){
   const list=(agenda(st).sugg||[]).filter(s=>!s.state);
   return '<div class="grab"></div><div class="sheet-head"><h3>Heard by Alfred</h3><button type="button" class="btn ghost sm" data-act="close-sheet">Done</button></div>'
     +agActsHtml(st)
-    +(list.length ? '<div class="card ag-sugg">' : '<p class="none">Nothing new. Tasks and decisions Alfred hears show here; say "Alfred, please…" and he does it.</p>')+list.slice(-6).reverse().map(s=>'<div class="ag-s"><span class="tag '+(s.kind==='task'?'':'gold')+'">'+(s.kind==='task'?'Task':'Decision')+'</span>'
+    +(list.length ? '<div class="card ag-sugg">' : '<p class="none">Nothing new. Tasks and decisions Alfred hears show here; say "Alfred, please…" and he does it.</p>')+list.slice(-6).reverse().map(s=>'<div class="ag-s"><span class="tag '+(s.kind==='task'?'':'gold')+'">'+(s.kind==='task'?'Task':s.kind==='touch'?'Doctor Touch':'Decision')+'</span>'
     +'<span class="ag-s-t">'+esc(s.text)+(s.owner||s.due?'<small>'+[esc(s.owner||''), s.due?esc(fmtDate(s.due)):''].filter(Boolean).join(' · ')+'</small>':'')
     +(s.dup?'<small class="ag-dup">Already a task: '+esc(s.dup)+'</small>':'')+'</span>'
-    +'<button type="button" class="btn primary sm" data-act="ag-sugg-add" data-id="'+esc(s.id)+'">Add</button><button type="button" class="iconbtn" data-act="ag-sugg-x" data-id="'+esc(s.id)+'" aria-label="Dismiss">'+ICON.x+'</button></div>').join('')+(list.length?'</div>':'');
+    +(s.kind==='touch' && (s.touch||{}).note ? '<small>'+esc(s.touch.note)+'</small>' : '')+(s.hold?'<small class="ag-dup">'+esc(s.hold)+'</small>':'')
+    +'<button type="button" class="btn primary sm" data-act="ag-sugg-add" data-id="'+esc(s.id)+'">'+(s.kind==='touch'?'Log It':'Add')+'</button><button type="button" class="iconbtn" data-act="ag-sugg-x" data-id="'+esc(s.id)+'" aria-label="Dismiss">'+ICON.x+'</button></div>').join('')+(list.length?'</div>':'');
 }
 // Every change goes to the server at once (merged one at a time, like ratings), then the meeting redraws.
 function agSend(op, quiet){ S.lastLocalAct=Date.now(); return call('apiLiveAgenda', op).then(res=>{ applyLive(Object.assign(res, { fromWrite:true })); return res; }).catch(e=>{ if (!quiet) toast('Couldn\'t save. '+errText(e)); throw e; }); }
@@ -6774,6 +6777,10 @@ function agClick(a, el, v){
   if (a==='ag-discuss') { const x=S.agEdit; closeSheet(); liveAct(st=>{ st.topic={ mins:Number(v), start:srvNow(), extra:0, agendaId:x.id, title:x.text }; }); return true; }
   if (a==='ag-sugg-x') { const id=el.dataset.id; agLocal(g=>{ const s=g.sugg.find(y=>y.id===id); if (s) s.state='dismissed'; }); agSend({ op:'sugg', id:id, state:'dismissed' }, true).catch(()=>{}); return true; }
   if (a==='ag-sugg-add') { const s=(agenda(S.live).sugg||[]).find(y=>y.id===el.dataset.id); if (!s) return true;
+    // Dec 1 (Doctor Outreach Log): a touch someone mentioned opens Log a Touch filled in, to check and save
+    if (s.kind==='touch' && s.touch) { const t=s.touch; if (!S.mkt) mkLoad().then(()=>{ if (S.sheet==='touch') renderSheet(); }).catch(()=>{});
+      tcOpen({ office:t.office||'', doctors:[].concat(t.doctors||[]).join('; '), kind:t.kind||'', date:S.data.today, by:t.by||drSmithEmail(), 'with':'', note:t.note||'', follow_up:t.follow_up||'', follow_who:'', source:'meeting' }, true, 'heard');
+      S.tc.sugg=s.id; return true; }
     if (s.kind==='decision') { saving(el, 'Adding…', ()=>call('apiAddDecision', s.text, 'Heard during '+S.live.title+'.', S.data.today, newCid())).then(r=>{ if (!r) return; S.decisions=null; agSend({ op:'sugg', id:s.id, state:'added' }, true).catch(()=>{}); toast('Decision added'); }); return true; }
     // Critique 5 stage 2 (Dec 1): the owner and date come from the words too ("Becky will call the vendor by Friday"), so Add is usually one tap.
     const h=heardParse(s.text, s.owner);
@@ -6889,7 +6896,8 @@ const PRACTICE=['[S0] Okay, let\'s build the agenda. Becky, what do you have?',
   '[S1] I\'ll call the phone vendor about the holiday forwarding by Friday.',
   '[S2] So we\'re agreed: the new retreatment fee starts January first.',
   '[S2] Alfred, make the closure twelve minutes.',
-  '[S3] Alfred, add a two minute wins step after pray.'];
+  '[S3] Alfred, add a two minute wins step after pray.',
+  '[S2] Quick one: I had lunch with Dr. Patel\'s team at Pine Ridge yesterday. They loved the new referral pads.'];
 function listenPractice(){
   LISTEN.on=true; LISTEN.mic='Practice conversation'; LISTEN.buf=[]; let i=0;
   Promise.resolve(S.liveStartP).catch(()=>{}).then(()=>agSend({ op:'listen', on:true, mic:LISTEN.mic })).catch(()=>{});
@@ -7868,19 +7876,22 @@ function draftAt(el){ const m=S.alf.msgs[Number(el.dataset.i)]; return m && m.dr
 // in the app (setStatus / apiSaveTask), with the usual Undo message.
 function proposalAt(el){ const m=S.alf.msgs[Number(el.dataset.i)]; return m && m.proposals ? m.proposals[Number(el.dataset.j)] : null; }
 function proposalCard(p, i, j){
-  const key='data-i="'+i+'" data-j="'+j+'"', kind=p.kind==='event'?'Calendar Event':p.kind==='email'?'Email Draft':p.kind==='new'?(p.each?'New Tasks':'New Task'):'Task Change';
+  const key='data-i="'+i+'" data-j="'+j+'"', kind=p.kind==='touch'?'Doctor Touch':p.kind==='event'?'Calendar Event':p.kind==='email'?'Email Draft':p.kind==='new'?(p.each?'New Tasks':'New Task'):'Task Change';
   const head='<div class="alf-draft prop'+(p.state==='cancelled'||p.state==='undone'?' off':'')+'"><div class="row"><span class="tag'+(p.state==='ready'||p.state==='saving'?' gold':'')+'">'+kind+'</span>';
   if (p.state==='done') return head+'<span class="sent">'+(p.kind==='email'?'Emailed ✓':'Done ✓')+'</span></div><div class="tt">'+esc(p.title)+'</div></div>';
   if (p.state==='cancelled' || p.state==='undone') return head+'<span class="small muted">'+(p.state==='undone'?'Undone. Nothing changed.':'Cancelled. Nothing changed.')+'</span></div><div class="tt">'+esc(p.title)+'</div></div>';
   return head+'</div><div class="tt">'+esc(p.title)+'</div>'
     +'<ul class="p-lines">'+(p.lines||[]).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>'
     +(p.kind==='email' ? '<div class="p-draft">'+esc(p.body||'')+'</div>' : '')
+    // Dec 1 (Doctor Outreach Log): the note is editable on the card; one that looks like it has a patient detail is held until changed
+    +(p.kind==='touch' ? '<textarea class="p-note" data-input="p-note" '+key+' rows="2" maxlength="200" aria-label="Note" placeholder="A note about the relationship (optional)">'+esc((p.touch||{}).note||'')+'</textarea>'
+      +'<p class="small p-hint" id="p-hint-'+i+'-'+j+'">'+(touchProblem((p.touch||{}).note) ? touchHint((p.touch||{}).note) : esc(p.hold||''))+'</p>' : '')
     +(p.error?'<div class="err">'+esc(p.error)+'</div>':'')
     +'<div class="acts"><button type="button" class="btn primary sm" data-act="alf-p-ok" '+key+(p.state==='saving'?' disabled':'')+'>'+(p.state==='saving'?'Saving…':'Confirm')+'</button>'
     +'<button type="button" class="btn ghost sm" data-act="alf-p-no" '+key+(p.state==='saving'?' disabled':'')+'>Cancel</button></div></div>';
 }
 async function applyProposal(p){
-  markUsed(p && p.kind==='email' ? 'emaildraft' : p && p.kind==='calendar' ? 'calendar' : 'alfredtask');
+  markUsed(p && p.kind==='email' ? 'emaildraft' : p && p.kind==='calendar' ? 'calendar' : p && p.kind==='touch' ? 'touchvoice' : 'alfredtask');
   if (p.state!=='ready') return;
   p.error='';
   if (p.kind==='update') {
@@ -7899,6 +7910,17 @@ async function applyProposal(p){
       p.state='done'; renderAlfred();
       toast('Saved', async()=>{ try { replaceTask(await call('apiSaveTask', Object.keys(p.changes).reduce((o,k)=>{ o[k]=prev[k]; return o; }, { id:prev.id }))); p.state='undone'; render(); renderAlfred(); toast('Changed back'); } catch(e){ toast('Couldn\'t undo. '+errText(e)); } });
     } catch(e){ p.state='ready'; p.error='Not saved: '+errText(e); renderAlfred(); }
+    return;
+  }
+  if (p.kind==='touch') {   // Dec 1: the Doctor Outreach Log, from a sentence said to Alfred
+    const why=touchProblem(p.touch.note); if (why) { p.error='The note looks like it has '+why+'. Change it first.'; renderAlfred(); return; }
+    p.state='saving'; renderAlfred();
+    try { p.cid=p.cid||newCid(); const r=await mkCall('apiSaveTouch', Object.assign({}, p.touch, { source:'voice', cid:p.cid }));
+      if (S.mkt && r.touch) touchPut(r.touch); if (r.task && S.mktFrom!=='sample') replaceTask(r.task); p.state='done'; renderAlfred(); render();
+      toast('Touch logged'+(r.task?' · follow-up task for '+firstName(r.task.owners):''), async()=>{ try { await mkCall('apiDeleteTouch', r.touch.id); if (S.mkt) touchDrop(r.touch.id);
+        if (r.task && S.mktFrom!=='sample') { const k=S.data.tasks.findIndex(t=>t.id===r.task.id); if (k>=0) S.data.tasks.splice(k,1); call('apiDeleteTask', r.task.id).catch(()=>{}); }
+        p.state='undone'; render(); renderAlfred(); toast('Removed'); } catch(e){ toast('Couldn\'t undo. '+errText(e)); } }); }
+    catch(e){ p.state='ready'; p.error='Not saved: '+errText(e); renderAlfred(); }
     return;
   }
   if (p.kind==='event') {   // Nov 23: an invite from Huddle's calendar, with Undo
@@ -8606,6 +8628,7 @@ document.addEventListener('input', e=>{
   if (k==='mq') { S.mq=e.target.value; searchMeetings(); return; }
   if (k==='tq') { S.tq=e.target.value; renderTopicResults(); return; }
   if (k==='kq') { S.kq=e.target.value; renderMkResults(); return; }
+  if (k==='p-note') { const p=proposalAt(e.target); if (p && p.touch) { p.touch.note=e.target.value; const h=document.getElementById('p-hint-'+e.target.dataset.i+'-'+e.target.dataset.j); if (h) h.innerHTML=touchProblem(e.target.value) ? touchHint(e.target.value) : ''; } return; }
   if (k==='tc-note') { if (S.tc) S.tc.item.note=e.target.value; const h=document.getElementById('tc-hint'); if (h) h.innerHTML=touchHint(e.target.value); return; }
   if (k==='refq') { S.refQ=e.target.value; const b=document.getElementById('refList'); if (b) b.innerHTML=refAllList(); return; }
   if (k==='title' && /\n/.test(e.target.value)) e.target.value=e.target.value.replace(/\n/g,' ');
@@ -9154,6 +9177,14 @@ function makeMock(REAL){
     const last=(msgs[msgs.length-1]||{}).text||'', q=last.split('<app_context>')[0].toLowerCase();
     if (/broken|bug|not working|isn.t working|wrong|wish|feature|could you add|would be nice|request/.test(q)) return { reply:'Sorry about that. I\'ve written it up for Brayden from what you said and the screen you were on. Check the draft below, then tap **Send Request**.',
       drafts:[{type:/wish|feature|add|would be nice/.test(q)?'Feature':'Bug',title:'Task list doesn\'t update after marking a task done',description:'On My Tasks, I swiped a task to mark it done. It turned green but came back as Not Started after the page refreshed.',acceptance:'A task marked done stays done after the page refreshes, on phones and computers.'}] };
+    // Dec 1 (Doctor Outreach Log): "I had lunch with Dr. Patel…" comes back as a Doctor Touch card
+    if (/(had|grabbed) (lunch|coffee)|lunch with|called dr|saw dr|study club|stopped by/.test(q)) {
+      const R=sampleReferrals(today), m=/dr\.? ([a-z]+)/.exec(q), r=(m && R.rows.find(x=>x.d.toLowerCase().indexOf(m[1])===0)) || R.rows[2];
+      const kind=/study club/.test(q)?'Study Club':/called/.test(q)?'Call':/stopped by/.test(q)?'Office Visit':'Lunch', fu=/two weeks|2 weeks/.test(q)?d(14):/a week|next week/.test(q)?d(7):'';
+      return { reply:'Here\'s the touch. Check the note, then tap **Confirm**.', drafts:[], proposals:[{ kind:'touch', title:kind+' · '+drName(r.d)+' · '+r.o,
+        touch:{ doctors:[r.d], office:r.o, kind:kind, date:today, by:E.DS, 'with':'', note:'Good visit with the team. They asked about our new scheduling line.', follow_up:fu, follow_who:fu?E.BC:'' }, hold:'',
+        lines:['When: '+fmtDate(today)+' · by Dr. Smith', fu?'Follow-up task for Becky, due '+fmtDate(fu):'No follow-up'] }] };
+    }
     // NF-5: small changes come back as confirm cards.
     if (/mark .*done|move|push|add a task|remind me to|reassign|give .* to/.test(q)) {
       if (/add a task|remind me to/.test(q)) { const title=(last.split('<app_context>')[0].replace(/^.*?(add a task( for me)?( to)?|remind me to)\s*/i,'').trim()||'Follow up').replace(/^./,c=>c.toUpperCase());
@@ -9307,6 +9338,9 @@ function makeMock(REAL){
           const who2={ S1:'Becky', S2:'Dr. Smith', S3:'Jared' }[(/^\[(S\d+)\]/.exec(line)||[])[1]]||'';
           const ch=mc ? { action:'set_minutes', step:mc[1].replace(/ report$/,''), mins:W[mc[2]]||Number(mc[2])||0 } : ad ? { action:'add', title:ad[2].replace(/\b\w/g, c=>c.toUpperCase()), mins:W[ad[1]]||Number(ad[1])||2, anchor:ad[3] } : null;
           if (ch) { const r=mApply(live.steps, ch); if (!r.error) { g.changes=g.changes||[]; g.n++; g.changes.push({ id:'c'+g.n, text:l.replace(/\.$/,''), desc:r.desc, ch:ch, scope:/just (for )?today/.test(low)?'today':'always', by:who2, at:Date.now(), state:'', first:r.first, total:r.total, nowErr:'', laterErr:'' }); } return; } }
+        // Dec 1 (Doctor Outreach Log): a touch someone mentions becomes a Doctor Touch in Heard by Alfred
+        { const tm=/had (lunch|coffee) with dr\.? (\w+)/.exec(low); if (tm) { const R=sampleReferrals(today), r=R.rows.find(x=>x.d.toLowerCase().indexOf(tm[2])===0) || R.rows[2]; g.n++;
+          g.sugg.push({ id:'s'+g.n, kind:'touch', text:'Lunch · '+drName(r.d)+' · '+r.o, owner:who2, due:'', state:'', touch:{ doctors:[r.d], office:r.o, kind:'Lunch', by:E.DS, note:'Lunch with the team. They loved the new referral pads.', follow_up:'' } }); return; } }
         if (/^i'll |^i will /.test(low)) { g.n++; g.sugg.push({ id:'s'+g.n, kind:'task', text:l.replace(/^I'll /i,'').replace(/\.$/,''), owner:who2, due:'', state:'' }); return; }
         if (/agreed|we decided|let's go with/.test(low)) { g.n++; g.sugg.push({ id:'s'+g.n, kind:'decision', text:l.replace(/^So /,'').replace(/\.$/,''), owner:'', due:'', state:'' }); return; }
         if (ar && /nothing to add|this week/.test(low)) { if (color) g.areaColors[ar]=color; return; }
