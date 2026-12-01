@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1a4a9e0-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"e60e90d-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -2990,6 +2990,7 @@ function renderPage(){
   if (S.view==='teamset') return done(renderTeamSettings(m));
   if (S.view==='repeats') return done(renderRepeats(m));   // Dec 1: Repeating Tasks & Checklists
   if (S.view==='checks') return done(renderChecks(m));   // Dec 1: Compliance Logs
+  if (S.view==='creds') return done(renderCreds(m));   // Dec 1: Credentials (leadership only)
   if (S.view==='checkset') return done(renderCheckSet(m));
   if (S.view==='review') return done(renderReview(m));
   if (S.view==='topics') return meltAsync(m, done(renderTopics(m)));
@@ -3210,6 +3211,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  creds:'Mock creds: Dr. Smith (license expiring in 41 days, DEA, a malpractice policy that just expired), Becky and Erin BLS, Sam Rivera radiography; made-up numbers (Account › Credentials)',
   checks:'Mock checks: both offices\u2019 spore tests, eyewash, waterline, AED, opening and closing checklists with four weeks of logs (one failed spore test with its note); Account › Compliance Logs (Today, History, Export CSV) and Team Settings › Compliance Checks',
   repeat:'Mock repeats: the four seeded repeating tasks (Scorecard and Referral Tracker by the 5th, the two quarterly reviews) with current tasks marked Repeats, and the New-Hire Onboarding and New-Referrer Welcome checklists (Team Settings › Repeating Tasks & Checklists; Start makes the tasks)',
   touchreport:'Marketing › Offices › Reports › Doctor Touches: of the sample Tier 1–2 offices, Granite and Pine Ridge are touched; Thumb Butte, Mingus View and Willow Creek are not',
@@ -3251,7 +3253,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -4546,6 +4548,71 @@ function checksClick(a, el, v){
   return false;
 }
 
+// ===== Credentials tracker (Dec 1, Brayden: leadership only) =====
+// View 'creds' (Account › Credentials; leaders only, the server refuses anyone else): Expired, Expiring Within 60 Days,
+// Current and No Date, with a person filter and search. Sheet 'credit' adds or edits one: person, kind, name and number,
+// issuer, expiry, the Google Drive link (documents stay in Drive), who renews it, notes. Reminders 60/30/7 days ahead and on the day.
+const CRED_TAG={ expired:['r','Expired'], soon:['a','Expires Soon'], ok:['g','Current'], nodate:['n','No Date'] };
+function credOk(){ return !!(S.data && !S.data.access && !mkOnly()); }
+function renderCreds(m){
+  const head=backLink()+'<div class="head-row"><h2>Credentials</h2></div>';
+  if (!credOk()) { m.innerHTML=head+'<p class="none">This part of Huddle is for the leadership team.</p>'; return; }
+  if (!S.cred) { m.innerHTML=head+'<div class="skel" style="height:160px"></div>'; call('apiCredentials').then(r=>{ S.cred=r; if (S.view==='creds') render(); }).catch(()=>{ if (S.view==='creds') m.innerHTML=head+loadFail('Credentials'); }); return; }
+  const q=String(S.credQ||'').trim().toLowerCase(), who=S.credWho||'';
+  const L=(S.cred.list||[]).filter(c=>(!who || c.person_name===who) && (!q || [c.person_name,c.kind,c.label,c.issuer,c.number].join(' ').toLowerCase().indexOf(q)>=0));
+  const people=[...new Set((S.cred.list||[]).map(c=>c.person_name))].sort();
+  const row=c=>{ const tg=CRED_TAG[c.state]||CRED_TAG.nodate;
+    return '<button type="button" class="set-row" data-act="cred-open" data-id="'+esc(c.id)+'"><span class="mk-main">'+esc(c.person_name)+' · '+esc(c.kind)+'<small>'+[c.label?esc(c.label):'', c.expires?(c.days<0?'expired ':'expires ')+esc(fmtDate(c.expires))+(c.days>=0 && c.days<=60?' ('+c.days+' day'+(c.days===1?'':'s')+')':''):'no expiry date', c.file_url?'Drive ✓':''].filter(Boolean).join(' · ')+'</small></span>'+mkTag(tg[0], tg[1])+'<span class="chev" aria-hidden="true">›</span></button>'; };
+  const grp=(label, list)=>list.length ? '<h3 class="set-sec">'+label+' · '+list.length+'</h3><div class="set-card mrows">'+list.map(row).join('')+'</div>' : '';
+  m.innerHTML=head+'<div class="mg-head mg-only"><button type="button" class="capsule" data-act="cred-new">＋ Add a Credential</button></div>'
+    +'<label class="search ref-search">'+ICON.search+'<input type="search" data-input="credq" placeholder="Search people, licenses, policies" value="'+esc(S.credQ||'')+'" aria-label="Search credentials"></label>'
+    +(people.length>1 ? '<div class="chips mt-s" role="group" aria-label="Person"><button type="button" class="'+(!who?'on':'')+'" data-act="cred-who" data-val="">Everyone</button>'+people.map(p=>'<button type="button" class="'+(who===p?'on':'')+'" data-act="cred-who" data-val="'+esc(p)+'">'+esc(p)+'</button>').join('')+'</div>' : '')
+    +'<div id="credList">'+(L.length ? grp('Expired', L.filter(c=>c.state==='expired'))+grp('Expiring Within 60 Days', L.filter(c=>c.state==='soon'))+grp('Current', L.filter(c=>c.state==='ok'))+grp('No Expiry Date', L.filter(c=>c.state==='nodate'))
+      : '<div class="empty"><b>'+(q||who?'No Matches':'No Credentials Yet')+'</b>'+(q||who?'Try another search.':'Add licenses, DEA registrations, malpractice policies, CPR/BLS and radiography certificates. Huddle reminds the right person 60 days before each one expires.')+'</div>')+'</div>'
+    +'<p class="set-note">Leadership only: staff never see this. Documents stay in Google Drive; Huddle keeps the link. Reminders go to whoever renews it 60, 30 and 7 days before, and on the day.</p>';
+}
+function credOpen(c, isNew){ S.credE={ item:Object.assign({}, c), isNew:!!isNew }; S.sheet='credit'; showSheet(); }
+function credSheet(){
+  const E=S.credE, x=E.item, kinds=(S.cred&&S.cred.kinds)||['License','DEA Registration','Malpractice Policy','CPR/BLS','Radiography Certificate','Other'];
+  const chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'">'+esc(l)+'</button>';
+  const people=S.data.people||[], isMember=people.some(p=>p.email===x.person);
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(E.isNew?'Add a Credential':'Credential')+'</h3><button type="button" class="btn primary sm" data-act="cred-save">'+(E.isNew?'Add':'Save')+'</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label>Whose</label><div class="chips" role="group">'+people.map(p=>chip('cred-person', p.email, firstName(p.email), x.person===p.email)).join('')+'</div>'
+    +'<input type="text" id="cr-person" class="mt-s" value="'+esc(isMember?'':x.person||'')+'" placeholder="Or type a name (a hygienist, an assistant)">'
+    +'<label>What</label><div class="chips" role="group">'+kinds.map(k=>chip('cred-kind', k, k, x.kind===k)).join('')+'</div>'
+    +'<label for="cr-label">Name</label><input type="text" id="cr-label" value="'+esc(x.label||'')+'" placeholder="Arizona Dental License, ProAssurance policy…">'
+    +'<label for="cr-number">Number</label><input type="text" id="cr-number" value="'+esc(x.number||'')+'" autocomplete="off" placeholder="License or policy number">'
+    +'<label for="cr-issuer">Issued By</label><input type="text" id="cr-issuer" value="'+esc(x.issuer||'')+'" placeholder="Arizona State Board of Dental Examiners">'
+    +'<label for="cr-exp">Expires</label><input type="date" id="cr-exp" value="'+esc(x.expires||'')+'">'
+    +'<label for="cr-url">Google Drive Link</label><input type="url" id="cr-url" inputmode="url" value="'+esc(x.file_url||'')+'" placeholder="https://drive.google.com/…">'
+    +(x.file_url && /^https:\/\/(drive|docs)\.google\.com\//.test(x.file_url) ? '<a class="linkbtn mt-s" href="'+esc(x.file_url)+'" target="_blank" rel="noopener">Open in Drive ›</a>' : '')
+    +'<label>Who Renews It</label><div class="chips" role="group">'+people.map(p=>chip('cred-owner', p.email, firstName(p.email), (x.owner||x.renewer)===p.email)).join('')+'</div>'
+    +'<label for="cr-notes">Notes</label><textarea id="cr-notes" rows="2" placeholder="CE hours needed, renewal website…">'+esc(x.notes||'')+'</textarea></div>'
+    +(E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="cred-del"><span>Delete Credential</span></button></div>');
+}
+function credRead(){ const x=S.credE.item, v=id=>{ const el=document.getElementById(id); return el ? el.value : null; };
+  const typed=v('cr-person'); if (typed!=null && typed.trim()) x.person=typed.trim();
+  [['cr-label','label'],['cr-number','number'],['cr-issuer','issuer'],['cr-exp','expires'],['cr-url','file_url'],['cr-notes','notes']].forEach(([id,k])=>{ const val=v(id); if (val!=null) x[k]=val; }); return x; }
+function credClick(a, el, v){
+  if (a==='cred-open') { const c=((S.cred&&S.cred.list)||[]).find(x=>x.id===el.dataset.id); if (c) credOpen(c, false); return true; }
+  if (a==='cred-new') { credOpen({ person:'', kind:'', label:'', number:'', issuer:'', expires:'', file_url:'', owner:'', notes:'' }, true); return true; }
+  if (a==='cred-who') { S.credWho=v; render(); return true; }
+  if (!S.credE) return false;
+  const x=S.credE.item;
+  if (a==='cred-person') { credRead(); x.person=v; const t=document.getElementById('cr-person'); if (t) t.value=''; renderSheet(); return true; }
+  if (a==='cred-kind') { credRead(); x.kind=v; renderSheet(); return true; }
+  if (a==='cred-owner') { credRead(); x.owner=v; renderSheet(); return true; }
+  if (a==='cred-save') { credRead();
+    if (!String(x.person||'').trim()) { mkErr('Whose credential is it?'); return true; }
+    if (!x.kind) { mkErr('Pick what kind it is.'); return true; }
+    if (x.file_url && !/^https:\/\/(drive|docs)\.google\.com\//i.test(x.file_url)) { mkErr('Paste a Google Drive link (https://drive.google.com/…).'); return true; }
+    const E=S.credE; if (E.isNew) E.cid=E.cid||newCid();
+    saving(el, 'Saving…', ()=>call('apiSaveCredential', Object.assign({}, x, { id:E.isNew?undefined:x.id, cid:E.cid }))).then(r=>{ if (!r) return; S.cred=null; closeSheet(); render(); toast(E.isNew?'Added':'Saved'); }); return true; }
+  if (a==='cred-del') { const id=x.id; saving(el, 'Deleting…', ()=>call('apiDeleteCredential', id)).then(r=>{ if (!r) return; S.cred=null; closeSheet(); render();
+      toast('Deleted', ()=>call('apiRestoreCredential', id).then(()=>{ S.cred=null; render(); toast('Restored'); }).catch(e=>toast(errText(e))), { label:'Undo' }); }); return true; }
+  return false;
+}
+
 // Sample data for the Marketing tab (Account › Show Sample Data): dates move with today.
 function sampleMkt(){
   const t=S.data.today, d=n=>addDays(t, n), ppl=S.data.people||[], em=n=>{ const p=ppl.find(x=>x.name.indexOf(n)===0); return p ? p.email : S.data.me; };
@@ -4724,7 +4791,7 @@ function renderMore(m){
     +'<h3 class="set-sec">General</h3><div class="menu more-menu">'   // Nov 17 (Brayden): the group's name
     +gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':'')
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
-    +(mkOnly() ? '' : gr('checks',ICON.review,'Compliance Logs')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
+    +(mkOnly() ? '' : gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
     +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')+'</div>'
     +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
@@ -5247,6 +5314,7 @@ function renderSheetBody(){
   if (S.sheet==='touch' && S.tc) { el.innerHTML=touchSheet(); el.scrollTop=top; return; }
   if (S.sheet==='rpedit' && S.rpE) { el.innerHTML=rpSheet(); el.scrollTop=top; return; }
   if (S.sheet==='cklog' && S.ckE) { el.innerHTML=ckLogSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='credit' && S.credE) { el.innerHTML=credSheet(); el.scrollTop=top; return; }
   if (S.sheet==='ckedit' && S.ckX) { el.innerHTML=ckEditSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refall') { el.innerHTML=refAllSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repdrill') { el.innerHTML=repDrillSheet(); el.scrollTop=top; return; }
@@ -8696,7 +8764,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -9131,6 +9199,7 @@ document.addEventListener('input', e=>{
   if (k==='mq') { S.mq=e.target.value; searchMeetings(); return; }
   if (k==='tq') { S.tq=e.target.value; renderTopicResults(); return; }
   if (k==='kq') { S.kq=e.target.value; renderMkResults(); return; }
+  if (k==='credq') { S.credQ=e.target.value; const pos=e.target.selectionStart; render(); const i=document.querySelector('[data-input="credq"]'); if (i) { i.focus(); try { i.setSelectionRange(pos,pos); } catch(err){} } return; }
   if (k==='p-note') { const p=proposalAt(e.target); if (p && p.touch) { p.touch.note=e.target.value; const h=document.getElementById('p-hint-'+e.target.dataset.i+'-'+e.target.dataset.j); if (h) h.innerHTML=touchProblem(e.target.value) ? touchHint(e.target.value) : ''; } return; }
   if (k==='tc-note') { if (S.tc) S.tc.item.note=e.target.value; const h=document.getElementById('tc-hint'); if (h) h.innerHTML=touchHint(e.target.value); return; }
   if (k==='refq') { S.refQ=e.target.value; const b=document.getElementById('refList'); if (b) b.innerHTML=refAllList(); return; }
@@ -9606,6 +9675,16 @@ function makeMock(REAL){
     ckLogs.push({ id:'cl'+ckLogs.length, check_id:c.id, title:c.title, office:c.office, due:due, result:fail?'fail':'pass', items:JSON.stringify(items), note:'', by:by, logged_at:due+' 08:1'+(ckLogs.length%10), logged_by:by, corrects:'' }); };
   checks.forEach(c=>{ if (/Spore|Eyewash/.test(c.title)) [7,14,21,28].forEach((n,i)=>LOG(c, addDays(c.due,-n), i%2?E.BC:E.EP, c.id==='c11' && n===14 ? 3 : 0)); if (/Opening/.test(c.title)) [1,2,3].forEach(n=>LOG(c, addDays(c.due,-n), E.EP, 0)); });
   LOG(checks[0], checks[0].due, E.BC, 0); LOG(checks[4], checks[4].due, E.EP, 0);
+  // Dec 1 (credentials, leadership only): made-up licenses, policies and certificates with made-up numbers
+  const CR=(id,person,kind,label,number,issuer,exp,url,owner)=>({ id:id, person:person, kind:kind, label:label, number:number, issuer:issuer, expires:exp, file_url:url, owner:owner||'', notes:'' });
+  const creds=[CR('cr1',E.DS,'License','Arizona Dental License','D-SAMPLE-0001','Arizona State Board of Dental Examiners',d(41),'https://drive.google.com/sample-license'),
+    CR('cr2',E.DS,'DEA Registration','DEA registration','SAMPLE-DEA-01','Drug Enforcement Administration',d(212),'https://drive.google.com/sample-dea'),
+    CR('cr3',E.DS,'Malpractice Policy','Professional liability policy','POL-SAMPLE-77','Sample Mutual Insurance',d(-3),'',E.JS),
+    CR('cr4',E.BC,'CPR/BLS','BLS Provider','','American Heart Association',d(19),'https://drive.google.com/sample-bls'),
+    CR('cr5','Sam Rivera','Radiography Certificate','Radiography certificate','RAD-SAMPLE-12','Arizona State Board of Dental Examiners',d(301),'',E.JS),
+    CR('cr6',E.EP,'CPR/BLS','BLS Provider','','American Red Cross','','',E.EP)];
+  const credOut=c=>{ const days=c.expires?Math.round((new Date(c.expires+'T12:00:00')-new Date(today+'T12:00:00'))/864e5):null; const p=people.find(x=>x.email===c.person);
+    return Object.assign({}, c, { days:days, state:days==null?'nodate':days<0?'expired':days<=60?'soon':'ok', person_name:p?p.name:c.person, renewer:c.owner||(p?p.email:E.JS) }); };
   // Dec 1 (repeating tasks): the starting set, with their current tasks; two checklist templates
   const nextDay=(day)=>{ const x=new Date(today+'T12:00:00'); if (x.getDate()>day) x.setMonth(x.getMonth()+1); x.setDate(day); return x.toLocaleDateString('en-CA'); };
   const repeats=[
@@ -9734,6 +9813,7 @@ function makeMock(REAL){
   };
   return {
     apiBootstrap:()=>({scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),
+      credsSoon:creds.filter(c=>c.expires && credOut(c).days<=60).length,   // Dec 1
       checksDue:checks.filter(c=>c.assign===me && !ckLogs.some(l=>l.check_id===c.id && l.due===c.due)).length,   // Dec 1
       repeatRules:repeats.reduce((o,r)=>{ if (r.kind==='task' && !r.deleted_at) o[r.id]=r.rule; return o; }, {}),   // Dec 1
       tip:{ id:'pickup', title:'Pick Up a Task', text:'Marketing › To-Dos starts with Marketing tasks nobody owns yet, sorted by how long they take. Have 15 minutes? Tap Pick Up on a Quick one.', show:{ view:'marketing', ktab:'todos', sel:'#main .mg-head' } }}),
@@ -9820,6 +9900,11 @@ function makeMock(REAL){
     apiSetMyPrefs:o=>o,
     apiSetMyReminderDays:n=>n,
     apiTeamSettings:()=>Object.assign({}, team),
+    // Dec 1: credentials (leadership only), in memory
+    apiCredentials:()=>({ kinds:['License','DEA Registration','Malpractice Policy','CPR/BLS','Radiography Certificate','Other'], list:creds.filter(c=>!c.deleted_at).map(credOut).sort((a,b)=>(a.days==null?1e9:a.days)-(b.days==null?1e9:b.days)) }),
+    apiSaveCredential:x=>{ let c=creds.find(z=>z.id===x.id); if (!c) { c={ id:'cr'+Date.now() }; creds.push(c); } ['person','kind','label','number','issuer','expires','file_url','owner','notes'].forEach(k=>{ if (x[k]!=null) c[k]=x[k]; }); return credOut(c); },
+    apiDeleteCredential:id=>{ const c=creds.find(z=>z.id===id); if (c) c.deleted_at=today; return { ok:true }; },
+    apiRestoreCredential:id=>{ const c=creds.find(z=>z.id===id); if (c) c.deleted_at=''; return c?credOut(c):{ ok:true }; },
     // Dec 1: compliance checks and their permanent log, in memory (made-up)
     apiChecks:()=>({ today:today, offices:['Prescott','Prescott Valley'], owner:E.BC, canEdit:true, checks:checks.filter(c=>!c.deleted_at).map(c=>{ const log=ckLogs.filter(l=>l.check_id===c.id && l.due===c.due).slice(-1)[0]||null;
       return Object.assign({}, c, { text:repeatText(c.rule), log:log, state:log ? (log.result==='fail'?'failed':'done') : (c.due===today?'due':'late') }); }) }),
