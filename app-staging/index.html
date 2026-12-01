@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"91c77c1-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"396200d-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -1729,7 +1729,21 @@
   .ts-req { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line-soft); } .ts-req:first-child { border-top:none; }
   .ts-req > div:first-child { flex:1; min-width:0; } .ts-req small { display:block; color:var(--muted); font-size:var(--fs-sub); }
   .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .ts-e { margin-top:4px; font-size:var(--fs-sub); } .ts-e small { display:block; color:var(--muted); } .ts-e .ts-flag { color:var(--gold-ink); }
+  .ts-e { margin-top:4px; font-size:var(--fs-sub); }
+  /* Phase 4 part 3: the front-desk kiosk and the time clock's settings */
+  html.kiosk-on body > :not(#kiosk) { display:none !important; }
+  .kiosk { position:fixed; inset:0; z-index:200; background:var(--page); display:flex; flex-direction:column; align-items:center; gap:20px; padding:calc(var(--top-safe) + 16px) 24px 32px; overflow:auto; }
+  .k-head { width:100%; max-width:520px; display:flex; align-items:baseline; gap:12px; } .k-head b { font-family:var(--serif); font-size:var(--fs-large); color:var(--heading); } .k-head span { color:var(--muted); } .k-head #kClock { margin-left:auto; font-variant-numeric:tabular-nums; font-weight:600; color:var(--heading); }
+  .k-prompt { font-size:var(--fs-title); color:var(--heading); text-align:center; min-height:1.4em; } .k-msg { color:var(--red); font-weight:600; }
+  .k-dots { display:flex; gap:16px; } .k-dots i { width:18px; height:18px; border-radius:50%; border:2px solid var(--heading); } .k-dots i.on { background:var(--heading); }
+  .k-pad { display:grid; grid-template-columns:repeat(3, 88px); gap:16px; } .k-pad button { height:88px; border-radius:50%; border:1px solid var(--line); background:var(--card); font-size:32px; font-weight:600; color:var(--heading); }
+  .k-pad button:active { background:var(--line-soft); }
+  .k-who { text-align:center; } .k-who b { display:block; font-family:var(--serif); font-size:calc(var(--fs-large) * 1.3); color:var(--heading); } .k-who span { color:var(--muted); font-size:var(--fs-body); }
+  .k-acts { display:grid; gap:12px; width:100%; max-width:420px; } .k-acts .btn { min-height:64px; font-size:var(--fs-title); }
+  .k-exit, .k-cancel { margin-top:auto; }
+  .tp-row { flex-wrap:wrap; gap:8px; } .tp-row > span:first-child { flex:1 1 100%; } .tp-acts { display:flex; flex-wrap:wrap; gap:6px; }
+  .two-col > div { min-width:0; } .ofc input, .two-col input { width:100%; max-width:100%; box-sizing:border-box; }
+  .ofc label { display:block; font-size:var(--fs-cap); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; margin:0 0 4px; } .ts-e small { display:block; color:var(--muted); } .ts-e .ts-flag { color:var(--gold-ink); }
   /* Critique 5 stage 3: the team guide inside the app (Account › Help & Guide) */
   .guide-toc { margin:0 0 16px; }
   .guide-view section { display:grid; gap:10px; margin:0 0 28px; scroll-margin-top:calc(var(--top-safe) + 64px); }
@@ -3080,7 +3094,8 @@ function renderPage(){
   if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam'].indexOf(S.view)<0) S.view='marketing';
   if (S.view==='guide') return done(renderGuide(m));
   if (S.view==='time') return done(renderTime(m));   // Phase 4: the timesheet
-  if (S.view==='timeteam') return done(renderTimeTeam(m));   // Critique 5 stage 3: Help & Guide
+  if (S.view==='timeteam') return done(renderTimeTeam(m));
+  if (S.view==='timeset') return done(renderTimeSet(m));   // Critique 5 stage 3: Help & Guide
   if (S.view==='meetings') return meltAsync(m, done(renderMeetings(m)));
   if (S.view==='marketing') return meltAsync(m, done(renderMarketing(m)));
   if (S.view==='reports') return done(renderReports(m));   // Nov 17: Marketing › Reports
@@ -5170,6 +5185,14 @@ function mockTime(per, email){ email=email||S.data.me; const T=MT(email), today=
     totals:{ days:Object.keys(days).sort().map(d=>({ date:d, hours:r2(days[d]) })), weeks:Object.keys(weeks).sort().map(w=>({ week:w, hours:r2(weeks[w]) })), regular:r2(reg), overtime:r2(ot), total:r2(reg+ot) },
     exempt:false, breakTypes:{ rest:{ mins:10, paid:true, label:'Rest Break' }, meal:{ mins:30, paid:false, label:'Meal Break' } }, offices:[{ id:'PRC', name:'Prescott', geofence:true }, { id:'PV', name:'Prescott Valley', geofence:true }],
     email:email, name:nameOf(email), sheet:MSHEETS[email+'|'+start]||{ status:'open' }, requests:MREQS.filter(r=>r.email===email && r.date>=start && r.date<=end), manager:true }; }
+const MADM={ offices:[{ id:'PRC', name:'Prescott', lat:34.5400, lng:-112.4685, radius:150, mode:'flag' }, { id:'PV', name:'Prescott Valley', lat:34.6100, lng:-112.3157, radius:150, mode:'flag' }], managers:null, people:{}, kiosks:[{ id:'k1', name:'Prescott front desk', office:'PRC', created_by:'', created_at:'2026-11-30 08:00:00', last_used_at:'' }] };
+function mockAdm(){ const ppl=S.data.people; if (!MADM.managers) MADM.managers=[ppl[ppl.length-1].email, S.data.me]; MADM.kiosks.forEach(k=>{ if (!k.created_by) k.created_by=S.data.me; });
+  return { offices:MADM.offices, managers:MADM.managers, otWeekly:40, anchor:'2026-11-29', people:ppl.map(p=>{ const x=MADM.people[p.email]||{}; return { email:p.email, name:p.name, exempt:x.exempt!=null?x.exempt:/^Dr\./.test(p.name), geo_exempt:!!x.geo_exempt, office:'', hasCode:x.code!=null?!!x.code:p.email!==S.data.me }; }), kiosks:MADM.kiosks }; }
+// The preview's kiosk: code 1234 is the person signed in, 2345 the next person; anything else is wrong.
+function mockKiosk(b){ if (b.fn==='hello') return { office:'PRC', name:'Prescott front desk' };
+  const ppl=S.data.people, who=b.code==='1234' ? S.data.me : b.code==='2345' ? ppl.find(p=>p.email!==S.data.me).email : null; if (!who) throw new Error('That code isn\'t right.');
+  if (b.fn==='punch') Mock.apiPunch(b.action, { type:b.type });
+  const t=mockTime(null, who); return { name:nameOf(who), first:firstName(who), open:t.open, onBreak:t.onBreak, now:t.now }; }
 function mockTeam(per){ const p=mockTime(per).period, rows=S.data.people.map(x=>{ const t=mockTime(p.start, x.email);
     return { email:x.email, name:x.name, status:t.sheet.status, approved_by:t.sheet.approved_by||'', totals:{ regular:t.totals.regular, overtime:t.totals.overtime, total:t.totals.total }, flags:t.entries.filter(e=>e.flags).length, open:!!t.open, pending:MREQS.filter(r=>r.email===x.email && r.status==='pending').length, exempt:false }; }).filter(r=>r.totals.total>0 || r.status!=='open');
   return { period:p, rows:rows, requests:MREQS.filter(r=>r.status==='pending').map(r=>Object.assign({ name:nameOf(r.email) }, r)), me:S.data.me }; }
@@ -5301,6 +5324,87 @@ async function tsSave(el){
   closeSheet(); S.timeView=r; S.timeTeam=null; toast(E.mode==='mgr'?'Saved. The change is in the log.':'Sent to your manager'); render();
 }
 
+// ===== Kiosk mode (Phase 4 part 3) =====
+// A time manager turns a shared front-desk device into the time clock (Account › Time Clock Kiosk). The device signs out
+// of the manager's account and keeps only the kiosk key (lt-kiosk), so after a reload it opens straight to the keypad.
+// Staff type their 4-digit code, see their name and status, and tap Clock In / a break / Clock Out. Exit forgets the key.
+function kioskKey(){ try { return JSON.parse(localStorage.getItem('lt-kiosk')||'null'); } catch(e){ return null; } }
+function kioskSend(body){
+  const k=kioskKey(); if (!k) return Promise.reject(new Error('No kiosk.'));
+  if (MOCK) { try { return Promise.resolve(mockKiosk(body)); } catch(e){ return Promise.reject(e); } }
+  return webPost(Object.assign({ kiosk:k.token }, body)).then(r=>{ if (r && r.ok) return r.result; const e=new Error((r && r.error)||'Something went wrong.'); e.gone=!!(r && r.kioskGone); throw e; });
+}
+const KIOSK={ code:'', who:null, busy:false, msg:'', t:0 };
+function kioskStart(){
+  document.documentElement.classList.add('kiosk-on');
+  let el=document.getElementById('kiosk'); if (!el) { el=document.createElement('div'); el.id='kiosk'; el.className='kiosk'; el.setAttribute('role','application'); el.setAttribute('aria-label','Time clock kiosk'); document.body.appendChild(el);
+    el.addEventListener('click', kioskClick); }
+  kioskSend({ fn:'hello' }).then(h=>{ KIOSK.office=h; kioskDraw(); }).catch(e=>{ KIOSK.msg=e.message; if (e.gone) KIOSK.gone=true; kioskDraw(); });
+  kioskDraw(); clearInterval(KIOSK.clock); KIOSK.clock=setInterval(()=>{ const c=document.getElementById('kClock'); if (c) c.textContent=new Date().toLocaleTimeString('en-US',{ hour:'numeric', minute:'2-digit' }); }, 10000);
+}
+function kioskReset(msg){ KIOSK.code=''; KIOSK.who=null; KIOSK.msg=msg||''; kioskDraw(); clearTimeout(KIOSK.t); if (msg) KIOSK.t=setTimeout(()=>{ KIOSK.msg=''; kioskDraw(); }, 5000); }
+function kioskDraw(){
+  const el=document.getElementById('kiosk'); if (!el) return; const W=KIOSK.who, O=KIOSK.office||{};
+  const head='<div class="k-head"><b>Time Clock</b><span>'+esc(O.name||'')+'</span><span id="kClock">'+new Date().toLocaleTimeString('en-US',{ hour:'numeric', minute:'2-digit' })+'</span></div>';
+  if (KIOSK.gone) { el.innerHTML=head+'<div class="k-msg">'+esc(KIOSK.msg)+'</div><button type="button" class="btn ghost" data-k="exit">Exit Kiosk Mode</button>'; return; }
+  if (W) {
+    const acts=W.onBreak ? [['break-end','End Break','primary']] : W.open ? [['break-start','Rest Break · 10','ghost','rest'],['break-start','Meal Break · 30','ghost','meal'],['out','Clock Out','primary']] : [['in','Clock In','primary']];
+    el.innerHTML=head+'<div class="k-who"><b>Hi, '+esc(W.first)+'</b><span>'+(W.onBreak?'On a break since '+hhmm(W.onBreak.start):W.open?'Clocked in since '+hhmm(W.open.start):'Clocked out')+'</span></div>'
+      +'<div class="k-acts">'+acts.map(([a,l,c,t])=>'<button type="button" class="btn '+c+'" data-k="punch" data-a="'+a+'"'+(t?' data-t="'+t+'"':'')+(KIOSK.busy?' disabled':'')+'>'+l+'</button>').join('')+'</div>'
+      +'<button type="button" class="linkbtn k-cancel" data-k="cancel">Not you? Start Over</button>';
+    return;
+  }
+  el.innerHTML=head+'<div class="k-prompt">'+(KIOSK.msg?'<span class="k-msg">'+esc(KIOSK.msg)+'</span>':'Type your 4-digit code')+'</div>'
+    +'<div class="k-dots" aria-label="'+KIOSK.code.length+' of 4 digits">'+[0,1,2,3].map(i=>'<i class="'+(i<KIOSK.code.length?'on':'')+'"></i>').join('')+'</div>'
+    +'<div class="k-pad">'+['1','2','3','4','5','6','7','8','9','','0','⌫'].map(d=>d?'<button type="button" data-k="'+(d==='⌫'?'del':'digit')+'" data-d="'+d+'"'+(d==='⌫'?' aria-label="Delete"':'')+(KIOSK.busy?' disabled':'')+'>'+d+'</button>':'<span></span>').join('')+'</div>'
+    +'<button type="button" class="linkbtn k-exit" data-k="exit">Exit Kiosk Mode</button>';
+}
+function kioskClick(e){
+  const b=e.target.closest('[data-k]'); if (!b || KIOSK.busy) return; const k=b.dataset.k;
+  if (k==='digit' && KIOSK.code.length<4) { KIOSK.code+=b.dataset.d; KIOSK.msg=''; haptic(); kioskDraw();
+    if (KIOSK.code.length===4) { KIOSK.busy=true; kioskDraw(); kioskSend({ fn:'state', code:KIOSK.code }).then(w=>{ KIOSK.busy=false; KIOSK.who=w; kioskDraw(); clearTimeout(KIOSK.t); KIOSK.t=setTimeout(()=>kioskReset(), 30000); })
+      .catch(err=>{ KIOSK.busy=false; if (err.gone) KIOSK.gone=true; kioskReset(err.message); }); } return; }
+  if (k==='del') { KIOSK.code=KIOSK.code.slice(0,-1); kioskDraw(); return; }
+  if (k==='cancel') { kioskReset(); return; }
+  if (k==='punch') { const a=b.dataset.a; KIOSK.busy=true; kioskDraw();
+    kioskSend({ fn:'punch', code:KIOSK.code, action:a, type:b.dataset.t||'' }).then(w=>{ KIOSK.busy=false;
+      kioskReset({ in:w.first+' clocked in at '+hhmm(w.open && w.open.start), out:w.first+' clocked out. Have a good evening!', 'break-start':w.first+' started a break', 'break-end':'Welcome back, '+w.first }[a]); })
+      .catch(err=>{ KIOSK.busy=false; kioskReset(err.message); }); return; }
+  if (k==='exit') { if (!window.confirm('Exit kiosk mode on this device? Someone will need to sign in to use Huddle here.')) return; try { localStorage.removeItem('lt-kiosk'); } catch(x){} location.reload(); }
+}
+// Account › Time Clock Kiosk (time managers): pick the office, then this device becomes the kiosk.
+function kioskSetupSheet(){
+  const offs=((S.timeAdm||{}).offices)||[{ id:'PRC', name:'Prescott' },{ id:'PV', name:'Prescott Valley' }], sel=S.kioskOffice||offs[0].id;
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Time Clock Kiosk</h3></div>'
+    +'<p class="small">Turns this device into the front-desk time clock. Staff clock in here with their own 4-digit code. This device <b>signs out of your account</b> and opens to the keypad from now on.</p>'
+    +'<div class="form"><label>Office</label><div class="seg wrap" role="group">'+offs.map(o=>'<button type="button" class="'+(sel===o.id?'on':'')+'" data-act="kiosk-office" data-val="'+esc(o.id)+'">'+esc(o.name)+'</button>').join('')+'</div></div>'
+    +'<button type="button" class="btn primary mt-l" data-act="kiosk-go">Start Kiosk Mode</button>';
+}
+async function kioskGo(el){
+  const office=S.kioskOffice||(((S.timeAdm||{}).offices||[])[0]||{}).id||'PRC';
+  const r=await saving(el, 'Starting…', ()=>call('apiKioskStart', office, '')); if (!r) return;
+  try { localStorage.setItem('lt-kiosk', JSON.stringify({ token:r.token, office:r.office })); } catch(e){}
+  if (WEB) { const done=()=>{ webForget([WEB_KEYS.token, WEB_KEYS.me, 'lt-outbox'].concat(WEB_PERSONAL)); location.reload(); }; call('apiSignOut', '').then(done, done); }
+  else { closeSheet(true); kioskStart(); }
+}
+// ===== Team Settings › Time Clock (time managers) =====
+async function renderTimeSet(m){
+  const head=backLink()+'<div class="head-row"><h2>Time Clock</h2></div>';
+  if (!S.timeAdm) { m.innerHTML=head+'<div class="skel" style="height:160px"></div>'; try { S.timeAdm=await call('apiTimeAdmin'); } catch(e){ if (S.view==='timeset') m.innerHTML=head+loadFail('the time clock settings'); return; } if (S.view!=='timeset') return; }
+  const A=S.timeAdm, MODES=[['off','No Check'],['flag','Allow + Flag'],['block','Block']];
+  m.innerHTML=head
+    +'<h3 class="set-sec">Offices and Geofences</h3>'+A.offices.map((o,i)=>'<div class="card set-pad ofc" data-i="'+i+'"><div class="two-col"><div><label>Code</label><input type="text" class="box" data-of="id" value="'+esc(o.id)+'" maxlength="8"></div><div><label>Name</label><input type="text" class="box" data-of="name" value="'+esc(o.name)+'" maxlength="40"></div></div>'
+      +'<div class="two-col mt-s"><div><label>Latitude</label><input type="text" inputmode="decimal" class="box" data-of="lat" value="'+(o.lat==null?'':o.lat)+'" placeholder="34.5400"></div><div><label>Longitude</label><input type="text" inputmode="decimal" class="box" data-of="lng" value="'+(o.lng==null?'':o.lng)+'" placeholder="-112.4685"></div></div>'
+      +'<div class="two-col mt-s"><div><label>Radius (meters)</label><input type="number" class="box" data-of="radius" value="'+o.radius+'" min="25" max="2000"></div><div><label>&nbsp;</label><button type="button" class="btn ghost sm" data-act="ofc-here" data-i="'+i+'">Use This Device\'s Location</button></div></div>'
+      +'<label class="mt-s">Outside the Geofence</label><div class="seg wrap" role="group">'+MODES.map(([k,l])=>'<button type="button" class="'+(o.mode===k?'on':'')+'" data-act="ofc-mode" data-i="'+i+'" data-val="'+k+'">'+l+'</button>').join('')+'</div></div>').join('')
+    +'<button type="button" class="btn primary mt-s" data-act="ofc-save">Save Offices</button><p class="set-note">Checked only at the moment someone clocks in or out. Without a location an office isn\'t checked. Clocking out is never blocked.</p>'
+    +'<h3 class="set-sec">Time Managers</h3><div class="chips" role="group">'+A.people.map(p=>'<button type="button" class="'+(A.managers.indexOf(p.email)>=0?'on':'')+'" data-act="tm-mgr" data-email="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div><p class="set-note">They approve timesheets and change requests (never their own) and run kiosks.</p>'
+    +'<h3 class="set-sec">People</h3><div class="set-card">'+A.people.map(p=>'<div class="set-row tp-row"><span>'+esc(p.name)+'<small>'+(p.exempt?'Exempt (no overtime)':'Overtime after '+A.otWeekly+' h')+' · '+(p.geo_exempt?'No geofence':'Geofence')+' · '+(p.hasCode?'Kiosk code set':'No kiosk code')+'</small></span>'
+      +'<div class="tp-acts"><button type="button" class="btn ghost sm" data-act="tp-flag" data-email="'+esc(p.email)+'" data-k="exempt">'+(p.exempt?'Not Exempt':'Exempt')+'</button><button type="button" class="btn ghost sm" data-act="tp-flag" data-email="'+esc(p.email)+'" data-k="geo_exempt">'+(p.geo_exempt?'Use Geofence':'Skip Geofence')+'</button><button type="button" class="btn ghost sm" data-act="tp-code" data-email="'+esc(p.email)+'">'+(p.hasCode?'New Code':'Set Code')+'</button></div></div>').join('')+'</div>'
+    +'<h3 class="set-sec">Kiosks</h3>'+(A.kiosks.length?'<div class="set-card">'+A.kiosks.map(k=>'<div class="set-row"><span>'+esc(k.name)+'<small>'+esc(k.office)+' · started '+esc(fmtDate(String(k.created_at).slice(0,10)))+' by '+esc(firstName(k.created_by))+(k.last_used_at?' · last used '+esc(fmtDate(String(k.last_used_at).slice(0,10))):'')+'</small></span><button type="button" class="btn ghost sm" data-act="kiosk-revoke" data-id="'+esc(k.id)+'">Turn Off</button></div>').join('')+'</div>':'<p class="none">No kiosks yet. Start one from Account › Time Clock Kiosk on the front-desk device.</p>');
+}
+function ofcRead(){ return [...document.querySelectorAll('#main .ofc')].map((c,i)=>{ const v=k=>(c.querySelector('[data-of="'+k+'"]')||{}).value||''; return { id:v('id'), name:v('name'), lat:v('lat'), lng:v('lng'), radius:v('radius'), mode:(S.timeAdm.offices[i]||{}).mode||'flag' }; }); }
+
 /* ---------- More (a page since Nov 10, Batch 2) ---------- */
 // LB-2: one grouped list. Each row pushes its screen; "‹ More" pops back here. Phones also get Review (approvers);
 // computers have Review as a top tab.
@@ -5319,7 +5423,7 @@ function renderMore(m){
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
     +(mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
     +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
-    +(timeOnHere() ? row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets') : '') : '')+'</div>'
+    +(timeOnHere() ? row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets')+gr('timeset', GEAR, 'Time Clock Settings')+row('data-act="kiosk-setup"', ICON.tools, 'Time Clock Kiosk') : '') : '')+'</div>'
     +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
       +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
@@ -5858,6 +5962,7 @@ function renderSheetBody(){
   }
   if (S.sheet==='liveitem') { el.innerHTML=liveItemSheet(); return; }
   if (S.sheet==='tsedit') { el.innerHTML=tsSheet(); return; }
+  if (S.sheet==='kiosksetup') { el.innerHTML=kioskSetupSheet(); return; }
   if (S.sheet==='agenda' && S.agEdit) { el.innerHTML=agSheet(); return; }
   if (S.sheet==='heard') { if (!S.live) { closeSheet(true); return; } el.innerHTML=agHeardSheet(S.live); return; }
   if (S.sheet==='prep') { el.innerHTML=prepSheet(); return; }
@@ -9428,6 +9533,18 @@ function actClick(e, el){
   else if (a==='ts-decide') { const yes=v==='1', note=yes?'':window.prompt('Why decline it? (optional, shown to them)', ''); if (note===null) return;
     saving(el, yes?'Approving…':'Declining…', ()=>call('apiTimeDecide', id, yes, note||'')).then(r=>{ if (!r) return; S.timeTeam=r; S.timeView=null; toast(yes?'Approved. The shift is updated.':'Declined'); render(); }); }
   else if (a==='tt-open') { S.timeWho=el.dataset.email; S.timePer=(S.timeTeam||{}).period ? S.timeTeam.period.start : ''; S.timeView=null; go('time', 'Timesheets'); }
+  else if (a==='kiosk-setup') { (S.timeAdm ? Promise.resolve() : call('apiTimeAdmin').then(r=>{ S.timeAdm=r; }).catch(()=>{})).then(()=>{ S.sheet='kiosksetup'; showSheet(); }); }
+  else if (a==='kiosk-office') { S.kioskOffice=v; renderSheet(); }
+  else if (a==='kiosk-go') askLive('Make This Device the Kiosk?', 'This device signs out of your account and opens to the time clock keypad from now on.', 'Start Kiosk Mode', ()=>kioskGo(el));
+  else if (a==='kiosk-revoke') saving(el, 'Turning off…', ()=>call('apiKioskRevoke', id)).then(r=>{ if (r) { S.timeAdm=r; toast('Kiosk turned off'); render(); } });
+  else if (a==='ofc-mode') { S.timeAdm.offices=ofcRead().map((o,i)=>i===Number(el.dataset.i)?Object.assign(o,{ mode:v }):o); render(); }
+  else if (a==='ofc-here') { const i=Number(el.dataset.i); if (!navigator.geolocation) { toast('This device can\'t share its location.'); return; }
+    navigator.geolocation.getCurrentPosition(p=>{ const L=ofcRead(); L[i].lat=p.coords.latitude.toFixed(6); L[i].lng=p.coords.longitude.toFixed(6); S.timeAdm.offices=L; render(); toast('Filled in from this device. Save Offices to keep it.'); }, ()=>toast('Couldn\'t get this device\'s location.'), { enableHighAccuracy:true, timeout:10000 }); }
+  else if (a==='ofc-save') saving(el, 'Saving…', ()=>call('apiTimeSaveOffices', ofcRead())).then(r=>{ if (r) { S.timeAdm=r; toast('Offices saved'); render(); } });
+  else if (a==='tm-mgr') { const L=S.timeAdm.managers.slice(), e=el.dataset.email, i=L.indexOf(e); if (i>=0) L.splice(i,1); else L.push(e); call('apiTimeSaveManagers', L).then(r=>{ S.timeAdm=r; render(); }).catch(err=>toast(errText(err))); }
+  else if (a==='tp-flag') { const p=S.timeAdm.people.find(x=>x.email===el.dataset.email), k=el.dataset.k; call('apiTimeSavePerson', p.email, { [k]:!p[k] }).then(r=>{ S.timeAdm=r; render(); }).catch(err=>toast(errText(err))); }
+  else if (a==='tp-code') { const e=el.dataset.email, c=window.prompt('New 4-digit kiosk code for '+nameOf(e)+' (tell them; it isn\'t shown again). Leave empty to remove it.', ''); if (c===null) return;
+    call('apiTimeSavePerson', e, { code:c.trim() }).then(r=>{ S.timeAdm=r; render(); toast(c.trim()?'Code set':'Code removed'); }).catch(err=>toast(errText(err))); }
   else if (a==='tt-per') { const p=(S.timeTeam||{}).period; if (p) { S.timeTeamPer=addDays(p.start, Number(v)); S.timeTeam=null; render(); } }
   else if (a==='ts-per') { const p=(S.timeView||{}).period; if (p) { S.timePer=addDays(p.start, Number(v)); S.timeView=null; render(); } }
   else if (a==='guide-jump') { const el=document.getElementById('g-'+v); if (el) el.scrollIntoView({ behavior:REDUCED?'auto':'smooth', block:'start' }); }
@@ -10153,6 +10270,7 @@ function webStart(){
   document.documentElement.classList.add('web');
   if (window.top!==window.self) { document.body.innerHTML='<p style="font-family:Arial;padding:24px">Open Huddle in its own tab.</p>'; return; }   // never inside someone else's frame
   webServiceWorker();
+  if (kioskKey()) { kioskStart(); return; }   // Phase 4: this device is the front-desk time clock
   if (!webToken()) { webSignIn('', false); return; }
   load();
 }
@@ -10620,6 +10738,9 @@ function makeMock(REAL){
     apiAdminWeeklyTips:()=>alog('Weekly Tips','Picked a tip for 6 people this week.'),
     apiTipFeedback:()=>({ ok:true }),
     // Phase 4: a stand-in time clock (sample shifts this pay period; punches work, nothing is saved)
+    apiKioskStart:(office)=>({ token:'mock-kiosk', office:office||'PRC' }), apiKioskRevoke:(id)=>{ MADM.kiosks=MADM.kiosks.filter(k=>k.id!==id); return mockAdm(); },
+    apiTimeAdmin:()=>mockAdm(), apiTimeSaveOffices:(L)=>{ MADM.offices=L.map(o=>Object.assign({}, o, { id:String(o.id).toUpperCase(), lat:o.lat===''?null:Number(o.lat), lng:o.lng===''?null:Number(o.lng), radius:Number(o.radius)||150 })); return mockAdm(); },
+    apiTimeSaveManagers:(L)=>{ MADM.managers=L; return mockAdm(); }, apiTimeSavePerson:(e, ch)=>{ const p=MADM.people[e]=MADM.people[e]||{}; if (ch.code!=null) { if (ch.code && !/^\d{4}$/.test(ch.code)) throw new Error('A kiosk code is 4 digits.'); p.code=ch.code; } ['exempt','geo_exempt'].forEach(k=>{ if (ch[k]!=null) p[k]=!!ch[k]; }); return mockAdm(); },
     apiTimeState:(per)=>mockTime(per), apiTimeFor:(email, per)=>Object.assign(mockTime(per, email), { asManager:true }), apiTimeTeam:(per)=>mockTeam(per),
     apiTimeSubmit:(per)=>{ const t=mockTime(per); MSHEETS[me+'|'+t.period.start]={ status:'submitted', submitted_at:mNow() }; return mockTime(per); },
     apiTimeApprove:(email, per)=>{ if (email===me) throw new Error('Someone else approves your own timesheet.'); const t=mockTime(per, email); MSHEETS[email+'|'+t.period.start]={ status:'approved', approved_by:me }; return mockTeam(per); },
