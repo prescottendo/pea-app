@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1e6e850-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"929c8ae-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -802,6 +802,7 @@
   .up-acts { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; } .up-act { min-height:44px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:none; color:inherit; font:inherit; font-size:var(--fs-sub); }
   .up-act.on { color:var(--red); } .up-seen { margin-left:auto; } .up-cms { margin-top:10px; }
   .up-mini { display:block; width:100%; text-align:left; padding:12px 14px; margin-bottom:8px; font:inherit; color:inherit; } .up-mini small { display:block; color:var(--muted); font-size:var(--fs-sub); } .up-mini.unseen { box-shadow:inset 3px 0 0 var(--heading); }
+  .dr-tell { display:block; margin:0 0 6px 16px; font-size:var(--fs-sub); }   /* Dec 1: Tell the Team on a decision */
   /* Dec 1: Compliance Logs */
   .ck-item { padding:12px 14px; } .ck-item + .ck-item { border-top:1px solid var(--line); }
   .ck-line { display:flex; align-items:center; gap:12px; justify-content:space-between; } .ck-line > span:first-child { flex:1; }
@@ -3257,6 +3258,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  announce:'Mock ups u5: a draft from a meeting decision under Updates › Drafts › Announcements from Meetings; Tell the Team on any sample decision makes another',
   updates:'Mock ups: a pinned policy post that needs I\u2019ve Read This (with who has read it), news with likes and a comment, a picture post from IT/Tech, a scheduled post and a draft from a meeting decision (Huddle tab Updates card, Updates view)',
   guard:'Mock apiGuardCheck runs the same rules: type a patient name like Mrs. Lopez or a password into an Update or comment',
   creds:'Mock creds: Dr. Smith (license expiring in 41 days, DEA, a malpractice policy that just expired), Becky and Erin BLS, Sam Rivera radiography; made-up numbers (Account › Credentials)',
@@ -3301,7 +3303,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -4732,8 +4734,10 @@ function renderUpdates(m){
     +[['feed','Feed'],['drafts','Drafts']].map(([k,l])=>'<button type="button" class="'+(tab===k?'on':'')+'" data-act="up-tab" data-val="'+k+'" aria-pressed="'+(tab===k)+'">'+l+(k==='drafts' && S.upd && S.upd.drafts.length?' · '+S.upd.drafts.length:'')+'</button>').join('')+'</div></div>'
     +'<div class="mg-head mg-only"><button type="button" class="capsule" data-act="up-new">＋ New Update</button></div>';
   if (!S.upd) { m.innerHTML=head+'<div class="skel" style="height:200px"></div>'; updLoad(true).then(()=>{ if (S.view==='updates') render(); }).catch(()=>{ if (S.view==='updates') m.innerHTML=head+loadFail('Updates'); }); return; }
-  const L=tab==='drafts' ? S.upd.drafts : S.upd.feed;
-  m.innerHTML=head+(L.length ? L.map(u=>updCard(u)).join('') : '<div class="empty"><b>'+(tab==='drafts'?'No Drafts':'No Updates Yet')+'</b>'+(tab==='drafts'?'Drafts, scheduled updates and announcements Alfred drafted from meetings wait here.':'Post news, policies and celebrations for the team. They replace the Connecteam feed.')+'</div>');
+  const L=tab==='drafts' ? S.upd.drafts : S.upd.feed, annc=u=>/^(decision|meeting|task):/.test(u.source||'');
+  // Dec 1: drafts made from meeting decisions sit under Announcements
+  const drafts=()=>{ const A=L.filter(annc), B=L.filter(u=>!annc(u)); return (A.length?'<h3 class="set-sec">Announcements from Meetings · '+A.length+'</h3>'+A.map(u=>updCard(u)).join(''):'')+(B.length?(A.length?'<h3 class="set-sec">Your Drafts</h3>':'')+B.map(u=>updCard(u)).join(''):''); };
+  m.innerHTML=head+(L.length ? (tab==='drafts' ? drafts() : L.map(u=>updCard(u)).join('')) : '<div class="empty"><b>'+(tab==='drafts'?'No Drafts':'No Updates Yet')+'</b>'+(tab==='drafts'?'Drafts, scheduled updates and announcements Alfred drafted from meetings wait here.':'Post news, policies and celebrations for the team. They replace the Connecteam feed.')+'</div>');
   if (S.upGo) { const el=document.querySelector('[data-up="'+(window.CSS&&CSS.escape?CSS.escape(S.upGo):S.upGo)+'"]'); S.upGo=null; if (el) el.scrollIntoView({ block:'start' }); }
   if (tab==='feed') setTimeout(updSeenSend, 1200);
 }
@@ -4791,6 +4795,8 @@ function upStatsSheet(){
 function updFind(id){ return ((S.upd&&S.upd.feed)||[]).concat((S.upd&&S.upd.drafts)||[]).find(u=>u.id===id); }
 function updClick(a, el, v){
   if (a==='up-tab') { S.upTab=v; render(); return true; }
+  if (a==='dec-tell' || a==='task-tell') { const kind=a==='dec-tell'?'decision':'task', id=a==='dec-tell'?el.dataset.k:(S.edit&&S.edit.task.id); if (!id) return true;
+    saving(el, 'Drafting…', ()=>call('apiTellTeam', kind, id)).then(u=>{ if (!u) return; S.upd=null; if (S.sheet) closeSheet(true); updLoad(true).catch(()=>{}).then(()=>upNew(u)); toast('Draft started. Edit it, then Post.'); }); return true; }
   if (a==='up-new') { updLoad().then(()=>upNew()).catch(()=>upNew()); return true; }
   if (a==='up-go') { S.upGo=el.dataset.id; S.upTab='feed'; go('updates','Huddle'); return true; }
   if (a==='up-edit') { const u=updFind(el.dataset.id); if (u) upNew(JSON.parse(JSON.stringify(u))); return true; }
@@ -5692,6 +5698,7 @@ function renderSheetBody(){
     +row('owners','Owners', isPriv(t)?LOCK+' Only Me':esc(listNames(sel.map(firstName))||(t.area==='marketing'?'Anyone (Pick Up)':'No one')))+pick('owners', ownerChips)
     +(t.area==='marketing' ? row('size','Size', t.size?esc(t.size):'Not set')+pick('size', seg('size',['Quick','Medium','Big'])) : '')
     +(mkOnly() || isPriv(t) ? '' : switchRow('task-area', t.area==='marketing', 'Marketing', 'Also shows on Marketing › To-Dos'))
+    +(t.kind==='cascade' ? '<button type="button" class="set-row" data-act="task-tell"><span>Draft an Update for the Team<small>Starts an announcement in Updates › Drafts</small></span><span class="chev" aria-hidden="true">›</span></button>' : '')   // Dec 1
     +'</div>';
   const people=S.data.people.filter(p=>p.email!==S.data.me), q=E.mentionQ;
   const sugg=q==null||isPriv(t) ? '' : people.filter(p=>firstName(p.email).toLowerCase().indexOf(q.toLowerCase())===0);
@@ -6510,7 +6517,8 @@ function renderDecisionResults(){
     return '<button type="button" class="set-row drow clampable decision" data-act="'+act+'" data-id="'+esc(d.meeting_id||'')+'" data-k="'+esc(d.id)+'"><span class="dr-b">'
       +'<span class="dr-t">'+esc(d.decision)+'</span>'+(d.context?'<span class="dr-sub">'+esc(d.context)+'</span>':'')
       +'<small>'+esc([d.meeting_title, fmtDate(d.date), d.raised_by?'Raised by '+d.raised_by:''].filter(Boolean).join(' · '))+'</small>'
-      +(d.topic?'<span class="tags"><span class="tag gold">'+esc(d.topic)+'</span></span>':'')+'</span>'+(act!=='noop'?'<span class="chev" aria-hidden="true">›</span>':'')+'</button>'; });
+      +(d.topic?'<span class="tags"><span class="tag gold">'+esc(d.topic)+'</span></span>':'')+'</span>'+(act!=='noop'?'<span class="chev" aria-hidden="true">›</span>':'')+'</button>'
+      +'<button type="button" class="linkbtn dr-tell" data-act="dec-tell" data-k="'+esc(d.id)+'">Tell the Team ›</button>'; });   // Dec 1: a draft Update
   clampCards(box);
 }
 // Nov 10: a meeting or timer log deleted on this phone stays off the list even if a list download that started before the
@@ -10139,6 +10147,7 @@ function makeMock(REAL){
     apiUpdateStats:id=>{ const u=ups.find(z=>z.id===id); return { ack:u.ack==='yes', people:people.filter(p=>p.email!==u.author).map(p=>{ const r=u.reads[p.email]||{}; return { email:p.email, name:p.name, seen_at:r.seen_at||'', ack_at:r.ack_at||'' }; }) }; },
     apiUpdateRemind:id=>({ sent:3 }),
     apiGuardCheck:(text)=>textProblem(text),
+    apiTellTeam:(kind,id)=>{ const u=UP('u'+Date.now(), { title:kind==='decision'?'A decision from the leadership team':'Tell the team', body:'[What this means for you, and when it starts.]', status:'draft', author:me, published_at:'', source:kind+':'+id }); ups.push(u); return upOut(u); },
     // Dec 1: credentials (leadership only), in memory
     apiCredentials:()=>({ kinds:['License','DEA Registration','Malpractice Policy','CPR/BLS','Radiography Certificate','Other'], list:creds.filter(c=>!c.deleted_at).map(credOut).sort((a,b)=>(a.days==null?1e9:a.days)-(b.days==null?1e9:b.days)) }),
     apiSaveCredential:x=>{ let c=creds.find(z=>z.id===x.id); if (!c) { c={ id:'cr'+Date.now() }; creds.push(c); } ['person','kind','label','number','issuer','expires','file_url','owner','notes'].forEach(k=>{ if (x[k]!=null) c[k]=x[k]; }); return credOut(c); },
