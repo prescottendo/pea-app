@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"620679a-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1d0fff9-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3524,6 +3524,7 @@ const SAMPLE_COVERS={
   st_clock:'Mock STF.boot timeClock on: the Time Clock card on the sample Staff Home (?as=staff)',
   st_read:'Mock ups: a pinned policy post that needs I\u2019ve Read This, seen by staff in Updates (?as=staff)',
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
+  timerules:'Mock Time Clock Settings › Rules (auto clock-out, not-clocked-in reminder) saves in memory; a teammate\'s timesheet has Clock In Now / Clock Out Now; Payday has Download Everyone\'s Timesheets',
   chatmanage:'Mock chat: search at the top; Forward in the message menu; Group (rename, add, leave) in Holiday Party Planning; Channel › Announcement Channel for approvers (in memory)',
   chatpin:'Mock chat: tap a message to react or Pin to the Top (in memory); pins show above the conversation',
   chatreply:'Mock chat: tap a message for Reply (quoted), and on yours Edit or Delete (in memory)',
@@ -5986,7 +5987,7 @@ function mockTime(per, email){ email=email||S.data.me; const T=MT(email), today=
     email:email, name:nameOf(email), todayShifts:MSH().filter(s=>s.email===email && s.date===today && s.status!=='draft'), sheet:MSHEETS[email+'|'+start]||{ status:'open' }, requests:MREQS.filter(r=>r.email===email && r.date>=start && r.date<=end), manager:true }; }
 const MADM={ offices:[{ id:'PRC', name:'Prescott', lat:34.5400, lng:-112.4685, radius:150, mode:'flag' }, { id:'PV', name:'Prescott Valley', lat:34.6100, lng:-112.3157, radius:150, mode:'flag' }], managers:null, people:{}, kiosks:[{ id:'k1', name:'Prescott front desk', office:'PRC', created_by:'', created_at:'2026-11-30 08:00:00', last_used_at:'' }] };
 function mockAdm(){ const ppl=S.data.people; if (!MADM.managers) MADM.managers=[ppl[ppl.length-1].email, S.data.me]; MADM.kiosks.forEach(k=>{ if (!k.created_by) k.created_by=S.data.me; });
-  return { offices:MADM.offices, managers:MADM.managers, otWeekly:40, anchor:'2026-11-29', people:ppl.map(p=>{ const x=MADM.people[p.email]||{}; return { email:p.email, name:p.name, exempt:x.exempt!=null?x.exempt:/^Dr\./.test(p.name), geo_exempt:!!x.geo_exempt, office:'', hasCode:x.code!=null?!!x.code:p.email!==S.data.me, gusto_name:x.gusto_name||'' }; }), kiosks:MADM.kiosks }; }
+  return { offices:MADM.offices, managers:MADM.managers, otWeekly:40, anchor:'2026-11-29', autoOutHours:MADM.autoOutHours||0, remindLate:MADM.remindLate||0, people:ppl.map(p=>{ const x=MADM.people[p.email]||{}; return { email:p.email, name:p.name, exempt:x.exempt!=null?x.exempt:/^Dr\./.test(p.name), geo_exempt:!!x.geo_exempt, office:'', hasCode:x.code!=null?!!x.code:p.email!==S.data.me, gusto_name:x.gusto_name||'' }; }), kiosks:MADM.kiosks }; }
 // The preview's kiosk: code 1234 is the person signed in, 2345 the next person; anything else is wrong.
 function mockKiosk(b){ if (b.fn==='hello') return { office:'PRC', name:'Prescott front desk', digits:4 };
   const ppl=S.data.people, who=b.code==='1234' ? S.data.me : b.code==='2345' ? ppl.find(p=>p.email!==S.data.me).email : null; if (!who) throw new Error('That code isn\'t right.');
@@ -6104,6 +6105,7 @@ async function renderTime(m){
     +((T.requests||[]).length?'<h3 class="set-sec">Change Requests</h3><div class="card ts-card">'+T.requests.slice().reverse().map(r=>tsReqRow(r, mgr)).join('')+'</div>':'')
     +(acts?'<div class="mk-acts mt-l">'+acts+(T.open?'<p class="small muted mt-s">'+(mgr?'They\'re still clocked in.':'Clock out first.')+'</p>':'')+'</div>':'')
     +(mgr?'':'<button type="button" class="linkbtn mt-m" data-act="ts-export">Download My Time Records</button>')
+    +(mgr?'<div class="mk-acts mt-m"><button type="button" class="btn ghost" data-act="ts-punchfor" data-val="'+(T.open?'out':'in')+'">'+(T.open?'Clock '+esc(firstName(who))+' Out Now':'Clock '+esc(firstName(who))+' In Now')+'</button><p class="small muted mt-s">For when they forgot their phone. It\'s marked with your name.</p></div>':'')   // Dec 2 (parity sweep)
     +'<p class="set-note mt-m">Overtime is 1.5× after 40 hours in a Monday–Sunday week (a shift past midnight Sunday counts in both weeks). Unpaid meal breaks come off, unless shorter than 20 minutes; paid rest breaks don\'t. Pay periods are two weeks, starting Monday.</p>';
 }
 
@@ -6234,6 +6236,9 @@ async function renderTimeSet(m){
       +'<div class="two-col mt-s"><div><label>Radius (meters)</label><input type="number" class="box" data-of="radius" value="'+o.radius+'" min="25" max="2000"></div><div><label>&nbsp;</label><button type="button" class="btn ghost sm" data-act="ofc-here" data-i="'+i+'">Use This Device\'s Location</button></div></div>'
       +'<label class="mt-s">Outside the Geofence</label><div class="seg wrap" role="group">'+MODES.map(([k,l])=>'<button type="button" class="'+(o.mode===k?'on':'')+'" data-act="ofc-mode" data-i="'+i+'" data-val="'+k+'">'+l+'</button>').join('')+'</div></div>').join('')
     +'<button type="button" class="btn primary mt-s" data-act="ofc-save">Save Offices</button><p class="set-note">Checked only at the moment someone clocks in or out. Without a location an office isn\'t checked. Clocking out is never blocked.</p>'
+    +'<h3 class="set-sec">Rules</h3><div class="card set-pad"><div class="two-col"><div><label for="tr-auto">Auto Clock-Out After (Hours)</label><input type="number" id="tr-auto" class="box" min="0" max="16" value="'+(A.autoOutHours||'')+'" placeholder="Off"></div>'
+      +'<div><label for="tr-late">Remind if Not Clocked In (Minutes)</label><input type="number" id="tr-late" class="box" min="0" max="120" value="'+(A.remindLate||'')+'" placeholder="Off"></div></div>'
+      +'<button type="button" class="btn primary mt-s" data-act="tr-save">Save Rules</button><p class="small muted mt-s">Auto clock-out ends a shift still open after that many hours (4 to 16), flags it for you and tells them. The reminder goes to someone not clocked in that many minutes after their shift starts (5 to 120). Leave blank for off.</p></div>'   // Dec 2 (parity sweep)
     +'<h3 class="set-sec">Time Managers</h3><div class="chips" role="group">'+A.people.map(p=>'<button type="button" class="'+(A.managers.indexOf(p.email)>=0?'on':'')+'" data-act="tm-mgr" data-email="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div><p class="set-note">They approve timesheets and change requests (never their own) and run kiosks.</p>'
     +'<h3 class="set-sec">People</h3><div class="set-card">'+A.people.map(p=>'<div class="set-row tp-row"><span>'+esc(p.name)+'<small>'+(p.exempt?'Exempt (no overtime)':'Overtime after '+A.otWeekly+' h')+' · '+(p.geo_exempt?'No geofence':'Geofence')+' · '+(p.hasCode?'Kiosk code set':'No kiosk code')+(p.gusto_name?' · Gusto: '+esc(p.gusto_name):'')+'</small></span>'
       +'<div class="tp-acts"><button type="button" class="btn ghost sm" data-act="tp-flag" data-email="'+esc(p.email)+'" data-k="exempt">'+(p.exempt?'Not Exempt':'Exempt')+'</button><button type="button" class="btn ghost sm" data-act="tp-flag" data-email="'+esc(p.email)+'" data-k="geo_exempt">'+(p.geo_exempt?'Use Geofence':'Skip Geofence')+'</button><button type="button" class="btn ghost sm" data-act="tp-code" data-email="'+esc(p.email)+'">'+(p.hasCode?'New Code':'Set Code')+'</button><button type="button" class="btn ghost sm" data-act="tp-gname" data-email="'+esc(p.email)+'">Name in Gusto</button></div></div>').join('')+'</div>'
@@ -6377,6 +6382,7 @@ async function renderPayday(m){
     +groups.map(([k,L])=>'<h3 class="set-sec">'+label[k]+' · '+L.length+'</h3><div class="card ts-card">'+L.map(i=>'<p class="pd-issue"><button type="button" class="linkbtn" data-act="tt-open" data-email="'+esc(i.email)+'">'+esc(i.text)+'</button></p>').join('')+'</div>').join('')
     +'<h3 class="set-sec">Hours</h3><div class="set-card mrows">'+P.people.map(r=>'<div class="set-row mk-row"><span class="mk-main">'+esc(r.name)+'<small>'+fmtHours(r.totals.regular)+' regular · '+fmtHours(r.totals.overtime)+' overtime'+((P.leftOut||[]).indexOf(r.name)>=0?' · exempt: salary in Gusto, not in the file':'')+'</small></span>'+tsTag(r.status)+'</div>').join('')+'</div>'
     +'<button type="button" class="btn primary mt-l" data-act="pd-gusto">Download for Gusto</button>'
+    +'<button type="button" class="linkbtn mt-s" data-act="pd-team">Download Everyone\'s Timesheets</button>'   // Dec 2 (parity sweep)
     +'<p class="set-note">A CSV in Gusto\'s import layout: each person\'s regular and overtime hours for every week of this pay period, so Gusto puts overtime in the week it was worked. Exempt people are left out (Gusto pays their salary), and time off stays in Gusto. In Gusto: Pay › Run payroll › Import payroll data, then check the names and hours before you tap Import.</p>';
 }
 // #250: your own time records as a CSV (shifts, breaks, daily and weekly totals and every change), any dates up to 4 years.
@@ -11327,6 +11333,10 @@ function actClick(e, el){
   else if (a==='pd-open') { const tp=(S.timeTeam||{}).period; S.paydayPer=tp && tp.end<S.data.today ? tp.start : ''; S.payday=null; go('payday', 'Timesheets'); }   // the last finished pay period unless one is picked
   else if (a==='pd-per') { const p=(S.payday||{}).period; if (p) { S.paydayPer=addDays(p.start, Number(v)); S.payday=null; render(); } }
   else if (a==='pd-gusto') gustoDownload(el);
+  else if (a==='pd-team') saving(el, 'Building…', ()=>call('apiTimeTeamExport', S.payday && S.payday.period.start)).then(r=>{ if (r) { saveCsv(r.csv, r.filename); toast('Downloaded '+r.filename); } });   // Dec 2
+  else if (a==='ts-punchfor') { const who=S.timeWho, act=v; askLive(act==='in'?'Clock '+firstName(who)+' In Now?':'Clock '+firstName(who)+' Out Now?', 'The punch is marked with your name and kept in the time clock log.', act==='in'?'Clock In':'Clock Out',
+      ()=>call('apiTimePunchFor', who, act).then(r=>{ S.timeView=r; render(); toast(act==='in'?'Clocked in':'Clocked out'); }).catch(e=>toast(errText(e)))); }
+  else if (a==='tr-save') { const g=id=>(document.getElementById(id)||{}).value; saving(el, 'Saving…', ()=>call('apiTimeSaveRules', { autoOutHours:g('tr-auto'), remindLate:g('tr-late') })).then(r=>{ if (r) { S.timeAdm=r; render(); toast('Saved'); } }); }
   else if (a==='ts-export') { S.myTime={ from:addDays(S.data.today,-90), to:S.data.today }; S.sheet='mytime'; showSheet(); }
   else if (a==='mt-download') { const f=(document.getElementById('mt-from')||{}).value||'', t=(document.getElementById('mt-to')||{}).value||'';
     if (!f || !t || t<f) { mkErr('Pick a start and end date (end after start).'); return; }
@@ -14296,6 +14306,8 @@ function makeMock(REAL){
     apiAssignShift:(id, e)=>{ const s=MSH().find(x=>x.id===id); s.email=e; s.claims=[]; return mockSched(s.schedule, s.date); },
     apiKioskStart:(office)=>({ token:'mock-kiosk', office:office||'PRC' }), apiKioskRevoke:(id)=>{ MADM.kiosks=MADM.kiosks.filter(k=>k.id!==id); return mockAdm(); },
     apiTimeAdmin:()=>mockAdm(), apiTimeSaveOffices:(L)=>{ MADM.offices=L.map(o=>Object.assign({}, o, { id:String(o.id).toUpperCase(), lat:o.lat===''?null:Number(o.lat), lng:o.lng===''?null:Number(o.lng), radius:Number(o.radius)||150 })); return mockAdm(); },
+    apiTimeSaveRules:(x)=>{ MADM.autoOutHours=Number(x.autoOutHours)||0; MADM.remindLate=Number(x.remindLate)||0; return mockAdm(); },   // Dec 2
+    apiTimeTeamExport:(per)=>({ csv:'Timesheets (sample)\n', filename:'huddle-timesheets-sample.csv' }), apiTimePunchFor:(email, act)=>Object.assign(mockTime('', email), { asManager:true }),
     apiTimeSaveManagers:(L)=>{ MADM.managers=L; return mockAdm(); }, apiTimeSavePerson:(e, ch)=>{ const p=MADM.people[e]=MADM.people[e]||{}; if (ch.code!=null) { if (ch.code && !/^\d{4,6}$/.test(ch.code)) throw new Error('A kiosk code is 4 to 6 digits (6 is safer).'); p.code=ch.code; } ['exempt','geo_exempt'].forEach(k=>{ if (ch[k]!=null) p[k]=!!ch[k]; }); if (ch.gusto_name!=null) p.gusto_name=ch.gusto_name; return mockAdm(); },
     apiMyTimeExport:(f,t)=>({ csv:'Time records (sample), '+f+' to '+t+'\n\nShift Start,Shift End\n', filename:'my-time-'+f+'-to-'+t+'.csv' }),   // #250
     apiTimeState:(per)=>mockTime(per), apiTimeFor:(email, per)=>Object.assign(mockTime(per, email), { asManager:true }), apiTimeTeam:(per)=>mockTeam(per),
