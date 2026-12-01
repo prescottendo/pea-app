@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"396200d-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"34d1614-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -1721,6 +1721,18 @@
   .ts-req > div:first-child { flex:1; min-width:0; } .ts-req small { display:block; color:var(--muted); font-size:var(--fs-sub); }
   .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .ts-e { margin-top:4px; font-size:var(--fs-sub); }
+  /* Phase 4 part 4: the schedule */
+  .tc-today { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:var(--fs-sub); margin-top:4px; }
+  @media (max-width:520px) { .seg.sched-seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; } .sched-seg button { white-space:normal; overflow:visible; } }
+  .sh-acts { display:flex; gap:8px; justify-content:flex-end; margin:0 0 12px; }
+  .sh-warn { border-color:var(--gold); background:var(--gold-soft); color:var(--gold-ink); padding:10px 14px; margin-bottom:12px; } .sh-warn p { margin:2px 0; font-size:var(--fs-sub); font-weight:600; }
+  .sh-day { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:10px; } .sh-day.today { border-color:var(--heading); }
+  .sh-dh { display:flex; align-items:center; justify-content:space-between; min-height:36px; }
+  .sh-office { font-size:var(--fs-cap); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; margin:8px 0 2px; }
+  .sh-row { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:none; border:none; border-top:1px solid var(--line-soft); padding:8px 0; color:var(--ink); font-size:var(--fs-sub); }
+  .sh-office + .sh-row { border-top:none; } .sh-row.mine .sh-m { color:var(--heading); }
+  .sh-t { flex:none; width:96px; font-weight:600; font-variant-numeric:tabular-nums; } .sh-m { flex:1; min-width:0; font-weight:600; } .sh-m small { display:block; font-weight:400; color:var(--muted); }
+  .open-sh { color:var(--gold-ink); }
   /* Phase 4 part 3: the front-desk kiosk and the time clock's settings */
   html.kiosk-on body > :not(#kiosk) { display:none !important; }
   .kiosk { position:fixed; inset:0; z-index:200; background:var(--page); display:flex; flex-direction:column; align-items:center; gap:20px; padding:calc(var(--top-safe) + 16px) 24px 32px; overflow:auto; }
@@ -2871,7 +2883,7 @@ function navKind(el){
 // back: the screen this one was reached from ('More', 'Settings', 'My Tasks'), shown as "‹ More" above the title (AP-1).
 function go(v, back){
   if (v==='topics') { v='meetings'; S.mtab='topics'; back=null; }
-  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
+  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
   if (S.tv && v!=='live') { S.tv=false; document.body.classList.remove('tv'); }
   // Each visit to a screen starts with no filters, so a person or priority picked on Team Tasks doesn't follow you around (BUG-12).
   if (v!==S.view) { S.q=''; S.status='open'; S.priority=''; S.meeting=''; S.sort='due'; S.person=''; S.searchOpen=false; S.mSearch=false;
@@ -3082,11 +3094,12 @@ function renderPage(){
   if (S.view==='checkset') return done(renderCheckSet(m));
   if (S.view==='review') return done(renderReview(m));
   if (S.view==='topics') return meltAsync(m, done(renderTopics(m)));
-  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam'].indexOf(S.view)<0) S.view='marketing';
+  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule'].indexOf(S.view)<0) S.view='marketing';
   if (S.view==='guide') return done(renderGuide(m));
   if (S.view==='time') return done(renderTime(m));   // Phase 4: the timesheet
   if (S.view==='timeteam') return done(renderTimeTeam(m));
-  if (S.view==='timeset') return done(renderTimeSet(m));   // Critique 5 stage 3: Help & Guide
+  if (S.view==='timeset') return done(renderTimeSet(m));
+  if (S.view==='schedule') return done(renderSchedule(m));   // Critique 5 stage 3: Help & Guide
   if (S.view==='meetings') return meltAsync(m, done(renderMeetings(m)));
   if (S.view==='marketing') return meltAsync(m, done(renderMarketing(m)));
   if (S.view==='reports') return done(renderReports(m));   // Nov 17: Marketing › Reports
@@ -3319,6 +3332,7 @@ const SAMPLE_COVERS={
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   postapprove:'sampleMkt: two posts wait for Becky (the sample person is the marketing approver): Approve on each row, read-only view when opened',
   reviewready:'Mock Review: two flagged cards (one Owner Unclear with owner chips) and two that look fine (Approve 2 Ready)',
+  schedule:'Mock apiSchedule (MSH): this week and last on Front Office and Back Office, an open Insurance Coordinator shift, a draft All Team Meeting, a 48-hour warning; Copy Last Week and Publish work',
   timeclock:'Mock apiTimeState / apiPunch: the Time Clock card on the sample Huddle tab, last pay period\'s made-up shifts with one flagged punch and overtime (Your Timesheet ‹)',
   textsize:'Account › Text Size works the same in sample mode (this device only)',
   sampledata:'the switch itself: Account › Show Sample Data turns on the whole Mock (Marketing for Ashley); the tour\'s last step and the empty Tasks / Meetings lists offer it too',
@@ -3351,7 +3365,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -5175,7 +5189,7 @@ function mockTime(per, email){ email=email||S.data.me; const T=MT(email), today=
   return { on:true, today:today, now:now, period:{ start:start, end:end }, open:open, onBreak:open ? T.b.find(x=>x.entry_id===open.id && !x.end)||null : null, entries:es, breaks:bs,
     totals:{ days:Object.keys(days).sort().map(d=>({ date:d, hours:r2(days[d]) })), weeks:Object.keys(weeks).sort().map(w=>({ week:w, hours:r2(weeks[w]) })), regular:r2(reg), overtime:r2(ot), total:r2(reg+ot) },
     exempt:false, breakTypes:{ rest:{ mins:10, paid:true, label:'Rest Break' }, meal:{ mins:30, paid:false, label:'Meal Break' } }, offices:[{ id:'PRC', name:'Prescott', geofence:true }, { id:'PV', name:'Prescott Valley', geofence:true }],
-    email:email, name:nameOf(email), sheet:MSHEETS[email+'|'+start]||{ status:'open' }, requests:MREQS.filter(r=>r.email===email && r.date>=start && r.date<=end), manager:true }; }
+    email:email, name:nameOf(email), todayShifts:MSH().filter(s=>s.email===email && s.date===today && s.status!=='draft'), sheet:MSHEETS[email+'|'+start]||{ status:'open' }, requests:MREQS.filter(r=>r.email===email && r.date>=start && r.date<=end), manager:true }; }
 const MADM={ offices:[{ id:'PRC', name:'Prescott', lat:34.5400, lng:-112.4685, radius:150, mode:'flag' }, { id:'PV', name:'Prescott Valley', lat:34.6100, lng:-112.3157, radius:150, mode:'flag' }], managers:null, people:{}, kiosks:[{ id:'k1', name:'Prescott front desk', office:'PRC', created_by:'', created_at:'2026-11-30 08:00:00', last_used_at:'' }] };
 function mockAdm(){ const ppl=S.data.people; if (!MADM.managers) MADM.managers=[ppl[ppl.length-1].email, S.data.me]; MADM.kiosks.forEach(k=>{ if (!k.created_by) k.created_by=S.data.me; });
   return { offices:MADM.offices, managers:MADM.managers, otWeekly:40, anchor:'2026-11-29', people:ppl.map(p=>{ const x=MADM.people[p.email]||{}; return { email:p.email, name:p.name, exempt:x.exempt!=null?x.exempt:/^Dr\./.test(p.name), geo_exempt:!!x.geo_exempt, office:'', hasCode:x.code!=null?!!x.code:p.email!==S.data.me }; }), kiosks:MADM.kiosks }; }
@@ -5184,6 +5198,23 @@ function mockKiosk(b){ if (b.fn==='hello') return { office:'PRC', name:'Prescott
   const ppl=S.data.people, who=b.code==='1234' ? S.data.me : b.code==='2345' ? ppl.find(p=>p.email!==S.data.me).email : null; if (!who) throw new Error('That code isn\'t right.');
   if (b.fn==='punch') Mock.apiPunch(b.action, { type:b.type });
   const t=mockTime(null, who); return { name:nameOf(who), first:firstName(who), open:t.open, onBreak:t.onBreak, now:t.now }; }
+// The preview's schedule: this week and last week on Front Office and Back Office (made up), one open shift, one draft.
+let MSHIFTS=null;
+function MSH(){ if (MSHIFTS) return MSHIFTS; const P=S.data.people.map(p=>p.email), mon=mondayOf(S.data.today), L=[]; let k=0;
+  [-7,0].forEach(off=>{ for (let i=0;i<5;i++) { const d=addDays(mon, off+i);
+    L.push({ id:'s'+(++k), schedule:'front', office:'PRC', email:P[1], date:d, start:'07:15', end:'17:00', title:'Opening CC', note:'', status:'published', claims:[] });
+    L.push({ id:'s'+(++k), schedule:'front', office:'PV', email:P[2], date:d, start:i%2?'09:30':'08:00', end:'18:00', title:i%2?'Closing CC (Late)':'Closing CC', note:'', status:'published', claims:[] });
+    if (i<4) L.push({ id:'s'+(++k), schedule:'back', office:i%2?'PV':'PRC', email:P[3], date:d, start:'07:00', end:'17:30', title:'Dental Assistant', note:'', status:'published', claims:[] });
+    if (i===3) L.push({ id:'s'+(++k), schedule:'front', office:'PRC & PV', email:'', date:d, start:'07:00', end:'17:00', title:'Insurance Coordinator', note:'', status:'published', claims:[] }); } });
+  L.push({ id:'s'+(++k), schedule:'front', office:'PRC', email:P[4]||P[0], date:addDays(mon,4), start:'07:30', end:'09:30', title:'All Team Meeting', note:'', status:'draft', claims:[] });
+  return (MSHIFTS=L); }
+function mockSched(id, wk){ id=id||'front'; const w=mondayOf((wk||S.data.today).slice(0,10)), defs={ front:['Front Office',['PRC','PV','PRC & PV','Marketing','Remote']], back:['Back Office',['PRC','PV']], endo:['Endodontists',['PRC','PV']], lead:['Leadership',['PRC','PV','PRC & PV']] };
+  const T={ front:[['Opening CC','07:15','17:00'],['Opening CC (Late)','09:30','17:00'],['Closing CC','08:00','18:00'],['Closing CC (Late)','09:30','18:00'],['Insurance Coordinator','07:00','17:00'],['All Team Meeting','07:30','09:30'],['Leadership Meeting','08:00','17:00']],
+    back:[['Dental Assistant','07:00','17:30'],['Closing DA','08:00','18:30']], endo:[['Endodontist (Early Day)','07:00','17:00'],['Endodontist (Closing)','08:00','18:00']], lead:[['Leadership Meeting','08:00','17:00'],['All Team Meeting','07:30','09:30']] }[id];
+  const L=MSH().filter(s=>s.schedule===id && s.date>=w && s.date<=addDays(w,6)), hrs=s=>{ const a=s.start.split(':'), b=s.end.split(':'); return (b[0]*60+ +b[1]-a[0]*60- +a[1])/60; };
+  const warn=[]; const by={}; MSH().filter(s=>s.email && s.date>=w && s.date<=addDays(w,6)).forEach(s=>{ by[s.email]=(by[s.email]||0)+hrs(s); }); Object.keys(by).forEach(e=>{ if (by[e]>48) warn.push({ kind:'hours', text:nameOf(e)+' is scheduled '+Math.round(by[e]*10)/10+' h this week (over 48).' }); });
+  return { on:true, schedules:Object.keys(defs).map(k=>({ id:k, name:defs[k][0] })), schedule:{ id:id, name:defs[id][0], rows:defs[id][1] }, week:w, today:S.data.today, canEdit:true, templates:T.map(t=>({ title:t[0], start:t[1], end:t[2] })),
+    people:S.data.people.map(p=>({ email:p.email, name:p.name })), shifts:L.map(s=>Object.assign({}, s, { hours:hrs(s) })), drafts:L.filter(s=>s.status!=='published').length, warnings:warn }; }
 function mockTeam(per){ const p=mockTime(per).period, rows=S.data.people.map(x=>{ const t=mockTime(p.start, x.email);
     return { email:x.email, name:x.name, status:t.sheet.status, approved_by:t.sheet.approved_by||'', totals:{ regular:t.totals.regular, overtime:t.totals.overtime, total:t.totals.total }, flags:t.entries.filter(e=>e.flags).length, open:!!t.open, pending:MREQS.filter(r=>r.email===x.email && r.status==='pending').length, exempt:false }; }).filter(r=>r.totals.total>0 || r.status!=='open');
   return { period:p, rows:rows, requests:MREQS.filter(r=>r.status==='pending').map(r=>Object.assign({ name:nameOf(r.email) }, r)), me:S.data.me }; }
@@ -5216,7 +5247,9 @@ function timeCard(){
     +'<div class="tc-acts"><button type="button" class="btn ghost sm" data-act="tc-punch" data-val="break-start" data-type="rest">Rest Break · 10</button><button type="button" class="btn ghost sm" data-act="tc-punch" data-val="break-start" data-type="meal">Meal Break · 30</button>'
     +'<button type="button" class="btn primary" data-act="tc-punch" data-val="out">Clock Out</button></div>';
   else body='<div class="tc-state"><b>Clocked Out</b><span>This week: '+wk+'</span></div><div class="tc-acts"><button type="button" class="btn primary" data-act="tc-punch" data-val="in">Clock In</button></div>';
-  return '<div class="card time-card'+(T.open?' on':'')+'"><div class="tc-head"><span class="sec">Time Clock</span><button type="button" class="linkbtn" data-act="ts-mine">Your Timesheet ›</button></div>'+body+'</div>';
+  const tsh=(T.todayShifts||[]).map(s=>hm12(s.start)+'–'+hm12(s.end)+(s.title?' '+esc(s.title):'')).join(', ');
+  return '<div class="card time-card'+(T.open?' on':'')+'"><div class="tc-head"><span class="sec">Time Clock</span><button type="button" class="linkbtn" data-act="ts-mine">Your Timesheet ›</button></div>'
+    +'<div class="tc-today"><span>'+(tsh?'Today: '+tsh:'No shift scheduled today')+'</span><button type="button" class="linkbtn" data-act="go" data-view="schedule" data-back="'+(mkOnly()?'Marketing':'Huddle')+'">Schedule ›</button></div>'+body+'</div>';
 }
 function mondayOf(iso){ const d=new Date(iso+'T12:00:00'), wd=(d.getDay()+6)%7; return addDays(iso, -wd); }
 // Ask the browser where we are (only at punch time), then punch.
@@ -5396,6 +5429,54 @@ async function renderTimeSet(m){
 }
 function ofcRead(){ return [...document.querySelectorAll('#main .ofc')].map((c,i)=>{ const v=k=>(c.querySelector('[data-of="'+k+'"]')||{}).value||''; return { id:v('id'), name:v('name'), lat:v('lat'), lng:v('lng'), radius:v('radius'), mode:(S.timeAdm.offices[i]||{}).mode||'flag' }; }); }
 
+// ===== Schedule (Phase 4 part 4) =====
+// View 'schedule': the four schedules (switch at the top), one week at a time (‹ ›), each day's shifts grouped by office.
+// Time managers see drafts (gold) and changes waiting to publish, Copy Last Week, Publish (n) and the warnings (over 48 h,
+// overlaps); tapping a day's ＋ or a shift opens the shift panel (templates, person or Open Shift, office, times, note).
+// Everyone else sees published shifts and claims open ones.
+function hm12(t){ if (!t) return ''; let h=Number(t.slice(0,2)); const m=t.slice(3,5), ap=h>=12?'p':'a'; h=h%12||12; return h+(m==='00'?'':':'+m)+ap; }
+async function renderSchedule(m){
+  const head=backLink()+'<div class="head-row"><h2>Schedule</h2></div>';
+  if (!timeOnHere()) { m.innerHTML=head+'<div class="empty"><b>Schedule Is Off</b>A manager turns on the time clock in Team Settings.</div>'; return; }
+  const want=(S.schedId||'front')+'|'+(S.schedWeek||'');
+  if (!S.sched || S.schedKey!==want) {
+    m.innerHTML=head+'<div class="list"><div class="skel" style="height:60px"></div><div class="skel" style="height:220px"></div></div>';
+    try { S.sched=await call('apiSchedule', S.schedId||'front', S.schedWeek||''); S.schedKey=want; } catch(e){ if (S.view==='schedule') m.innerHTML=head+loadFail('the schedule'); return; }
+    if (S.view!=='schedule') return;
+  }
+  const D=S.sched, ed=D.canEdit, days=[0,1,2,3,4,5,6].map(i=>addDays(D.week,i));
+  const shiftRow=s=>{ const who=s.email ? esc(firstName(s.email)) : '<b class="open-sh">Open Shift</b>', mineC=(s.claims||[]).indexOf(S.data.me)>=0;
+    const tag=ed && s.status==='draft' ? mkTag('a','Draft') : ed && s.status==='changed' ? mkTag('a','Changed') : '';
+    const act=ed ? 'sh-open' : (!s.email ? 'sh-claim' : '');
+    return '<'+(act?'button type="button" data-act="'+act+'" data-id="'+esc(s.id)+'"':'div')+' class="sh-row'+(s.email===S.data.me?' mine':'')+'"><span class="sh-t">'+hm12(s.start)+'–'+hm12(s.end)+'</span><span class="sh-m">'+esc(s.title||'Shift')+'<small>'+who
+      +(!s.email && (s.claims||[]).length ? ' · '+(ed ? s.claims.length+' want it' : mineC ? 'you asked for it' : '') : '')+(!s.email && !ed && !mineC ? ' · Tap to claim' : '')+(s.note?' · '+esc(s.note):'')+'</small></span>'+tag+'</'+(act?'button':'div')+'>'; };
+  const dayHtml=d=>{ const L=D.shifts.filter(s=>s.date===d); const byRow=D.schedule.rows.map(r=>[r, L.filter(s=>s.office===r)]).filter(x=>x[1].length);
+    return '<div class="sh-day'+(d===D.today?' today':'')+'"><div class="sh-dh"><b>'+esc(fmtDate(d))+'</b>'+(ed?'<button type="button" class="capsule ghost-cap" data-act="sh-new" data-val="'+d+'" aria-label="Add a shift on '+esc(fmtDate(d))+'">＋</button>':'')+'</div>'
+      +(byRow.length ? byRow.map(([r,ss])=>'<div class="sh-office">'+esc(r)+'</div>'+ss.sort((a,b)=>a.start.localeCompare(b.start)).map(shiftRow).join('')).join('') : '<p class="none">No shifts.</p>')+'</div>'; };
+  m.innerHTML=head
+    +'<div class="mtab-band"><div class="seg mtab sched-seg" role="group" aria-label="Schedule">'+D.schedules.map(s=>'<button type="button" class="'+(s.id===D.schedule.id?'on':'')+'" data-act="sh-sched" data-val="'+s.id+'">'+esc(s.name)+'</button>').join('')+'</div></div>'
+    +'<div class="ts-nav"><button type="button" class="iconbtn" data-act="sh-week" data-val="-7" aria-label="Previous week">‹</button><b>Week of '+esc(fmtDate(D.week,{month:'short',day:'numeric'}))+'</b><button type="button" class="iconbtn" data-act="sh-week" data-val="7" aria-label="Next week">›</button></div>'
+    +(ed?'<div class="sh-acts"><button type="button" class="btn ghost sm" data-act="sh-copy">Copy Last Week</button><button type="button" class="btn primary sm" data-act="sh-publish"'+(D.drafts?'':' disabled')+'>Publish'+(D.drafts?' ('+D.drafts+')':'')+'</button></div>':'')
+    +(ed && D.warnings.length?'<div class="card sh-warn">'+D.warnings.map(w=>'<p>'+esc(w.text)+'</p>').join('')+'</div>':'')
+    +'<div class="sh-week">'+days.map(dayHtml).join('')+'</div>'
+    +(ed?'<p class="set-note mt-m">Drafts and changes stay hidden until you Publish; then each person gets one notification. Open shifts go to everyone to claim.</p>':'');
+}
+function shiftSheet(){
+  const E=S.shEdit, D=S.sched, def=D.schedule, tpl=D.templates||[];
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(E.id?'Shift':'New Shift')+'</h3><button type="button" class="btn primary sm" data-act="sh-save">Save</button></div>'
+    +'<div class="err" id="f-err" role="alert"></div><div class="form">'
+    +'<label>Template</label><div class="chips" role="group">'+tpl.map((t,i)=>'<button type="button" class="'+(E.title===t.title && E.start===t.start?'on':'')+'" data-act="sh-tpl" data-i="'+i+'">'+esc(t.title)+' <small>'+hm12(t.start)+'–'+hm12(t.end)+'</small></button>').join('')+'</div>'
+    +'<label>Who</label><div class="chips" role="group">'+D.people.map(p=>'<button type="button" class="'+(E.email===p.email?'on':'')+'" data-act="sh-who" data-email="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'<button type="button" class="'+(!E.email?'on':'')+'" data-act="sh-who" data-email="">Open Shift</button></div>'
+    +(E.claims && E.claims.length && !E.email?'<p class="small">Asked for it: '+E.claims.map(c=>'<button type="button" class="linkbtn" data-act="sh-assign" data-email="'+esc(c)+'">'+esc(firstName(c))+'</button>').join(' · ')+'</p>':'')
+    +'<label>Office</label><div class="seg wrap" role="group">'+def.rows.map(r=>'<button type="button" class="'+(E.office===r?'on':'')+'" data-act="sh-office" data-val="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div>'
+    +'<label for="sh-date">Day</label><input type="date" id="sh-date" value="'+esc(E.date)+'">'
+    +'<div class="two-col"><div><label for="sh-start">Start</label><input type="time" id="sh-start" value="'+esc(E.start||'')+'"></div><div><label for="sh-end">End</label><input type="time" id="sh-end" value="'+esc(E.end||'')+'"></div></div>'
+    +'<label for="sh-title">Title</label><input type="text" id="sh-title" maxlength="60" value="'+esc(E.title||'')+'" placeholder="Opening CC">'
+    +'<label for="sh-note">Note</label><input type="text" id="sh-note" maxlength="200" value="'+esc(E.note||'')+'"></div>'
+    +(E.id?'<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="sh-del"><span>Delete Shift</span></button></div>':'');
+}
+function shRead(){ const E=S.shEdit, v=id=>(document.getElementById(id)||{}).value; if (v('sh-date')!==undefined) { E.date=v('sh-date'); E.start=v('sh-start'); E.end=v('sh-end'); E.title=v('sh-title'); E.note=v('sh-note'); } return E; }
+
 /* ---------- More (a page since Nov 10, Batch 2) ---------- */
 // LB-2: one grouped list. Each row pushes its screen; "‹ More" pops back here. Phones also get Review (approvers);
 // computers have Review as a top tab.
@@ -5414,7 +5495,7 @@ function renderMore(m){
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
     +(mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
     +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
-    +(timeOnHere() ? row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets')+gr('timeset', GEAR, 'Time Clock Settings')+row('data-act="kiosk-setup"', ICON.tools, 'Time Clock Kiosk') : '') : '')+'</div>'
+    +(timeOnHere() ? gr('schedule', ICON.tour, 'Schedule')+row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets')+gr('timeset', GEAR, 'Time Clock Settings')+row('data-act="kiosk-setup"', ICON.tools, 'Time Clock Kiosk') : '') : '')+'</div>'
     +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
       +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
@@ -5954,6 +6035,7 @@ function renderSheetBody(){
   if (S.sheet==='liveitem') { el.innerHTML=liveItemSheet(); return; }
   if (S.sheet==='tsedit') { el.innerHTML=tsSheet(); return; }
   if (S.sheet==='kiosksetup') { el.innerHTML=kioskSetupSheet(); return; }
+  if (S.sheet==='shift') { el.innerHTML=shiftSheet(); return; }
   if (S.sheet==='agenda' && S.agEdit) { el.innerHTML=agSheet(); return; }
   if (S.sheet==='heard') { if (!S.live) { closeSheet(true); return; } el.innerHTML=agHeardSheet(S.live); return; }
   if (S.sheet==='prep') { el.innerHTML=prepSheet(); return; }
@@ -9536,6 +9618,19 @@ function actClick(e, el){
   else if (a==='tp-flag') { const p=S.timeAdm.people.find(x=>x.email===el.dataset.email), k=el.dataset.k; call('apiTimeSavePerson', p.email, { [k]:!p[k] }).then(r=>{ S.timeAdm=r; render(); }).catch(err=>toast(errText(err))); }
   else if (a==='tp-code') { const e=el.dataset.email, c=window.prompt('New 4-digit kiosk code for '+nameOf(e)+' (tell them; it isn\'t shown again). Leave empty to remove it.', ''); if (c===null) return;
     call('apiTimeSavePerson', e, { code:c.trim() }).then(r=>{ S.timeAdm=r; render(); toast(c.trim()?'Code set':'Code removed'); }).catch(err=>toast(errText(err))); }
+  else if (a==='sh-sched') { S.schedId=v; S.sched=null; render(); }
+  else if (a==='sh-week') { S.schedWeek=addDays((S.sched||{}).week||S.data.today, Number(v)); S.sched=null; render(); }
+  else if (a==='sh-new') { const d=S.sched.schedule; S.shEdit={ id:'', schedule:d.id, date:v, office:d.rows[0], email:'', start:'', end:'', title:'', note:'' }; S.sheet='shift'; showSheet(); }
+  else if (a==='sh-open') { const x=S.sched.shifts.find(y=>y.id===id); if (x) { S.shEdit=Object.assign({}, x); S.sheet='shift'; showSheet(); } }
+  else if (a==='sh-tpl') { const t=S.sched.templates[Number(el.dataset.i)]; shRead(); Object.assign(S.shEdit, { title:t.title, start:t.start, end:t.end }); renderSheet(); }
+  else if (a==='sh-who') { shRead(); S.shEdit.email=el.dataset.email; renderSheet(); }
+  else if (a==='sh-office') { shRead(); S.shEdit.office=v; renderSheet(); }
+  else if (a==='sh-save') { const E=shRead(); saving(el, 'Saving…', ()=>call('apiSaveShift', E)).then(r=>{ if (!r) return; S.sched=r; closeSheet(); render(); }); }
+  else if (a==='sh-del') saving(el, 'Deleting…', ()=>call('apiDeleteShift', S.shEdit.id)).then(r=>{ if (!r) return; S.sched=r; closeSheet(); toast('Shift deleted'); render(); });
+  else if (a==='sh-assign') saving(el, 'Assigning…', ()=>call('apiAssignShift', S.shEdit.id, el.dataset.email)).then(r=>{ if (!r) return; S.sched=r; closeSheet(); toast('Assigned to '+firstName(el.dataset.email)); render(); });
+  else if (a==='sh-claim') saving(el, 'Asking…', ()=>call('apiClaimShift', id)).then(r=>{ if (!r) return; S.sched=r; toast('Asked for it. A manager will assign it.'); render(); });
+  else if (a==='sh-copy') saving(el, 'Copying…', ()=>call('apiCopyWeek', S.sched.schedule.id, addDays(S.sched.week,-7), S.sched.week)).then(r=>{ if (!r) return; S.sched=r; toast(r.copied ? r.copied+' shift'+(r.copied===1?'':'s')+' copied as drafts' : 'Nothing new to copy'); render(); });
+  else if (a==='sh-publish') askLive('Publish This Week?', S.sched.drafts+' new or changed shift'+(S.sched.drafts===1?'':'s')+' on '+esc(S.sched.schedule.name)+'. Each person gets one notification.', 'Publish', ()=>call('apiPublishWeek', S.sched.schedule.id, S.sched.week).then(r=>{ S.sched=r; toast('Published. '+r.told+' '+(r.told===1?'person':'people')+' told.'); render(); }).catch(e=>toast(errText(e))));
   else if (a==='tt-per') { const p=(S.timeTeam||{}).period; if (p) { S.timeTeamPer=addDays(p.start, Number(v)); S.timeTeam=null; render(); } }
   else if (a==='ts-per') { const p=(S.timeView||{}).period; if (p) { S.timePer=addDays(p.start, Number(v)); S.timeView=null; render(); } }
   else if (a==='guide-jump') { const el=document.getElementById('g-'+v); if (el) el.scrollIntoView({ behavior:REDUCED?'auto':'smooth', block:'start' }); }
@@ -10729,6 +10824,13 @@ function makeMock(REAL){
     apiAdminWeeklyTips:()=>alog('Weekly Tips','Picked a tip for 6 people this week.'),
     apiTipFeedback:()=>({ ok:true }),
     // Phase 4: a stand-in time clock (sample shifts this pay period; punches work, nothing is saved)
+    apiSchedule:(id, wk)=>mockSched(id, wk), apiSaveShift:(x)=>{ const L=MSH(), cur=x.id && L.find(s=>s.id===x.id); const row=Object.assign(cur||{ id:'sh'+(L.length+1)+Date.now()%1000, status:'draft', claims:[] }, { schedule:x.schedule, office:x.office, email:x.email||'', date:x.date, start:x.start, end:x.end, title:x.title||'', note:x.note||'' });
+      if (cur && cur.status==='published') row.status='changed'; if (!cur) L.push(row); if (row.email) row.claims=[]; return mockSched(x.schedule, x.date); },
+    apiDeleteShift:(id)=>{ const L=MSH(), i=L.findIndex(s=>s.id===id), s=L[i]; L.splice(i,1); return mockSched(s.schedule, s.date); },
+    apiCopyWeek:(sid, from, to)=>{ const L=MSH(), f=mondayOf(from), t=mondayOf(to); let n=0; L.filter(s=>s.schedule===sid && s.date>=f && s.date<=addDays(f,6)).forEach(s=>{ const d=addDays(t, Math.round((new Date(s.date)-new Date(f))/864e5)); if (L.some(x=>x.schedule===sid && x.date===d && x.email===s.email && x.start===s.start)) return; L.push(Object.assign({}, s, { id:'c'+L.length, date:d, status:'draft', claims:[] })); n++; }); return Object.assign(mockSched(sid, t), { copied:n }); },
+    apiPublishWeek:(sid, wk)=>{ const w=mondayOf(wk), L=MSH().filter(s=>s.schedule===sid && s.date>=w && s.date<=addDays(w,6) && s.status!=='published'); const told={}; L.forEach(s=>{ s.status='published'; if (s.email) told[s.email]=1; }); return Object.assign(mockSched(sid, w), { published:L.length, told:Object.keys(told).length }); },
+    apiClaimShift:(id)=>{ const s=MSH().find(x=>x.id===id); if (s.claims.indexOf(me)<0) s.claims.push(me); return mockSched(s.schedule, s.date); },
+    apiAssignShift:(id, e)=>{ const s=MSH().find(x=>x.id===id); s.email=e; s.claims=[]; return mockSched(s.schedule, s.date); },
     apiKioskStart:(office)=>({ token:'mock-kiosk', office:office||'PRC' }), apiKioskRevoke:(id)=>{ MADM.kiosks=MADM.kiosks.filter(k=>k.id!==id); return mockAdm(); },
     apiTimeAdmin:()=>mockAdm(), apiTimeSaveOffices:(L)=>{ MADM.offices=L.map(o=>Object.assign({}, o, { id:String(o.id).toUpperCase(), lat:o.lat===''?null:Number(o.lat), lng:o.lng===''?null:Number(o.lng), radius:Number(o.radius)||150 })); return mockAdm(); },
     apiTimeSaveManagers:(L)=>{ MADM.managers=L; return mockAdm(); }, apiTimeSavePerson:(e, ch)=>{ const p=MADM.people[e]=MADM.people[e]||{}; if (ch.code!=null) { if (ch.code && !/^\d{4}$/.test(ch.code)) throw new Error('A kiosk code is 4 digits.'); p.code=ch.code; } ['exempt','geo_exempt'].forEach(k=>{ if (ch[k]!=null) p[k]=!!ch[k]; }); return mockAdm(); },
