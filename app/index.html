@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"42dc9d7-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"91c77c1-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -1715,6 +1715,11 @@
   .ts-nav { display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; } .ts-nav b { font-variant-numeric:tabular-nums; }
   .ts-card { padding:4px 16px; } .ts-day { padding:12px 0; border-top:1px solid var(--line-soft); } .ts-day:first-child { border-top:none; }
   .ts-dh { display:flex; justify-content:space-between; font-weight:600; } .ts-dh span { font-variant-numeric:tabular-nums; }
+  .ts-status { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:-4px 0 12px; } .ts-status small { color:var(--muted); font-size:var(--fs-sub); }
+  .ts-chg { display:inline-block; margin-top:2px; font-size:var(--fs-sub); }
+  .ts-req { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line-soft); } .ts-req:first-child { border-top:none; }
+  .ts-req > div:first-child { flex:1; min-width:0; } .ts-req small { display:block; color:var(--muted); font-size:var(--fs-sub); }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .ts-e { margin-top:4px; font-size:var(--fs-sub); } .ts-e small { display:block; color:var(--muted); } .ts-e .ts-flag { color:var(--gold-ink); }
   /* Critique 5 stage 3: the team guide inside the app (Account › Help & Guide) */
   .guide-toc { margin:0 0 16px; }
@@ -2852,7 +2857,7 @@ function navKind(el){
 // back: the screen this one was reached from ('More', 'Settings', 'My Tasks'), shown as "‹ More" above the title (AP-1).
 function go(v, back){
   if (v==='topics') { v='meetings'; S.mtab='topics'; back=null; }
-  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
+  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
   if (S.tv && v!=='live') { S.tv=false; document.body.classList.remove('tv'); }
   // Each visit to a screen starts with no filters, so a person or priority picked on Team Tasks doesn't follow you around (BUG-12).
   if (v!==S.view) { S.q=''; S.status='open'; S.priority=''; S.meeting=''; S.sort='due'; S.person=''; S.searchOpen=false; S.mSearch=false;
@@ -3063,9 +3068,10 @@ function renderPage(){
   if (S.view==='checkset') return done(renderCheckSet(m));
   if (S.view==='review') return done(renderReview(m));
   if (S.view==='topics') return meltAsync(m, done(renderTopics(m)));
-  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time'].indexOf(S.view)<0) S.view='marketing';
+  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam'].indexOf(S.view)<0) S.view='marketing';
   if (S.view==='guide') return done(renderGuide(m));
-  if (S.view==='time') return done(renderTime(m));   // Phase 4: the timesheet   // Critique 5 stage 3: Help & Guide
+  if (S.view==='time') return done(renderTime(m));   // Phase 4: the timesheet
+  if (S.view==='timeteam') return done(renderTimeTeam(m));   // Critique 5 stage 3: Help & Guide
   if (S.view==='meetings') return meltAsync(m, done(renderMeetings(m)));
   if (S.view==='marketing') return meltAsync(m, done(renderMarketing(m)));
   if (S.view==='reports') return done(renderReports(m));   // Nov 17: Marketing › Reports
@@ -5136,14 +5142,14 @@ function MkLocal(store){
 
 /* ---------- Time clock (Phase 4, Dec 1) ---------- */
 // The preview's stand-in time clock (sample data): last week's shifts and this week's so far, made up.
-let MTIME=null;
+let MTIME=null; const MTP={}, MSHEETS={}, MREQS=[];
 function mNow(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); }
-function MT(){ if (MTIME) return MTIME; const today=S.data.today, e=[], b=[]; let k=0;
+function MT(email){ email=email||S.data.me; if (email===S.data.me && MTIME) return MTIME; if (MTP[email]) return MTP[email]; const today=S.data.today, e=[], b=[]; let k=0, h=email.length;
   for (let i=1;i<=9;i++) { const d=addDays(today,-i), wd=new Date(d+'T12:00:00').getDay(); if (wd===0 || wd===6) continue; k++;
-    e.push({ id:'te'+k, email:S.data.me, start:d+' 07:'+(i%2?'58':'02')+':00', end:d+' 17:'+(i===2?'45':'04')+':00', method_in:'phone', office_in:i%3?'PRC':'PV', flags:i===4?'Outside the office (420 m from Prescott)':'' });
-    b.push({ id:'tb'+k, entry_id:'te'+k, type:'meal', start:d+' 12:00:00', end:d+' 12:30:00', paid:'no' }); }
-  return (MTIME={ e:e, b:b }); }
-function mockTime(per){ const T=MT(), today=S.data.today, anchor=new Date('2026-11-29T12:00:00'), dt=new Date((per||today).slice(0,10)+'T12:00:00');
+    const id=email.slice(0,3)+k; e.push({ id:id, email:email, start:d+' 07:'+((i+h)%2?'58':'02')+':00', end:d+' '+(h%3===0?'15':'17')+':'+(i===2?'45':'04')+':00', method_in:'phone', office_in:(i+h)%3?'PRC':'PV', flags:i===4 && h%2?'Outside the office (420 m from Prescott)':'' });
+    b.push({ id:'b'+id, entry_id:id, type:'meal', start:d+' 12:00:00', end:d+' 12:30:00', paid:'no' }); }
+  const T={ e:e, b:b }; if (email===S.data.me) MTIME=T; else MTP[email]=T; return T; }
+function mockTime(per, email){ email=email||S.data.me; const T=MT(email), today=S.data.today, anchor=new Date('2026-11-29T12:00:00'), dt=new Date((per||today).slice(0,10)+'T12:00:00');
   const k=Math.floor((dt-anchor-864e5)/(14*864e5)), start=addDays('2026-11-30', k*14), end=addDays(start,13);
   const es=T.e.filter(e=>e.start.slice(0,10)>=start && e.start.slice(0,10)<=end), ids=es.map(e=>e.id), bs=T.b.filter(x=>ids.indexOf(x.entry_id)>=0);
   const ms=s=>new Date(s.replace(' ','T')).getTime(), now=mNow(), days={}, weeks={};
@@ -5153,7 +5159,14 @@ function mockTime(per){ const T=MT(), today=S.data.today, anchor=new Date('2026-
   const r2=x=>Math.round(x*100)/100, open=T.e.find(e=>!e.end)||null;
   return { on:true, today:today, now:now, period:{ start:start, end:end }, open:open, onBreak:open ? T.b.find(x=>x.entry_id===open.id && !x.end)||null : null, entries:es, breaks:bs,
     totals:{ days:Object.keys(days).sort().map(d=>({ date:d, hours:r2(days[d]) })), weeks:Object.keys(weeks).sort().map(w=>({ week:w, hours:r2(weeks[w]) })), regular:r2(reg), overtime:r2(ot), total:r2(reg+ot) },
-    exempt:false, breakTypes:{ rest:{ mins:10, paid:true, label:'Rest Break' }, meal:{ mins:30, paid:false, label:'Meal Break' } }, offices:[{ id:'PRC', name:'Prescott', geofence:true }, { id:'PV', name:'Prescott Valley', geofence:true }] }; }
+    exempt:false, breakTypes:{ rest:{ mins:10, paid:true, label:'Rest Break' }, meal:{ mins:30, paid:false, label:'Meal Break' } }, offices:[{ id:'PRC', name:'Prescott', geofence:true }, { id:'PV', name:'Prescott Valley', geofence:true }],
+    email:email, name:nameOf(email), sheet:MSHEETS[email+'|'+start]||{ status:'open' }, requests:MREQS.filter(r=>r.email===email && r.date>=start && r.date<=end), manager:true }; }
+function mockTeam(per){ const p=mockTime(per).period, rows=S.data.people.map(x=>{ const t=mockTime(p.start, x.email);
+    return { email:x.email, name:x.name, status:t.sheet.status, approved_by:t.sheet.approved_by||'', totals:{ regular:t.totals.regular, overtime:t.totals.overtime, total:t.totals.total }, flags:t.entries.filter(e=>e.flags).length, open:!!t.open, pending:MREQS.filter(r=>r.email===x.email && r.status==='pending').length, exempt:false }; }).filter(r=>r.totals.total>0 || r.status!=='open');
+  return { period:p, rows:rows, requests:MREQS.filter(r=>r.status==='pending').map(r=>Object.assign({ name:nameOf(r.email) }, r)), me:S.data.me }; }
+function mockTimeChange(by, email, entryId, start, end, why){ const T=MT(email), e=entryId ? T.e.find(x=>x.id===entryId) : null;
+  if (e) { e.flags=[e.flags,'Edited (was '+e.start.slice(11,16)+' – '+e.end.slice(11,16)+')'].filter(Boolean).join(' · '); e.start=start.length===16?start+':00':start; e.end=end.length===16?end+':00':end; }
+  else T.e.push({ id:'add'+(T.e.length+1), email:email, start:start+':00', end:end+':00', method_in:'manual', office_in:'', flags:'Added by hand' }); }
 // The Time Clock card (top of the Huddle tab; Marketing for Marketing-only people) and the Time screen (view 'time': this
 // pay period's shifts, breaks and hours). Only when the server's `time_clock` switch is on (S.data.timeClock). A punch asks
 // the browser for the location (8 s at most); "no" still punches, and the server decides (flag or refuse) per office.
@@ -5180,7 +5193,7 @@ function timeCard(){
     +'<div class="tc-acts"><button type="button" class="btn ghost sm" data-act="tc-punch" data-val="break-start" data-type="rest">Rest Break · 10</button><button type="button" class="btn ghost sm" data-act="tc-punch" data-val="break-start" data-type="meal">Meal Break · 30</button>'
     +'<button type="button" class="btn primary" data-act="tc-punch" data-val="out">Clock Out</button></div>';
   else body='<div class="tc-state"><b>Clocked Out</b><span>This week: '+wk+'</span></div><div class="tc-acts"><button type="button" class="btn primary" data-act="tc-punch" data-val="in">Clock In</button></div>';
-  return '<div class="card time-card'+(T.open?' on':'')+'"><div class="tc-head"><span class="sec">Time Clock</span><button type="button" class="linkbtn" data-act="go" data-view="time" data-back="'+(mkOnly()?'Marketing':'Huddle')+'">Your Timesheet ›</button></div>'+body+'</div>';
+  return '<div class="card time-card'+(T.open?' on':'')+'"><div class="tc-head"><span class="sec">Time Clock</span><button type="button" class="linkbtn" data-act="ts-mine">Your Timesheet ›</button></div>'+body+'</div>';
 }
 function mondayOf(iso){ const d=new Date(iso+'T12:00:00'), wd=(d.getDay()+6)%7; return addDays(iso, -wd); }
 // Ask the browser where we are (only at punch time), then punch.
@@ -5204,24 +5217,79 @@ setInterval(()=>{ document.querySelectorAll('.tc-run').forEach(el=>{ const t=tim
 async function renderTime(m){
   const head=backLink()+'<div class="head-row"><h2>Timesheet</h2></div>';
   if (!timeOnHere()) { m.innerHTML=head+'<div class="empty"><b>Time Clock Is Off</b>Your manager turns it on in Team Settings.</div>'; return; }
-  if (!S.timeView || S.timeView.period.start!==(S.timePer||S.timeView.period.start)) {
+  const who=S.timeWho||'';
+  if (!S.timeView || S.timeView.period.start!==(S.timePer||S.timeView.period.start) || (S.timeView.email||'')!==(who||S.timeView.email)) {
     m.innerHTML=head+'<div class="list"><div class="skel" style="height:80px"></div><div class="skel" style="height:160px"></div></div>';
-    try { S.timeView=await call('apiTimeState', S.timePer||''); } catch(e){ if (S.view==='time') m.innerHTML=head+loadFail('your timesheet'); return; }
+    try { S.timeView=await (who ? call('apiTimeFor', who, S.timePer||'') : call('apiTimeState', S.timePer||'')); } catch(e){ if (S.view==='time') m.innerHTML=head+loadFail('the timesheet'); return; }
     if (S.view!=='time') return;
   }
-  const T=S.timeView, P=T.period, br=id=>(T.breaks||[]).filter(b=>b.entry_id===id);
+  const T=S.timeView, P=T.period, br=id=>(T.breaks||[]).filter(b=>b.entry_id===id), mgr=!!who && who!==S.data.me, st=(T.sheet||{}).status||'open', locked=st==='approved';
   const days=[]; for (let d=P.start; d<=P.end; d=addDays(d,1)) days.push(d);
   const rows=days.map(d=>{ const es=T.entries.filter(e=>String(e.start).slice(0,10)===d), tot=(T.totals.days.find(x=>x.date===d)||{}).hours;
     if (!es.length) return '';
     return '<div class="ts-day"><div class="ts-dh"><b>'+esc(fmtDate(d))+'</b><span>'+(tot!=null?fmtHours(tot):'')+'</span></div>'
       +es.map(e=>'<div class="ts-e"><span>'+hhmm(e.start)+' – '+(e.end?hhmm(e.end):'<i>now</i>')+(e.office_in?' · '+esc(e.office_in):'')+'</span>'
         +br(e.id).map(b=>'<small>'+esc((T.breakTypes[b.type]||{}).label||b.type)+' '+hhmm(b.start)+'–'+(b.end?hhmm(b.end):'now')+(b.paid==='yes'?' (paid)':' (unpaid)')+'</small>').join('')
-        +(e.flags?'<small class="ts-flag">'+esc(e.flags)+'</small>':'')+'</div>').join('')+'</div>'; }).join('');
-  m.innerHTML=head
+        +(e.flags?'<small class="ts-flag">'+esc(e.flags)+'</small>':'')
+        +(e.end && !locked ? '<button type="button" class="linkbtn ts-chg" data-act="ts-edit" data-id="'+esc(e.id)+'">'+(mgr?'Edit':'Request a Change')+'</button>' : '')+'</div>').join('')+'</div>'; }).join('');
+  const acts = mgr ? (locked ? '<button type="button" class="btn ghost" data-act="ts-reopen">Reopen</button>' : '<button type="button" class="btn ok-btn" data-act="ts-approve"'+(T.open?' disabled':'')+'>Approve Timesheet</button>')
+      : (st==='open' || st==='reopened' ? '<button type="button" class="btn primary" data-act="ts-submit"'+(T.open?' disabled':'')+'>Submit Timesheet</button>' : '');
+  m.innerHTML=head.replace('<h2>Timesheet</h2>', '<h2>'+(mgr?esc(firstName(who)):'Timesheet')+'</h2>')
+    +'<div class="ts-status">'+tsTag(st)+(T.sheet && T.sheet.approved_by?'<small>by '+esc(firstName(T.sheet.approved_by))+'</small>':'')+(T.sheet && T.sheet.note && st==='reopened'?'<small>'+esc(T.sheet.note)+'</small>':'')+'</div>'
     +'<div class="ts-nav"><button type="button" class="iconbtn" data-act="ts-per" data-val="-14" aria-label="Previous pay period">‹</button><b>'+esc(fmtDate(P.start,{month:'short',day:'numeric'}))+' – '+esc(fmtDate(P.end,{month:'short',day:'numeric'}))+'</b><button type="button" class="iconbtn" data-act="ts-per" data-val="14" aria-label="Next pay period">›</button></div>'
     +'<div class="stats three"><div class="stat"><b>'+fmtHours(T.totals.regular)+'</b><span>Regular</span></div><div class="stat"><b>'+fmtHours(T.totals.overtime)+'</b><span>Overtime'+(T.exempt?' (exempt)':'')+'</span></div><div class="stat"><b>'+fmtHours(T.totals.total)+'</b><span>Total</span></div></div>'
     +'<div class="card ts-card mt-m">'+(rows||'<p class="none">No time in this pay period yet.</p>')+'</div>'
+    +(locked?'':'<button type="button" class="linkbtn mt-s" data-act="ts-add">'+(mgr?'＋ Add a Shift':'＋ Add a Missed Shift')+'</button>')
+    +((T.requests||[]).length?'<h3 class="set-sec">Change Requests</h3><div class="card ts-card">'+T.requests.slice().reverse().map(r=>tsReqRow(r, mgr)).join('')+'</div>':'')
+    +(acts?'<div class="mk-acts mt-l">'+acts+(T.open?'<p class="small muted mt-s">'+(mgr?'They\'re still clocked in.':'Clock out first.')+'</p>':'')+'</div>':'')
     +'<p class="set-note mt-m">Overtime is 1.5× after 40 hours in a Monday–Sunday week. Unpaid meal breaks come off; paid rest breaks don\'t. Pay periods are two weeks, starting Monday.</p>';
+}
+
+// Phase 4 part 2: your timesheet's Submit, change requests and missed shifts; the managers' Timesheets screen (view
+// 'timeteam': everyone's status, hours, flags and pending requests for a pay period) and a person's timesheet in manager
+// mode (S.timeWho): Approve / Reopen, Edit or Add a Shift, Approve / Decline requests. Nobody acts on their own time.
+const TS_STATUS={ open:['Not Submitted','n'], submitted:['Submitted','a'], approved:['Approved · Locked','g'], reopened:['Reopened','r'] };
+function tsTag(st){ const x=TS_STATUS[st]||TS_STATUS.open; return mkTag(x[1], x[0]); }
+function tsReqRow(r, mgr){
+  const when=esc(fmtDate(r.date))+' · '+hhmm(r.start)+' – '+hhmm(r.end);
+  return '<div class="ts-req"><div><b>'+(r.kind==='add'?'Add a shift':'Change a shift')+(mgr&&r.name?' · '+esc(r.name):'')+'</b><small>'+when+(r.old_start?' (was '+hhmm(r.old_start)+' – '+hhmm(r.old_end)+')':'')+'</small><small>"'+esc(r.reason)+'"</small>'
+    +(r.status!=='pending'?'<small>'+esc(r.status==='approved'?'Approved':'Declined')+(r.decided_by?' by '+esc(firstName(r.decided_by)):'')+(r.decision_note?': '+esc(r.decision_note):'')+'</small>':'')+'</div>'
+    +(r.status==='pending' ? (mgr && r.email!==S.data.me ? '<div class="btn-row"><button type="button" class="btn ok-btn sm" data-act="ts-decide" data-id="'+esc(r.id)+'" data-val="1">Approve</button><button type="button" class="btn ghost sm" data-act="ts-decide" data-id="'+esc(r.id)+'" data-val="0">Decline</button></div>' : mkTag('a','Pending')) : '')+'</div>';
+}
+async function renderTimeTeam(m){
+  const head=backLink()+'<div class="head-row"><h2>Timesheets</h2></div>';
+  if (!S.timeTeam || (S.timeTeamPer && S.timeTeam.period.start!==S.timeTeamPer)) {
+    m.innerHTML=head+'<div class="list"><div class="skel" style="height:120px"></div></div>';
+    try { S.timeTeam=await call('apiTimeTeam', S.timeTeamPer||''); } catch(e){ if (S.view==='timeteam') m.innerHTML=head+loadFail('the timesheets'); return; }
+    if (S.view!=='timeteam') return;
+  }
+  const T=S.timeTeam, P=T.period, pend=(T.requests||[]).filter(r=>r.status==='pending');
+  m.innerHTML=head
+    +'<div class="ts-nav"><button type="button" class="iconbtn" data-act="tt-per" data-val="-14" aria-label="Previous pay period">‹</button><b>'+esc(fmtDate(P.start,{month:'short',day:'numeric'}))+' – '+esc(fmtDate(P.end,{month:'short',day:'numeric'}))+'</b><button type="button" class="iconbtn" data-act="tt-per" data-val="14" aria-label="Next pay period">›</button></div>'
+    +(pend.length?'<h3 class="set-sec">Change Requests · '+pend.length+'</h3><div class="card ts-card">'+pend.map(r=>tsReqRow(r, true)).join('')+'</div>':'')
+    +'<h3 class="set-sec">People</h3><div class="set-card mrows">'+((T.rows||[]).map(r=>'<button type="button" class="set-row mk-row" data-act="tt-open" data-email="'+esc(r.email)+'"><span class="mk-main">'+esc(r.name)
+      +'<small>'+fmtHours(r.totals.total)+(r.totals.overtime?' · '+fmtHours(r.totals.overtime)+' overtime':'')+(r.exempt?' · exempt':'')+(r.flags?' · '+r.flags+' flagged':'')+(r.open?' · clocked in':'')+(r.pending?' · '+r.pending+' request'+(r.pending===1?'':'s'):'')+'</small></span>'+tsTag(r.status)+'<span class="chev" aria-hidden="true">›</span></button>').join('')||'<p class="none">No time in this pay period yet.</p>')+'</div>'
+    +'<p class="set-note mt-m">Approving locks that person\'s pay period. Reopen it to fix something. Nobody approves their own timesheet or request.</p>';
+}
+function tsSheet(){
+  const E=S.tsEdit||{}, d=String(E.start||'').slice(0,10)||S.data.today;
+  const title=E.mode==='mgr' ? (E.entryId?'Edit Shift':'Add a Shift') : (E.entryId?'Request a Change':'Add a Missed Shift');
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+title+'</h3><button type="button" class="btn primary sm" data-act="ts-save">'+(E.mode==='mgr'?'Save':'Send')+'</button></div>'
+    +'<div class="err" id="f-err" role="alert"></div><div class="form">'
+    +(E.who?'<p class="small muted">'+esc(nameOf(E.who))+'</p>':'')
+    +'<label for="ts-date">Date</label><input type="date" id="ts-date" value="'+esc(d)+'">'
+    +'<div class="two-col"><div><label for="ts-in">In</label><input type="time" id="ts-in" value="'+esc(String(E.start||'').slice(11,16))+'"></div><div><label for="ts-out">Out</label><input type="time" id="ts-out" value="'+esc(String(E.end||'').slice(11,16))+'"></div></div>'
+    +'<label for="ts-why">'+(E.mode==='mgr'?'Why':'Reason')+'</label><input type="text" id="ts-why" maxlength="300" placeholder="'+(E.mode==='mgr'?'Badge log says 7:45':'Forgot to clock out')+'">'
+    +'<p class="small muted mt-s">'+(E.mode==='mgr'?'The old time stays in the permanent log.':'Your manager approves it. The original punch stays in the permanent log.')+'</p></div>';
+}
+async function tsSave(el){
+  const E=S.tsEdit, v=id=>(document.getElementById(id)||{}).value||'', d=v('ts-date'), a=v('ts-in'), b=v('ts-out'), why=v('ts-why').trim();
+  const err=t=>{ const x=document.getElementById('f-err'); if (x) x.textContent=t; };
+  if (!d || !a || !b) return err('Pick the date and both times.');
+  const start=d+' '+a, end=(b<a ? addDays(d,1) : d)+' '+b;   // past midnight → the next day
+  const r=await saving(el, 'Saving…', ()=>E.mode==='mgr' ? call('apiTimeEdit', E.who, E.entryId||'', start, end, why) : call('apiTimeRequest', { kind:E.entryId?'edit':'add', entry_id:E.entryId||'', start:start, end:end, reason:why }));
+  if (!r) return;
+  closeSheet(); S.timeView=r; S.timeTeam=null; toast(E.mode==='mgr'?'Saved. The change is in the log.':'Sent to your manager'); render();
 }
 
 /* ---------- More (a page since Nov 10, Batch 2) ---------- */
@@ -5241,7 +5309,8 @@ function renderMore(m){
     +gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':'')
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
     +(mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
-    +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')+'</div>'
+    +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
+    +(timeOnHere() ? row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets') : '') : '')+'</div>'
     +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
       +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
@@ -5779,6 +5848,7 @@ function renderSheetBody(){
     return;
   }
   if (S.sheet==='liveitem') { el.innerHTML=liveItemSheet(); return; }
+  if (S.sheet==='tsedit') { el.innerHTML=tsSheet(); return; }
   if (S.sheet==='agenda' && S.agEdit) { el.innerHTML=agSheet(); return; }
   if (S.sheet==='heard') { if (!S.live) { closeSheet(true); return; } el.innerHTML=agHeardSheet(S.live); return; }
   if (S.sheet==='prep') { el.innerHTML=prepSheet(); return; }
@@ -9339,6 +9409,17 @@ function actClick(e, el){
   else if (a==='sample-on') sampleSwitch(true);
   else if (a==='guide-open') openGuide(v);
   else if (a==='tc-punch') timePunch(el, v, el.dataset.type);
+  else if (a==='ts-edit') { const e=((S.timeView||{}).entries||[]).find(x=>x.id===id); if (e) { S.tsEdit={ mode:S.timeWho && S.timeWho!==S.data.me ? 'mgr' : 'own', who:S.timeWho||'', entryId:e.id, start:e.start, end:e.end }; S.sheet='tsedit'; showSheet(); } }
+  else if (a==='ts-add') { S.tsEdit={ mode:S.timeWho && S.timeWho!==S.data.me ? 'mgr' : 'own', who:S.timeWho||'', entryId:'', start:'', end:'' }; S.sheet='tsedit'; showSheet(); }
+  else if (a==='ts-save') tsSave(el);
+  else if (a==='ts-mine') { S.timeWho=''; S.timePer=''; S.timeView=null; go('time', mkOnly()?'Marketing':'Huddle'); }
+  else if (a==='ts-submit') saving(el, 'Submitting…', ()=>call('apiTimeSubmit', S.timeView.period.start)).then(r=>{ if (!r) return; S.timeView=r; toast('Timesheet submitted'); render(); });
+  else if (a==='ts-approve') saving(el, 'Approving…', ()=>call('apiTimeApprove', S.timeWho, S.timeView.period.start)).then(r=>{ if (!r) return; S.timeTeam=r; S.timeView=null; toast('Approved and locked'); render(); });
+  else if (a==='ts-reopen') { const note=window.prompt('Why reopen it? (shown to them)', ''); if (note===null) return; saving(el, 'Reopening…', ()=>call('apiTimeReopen', S.timeWho, S.timeView.period.start, note)).then(r=>{ if (!r) return; S.timeTeam=r; S.timeView=null; toast('Reopened'); render(); }); }
+  else if (a==='ts-decide') { const yes=v==='1', note=yes?'':window.prompt('Why decline it? (optional, shown to them)', ''); if (note===null) return;
+    saving(el, yes?'Approving…':'Declining…', ()=>call('apiTimeDecide', id, yes, note||'')).then(r=>{ if (!r) return; S.timeTeam=r; S.timeView=null; toast(yes?'Approved. The shift is updated.':'Declined'); render(); }); }
+  else if (a==='tt-open') { S.timeWho=el.dataset.email; S.timePer=(S.timeTeam||{}).period ? S.timeTeam.period.start : ''; S.timeView=null; go('time', 'Timesheets'); }
+  else if (a==='tt-per') { const p=(S.timeTeam||{}).period; if (p) { S.timeTeamPer=addDays(p.start, Number(v)); S.timeTeam=null; render(); } }
   else if (a==='ts-per') { const p=(S.timeView||{}).period; if (p) { S.timePer=addDays(p.start, Number(v)); S.timeView=null; render(); } }
   else if (a==='guide-jump') { const el=document.getElementById('g-'+v); if (el) el.scrollIntoView({ behavior:REDUCED?'auto':'smooth', block:'start' }); }
   else if (a==='help-open') openGuide(mkOnly() ? 'marketing' : '');
@@ -10304,7 +10385,7 @@ function makeMock(REAL){
     return { reply:'In the preview I only know a few canned answers. Try asking what\'s overdue, what was decided at the last tactical, how to make a task private, or tell me something isn\'t working.', drafts:[] };
   };
   return {
-    apiBootstrap:()=>({timeClock:true,scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),
+    apiBootstrap:()=>({timeClock:true,timeManager:true,scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),
       chatUnread:2,   // Dec 1
       updatesUnread:ups.filter(u=>u.status==='published' && u.author!==me && !(u.reads[me]||{}).seen_at).length,   // Dec 1
       credsSoon:creds.filter(c=>c.expires && credOut(c).days<=60).length,   // Dec 1
@@ -10530,7 +10611,15 @@ function makeMock(REAL){
     apiAdminWeeklyTips:()=>alog('Weekly Tips','Picked a tip for 6 people this week.'),
     apiTipFeedback:()=>({ ok:true }),
     // Phase 4: a stand-in time clock (sample shifts this pay period; punches work, nothing is saved)
-    apiTimeState:(per)=>mockTime(per), apiPunch:(action, where)=>{ const T=MT(), n=mNow(), open=T.e.find(e=>!e.end), br=open && T.b.find(b=>b.entry_id===open.id && !b.end);
+    apiTimeState:(per)=>mockTime(per), apiTimeFor:(email, per)=>Object.assign(mockTime(per, email), { asManager:true }), apiTimeTeam:(per)=>mockTeam(per),
+    apiTimeSubmit:(per)=>{ const t=mockTime(per); MSHEETS[me+'|'+t.period.start]={ status:'submitted', submitted_at:mNow() }; return mockTime(per); },
+    apiTimeApprove:(email, per)=>{ if (email===me) throw new Error('Someone else approves your own timesheet.'); const t=mockTime(per, email); MSHEETS[email+'|'+t.period.start]={ status:'approved', approved_by:me }; return mockTeam(per); },
+    apiTimeReopen:(email, per, note)=>{ const t=mockTime(per, email); MSHEETS[email+'|'+t.period.start]={ status:'reopened', note:note||'' }; return mockTeam(per); },
+    apiTimeRequest:(r)=>{ if (!String(r.reason||'').trim()) throw new Error('Say why (for example, "Forgot to clock out").'); const old=r.entry_id ? MT().e.find(x=>x.id===r.entry_id) : null;
+      MREQS.push({ id:'rq'+(MREQS.length+1), email:me, kind:r.kind, entry_id:r.entry_id||'', date:r.start.slice(0,10), start:r.start+':00', end:r.end+':00', old_start:old?old.start:'', old_end:old?old.end:'', reason:r.reason, status:'pending' }); return mockTime(); },
+    apiTimeDecide:(id, yes, note)=>{ const r=MREQS.find(x=>x.id===id); if (r.email===me) throw new Error('Someone else decides your own request.'); if (yes) mockTimeChange(me, r.email, r.entry_id, r.start.slice(0,16), r.end.slice(0,16), r.reason); r.status=yes?'approved':'declined'; r.decided_by=me; r.decision_note=note||''; return mockTeam(r.date); },
+    apiTimeEdit:(email, entryId, start, end, why)=>{ if (email===me) throw new Error('Ask another manager to change your own time.'); if (!String(why||'').trim()) throw new Error('Say why you\'re changing it.'); mockTimeChange(me, email, entryId, start, end, why); return Object.assign(mockTime(start.slice(0,10), email), { asManager:true }); },
+    apiPunch:(action, where)=>{ const T=MT(), n=mNow(), open=T.e.find(e=>!e.end), br=open && T.b.find(b=>b.entry_id===open.id && !b.end);
       if (action==='in') { if (open) throw new Error('You\'re already clocked in.'); T.e.push({ id:'te'+(T.e.length+1), email:me, start:n, end:'', method_in:'phone', office_in:'PRC', flags:'' }); }
       else if (!open) throw new Error('You\'re not clocked in.');
       else if (action==='break-start') T.b.push({ id:'tb'+(T.b.length+1), entry_id:open.id, type:(where&&where.type)||'rest', start:n, end:'', paid:(where&&where.type)==='meal'?'no':'yes' });
