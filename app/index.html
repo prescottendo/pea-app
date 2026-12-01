@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"f4d7bdf-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"86413c5-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3503,7 +3503,7 @@ const SAMPLE_COVERS={
   st_guide:'docs/staff-guide.html: Help & Guide for staff reads it in the preview (?as=staff)',
   teamhub:'Mock TM: Maria\'s birthday today, Tom\'s 3-year anniversary in 2 days, 4 events with RSVPs, phones on the Directory; Huddle tab › Team and the Staff Home (?as=staff); staging seeds the same (stagingTeamSeed_)',
   whosout:'Mock outThisWeek: Sam Rivera (two days) and Erin (Friday into next week) on the Huddle tab\u2019s Out This Week and the practice Weekly Tactical\u2019s first step; Admin Tools › Gusto Calendar Feed answers with a sample status',
-  ctmigrate:'Admin Tools › Check Connecteam Staff / Vendor Contacts / Archive answer with made-up reports in the preview (nothing is read from Connecteam)',
+  ctmigrate:'Admin Tools › Check Connecteam Staff / Vendor Contacts / Archive and the three Undo buttons answer with made-up reports in the preview (nothing is read from Connecteam)',
   chat:'Mock chatRooms / chatMsgsM: All Team and Leadership channels with messages, a Holiday Party Planning group, a direct message from Dr. Smith; send, mute, report and quiet hours work in memory (Account › Chat, For You › Chat Messages)',
   recognize:'Mock ups u6 (People Smart for Erin) and u7 (Alfred’s work-anniversary post); 🏅 Recognize on Updates (Milestone asks its kind); Team Settings › Milestones lists a sample promotion',
   announce:'Mock ups u5: a draft from a meeting decision under Updates › Drafts › Announcements from Meetings; Tell the Team on any sample decision makes another',
@@ -7263,11 +7263,14 @@ const ADMIN_TOOLS = [
   ['ctcontacts-import','apiAdminCtContacts','Import Vendor Contacts','Adds exactly what the last Check listed (check again if you change the list); skips ones already there','Import'],
   ['ctarchive-check','apiAdminCtArchive','Check Connecteam Archive','Lists the spreadsheets it will make, then its progress and anything it couldn\'t read, and what to export from Connecteam by hand','Check'],
   ['ctarchive-start','apiAdminCtArchive','Start Connecteam Archive','Saves users, every form\'s submissions, 4 years of time activities and shifts, and time-off requests and balances as spreadsheets in Drive › Connecteam Archive. Runs in the background','Start'],
+  ['ctundo-outreach','apiAdminCtUndo','Undo Connecteam Outreach Import','Removes the outreach entries the import added (keeps any someone changed since). Import Connecteam Outreach can bring them back','Undo'],
+  ['ctundo-staff','apiAdminCtUndo','Undo Connecteam Staff Import','Removes the people Import Connecteam Staff added who haven\'t been invited yet. Anyone invited since stays','Undo'],
+  ['ctundo-contacts','apiAdminCtUndo','Undo Vendor Contacts Import','Removes the contacts Import Vendor Contacts added (keeps any edited since)','Undo'],
   ['problems','apiAdminProblems','Status','Recent problems, meetings that could not be processed, and this month\'s Alfred chat use and cost','Show'],
   ['sample-add','apiAdminAddSample','Load Sample Data','Demo meetings, tasks and topics marked [Sample], for showing the app','Load','demo'],
   ['sample-remove','apiAdminRemoveSample','Remove Sample Data','Deletes everything marked [Sample]. Real tasks are not touched','Remove','demo']
 ].concat(WEB ? [['signout-all','apiSignOutEveryone','Sign Out Everyone','Ends every Huddle sign-in on every phone and computer, yours too. Use it if a phone is lost; everyone signs in with Google again','Sign Out']] : []);
-const ADMIN_ARM = ['sample-remove','signout-all','cfon','cfoff','ctimport','ctstaff-import','ctcontacts-import','ctarchive-start'];   // these need a second tap
+const ADMIN_ARM = ['sample-remove','signout-all','cfon','cfoff','ctimport','ctstaff-import','ctcontacts-import','ctarchive-start','ctundo-outreach','ctundo-staff','ctundo-contacts'];   // these need a second tap
 // Critique 4 (Sec #18): open tasks whose owners are all off the team (People tab active = no) drop off the report and the
 // reminders, so Admin Tools lists them to hand off or close.
 function orphanTasksHtml(){
@@ -7317,6 +7320,7 @@ async function runAdmin(k){
     if (k==='gusto') { r=await call(t[1], String(A.gu||'').trim()); A.gu=''; }   // Dec 1: never kept on screen after saving
     else if (k==='ctstaff-import' || k==='ctarchive-start') r=await call(t[1], true);   // Dec 1: Connecteam migration (Check = the same call without true)
     else if (k==='ctcontacts-check' || k==='ctcontacts-import') r=await call(t[1], String(A.ctc||''), k==='ctcontacts-import');
+    else if (k.indexOf('ctundo-')===0) r=await call(t[1], k.slice(7));   // Dec 1: Undo a Connecteam import (outreach / staff / contacts)
     else if (k==='cfconnect') { const v=String(A.cfs||'').trim(); if (!v) throw new Error('Paste the password into the box first.'); r=await call(t[1], v); A.cfs=''; }
     else r=await call(t[1]);
     if (typeof r==='string' && r.indexOf('CSV:')===0) { const csv=r.slice(4), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download='huddle-chat-'+S.data.today+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000); r='Saved huddle-chat-'+S.data.today+'.csv ('+Math.max(0, csv.split('\r\n').length-1)+' messages).'; }   // Dec 1: Export Chat
@@ -7324,7 +7328,7 @@ async function runAdmin(k){
     if (k==='problems') { try { A.out[k].data.usage=await call('apiAdminAlfredUsage'); } catch(e){} }
     if (k==='signout-all') { A.busy=null; render(); setTimeout(()=>webSignedOut('Everyone was signed out, you too. Sign in again to keep going.'), 1500); return; }
     // Meetings and sample data change tasks, meetings and topics, so reload them.
-    if (k==='ctimport') { S.mkt=null; }   // Dec 1: the imported touches show on Marketing
+    if (k==='ctimport' || k==='ctundo-outreach') { S.mkt=null; }   // Dec 1: the imported touches show on Marketing
     if (k==='process' || k==='sample-add' || k==='sample-remove') call('apiBootstrap').then(d=>{ S.data=d; S.topics=null; S.meetings=null; S.decisions=null; if (S.view==='admin') render(); }).catch(()=>{});
   } catch(e){ A.out[k]={text:String(e && e.message || e).replace(/^(Exception|Error):\s*/,''), err:true}; }
   A.busy=null; if (S.view==='admin') render();
@@ -13274,6 +13278,7 @@ function makeMock(REAL){
     apiAdminGustoFeed:url=>'Saved (…sample). Read just now: 4 time-off entries in the next 60 days (2 this week), 9 birthdays. Only names and dates are kept. (Sample: nothing was read from Gusto.)',
     apiAdminCtStaff:go=>go ? 'Import opens once the staff app (#210, #217) is merged. (Sample: nothing was read from Connecteam.)' : 'Ready to add 3 staff as Not Invited (no email is sent): Lena Ortiz (Dental Assistants, Prescott Valley, Dental Assistant); Sam Rivera (Front Office, Both, Receptionist); Tom Nguyen (Care Coordinators, Prescott, Care Coordinator). 6 already on Huddle. 2 archived in Connecteam, skipped. (Sample)',
     apiAdminCtContacts:(text,go)=>(go?'Added ':'Ready to add ')+String(text||'').split('\n').filter(l=>l.trim()).length+' contacts (sample).',
+    apiAdminCtUndo:kind=>'Removed '+({outreach:'442 outreach entries',staff:'3 staff',contacts:'4 contacts'}[kind]||'nothing')+' the import added. (Sample: nothing changed.)',
     apiAdminCtArchive:go=>go ? 'Queued (sample).' : 'Not started. (Sample) Export by hand: Updates / news feed posts; Chat history; Courses and training records.',
     apiTellTeam:(kind,id)=>{ const u=UP('u'+Date.now(), { title:kind==='decision'?'A decision from the leadership team':'Tell the team', body:'[What this means for you, and when it starts.]', status:'draft', author:me, published_at:'', source:kind+':'+id }); ups.push(u); return upOut(u); },
     // Dec 1: credentials (leadership only), in memory
