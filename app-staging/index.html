@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5dbb297-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"ad83fe0-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3127,6 +3127,7 @@ function renderPage(){
   if (S.view==='settings') return done(renderSettings(m));
   if (S.view==='library') return done(renderLibrary(m));   // Dec 1: Library
   if (S.view==='libdoc') return done(renderLibDoc(m));
+  if (S.view==='help') return done(renderHelp(m));   // Dec 1: help desk
   if (S.view==='requests') return meltAsync(m, done(renderRequests(m)));
   if (S.view==='admin') return done(renderAdmin(m));
   if (S.view==='pulse') return done(renderPulse(m));   // Dec 1: Monthly Pulse results (approvers)
@@ -3375,6 +3376,8 @@ const SAMPLE_COVERS={
   blocked:'Mock tasks with waiting_on',
   mention:'Mock comments with @mentions',
   library:'Account › Library: three made-up files (a Doc, a Sheet, Slides) to open; Add by Link works in memory',
+  helpdesk:'Account › Help Requests: two sample requests (one assigned to you, one of yours with a sample plumber); Ask a Person after Alfred\'s I don\'t know',
+  ask:'Account › Library › Ask Alfred: sample answers from the sample handbook (time off, dress code); other questions show I don\'t know and land in Questions Alfred Couldn\'t Answer',
   search:'Mock tasks (23) to search',
   filter:'Mock tasks: Blocked and Done ones for the filter',
   report:'Mock tasks and one-on-ones: the Accountability Report and One-on-Ones',
@@ -7526,6 +7529,155 @@ makeMock=(base=>function(REAL){
     apiLibraryAdd:f=>{ const x={ id:'lb'+(items.length+1), title:f.title||'Sample File', section:f.section||'General', visibility:f.visibility, kind:'doc', modified:new Date().toISOString(), google:'#' }; items.push(x); docs[x.id]={ kind:'doc', html:'<p>Sample file added in sample mode.</p>' }; return x; },
     apiLibraryUpdate:(id,f)=>{ const x=items.find(i=>i.id===id); Object.assign(x, f); return x; },
     apiLibraryRemove:id=>{ const i=items.findIndex(x=>x.id===id); if (i>=0) items.splice(i,1); return { ok:true }; }
+  });
+})(makeMock);
+
+/* ---------- Ask Alfred from the Library (Dec 1, Brayden: for staff) ---------- */
+// The card at the top of the Library: a question → apiAskLibrary → the answer with the files it came from (tap to open), or
+// "I don't know. Ask your manager." (libAskMore adds Ask a Person once the help desk is in). Approvers also see the questions
+// Alfred couldn't answer, grouped (apiLibraryQuestions), to turn into new library answers or dismiss.
+function libAskHtml(){
+  const A=S.libAsk||{}, r=A.res;
+  return '<div class="set-card set-pad ask-card"><label class="ask-lbl" for="ask-q">Ask Alfred</label><div class="ask-row"><input type="text" id="ask-q" class="box" maxlength="500" placeholder="e.g., How much notice do I give for time off?" value="'+esc(A.q||'')+'" enterkeyhint="send">'
+    +'<button type="button" class="btn primary sm" data-act="ask-go"'+(A.busy?' disabled':'')+'>'+(A.busy?'Asking…':'Ask')+'</button></div>'
+    +(r ? '<div class="ask-ans'+(r.answered?'':' none')+'"><p>'+esc(r.answer)+'</p>'
+      +(r.sources && r.sources.length ? '<div class="small muted">From: '+r.sources.map(x=>'<button type="button" class="linkbtn" data-act="lib-open" data-id="'+esc(x.id)+'">'+esc(x.title)+'</button>').join(', ')+'</div>' : '')
+      +(typeof libAskMore==='function' ? libAskMore(r) : '')+'</div>'
+      : '<p class="small muted mt-s">Alfred answers only from the files below, and never about patients.</p>')+'</div>';
+}
+function libAdminHtml(){
+  const Q=S.libQs;
+  if (!Q) { if (!S.libQsBusy) { S.libQsBusy=true; call('apiLibraryQuestions').then(r=>{ S.libQs=r; S.libQsBusy=false; if (S.view==='library') render(); }).catch(()=>{ S.libQsBusy=false; }); } return ''; }
+  return '<h3 class="set-sec">Questions Alfred Couldn\'t Answer</h3>'+(Q.groups.length ? '<div class="set-card">'+Q.groups.map((g,i)=>'<div class="set-row"><span>'+esc(g.question)
+      +'<small>'+(g.count>1?'Asked '+g.count+' times · ':'')+'Last '+esc(fmtDate(String(g.last).slice(0,10)))+'</small></span><button type="button" class="linkbtn" data-act="ask-dismiss" data-val="'+i+'">Dismiss</button></div>').join('')+'</div>'
+      +'<p class="set-note">Add a file to the library that answers the ones asked most. Names are never kept with questions.</p>'
+    : '<div class="set-card set-pad"><p class="small muted">None in the last 60 days'+(Q.asked?' ('+Q.asked+' asked)':'')+'.</p></div>');
+}
+function askGo(){
+  const i=document.getElementById('ask-q'), q=i ? i.value.trim() : ''; if (q.length<3) { toast('Type a question.'); return; }
+  const A=S.libAsk={ q:q, busy:true, res:null }; render();
+  call('apiAskLibrary', q).then(r=>{ if (S.libAsk!==A) return; A.busy=false; A.res=r; if (!r.answered) S.libQs=null; render(); })
+    .catch(err=>{ if (S.libAsk!==A) return; A.busy=false; render(); toast(String(err && err.message || err).replace(/^(Exception|Error):\s*/,'')); });
+}
+actClick=(base=>function(e, el){ const a=el.dataset.act;
+  if (S.data && a==='ask-go') { askGo(); return; }
+  if (S.data && a==='ask-dismiss') { const g=S.libQs && S.libQs.groups[Number(el.dataset.val)]; if (g) { S.libQs.groups=S.libQs.groups.filter(x=>x!==g); render(); call('apiLibraryQuestionDismiss', g.ids).catch(()=>{}); } return; }
+  return base(e, el); })(actClick);
+document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target && e.target.id==='ask-q' && !e.isComposing) { e.preventDefault(); askGo(); } });
+TIP_ACTS['ask-go']='ask';
+document.head.insertAdjacentHTML('beforeend', '<style>.ask-card{margin:8px 0 4px}.ask-lbl{display:block;font-weight:600;margin-bottom:8px}.ask-row{display:flex;gap:8px;align-items:center}.ask-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--field);color:var(--ink);font-size:16px;min-height:44px}.ask-row .btn{min-height:44px}'
+  +'.ask-ans{margin-top:12px;padding:12px;border-radius:12px;background:var(--field);line-height:1.45}.ask-ans p{margin:0 0 6px}.ask-ans.none p{color:var(--muted)}</style>');
+// Sample data: answers from the sample handbook by keyword.
+makeMock=(base=>function(REAL){
+  const B=base(REAL), asked=[];
+  return Object.assign(B, {
+    apiAskLibrary:q=>{ const t=String(q).toLowerCase();
+      if (/patient|pt\b|tooth|#\d/.test(t)) return { answered:false, refused:true, answer:'I can\'t help with anything about a patient, so I didn\'t send that. Ask your manager.', sources:[], category:'other' };
+      const hit=/time off|vacation|pto/.test(t) ? 'Ask for time off in Gusto at least two weeks ahead; your manager approves it. (Sample answer.)' : /dress|scrubs|wear/.test(t) ? 'Scrubs in the practice colors and closed-toe shoes. (Sample answer.)' : '';
+      if (!hit) { asked.push({ question:q, count:1, ids:['sq'+asked.length], last:new Date().toISOString().slice(0,10) }); return { answered:false, answer:'I don\'t know. Ask your manager.', sources:[], category:/computer|huddle|printer|wifi/.test(t)?'it':/pay|timesheet|gusto/.test(t)?'payroll':'other' }; }
+      return { answered:true, answer:hit, sources:[{ id:'lb1', title:'Sample Team Handbook' }], category:'hr' }; },
+    apiLibraryQuestions:()=>({ asked:12+asked.length, groups:asked.concat([{ question:'Where do I find the after-hours voicemail code? (sample)', count:3, ids:['s1'], last:new Date().toISOString().slice(0,10) }]) }),
+    apiLibraryQuestionDismiss:()=>({ ok:true })
+  });
+})(makeMock);
+
+/* ---------- Help desk (Dec 1, Brayden: when Alfred can't answer, a person can) ---------- */
+// Account › Help Requests (view `help`): Assigned to You, Your Requests, and (approvers) Everyone Else's. ＋ New Request (sheet
+// `helpnew`: category, what you need, details; Building & Equipment also asks the office and kind of fix) and a request's panel
+// (sheet `helpview`: details, the vendor for building requests, updates, a note box, status chips for whoever works on it,
+// Resolve / Reopen for the requester). Ask Alfred's "I don't know" offers Ask a Person (libAskMore) with the question filled in.
+NAV_ORDER.help=4;
+ICON.help2='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 1 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3"/><path d="M4 13v4a2 2 0 0 0 2 2h1v-6H4"/></svg>';
+const HELP_TAG={ 'Open':'a', 'In Progress':'b', 'Waiting':'n', 'Resolved':'g' };
+function helpLoad(force){ if (S.helpBusy || (S.help && !force)) return; S.helpBusy=true;
+  call('apiHelpRequests').then(r=>{ S.help=r; S.helpBusy=false; if (S.view==='help' || S.view==='more') render(); if (S.sheet==='helpview') renderSheet(); }).catch(()=>{ S.helpBusy=false; S.helpFail=true; if (S.view==='help') render(); }); }
+function helpAge(at){ const n=daysBetween(String(at).slice(0,10), S.data.today); return n<=0?'Today':n===1?'Yesterday':n+' days ago'; }
+function helpRow(x, who){ return '<button type="button" class="set-row" data-act="hd-open" data-id="'+esc(x.id)+'"><span>'+esc(x.subject)+'<small>'+[esc(x.category_name), who==='req'?'From '+esc(firstName(x.requester)):who==='asg'?'With '+esc(firstName(x.assignee)):'', helpAge(x.updated_at||x.created_at), x.private?'Private':''].filter(Boolean).join(' · ')+'</small></span>'
+  +'<span class="mtag '+(HELP_TAG[x.status]||'n')+'">'+esc(x.status)+'</span><span class="chev" aria-hidden="true">›</span></button>'; }
+function renderHelp(m){
+  helpLoad(); const H=S.help, head=backLink()+'<div class="head-row"><h2>Help Requests</h2></div>';
+  if (!H) { m.innerHTML=head+(S.helpFail ? loadFail('Help Requests') : '<div class="skel" style="height:140px"></div>'); return; }
+  const sec=(t,l,who)=>l.length ? '<h3 class="set-sec">'+t+'</h3><div class="set-card">'+l.map(x=>helpRow(x, who)).join('')+'</div>' : '';
+  m.innerHTML=head+'<button type="button" class="btn primary mt-s help-new" data-act="help-new">＋ New Request</button>'
+    +sec('Assigned to You', H.assigned, 'req')+sec('Your Requests', H.mine, 'asg')+sec('Everyone Else\'s', H.others, 'req')
+    +(!H.assigned.length && !H.mine.length && !H.others.length ? '<div class="set-card set-pad mt-s"><p class="small muted">No requests yet. Ask Alfred in the Library first; if he doesn\'t know, tap Ask a Person.</p></div>' : '')
+    +'<p class="set-note">Computers and Huddle go to Brayden, HR to Jared, payroll and timesheets to HR, building and equipment to Brayden. HR and payroll requests are private.</p>';
+}
+function helpChip(act,val,label,sel){ return '<button type="button" class="'+(sel?'on':'')+'" data-act="'+act+'" data-val="'+esc(val)+'" aria-pressed="'+!!sel+'">'+esc(label)+'</button>'; }
+function helpNewSheet(){
+  const E=S.helpNew, H=S.help||{ categories:{ it:'Computers & Huddle', hr:'HR', payroll:'Payroll & Timesheets', facilities:'Building & Equipment', other:'Something Else' }, kinds:[], offices:['Prescott','Prescott Valley'] };
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>New Request</h3><button type="button" class="btn primary sm" data-act="help-send">Send</button></div><div class="err" id="f-err"></div>'
+    +'<div class="form"><label>About</label><div class="chips" role="group">'+Object.keys(H.categories).map(k=>helpChip('help-cat',k,H.categories[k],E.category===k)).join('')+'</div>'
+    +'<label for="help-subj">What You Need</label><input type="text" id="help-subj" class="box" maxlength="200" value="'+esc(E.subject||'')+'">'
+    +'<label for="help-det">Details (optional)</label><textarea id="help-det" rows="3" maxlength="3000">'+esc(E.details||'')+'</textarea>'
+    +(E.category==='facilities' ? '<label>Where</label><div class="chips" role="group">'+H.offices.map(o=>helpChip('help-office',o,o,E.office===o)).join('')+'</div>'
+      +'<label>Kind of Fix</label><div class="chips" role="group">'+(H.kinds||[]).map(k=>helpChip('help-kind',k,k,E.kind===k)).join('')+'</div>' : '')
+    +'<p class="small muted mt-s">'+(E.category==='hr'||E.category==='payroll' ? 'Private: only you and HR see it. ' : '')+'Never include a patient\'s name or details.</p></div>';
+}
+function helpViewSheet(){
+  const id=S.helpId, x=S.help && [].concat(S.help.assigned, S.help.mine, S.help.others).find(r=>r.id===id);
+  if (!x) return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Done</button><h3>Request</h3></div><p class="small muted set-pad">That request isn\'t there any more.</p>';
+  const v=x.vendor;
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Done</button><h3>Request</h3></div>'
+    +'<div class="form"><p class="help-subj"><b>'+esc(x.subject)+'</b></p><p class="small muted">'+[esc(x.category_name), x.office?esc(x.office):'', 'From '+esc(x.requester_name), 'With '+esc(x.assignee_name), helpAge(x.created_at), x.private?'Private':''].filter(Boolean).join(' · ')+'</p>'
+    +(x.details ? '<p class="help-det">'+esc(x.details)+'</p>' : '')
+    +(v ? '<div class="set-card set-pad mt-s"><b>'+esc(x.kind||'Vendor')+':</b> '+esc(v.name)+(v.phone?' · <a href="tel:'+esc(String(v.phone).replace(/[^\d+]/g,''))+'">'+esc(v.phone)+'</a>':'')+(v.email?' · '+esc(v.email):'')+(v.notes?'<br><span class="small muted">'+esc(v.notes)+'</span>':'')+'</div>' : '')
+    +(x.canWork ? '<label>Status</label><div class="chips" role="group">'+(S.help.statuses||[]).map(st=>helpChip('help-status',st,st,x.status===st)).join('')+'</div>' : '<p class="mt-s"><span class="mtag '+(HELP_TAG[x.status]||'n')+'">'+esc(x.status)+'</span></p>')
+    +(x.updates.length ? '<label>Updates</label><div class="help-ups">'+x.updates.map(u=>'<div class="help-up"><b>'+esc(firstName(u.by))+'</b> <span class="small muted">'+esc(fmtDate(String(u.at).slice(0,10)))+(u.status?' · '+esc(u.status):'')+'</span>'+(u.text?'<div>'+esc(u.text)+'</div>':'')+'</div>').join('')+'</div>' : '')
+    +'<label for="help-note">Add a Note</label><textarea id="help-note" rows="2" maxlength="2000" placeholder="'+(x.canWork?'Tell '+esc(firstName(x.requester))+' what\'s happening':'Anything to add')+'"></textarea>'
+    +'<div class="help-acts"><button type="button" class="btn primary" data-act="help-note">Send Note</button>'
+    +(x.mine && !x.canWork ? (x.status==='Resolved' ? '<button type="button" class="btn ghost" data-act="help-status" data-val="Open">Reopen</button>' : '<button type="button" class="btn ghost" data-act="help-status" data-val="Resolved">Mark Resolved</button>') : '')+'</div></div>';
+}
+function libAskMore(r){ return r && !r.answered && !r.refused ? '<button type="button" class="btn ghost sm mt-s" data-act="help-from-ask">Ask a Person</button>' : ''; }
+function helpPut(r){ const H=S.help; if (!H) return; ['assigned','mine','others'].forEach(k=>{ const i=H[k].findIndex(x=>x.id===r.id); if (i>=0) H[k][i]=r; }); }
+function helpClick(a, el, v){
+  const errOf=err=>String(err && err.message || err).replace(/^(Exception|Error):\s*/,'');
+  const openNew=pre=>{ helpLoad(); S.helpNew=Object.assign({ category:'', subject:'', details:'', office:'', kind:'', cid:'help'+Date.now().toString(36) }, pre||{}); S.sheet='helpnew'; showSheet(); };
+  if (a==='help-new') { openNew(); return true; }
+  if (a==='help-from-ask') { const A=S.libAsk||{}; openNew({ subject:A.q||'', category:(A.res&&A.res.category&&A.res.category!=='other')?A.res.category:'' }); return true; }
+  if (a==='hd-open') { S.helpId=el.dataset.id; S.sheet='helpview'; showSheet(); return true; }   // not help-open: that's Help & Guide
+  if (S.sheet==='helpnew' && S.helpNew) { const E=S.helpNew, rd=()=>{ const g=id=>document.getElementById(id); if (g('help-subj')) E.subject=g('help-subj').value; if (g('help-det')) E.details=g('help-det').value; };
+    if (a==='help-cat') { rd(); E.category=v; renderSheet(); return true; }
+    if (a==='help-office') { rd(); E.office=v; renderSheet(); return true; }
+    if (a==='help-kind') { rd(); E.kind=E.kind===v?'':v; renderSheet(); return true; }
+    if (a==='help-send') { rd(); if (!E.category) return mkErr('Pick what it\'s about.'), true; if (String(E.subject).trim().length<3) return mkErr('Say what you need help with.'), true; el.disabled=true;
+      call('apiHelpNew', E).then(r=>{ S.helpNew=null; closeSheet(); S.help=null; helpLoad(true); toast('Sent to '+firstName(r.assignee)+'. You\'ll hear back here.'); }).catch(err=>{ el.disabled=false; mkErr(errOf(err)); }); return true; } }
+  if (S.sheet==='helpview' && S.helpId && (a==='help-status' || a==='help-note')) { const n=document.getElementById('help-note'), text=n?n.value.trim():'';
+    if (a==='help-note' && !text) { toast('Type a note first.'); return true; }
+    el.disabled=true; call('apiHelpUpdate', S.helpId, a==='help-status' ? { status:v, text:text } : { text:text }).then(r=>{ helpPut(r); renderSheet(); render(); toast(a==='help-status'?'Marked '+r.status+'.':'Sent.'); })
+      .catch(err=>{ el.disabled=false; toast(errOf(err)); }); return true; }
+  return false;
+}
+actClick=(base=>function(e, el){ if (S.data && helpClick(el.dataset.act, el, el.dataset.val)) return; return base(e, el); })(actClick);
+renderSheetBody=(base=>function(){ const el=document.getElementById('sheet'), top=el.scrollTop;
+  if (S.sheet==='helpnew' && S.helpNew) { el.innerHTML=helpNewSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='helpview' && S.helpId) { el.innerHTML=helpViewSheet(); el.scrollTop=top; return; }
+  return base(); })(renderSheetBody);
+// Account: Help Requests sits with the Library (a count of open ones assigned to you). Not for Marketing-only people (their
+// screens are Marketing's), and for staff only once the staff app lists the 'help' view (until then the row led nowhere).
+function helpRowShown(){ if (mkOnly()) return false; if (typeof staffOnly==='function' && staffOnly()) return typeof STAFF_VIEWS!=='undefined' && STAFF_VIEWS.indexOf('help')>=0; return true; }
+renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (!helpRowShown()) return r; helpLoad();
+  const n=S.help ? S.help.assigned.filter(x=>x.status!=='Resolved').length : 0, lib=m.querySelector('[data-view="library"]');
+  const btn='<button type="button" data-act="go" data-view="help" data-back="Account"><span class="menu-ico">'+ICON.help2+'</span><span class="grow">Help Requests</span>'+(n?'<span class="count" data-num="more-help">'+n+'</span>':'')+'<span class="chev" aria-hidden="true">›</span></button>';
+  if (!m.querySelector('[data-view="help"]')) { if (lib) lib.insertAdjacentHTML('afterend', btn); else { const g=[...m.querySelectorAll('h3.set-sec')].find(h=>/^General$/i.test(h.textContent.trim())), menu=g && g.nextElementSibling; if (menu) menu.insertAdjacentHTML('beforeend', btn); } }
+  return r; })(renderMore);
+TIP_ACTS['help-from-ask']='helpdesk'; TIP_ACTS['help-new']='helpdesk';
+document.head.insertAdjacentHTML('beforeend', '<style>.help-new{width:100%}.help-subj{margin:0 0 4px;font-size:var(--fs-title)}.help-det{white-space:pre-wrap;line-height:1.45}.help-ups{display:flex;flex-direction:column;gap:8px}'
+  +'.help-up{padding:8px 12px;border-radius:12px;background:var(--field);line-height:1.4}.help-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.help-acts .btn{flex:1}</style>');
+// Sample data: requests kept in memory.
+makeMock=(base=>function(REAL){
+  const B=base(REAL); let me=null, reqs=null, n=0;
+  const cats={ it:'Computers & Huddle', hr:'HR', payroll:'Payroll & Timesheets', facilities:'Building & Equipment', other:'Something Else' };
+  const init=()=>{ if (reqs) return; const boot=B.apiBootstrap(); me=boot.me; const p=boot.people||[], e=i=>(p[i]||{}).email||me, t=boot.today;
+    reqs=[{ id:'h1', created_at:t+' 09:10', requester:e(3), category:'it', subject:'The front desk printer won\'t print labels (sample)', details:'Sample details.', office:'', kind:'', assignee:me, status:'Open', private:false, updates:[], updated_at:t+' 09:10', vendor:null },
+      { id:'h2', created_at:t+' 08:00', requester:me, category:'facilities', subject:'Op 2 sink drips (sample)', details:'', office:'Prescott', kind:'Plumber', assignee:me, status:'In Progress', private:false, updates:[{ at:t+' 10:00', by:me, text:'Plumber coming Thursday (sample).', status:'In Progress' }], updated_at:t+' 10:00', vendor:{ name:'Sample Plumbing Co.', phone:'(555) 010-1001' } }]; };
+  const out=x=>Object.assign({ requester_name:(B.apiBootstrap().people.find(p=>p.email===x.requester)||{name:x.requester}).name, assignee_name:(B.apiBootstrap().people.find(p=>p.email===x.assignee)||{name:x.assignee}).name, category_name:cats[x.category], canWork:x.assignee===me, mine:x.requester===me }, x);
+  const list=()=>{ init(); const all=reqs.map(out); return { categories:cats, kinds:['Plumber','Electrician','HVAC','IT','Landscaping','Snow Removal','Handyman','Imaging Vendor','Other'], offices:['Prescott','Prescott Valley'], statuses:['Open','In Progress','Waiting','Resolved'],
+    assigned:all.filter(x=>x.assignee===me && !x.mine), mine:all.filter(x=>x.mine), others:all.filter(x=>!x.mine && x.assignee!==me) }; };
+  return Object.assign(B, {
+    apiHelpRequests:list,
+    apiHelpNew:f=>{ init(); if (String(f.subject||'').trim().length<3) throw new Error('Say what you need help with.'); const x={ id:'hx'+(++n), created_at:B.apiBootstrap().today+' 12:00', requester:me, category:f.category, subject:f.subject, details:f.details||'', office:f.office||'', kind:f.kind||'', assignee:me, status:'Open', private:f.category==='hr'||f.category==='payroll', updates:[], updated_at:B.apiBootstrap().today+' 12:00', vendor:null }; reqs.unshift(x); return out(x); },
+    apiHelpUpdate:(id,f)=>{ init(); const x=reqs.find(r=>r.id===id); x.updates.push({ at:B.apiBootstrap().today+' 12:30', by:me, text:f.text||'', status:f.status||'' }); if (f.status) x.status=f.status; return out(x); }
   });
 })(makeMock);
 
