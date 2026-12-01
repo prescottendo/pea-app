@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"d8b287d-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"3d99165-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -6249,7 +6249,7 @@ function renderMore(m){
       +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
       +(timeOnHere() ? gr('schedule', ICON.tour, 'Schedule')+row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets')+gr('timeset', GEAR, 'Time Clock Settings')+row('data-act="kiosk-setup"', ICON.tools, 'Time Clock Kiosk') : '') : '')
       +(!mkOnly() && S.data.staffApp && S.data.staffApp.ring!=='off' ? gr('staffhome',ICON.home,'Preview the Staff App') : ''))+'</div>'
-    +(teamOn() && !staffOnly() ? '<h3 class="set-sec">Team</h3><div class="menu more-menu">'+gr('directory',ICON.team||ICON.tools,'Directory')+gr('events',ICON.meetings||ICON.tools,'Events')+gr('training',ICON.review||ICON.tools,'Training')+gr('forms',ICON.review||ICON.tools,'Forms')+gr('journeys',ICON.team||ICON.tools,'Onboarding')+gr('automations',ICON.tools,'Automations')+'</div>' : '')
+    +(teamOn() && !staffOnly() ? '<h3 class="set-sec">Team</h3><div class="menu more-menu">'+gr('directory',ICON.team||ICON.tools,'Directory')+gr('events',ICON.meetings||ICON.tools,'Events')+gr('training',ICON.review||ICON.tools,'Training')+gr('forms',ICON.review||ICON.tools,'Forms')+gr('polls',ICON.review||ICON.tools,'Polls',((S.data.hub||{}).polls||[]).length?'<span class="count">'+S.data.hub.polls.length+'</span>':'')+gr('journeys',ICON.team||ICON.tools,'Onboarding')+gr('automations',ICON.tools,'Automations')+'</div>' : '')
     +(staffOnly() ? '' : '<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
       +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
@@ -12045,7 +12045,7 @@ function staffAppHtml(){
         : '<div class="set-pad small">Invite someone first (Team Settings › People).</div>')+'</div>'
       +(r.ring!=='pilot' ? '<p class="set-note">Pick at least one person; the pilot starts when you do.</p>' : '') : '')
     +'<div class="set-card mt-l"><button type="button" class="set-row" data-act="go" data-view="people" data-back="Admin Tools"><span>People<small>Invite, edit and offboard</small></span><span class="chev" aria-hidden="true">›</span></button>'
-    +'<button type="button" class="set-row" data-act="go" data-view="automations" data-back="Admin Tools"><span>Automations<small>'+(r.ring==='off' ? 'Opens with the Staff App' : 'Ready-made reminders to switch on, and new ones from Alfred')+'</small></span><span class="chev" aria-hidden="true">›</span></button>'
+    +(!newOn() ? '' : '<button type="button" class="set-row" data-act="go" data-view="automations" data-back="Admin Tools"><span>Automations<small>'+(r.ring==='off' ? 'Opens with the Staff App' : 'Ready-made reminders to switch on, and new ones from Alfred')+'</small></span><span class="chev" aria-hidden="true">›</span></button>')   // Dec 2: nothing new while the Staff App is Off
     +'<button type="button" class="set-row" data-act="go" data-view="audit" data-back="Admin Tools"><span>Audit Log<small>Invitations, sign-ins, password changes, offboarding and switches</small></span><span class="chev" aria-hidden="true">›</span></button></div>';
 }
 function stSetRing(ring, pilot){
