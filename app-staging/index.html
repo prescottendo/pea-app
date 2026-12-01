@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1915991-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"430e882-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3139,6 +3139,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  ctimport:'Mock apiAdminCheckOutreach / apiAdminImportOutreach answer with a made-up report (Admin Tools); the imported touches are the sampleMkt touches marked connecteam',
   touchvoice:'Mock alfred(): "I had lunch with Dr. Patel, follow up in two weeks" returns a Doctor Touch card; the last line of the practice meeting becomes a Doctor Touch in Heard by Alfred',
   touch:'sampleMkt touches: Granite Dental (a lunch with a follow-up task, a case follow-up), Pine Ridge, Sundog, Thumb Butte, Willow Creek; Mingus View has none. Open an office or doctor for Log a Touch and the Timeline',
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
@@ -3177,7 +3178,7 @@ const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu',
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='ktab' && v==='week' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
-    : a==='rep-open' && v==='pace' ? 'pace' : a==='admin' && el && el.dataset.key==='problems' ? 'adminstatus' : (a==='rv-status' || a==='rv-approve') ? 'review' : '');
+    : a==='rep-open' && v==='pace' ? 'pace' : a==='admin' && el && el.dataset.key==='problems' ? 'adminstatus' : a==='admin' && el && /^ct/.test(el.dataset.key||'') ? 'ctimport' : (a==='rv-status' || a==='rv-approve') ? 'review' : '');
   if (f) markUsed(f);
 }
 document.addEventListener('click', e=>{ const el=e.target.closest && e.target.closest('[data-act]'); if (el && S.data) tipTrack(el.dataset.act, el.dataset.val, el); }, true);
@@ -5193,12 +5194,14 @@ const ADMIN_TOOLS = [
   ['cfoff','apiAdminSwitchToGoogle','Switch Back to Google','Copies everything back into the Sheet, then Huddle saves to the Sheet again','Switch Back'],
   ['cfcopy','apiAdminCopyToCloudflare','Copy Data to Cloudflare','For the move to the faster server: copies every tab and setting there and checks the counts. Safe to repeat until the switch','Copy'],
   ['tipsnow','apiAdminWeeklyTips','Pick This Week\'s Tips Now','Alfred picks a new tip for everyone this week (normally Monday mornings) and shows how past tips did','Pick'],
+  ['ctcheck','apiAdminCheckOutreach','Check Connecteam Outreach','Reads Connecteam\'s Daily Dr. Outreach Form and counts what would come over: entries, doctors matched, notes with patient details taken out. Changes nothing','Check'],
+  ['ctimport','apiAdminImportOutreach','Import Connecteam Outreach','Brings those entries into the Doctor Outreach Log, once. Running it again adds only entries that are new since','Import'],
   ['weekly','apiAdminWeeklySuggestions','Send Weekly Suggestions Now','Alfred\'s Monday suggestions for improving Huddle, emailed to you now','Send'],
   ['problems','apiAdminProblems','Status','Recent problems, meetings that could not be processed, and this month\'s Alfred chat use and cost','Show'],
   ['sample-add','apiAdminAddSample','Load Sample Data','Demo meetings, tasks and topics marked [Sample], for showing the app','Load','demo'],
   ['sample-remove','apiAdminRemoveSample','Remove Sample Data','Deletes everything marked [Sample]. Real tasks are not touched','Remove','demo']
 ].concat(WEB ? [['signout-all','apiSignOutEveryone','Sign Out Everyone','Ends every Huddle sign-in on every phone and computer, yours too. Use it if a phone is lost; everyone signs in with Google again','Sign Out']] : []);
-const ADMIN_ARM = ['sample-remove','signout-all','cfon','cfoff'];   // these need a second tap
+const ADMIN_ARM = ['sample-remove','signout-all','cfon','cfoff','ctimport'];   // these need a second tap
 // Critique 4 (Sec #18): open tasks whose owners are all off the team (People tab active = no) drop off the report and the
 // reminders, so Admin Tools lists them to hand off or close.
 function orphanTasksHtml(){
@@ -5212,7 +5215,7 @@ function adminToolsHtml(){
     +'<div class="set-card mt-l">'+ADMIN_TOOLS.filter(t=>t[5]!=='demo' || A.demo).map(([k,fn,l,d,b])=>{
     const arm=A.armed===k, o=A.out[k];
     return '<div class="set-row admin-row"><span>'+l+'<small>'+d+'</small>'+(k==='cfconnect'?'<input type="password" id="cfSecret" class="cf-secret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the password" value="'+esc(A.cfs||'')+'">':'')+'</span>'
-      +'<button type="button" class="btn sm '+(arm?'danger-btn':'ghost')+'" data-act="admin" data-key="'+k+'"'+(A.busy?' disabled':'')+'>'+(A.busy===k?'Working…':arm?(k==='signout-all'?'Tap again to sign out':k==='cfon'||k==='cfoff'?'Tap again to switch':'Tap again to remove'):b)+'</button></div>'
+      +'<button type="button" class="btn sm '+(arm?'danger-btn':'ghost')+'" data-act="admin" data-key="'+k+'"'+(A.busy?' disabled':'')+'>'+(A.busy===k?'Working…':arm?(k==='signout-all'?'Tap again to sign out':k==='cfon'||k==='cfoff'?'Tap again to switch':k==='ctimport'?'Tap again to import':'Tap again to remove'):b)+'</button></div>'
       +(o?'<div class="admin-out'+(o.err?' err':'')+'" role="status">'+(o.data?problemsHtml(o.data):esc(o.text))+'</div>':'');
   }).join('')+(A.demo?'':'<button type="button" class="set-row" data-act="admin-demo"><span>Demo Data<small>Load or remove the sample tasks and meetings</small></span><span class="chev" aria-hidden="true">›</span></button>')
     +'</div><p class="set-note">Only approvers see these. Every action is recorded in the AdminLog tab of the Google Sheet.</p>'+orphanTasksHtml()
@@ -5246,6 +5249,7 @@ async function runAdmin(k){
     if (k==='problems') { try { A.out[k].data.usage=await call('apiAdminAlfredUsage'); } catch(e){} }
     if (k==='signout-all') { A.busy=null; render(); setTimeout(()=>webSignedOut('Everyone was signed out, you too. Sign in again to keep going.'), 1500); return; }
     // Meetings and sample data change tasks, meetings and topics, so reload them.
+    if (k==='ctimport') { S.mkt=null; }   // Dec 1: the imported touches show on Marketing
     if (k==='process' || k==='sample-add' || k==='sample-remove') call('apiBootstrap').then(d=>{ S.data=d; S.topics=null; S.meetings=null; S.decisions=null; if (S.view==='admin') render(); }).catch(()=>{});
   } catch(e){ A.out[k]={text:String(e && e.message || e).replace(/^(Exception|Error):\s*/,''), err:true}; }
   A.busy=null; if (S.view==='admin') render();
@@ -9470,6 +9474,8 @@ function makeMock(REAL){
     apiChangeRequestScreenshot:id=>{ const r=requests.find(x=>x.id===id); return (r && r._shot) || fakeShot(); },
     apiDecideChangeRequest:(id,v,note)=>{ const r=requests.find(x=>x.id===id); r.status=v; r.decided_by=me; r.decided_at=today+' 12:00'; if (note) r.notes=(r.notes?r.notes+'\n':'')+'Becky Calia ('+today+'): '+note; return r; },
     apiAdminAlfredUsage:()=>'Alfred chat is '+team.alfred_chat+'.\nThis month: 23 answers from 5 people.\nTokens: 41,200 in, 18,900 out, 512,000 read from cache, 38,000 written to cache.\nEstimated cost: $0.83 (Claude Opus 5.5 list prices; the Claude Console has the exact bill).\nChange requests: '+requests.filter(r=>r.status==='New').length+' waiting for a decision, 0 approved or being built, 0 ready for review, 1 live, 0 declined.',
+    apiAdminCheckOutreach:()=>'"Daily Dr. Outreach Form": 442 entries. Ready to import 442. 391 matched a Referral Tracker doctor; 51 kept as typed (Dr. Rivers (6), Canyon Kids Dental (4)). Possible patient details taken out of 12 notes. Kinds: Office Visit 210, Lunch 96, Call 71, Text or Email 40, Study Club 25. Tap Import Connecteam Outreach to bring them in. (Sample: nothing is read from Connecteam.)',
+    apiAdminImportOutreach:()=>'"Daily Dr. Outreach Form": 442 entries. Imported 0 (442 already in Huddle). Sample data: nothing was imported.',
     apiAdminProblems:()=>({ log:adminLog.slice(-20).reverse(),
       inbox:[{received_at:d(-3)+' 10:42',otter_id:'aB3xY9',error:'SyntaxError: Unexpected end of JSON input',processed_at:d(-3)+' 10:45'}] })
   };
