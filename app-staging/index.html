@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"ae1bff1-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"aeb43f0-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -7359,7 +7359,7 @@ const ADMIN_TOOLS = [
   ['ctcontacts-check','apiAdminCtContacts','Check Vendor Contacts','Paste Connecteam\'s Directory work contacts (or any list): one per line, name, company, phone, email, with tabs or commas. Shows what would be added. Changes nothing','Check'],
   ['ctcontacts-import','apiAdminCtContacts','Import Vendor Contacts','Adds exactly what the last Check listed (check again if you change the list); skips ones already there','Import'],
   ['ctarchive-check','apiAdminCtArchive','Check Connecteam Archive','Lists the spreadsheets it will make, then its progress and anything it couldn\'t read, and what to export from Connecteam by hand','Check'],
-  ['ctarchive-start','apiAdminCtArchive','Start Connecteam Archive','Saves users, every form\'s submissions, 4 years of time activities and shifts, and time-off requests and balances as spreadsheets in Drive › Connecteam Archive. Runs in the background','Start'],
+  ['ctarchive-start','apiAdminCtArchive','Start Connecteam Archive','Saves users, every form\'s submissions, 4 years of time activities and shifts, and time-off requests and balances as spreadsheets in a private Connecteam Archive folder in My Drive (patient details taken out of typed answers). Runs in the background','Start'],
   ['ctundo-outreach','apiAdminCtUndo','Undo Connecteam Outreach Import','Removes the outreach entries the import added (keeps any someone changed since). Import Connecteam Outreach can bring them back','Undo'],
   ['ctundo-staff','apiAdminCtUndo','Undo Connecteam Staff Import','Removes the people Import Connecteam Staff added who haven\'t been invited yet. Anyone invited since stays','Undo'],
   ['ctundo-contacts','apiAdminCtUndo','Undo Vendor Contacts Import','Removes the contacts Import Vendor Contacts added (keeps any edited since)','Undo'],
