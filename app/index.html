@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"626dd74-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"627ba01-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -468,6 +468,11 @@
   .cbox { display:flex; align-items:flex-end; gap:8px; margin-top:10px; border:1px solid var(--line); border-radius:20px; background:var(--field); padding:6px 6px 6px 14px; }
   .cbox textarea { flex:1; border:none; background:none; resize:none; font:inherit; font-size:var(--fs-body); padding:6px 0; min-height:24px; color:var(--ink); }
   .cbox textarea:focus { outline:none; }
+  /* Dec 1: Hiring */
+  a.set-row, a.set-row:visited { text-decoration:none; color:var(--ink); } a.set-row small { color:var(--muted); }
+  .hire-url { word-break:break-all; color:var(--muted); } .hire-ans { white-space:pre-wrap; } hr.soft { border:none; border-top:1px solid var(--line); margin:12px 0; }
+  .hire-trait { display:flex; justify-content:space-between; padding:4px 0; } .hire-note + .hire-note { margin-top:12px; } .hire-note.muted p:last-child { color:var(--muted); }
+  .hire-pay { display:flex; align-items:center; gap:8px; } .hire-pay input { flex:1; min-width:0; } .hire-rate button { min-width:44px; justify-content:center; }
   .cbox .send { flex:none; width:34px; height:34px; border-radius:50%; border:none; background:var(--primary); color:var(--primary-ink); display:grid; place-items:center; padding:0; }
   .cbox .send svg { width:18px; height:18px; }
   .mention-sugg { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
@@ -694,6 +699,15 @@
   .st-me { display:flex; gap:16px; align-items:center; } .st-me .small { margin-top:2px; }
   .st-hi { font-family:var(--serif); font-size:var(--fs-title); font-weight:600; color:var(--heading); line-height:1.2; margin-bottom:4px; }
   .st-preview { background:var(--card); border:1px dashed var(--gold); border-radius:12px; padding:12px 16px; margin:0 0 16px; font-size:var(--fs-sub); color:var(--ink); }
+  /* Dec 1 (reliability): the status message approvers post (every page, and the sign-in screen) and "Not sent yet" markers */
+  .status-banner { display:flex; gap:8px; align-items:flex-start; margin:0 0 16px; padding:12px 16px; border-radius:12px; background:var(--gold-soft); border:1px solid #C6A85C;
+    color:var(--ink); font-size:var(--fs-sub); line-height:1.35; }
+  .status-banner b { font-weight:600; flex:0 0 auto; }
+  .status-banner small { display:block; color:var(--muted); font-size:var(--fs-cap); margin-top:2px; }
+  .signin .status-banner { text-align:left; margin:16px 0 0; }
+  .unsent { margin:8px 0 0; font-size:var(--fs-sub); color:var(--muted); line-height:1.35; }
+  .unsent b { color:#9A7B2F; font-weight:600; }
+  .chat-msg.pending .chat-b { opacity:.7; border-style:dashed; }
   .st-chip { display:inline-block; flex:0 0 auto; border-radius:999px; padding:2px 8px; font-size:var(--fs-cap); font-weight:600; line-height:1.5; border:1px solid var(--line); color:var(--muted); background:var(--field); }
   .st-chip.active { color:var(--green); border-color:var(--green); } .st-chip.invited { color:var(--heading); border-color:var(--gold); background:rgba(198,168,92,.14); }
   .st-chip.offboarded { color:var(--muted); } .st-chip.lead { color:var(--heading); }
@@ -2553,7 +2567,7 @@ function startParam(){
       if (upd) { S.upGo=String(upd); S.upTab='feed'; v='updates'; }   // Dec 1: an Updates notification
       if (v==='chat' && room) { S.roomId=String(room); S.room=null; v='room'; }   // Dec 1: a chat notification
       if (v==='live') { S.startLive=true; v='meetings'; }   // a "meeting started" notification
-      const allowed=['mine','team','meetings','topics','marketing','settings','requests','deleted','updates','checks','creds','chat'].concat(S.data.isApprover?['review','admin']:[], S.data.hub?['training','forms','journeys']:[]);
+      const allowed=['mine','team','meetings','topics','marketing','settings','requests','deleted','updates','checks','creds','chat','hiring'].concat(S.data.isApprover?['review','admin']:[], S.data.hub?['training','forms','journeys']:[]);
       if (mtg && S.data.meetings && S.data.meetings[mtg]) { S.startMeeting=String(mtg); v='meetings'; }
       if (v==='report') { S.startReport=true; v='team'; }   // the report email's link (?view=report) on the web address
       ok(allowed.indexOf(v)>=0?v:''); };
@@ -2800,6 +2814,45 @@ function updateOffline(){
   el.textContent = (off?'Offline. ':'No connection. ')+(n?n+' change'+(n===1?'':'s')+' will':'Changes will')+' send when you reconnect.';
 }
 function saveOutbox(){ try { localStorage.setItem('lt-outbox', JSON.stringify(S.outbox)); } catch(e){} updateOffline(); }
+// ===== Status message and offline punches/messages (Dec 1, reliability) =====
+// Approvers post a short message (Admin Tools › Status Message). It shows under the page title on every screen but the live
+// meeting, and on the sign-in screen. Phones ask for it every 2 minutes and when Huddle comes back to the front (door
+// 'status': works signed in or not), and it comes with the start-up data too.
+function bannerHtml(b, signin){ return b && b.text ? '<div class="status-banner" role="status"><b>Notice:</b><span>'+esc(b.text)+(signin||!b.by?'':'<small>'+esc(b.by)+(b.at?' · '+esc(updWhen(String(b.at).slice(0,16))):'')+'</small>')+'</span></div>' : ''; }
+function placeBanner(){
+  const m=document.getElementById('main'); if (!m) return;
+  let el=document.getElementById('statusBanner'); const b=S.banner!==undefined ? S.banner : S.data && S.data.banner;
+  if (!b || !b.text || S.view==='live' || (document.body.classList.contains('tv'))) { if (el) el.remove(); return; }
+  const html=bannerHtml(b);
+  if (!el) { el=document.createElement('div'); el.id='statusBanner'; }
+  if (el.dataset.h!==html) { el.innerHTML=html; el.dataset.h=html; }
+  const head=m.querySelector('.head-row'), at=head && head.parentNode===m ? head.nextSibling : m.firstChild;
+  if (el.parentNode!==m || (el!==at && el.nextSibling!==at)) m.insertBefore(el, at);
+}
+function bannerSet(b){ const was=JSON.stringify((S.banner!==undefined ? S.banner : S.data && S.data.banner)||null); S.banner=b||null; if (JSON.stringify(S.banner)!==was) { placeBanner(); const si=document.getElementById('siBanner'); if (si) si.innerHTML=bannerHtml(S.banner, true); } }
+function bannerPoll(){
+  if (!(WEB || MOCK) || document.hidden) return;
+  webPost({ door:'status' }).then(r=>{ if (r && r.ok) bannerSet(r.banner); }).catch(()=>{});
+}
+setInterval(bannerPoll, 120000);
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) bannerPoll(); });
+// The phone's own time as Arizona writes it (the server checks it: at most 12 hours old, never in the future).
+function localStamp(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); }
+const PUNCH_WORDS={ in:'Clock In', out:'Clock Out', 'break-start':'Break Start', 'break-end':'Break End' };
+// A punch with no connection waits here with the time it was tapped; the card shows it as done, marked "Not sent yet".
+function queuePunch(action, type, where, method){
+  const at=localStamp();
+  S.outbox.push({ kind:'punch', action:action, type:type||'', where:where||null, method:method, at:at, cid:newCid(), title:PUNCH_WORDS[action]||'Punch' }); saveOutbox();
+  const T=S.time; if (T) { if (action==='in') T.open={ start:at, pending:1 }; else if (action==='out') { T.open=null; T.onBreak=null; }
+    else if (action==='break-start') T.onBreak={ type:type, start:at }; else if (action==='break-end') T.onBreak=null; T.now=at; S.timeAt=Date.now(); }
+}
+function unsentPunchesHtml(){
+  const L=(S.outbox||[]).filter(x=>x.kind==='punch'); if (!L.length) return '';   // shown on the Time Clock card
+  return '<p class="unsent" role="status"><b>Not sent yet:</b> '+L.map(x=>esc(x.title)+' '+hhmm(x.at)).join(', ')+'. It sends by itself when this phone is back online, with the time you tapped.</p>';
+}
+// Chat messages typed with no connection wait here and show in the conversation marked "Not sent yet".
+function queueChat(room, text, cid, guardOk){ S.outbox.push({ kind:'chat', room:room, text:text, cid:cid, guardOk:!!guardOk, at:localStamp(), title:'Message: '+text.slice(0,30) }); saveOutbox(); }
+function pendingChats(room){ return (S.outbox||[]).filter(x=>x.kind==='chat' && x.room===room).map(x=>({ id:'tmp'+x.cid, author:S.data.me, text:x.text, created_at:x.at, mine:true, pending:true })); }
 function queueStatus(t){
   if (isTmp(t.id)) { queueEdit(t); return; }   // a task added offline: the status rides along with it
   S.outbox=S.outbox.filter(x=>!(x.id===t.id && (!x.kind || x.kind==='status'))).concat([{ id:t.id, title:t.title, status:t.status }]); saveOutbox();
@@ -2848,12 +2901,15 @@ async function flushOutbox(){
         if (S.edit && S.edit.task.id===x.tmp) S.edit.task.id=saved.id;
       } else if (x.kind==='edit') replaceTask(await call('apiSaveTask', Object.assign({}, x.task, { id:x.id })));
       else if (x.kind==='comment') await call('apiAddComment', x.id, x.text, x.cid);
+      else if (x.kind==='punch') { S.time=await call('apiPunch', x.action, Object.assign({}, x.where||{}, x.type?{ type:x.type }:{}, x.where?{}:{ lat:null }), x.method, { at:x.at, cid:x.cid }); S.timeAt=Date.now(); }   // Dec 1 (reliability)
+      else if (x.kind==='chat') { const msg=await call('apiChatSend', x.room, x.text, !!x.guardOk, x.cid); if (S.room && S.room.id===x.room) S.room.messages=S.room.messages.filter(y=>y.id!=='tmp'+x.cid).concat(S.room.messages.some(y=>y.id===msg.id)?[]:[msg]); }
       else replaceTask(await call('apiSaveTask', { id:x.id, status:x.status }));
       sent++; S.outbox=S.outbox.filter(y=>y!==x); saveOutbox();
     } catch(e) {
       if (isNetErr(e)) break;   // still no connection: keep it for later
       S.outbox=S.outbox.filter(y=>y!==x); saveOutbox();
-      toast('Couldn\'t save "'+x.title.slice(0,40)+'": '+errText(e));
+      toast(x.kind==='punch' ? 'Your offline '+x.title+' wasn\'t saved: '+errText(e) : 'Couldn\'t save "'+x.title.slice(0,40)+'": '+errText(e));
+      if (x.kind==='punch') { S.time=null; timeLoad().then(()=>render()).catch(()=>{}); }   // show the real state again
     }
   }
   S.flushing=false; updateOffline();
@@ -3065,6 +3121,7 @@ function render(){
   if (newPage) window.scrollTo({ top:0, behavior:'instant' });
   else if (keepY!=null && Math.abs(window.scrollY-keepY)>2) window.scrollTo(0, keepY);   // Nov 17: no jump while reviewing
   updateSynced();
+  placeBanner();   // Dec 1 (reliability): the status message
   placeSegs();   // pill highlights are in place before anything animates
   if (snap) flipPlay(snap);
   if (mv) liveMoveIn(mv);
@@ -3172,6 +3229,7 @@ function renderPage(){
   if (S.view==='password') return done(renderPassword(m));
   if (S.view==='people') return done(renderPeople(m));
   if (S.view==='audit') return done(renderAudit(m));
+  if (S.view==='backups') return done(renderBackups(m));   // Dec 1 (reliability)
   if (S.view==='directory') return done(renderDirectory(m));   // Dec 1 (Phase 1): Team
   if (S.view==='events') return done(renderEvents(m));
   if (S.view==='myprofile') return done(renderMyProfile(m));
@@ -3194,6 +3252,7 @@ function renderPage(){
   if (S.view==='chat') return done(renderChat(m));   // Dec 1: Chat
   if (S.view==='room') return done(renderRoom(m));
   if (S.view==='creds') return done(renderCreds(m));   // Dec 1: Credentials (leadership only)
+  if (S.view==='hiring') return done(renderHiring(m));   // Dec 1: Hiring (leadership only)
   if (S.view==='checkset') return done(renderCheckSet(m));
   if (S.view==='review') return done(renderReview(m));
   if (S.view==='topics') return meltAsync(m, done(renderTopics(m)));
@@ -3438,11 +3497,13 @@ const SAMPLE_COVERS={
   st_guide:'docs/staff-guide.html: Help & Guide for staff reads it in the preview (?as=staff)',
   teamhub:'Mock TM: Maria\'s birthday today, Tom\'s 3-year anniversary in 2 days, 4 events with RSVPs, phones on the Directory; Huddle tab › Team and the Staff Home (?as=staff); staging seeds the same (stagingTeamSeed_)',
   whosout:'Mock outThisWeek: Sam Rivera (two days) and Erin (Friday into next week) on the Huddle tab\u2019s Out This Week and the practice Weekly Tactical\u2019s first step; Admin Tools › Gusto Calendar Feed answers with a sample status',
+  ctmigrate:'Admin Tools › Check Connecteam Staff / Vendor Contacts / Archive answer with made-up reports in the preview (nothing is read from Connecteam)',
   chat:'Mock chatRooms / chatMsgsM: All Team and Leadership channels with messages, a Holiday Party Planning group, a direct message from Dr. Smith; send, mute, report and quiet hours work in memory (Account › Chat, For You › Chat Messages)',
   recognize:'Mock ups u6 (People Smart for Erin) and u7 (Alfred’s work-anniversary post); 🏅 Recognize on Updates (Milestone asks its kind); Team Settings › Milestones lists a sample promotion',
   announce:'Mock ups u5: a draft from a meeting decision under Updates › Drafts › Announcements from Meetings; Tell the Team on any sample decision makes another',
   updates:'Mock ups: a pinned policy post that needs I\u2019ve Read This (with who has read it), news with likes and a comment, a picture post from IT/Tech, a scheduled post and a draft from a meeting decision (Huddle tab Updates card, Updates view)',
   guard:'Mock apiGuardCheck runs the same rules: type a patient name like Mrs. Lopez or a password into an Update or comment',
+  hiring:'Mock hiring: three openings (one closed), eight made-up applicants across every stage with answers, notes and scorecards (Account › Hiring)',
   creds:'Mock creds: Dr. Smith (license expiring in 41 days, DEA, a malpractice policy that just expired), Becky and Erin BLS, Sam Rivera radiography; made-up numbers (Account › Credentials)',
   checks:'Mock checks: both offices\u2019 spore tests, eyewash, waterline, AED, opening and closing checklists with four weeks of logs (one failed spore test with its note); Account › Compliance Logs (Today, History, Export CSV) and Team Settings › Compliance Checks',
   repeat:'Mock repeats: the four seeded repeating tasks (Scorecard and Referral Tracker by the 5th, the two quarterly reviews) with current tasks marked Repeats, and the New-Hire Onboarding and New-Referrer Welcome checklists (Team Settings › Repeating Tasks & Checklists; Start makes the tasks)',
@@ -3451,6 +3512,7 @@ const SAMPLE_COVERS={
   ctimport:'Mock apiAdminCheckOutreach / apiAdminImportOutreach answer with a made-up report (Admin Tools); the imported touches are the sampleMkt touches marked connecteam',
   touchvoice:'Mock alfred(): "I had lunch with Dr. Patel, follow up in two weeks" returns a Doctor Touch card; the last line of the practice meeting becomes a Doctor Touch in Heard by Alfred',
   touch:'sampleMkt touches: Granite Dental (a lunch with a follow-up task, a case follow-up), Pine Ridge, Sundog, Thumb Butte, Willow Creek; Mingus View has none. Open an office or doctor for Log a Touch and the Timeline',
+  statusmsg:'Mock: Admin Tools › Status Message (apiSetStatusBanner, shown on every screen and the sign-in screen) and three sample daily backups in Backups and Export',
   invite:'Mock STF: Maria, Tom (Lead), Lena and Sam active, Rosa invited, Owen offboarded; Team Settings › People, Admin Tools › Staff App (pilot: Maria, Tom) and Audit Log; ?as=staff shows the Staff Home; staging seeds the same (STAGING_STAFF_)',
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   postapprove:'sampleMkt: two posts wait for Becky (the sample person is the marketing approver): Approve on each row, read-only view when opened',
@@ -3496,12 +3558,12 @@ const SAMPLE_COVERS={
   pulse:'Huddle tab: the Monthly Pulse card (sample: this month unanswered); Team Settings › Monthly Pulse Results shows made-up months',
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
-const TIP_ACTS={ 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
+const TIP_ACTS={ 'hire-op-save':'hiring', 'hire-card-save':'hiring', 'hire-stage':'hiring', 'rel-banner':'statusmsg', 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
   'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'pd-open':'payday', 'pd-gusto':'payday', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
-    : a==='rep-open' && v==='pace' ? 'pace' : a==='rep-open' && v==='touches' ? 'touchreport' : a==='admin' && el && el.dataset.key==='problems' ? 'adminstatus' : a==='admin' && el && /^ct/.test(el.dataset.key||'') ? 'ctimport' : (a==='rv-status' || a==='rv-approve') ? 'review' : '');
+    : a==='rep-open' && v==='pace' ? 'pace' : a==='rep-open' && v==='touches' ? 'touchreport' : a==='admin' && el && el.dataset.key==='problems' ? 'adminstatus' : a==='admin' && el && /^ct(staff|contacts|archive)/.test(el.dataset.key||'') ? 'ctmigrate' : a==='admin' && el && /^ct/.test(el.dataset.key||'') ? 'ctimport' : (a==='rv-status' || a==='rv-approve') ? 'review' : '');
   if (f) markUsed(f);
 }
 document.addEventListener('click', e=>{ const el=e.target.closest && e.target.closest('[data-act]'); if (el && S.data) tipTrack(el.dataset.act, el.dataset.val, el); }, true);
@@ -4942,6 +5004,171 @@ function credClick(a, el, v){
   return false;
 }
 
+// ===== Hiring (Dec 1, Brayden: leadership only) =====
+// View 'hiring' (Account › Hiring): Pipeline | Openings (S.hireTab). Pipeline groups open applicants by stage (Applied, Phone
+// Screen, Interview, Working Interview, Offer), with search and an opening filter; Hired / Not Moving Forward fold under
+// Closed. Sheets: 'hireapp' (one applicant: contact, résumé, answers, stage, owner, next step, scorecards, notes),
+// 'hireedit' (add one by hand / edit contact), 'hireopen' (an opening), 'hirecard' (your scorecard for a stage).
+const HIRE_TRAIT_HELP={ 'Humble':'Lacks ego: shares credit, owns mistakes, puts the team first.', 'Hungry':'Self-motivated: does more than asked, wants to learn and grow.',
+  'People Smart':'Reads people well: says and does the right thing with patients and coworkers.', 'Skills for the Role':'Can do this job well: experience, training, the working interview.' };
+const HIRE_STAGE_TAG={ 'Applied':'n', 'Phone Screen':'a', 'Interview':'a', 'Working Interview':'a', 'Offer':'g', 'Hired':'g', 'Not Moving Forward':'r' };
+function hireLoad(force){ if (S.hire && !force) return Promise.resolve(S.hire); return call('apiHiring').then(r=>{ S.hire=r; return r; }); }
+function hireWhen(at){ const d=String(at||'').slice(0,10); return d ? (d===S.data.today?'today':d===addDays(S.data.today,-1)?'yesterday':fmtDate(d)) : ''; }
+function renderHiring(m){
+  const head=backLink()+'<div class="head-row"><h2>Hiring</h2></div>';
+  if (!credOk()) { m.innerHTML=head+'<p class="none">This part of Huddle is for the leadership team.</p>'; return; }
+  if (!S.hire) { m.innerHTML=head+'<div class="skel" style="height:160px"></div>'; hireLoad().then(()=>{ if (S.view==='hiring') render(); }).catch(()=>{ if (S.view==='hiring') m.innerHTML=head+loadFail('Hiring'); }); return; }
+  const H=S.hire, tab=S.hireTab||'pipeline';
+  const seg='<div class="seg mtab" role="group" aria-label="Hiring">'+[['pipeline','Pipeline'],['openings','Openings']].map(([k,l])=>'<button type="button" class="'+(tab===k?'on':'')+'" data-act="hire-tab" data-val="'+k+'">'+l+'</button>').join('')+'</div>';
+  const foot='<p class="set-note">Leadership only: staff, Marketing and Alfred never see this. Applicant records are deleted '+Math.round((H.retentionDays||730)/365)+' year'+((H.retentionDays||730)>=730?'s':'')+' after their last activity (Team Settings › Hiring Records).</p>';
+  if (tab==='openings') {
+    const row=o=>'<button type="button" class="set-row" data-act="hire-op-open" data-id="'+esc(o.id)+'"><span class="mk-main">'+esc(o.title)+'<small>'+[o.office, o.team, o.pay, o.count?o.count+' in the pipeline':''].filter(Boolean).map(esc).join(' · ')+'</small></span>'+mkTag(o.status==='closed'?'n':'g', o.status==='closed'?'Closed':'Open')+'<span class="chev" aria-hidden="true">›</span></button>';
+    const open=H.openings.filter(o=>o.status!=='closed'), closed=H.openings.filter(o=>o.status==='closed');
+    m.innerHTML=head+seg+'<div class="mg-head mg-only"><button type="button" class="capsule" data-act="hire-op-new">＋ New Opening</button></div>'
+      +(H.applyUrl ? '<div class="set-card set-pad"><b>Apply Page</b><p class="small muted mt-s">Anyone can apply here without signing in. Share it on job sites, Indeed or social posts; each opening also has its own link.</p><p class="small mt-s hire-url">'+esc(H.applyUrl)+'</p><button type="button" class="linkbtn mt-s" data-act="hire-copy" data-val="'+esc(H.applyUrl)+'">Copy Link</button></div>' : '')
+      +(open.length ? '<h3 class="set-sec">Open · '+open.length+'</h3><div class="set-card mrows">'+open.map(row).join('')+'</div>' : '<div class="empty"><b>No Open Positions</b>Add an opening and it shows on the apply page right away.</div>')
+      +(closed.length ? '<h3 class="set-sec">Closed · '+closed.length+'</h3><div class="set-card mrows">'+closed.map(row).join('')+'</div>' : '')+foot;
+    return;
+  }
+  const q=String(S.hireQ||'').trim().toLowerCase(), opf=S.hireOp||'';
+  const L=H.applicants.filter(a=>(!opf || a.opening_id===opf) && (!q || [a.name,a.email,a.phone,a.opening].join(' ').toLowerCase().indexOf(q)>=0));
+  const row=a=>{ const bits=[a.opening, a.stage==='Not Moving Forward'&&a.closed_reason?a.closed_reason:(a.days!=null&&H.openStages.indexOf(a.stage)>=0?(a.days===0?'today':a.days+' day'+(a.days===1?'':'s')+' here'):''),
+      a.next_step?(a.next_date&&a.next_date<=S.data.today?'⚠︎ ':'')+'Next: '+a.next_step+(a.next_date?' ('+hireWhen(a.next_date)+')':''):'', a.score!=null?'★ '+a.score:''].filter(Boolean);
+    return '<button type="button" class="set-row" data-act="hire-open" data-id="'+esc(a.id)+'"><span class="mk-main">'+esc(a.name)+'<small>'+bits.map(esc).join(' · ')+'</small></span>'+(a.owner?avatar(a.owner,28):'')+'<span class="chev" aria-hidden="true">›</span></button>'; };
+  const grp=(label, list)=>list.length ? '<h3 class="set-sec">'+esc(label)+' · '+list.length+'</h3><div class="set-card mrows">'+list.map(row).join('')+'</div>' : '';
+  const closed=L.filter(a=>H.openStages.indexOf(a.stage)<0), ops=H.openings.filter(o=>o.status!=='closed' || H.applicants.some(a=>a.opening_id===o.id && H.openStages.indexOf(a.stage)>=0));
+  m.innerHTML=head+seg+'<div class="mg-head mg-only"><button type="button" class="capsule" data-act="hire-new">＋ Add Applicant</button></div>'
+    +'<label class="search ref-search">'+ICON.search+'<input type="search" data-input="hireq" placeholder="Search applicants" value="'+esc(S.hireQ||'')+'" aria-label="Search applicants"></label>'
+    +(ops.length>1 ? '<div class="chips mt-s" role="group" aria-label="Opening"><button type="button" class="'+(!opf?'on':'')+'" data-act="hire-op" data-val="">All</button>'+ops.map(o=>'<button type="button" class="'+(opf===o.id?'on':'')+'" data-act="hire-op" data-val="'+esc(o.id)+'">'+esc(o.title)+'</button>').join('')+'</div>' : '')
+    +'<div id="hireList">'+(L.length ? H.openStages.map(st=>grp(st, L.filter(a=>a.stage===st))).join('')
+      +(closed.length ? '<button type="button" class="linkbtn mt-m" data-act="hire-closed">'+(S.hireClosed?'Hide':'Show')+' Closed ('+closed.length+')</button>'+(S.hireClosed ? grp('Hired', closed.filter(a=>a.stage==='Hired'))+grp('Not Moving Forward', closed.filter(a=>a.stage==='Not Moving Forward')) : '') : '')
+      : '<div class="empty"><b>'+(q||opf?'No Matches':'No Applicants Yet')+'</b>'+(q||opf?'Try another search.':'People who apply on the apply page show up here. You can also add someone who applied by email or was referred.')+'</div>')+'</div>'+foot;
+}
+function hireOpenApp(id){
+  const a=(S.hire&&S.hire.applicants||[]).find(x=>x.id===id); S.hireA=Object.assign({ loading:true, answers:[], notes:[], scorecards:[] }, a||{ id:id }); S.sheet='hireapp'; showSheet();
+  call('apiApplicant', id).then(r=>{ if (S.hireA && S.hireA.id===id) { S.hireA=r; if (S.sheet==='hireapp') renderSheet(); } }).catch(e=>{ toast(errText(e)); closeSheet(); });
+}
+function hireTraitAvg(cards, t){ const v=cards.map(c=>Number((c.ratings||{})[t])).filter(n=>n>=1); return v.length ? Math.round(v.reduce((s,n)=>s+n,0)/v.length*10)/10 : null; }
+function hireAppSheet(){
+  const A=S.hireA, H=S.hire||{}, chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'">'+esc(l)+'</button>';
+  const people=S.data.people||[], cards=A.scorecards||[], traits=H.traits||[];
+  let h='<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="hire-edit">Edit</button><h3>Applicant</h3><button type="button" class="btn primary sm" data-act="close-sheet">Done</button></div>'
+    +'<div class="tread"><div class="ttl-big">'+esc(A.name||'')+'</div><p class="small muted">'+esc([A.opening, A.office, A.applied_at?'applied '+hireWhen(A.applied_at):'', A.source==='apply'?'from the apply page':A.source==='added'?'added by hand':''].filter(Boolean).join(' · '))+'</p></div>'
+    +'<div class="set-card">'+(A.email?'<a class="set-row" href="mailto:'+esc(A.email)+'"><span>Email<small>'+esc(A.email)+'</small></span><span class="chev">›</span></a>':'')
+    +(A.phone?'<a class="set-row" href="tel:'+esc(String(A.phone).replace(/[^\d+]/g,''))+'"><span>Call<small>'+esc(A.phone)+'</small></span><span class="chev">›</span></a>':'')
+    +(A.resume_url?'<a class="set-row" href="'+esc(A.resume_url)+'" target="_blank" rel="noopener noreferrer"><span>Résumé<small>Opens their link</small></span><span class="chev">›</span></a>':'<div class="set-row"><span>Résumé<small>No link given</small></span></div>')+'</div>';
+  h+='<h3 class="set-sec">Stage</h3><div class="chips" role="group" aria-label="Stage">'+(H.stages||[]).map(s=>chip('hire-stage', s, s, A.stage===s)).join('')+'</div>';
+  if (A.stage==='Not Moving Forward') h+='<div class="chips mt-s" role="group" aria-label="Why">'+(H.closeReasons||[]).map(r=>chip('hire-reason', r, r, A.closed_reason===r)).join('')+'</div>';
+  h+='<h3 class="set-sec">Owner</h3><div class="chips" role="group" aria-label="Owner">'+people.map(p=>chip('hire-owner', p.email, firstName(p.email), A.owner===p.email)).join('')+'</div>'
+    +'<h3 class="set-sec">Next Step</h3><div class="form"><input type="text" id="ha-next" value="'+esc(A.next_step||'')+'" placeholder="Call to set up an interview"><input type="date" id="ha-date" class="mt-s" value="'+esc(A.next_date||'')+'"></div>'
+    +'<button type="button" class="btn sm mt-s" data-act="hire-next">Save Next Step</button>';
+  if ((A.answers||[]).length) h+='<h3 class="set-sec">Their Answers</h3><div class="set-card set-pad">'+A.answers.map(x=>'<p class="small muted">'+esc(x.q||'')+'</p><p class="mt-s hire-ans">'+esc(x.a||'—')+'</p>').join('<hr class="soft">')+'</div>';
+  h+='<h3 class="set-sec">Scorecards'+(cards.length?' · '+cards.length:'')+'</h3>';
+  if (cards.length) h+='<div class="set-card set-pad">'+traits.map(t=>{ const v=hireTraitAvg(cards,t); return '<div class="hire-trait"><span>'+esc(t)+'</span><b>'+(v==null?'—':'★ '+v)+'</b></div>'; }).join('')+'</div>'
+    +'<div class="set-card mrows mt-s">'+cards.map(c=>'<button type="button" class="set-row" data-act="hire-card" data-id="'+esc(c.id)+'"><span class="mk-main">'+esc(firstName(c.by))+' · '+esc(c.stage)+'<small>'+esc([c.recommend, Object.keys(c.ratings||{}).map(k=>k+' '+c.ratings[k]).join(', '), c.notes].filter(Boolean).join(' · '))+'</small></span>'+(c.mine?'<span class="chev">›</span>':'')+'</button>').join('')+'</div>';
+  h+='<button type="button" class="btn sm mt-s" data-act="hire-card-new">＋ Your Scorecard</button>';
+  h+='<h3 class="set-sec">Notes</h3><div class="cbox"><textarea id="ha-note" rows="2" placeholder="Add a note (only leadership sees it)"></textarea><button type="button" class="btn primary sm" data-act="hire-note">Add</button></div>'
+    +((A.notes||[]).length ? '<div class="set-card set-pad mt-s">'+A.notes.map(n=>'<div class="hire-note'+(n.kind==='stage'?' muted':'')+'"><p class="small muted">'+esc(firstName(n.author)||n.author)+' · '+esc(hireWhen(n.created_at))+'</p><p>'+esc(n.text)+'</p></div>').join('')+'</div>' : (A.loading?'<div class="skel mt-s" style="height:60px"></div>':''));
+  h+='<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="hire-del"><span>Delete Applicant</span></button></div>';
+  return h;
+}
+function hireEditSheet(){
+  const E=S.hireE, x=E.item, ops=(S.hire&&S.hire.openings||[]).filter(o=>o.status!=='closed' || o.id===x.opening_id);
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="'+(E.isNew?'close-sheet':'hire-edit-back')+'">Cancel</button><h3>'+(E.isNew?'Add Applicant':'Edit Applicant')+'</h3><button type="button" class="btn primary sm" data-act="hire-save">'+(E.isNew?'Add':'Save')+'</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label for="he-name">Name</label><input type="text" id="he-name" value="'+esc(x.name||'')+'" autocomplete="off">'
+    +'<label for="he-email">Email</label><input type="email" id="he-email" inputmode="email" value="'+esc(x.email||'')+'" autocomplete="off">'
+    +'<label for="he-phone">Phone</label><input type="tel" id="he-phone" value="'+esc(x.phone||'')+'" autocomplete="off">'
+    +'<label>Opening</label><div class="chips" role="group">'+ops.map(o=>'<button type="button" class="'+(x.opening_id===o.id?'on':'')+'" data-act="he-op" data-val="'+esc(o.id)+'">'+esc(o.title)+'</button>').join('')+'</div>'
+    +'<label for="he-url">Résumé Link</label><input type="url" id="he-url" inputmode="url" value="'+esc(x.resume_url||'')+'" placeholder="https://drive.google.com/… or LinkedIn"></div>';
+}
+function hireOpSheet(){
+  const E=S.hireO, x=E.item, H=S.hire||{}, chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'">'+esc(l)+'</button>';
+  const qs=(x.questions&&x.questions.length?x.questions:H.defaultQuestions||[]).join('\n');
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(E.isNew?'New Opening':'Opening')+'</h3><button type="button" class="btn primary sm" data-act="hire-op-save">'+(E.isNew?'Add':'Save')+'</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label for="ho-title">Title</label><input type="text" id="ho-title" value="'+esc(x.title||'')+'" placeholder="Dental Assistant">'
+    +'<label>Office</label><div class="chips" role="group">'+(H.offices||[]).map(o=>chip('ho-office', o, o, x.office===o)).join('')+'</div>'
+    +'<label>Team</label><div class="chips" role="group">'+(H.teams||[]).map(t=>chip('ho-team', t, t, x.team===t)).join('')+'</div>'
+    +'<label for="ho-desc">Description</label><textarea id="ho-desc" rows="5" placeholder="What the job is, the hours, what makes a great fit">'+esc(x.description||'')+'</textarea>'
+    +'<label>Pay Range (Optional)</label><div class="hire-pay"><input type="text" id="ho-min" inputmode="decimal" value="'+esc(x.pay_min||'')+'" placeholder="From"><span>–</span><input type="text" id="ho-max" inputmode="decimal" value="'+esc(x.pay_max||'')+'" placeholder="To"></div>'
+    +'<div class="chips mt-s" role="group">'+chip('ho-unit','hour','An Hour',(x.pay_unit||'hour')==='hour')+chip('ho-unit','year','A Year',x.pay_unit==='year')+'</div>'
+    +'<label for="ho-q">Short-Answer Questions</label><textarea id="ho-q" rows="5">'+esc(qs)+'</textarea><p class="small muted">One per line, up to 6. Ask only about the work: never age, health, family, religion, race or other protected traits (Huddle refuses those).</p>'
+    +'<label>New Applications Go To</label><div class="chips" role="group">'+(S.data.people||[]).map(p=>chip('ho-owner', p.email, firstName(p.email), x.owner===p.email)).join('')+'</div>'
+    +'<label>Status</label><div class="seg" role="group">'+chip('ho-status','open','Open',x.status!=='closed')+chip('ho-status','closed','Closed',x.status==='closed')+'</div>'
+    +(!E.isNew && H.applyUrl ? '<button type="button" class="linkbtn mt-m" data-act="hire-copy" data-val="'+esc(H.applyUrl+'?o='+x.id)+'">Copy This Opening\'s Apply Link</button>' : '')+'</div>'
+    +(E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="hire-op-del"><span>Delete Opening</span></button></div>');
+}
+function hireCardSheet(){
+  const E=S.hireC, x=E.item, H=S.hire||{}, chip=(act,v,l,on,k)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'"'+(k?' data-k="'+esc(k)+'"':'')+'>'+esc(l)+'</button>';
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="hire-card-back">Cancel</button><h3>Your Scorecard</h3><button type="button" class="btn primary sm" data-act="hire-card-save">Save</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label>Stage</label><div class="chips" role="group">'+['Phone Screen','Interview','Working Interview'].map(s=>chip('hc-stage', s, s, x.stage===s)).join('')+'</div>'
+    +(H.traits||[]).map(t=>'<label>'+esc(t)+'</label>'+(HIRE_TRAIT_HELP[t]?'<p class="small muted">'+esc(HIRE_TRAIT_HELP[t])+'</p>':'')+'<div class="chips hire-rate" role="group" aria-label="'+esc(t)+'">'+[1,2,3,4,5].map(n=>chip('hc-rate', n, String(n), Number((x.ratings||{})[t])===n, t)).join('')+'</div>').join('')
+    +'<p class="small muted mt-s">1 = not there yet · 3 = solid · 5 = an example for the team</p>'
+    +'<label>Recommendation</label><div class="chips" role="group">'+(H.recommend||[]).map(r=>chip('hc-rec', r, r, x.recommend===r)).join('')+'</div>'
+    +'<label for="hc-notes">Notes</label><textarea id="hc-notes" rows="3" placeholder="What stood out, examples they gave">'+esc(x.notes||'')+'</textarea></div>';
+}
+function hireSwap(name){ S.sheet=name; renderSheet(); const sh=document.getElementById('sheet'); if (sh) sh.scrollTop=0; }
+function hireRefresh(){ return hireLoad(true).then(()=>{ if (S.view==='hiring') render(); }).catch(()=>{}); }
+function hireAppSaved(r){ if (!r) return; if (S.hireA && S.hireA.id===r.id) Object.assign(S.hireA, r); hireRefresh(); return call('apiApplicant', r.id).then(d=>{ if (S.hireA && S.hireA.id===d.id) { S.hireA=d; if (S.sheet==='hireapp') renderSheet(); } }); }
+function hireClick(a, el, v){
+  if (a==='hire-tab') { S.hireTab=v; render(); return true; }
+  if (a==='hire-op') { S.hireOp=v; render(); return true; }
+  if (a==='hire-closed') { S.hireClosed=!S.hireClosed; render(); return true; }
+  if (a==='hire-copy') { const t=v; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Link copied')).catch(()=>toast(t)); return true; }
+  if (a==='hire-open') { hireOpenApp(el.dataset.id); return true; }
+  if (a==='hire-new') { S.hireE={ item:{ name:'', email:'', phone:'', opening_id:S.hireOp||'', resume_url:'' }, isNew:true }; S.sheet='hireedit'; showSheet(); return true; }
+  if (a==='hire-op-new') { S.hireO={ item:{ title:'', office:'', team:'', description:'', pay_min:'', pay_max:'', pay_unit:'hour', questions:[], owner:S.data.me, status:'open' }, isNew:true }; S.sheet='hireopen'; showSheet(); return true; }
+  if (a==='hire-op-open') { const o=(S.hire.openings||[]).find(x=>x.id===el.dataset.id); if (o) { S.hireO={ item:Object.assign({}, o), isNew:false }; S.sheet='hireopen'; showSheet(); } return true; }
+  const val=id=>{ const e=document.getElementById(id); return e ? e.value : null; };
+  if (S.sheet==='hireopen' && S.hireO) { const E=S.hireO, x=E.item;
+    const read=()=>{ [['ho-title','title'],['ho-desc','description'],['ho-min','pay_min'],['ho-max','pay_max']].forEach(([id,k])=>{ const t=val(id); if (t!=null) x[k]=t; }); const q=val('ho-q'); if (q!=null) x.questions=q.split('\n').map(s=>s.trim()).filter(Boolean); };
+    if (a==='ho-office') { read(); x.office=x.office===v?'':v; renderSheet(); return true; }
+    if (a==='ho-team') { read(); x.team=x.team===v?'':v; renderSheet(); return true; }
+    if (a==='ho-unit') { read(); x.pay_unit=v; renderSheet(); return true; }
+    if (a==='ho-owner') { read(); x.owner=v; renderSheet(); return true; }
+    if (a==='ho-status') { read(); x.status=v; renderSheet(); return true; }
+    if (a==='hire-op-save') { read(); if (!String(x.title||'').trim()) { mkErr('Give the opening a title.'); return true; }
+      if (E.isNew) E.cid=E.cid||newCid();
+      saving(el, 'Saving…', ()=>call('apiSaveOpening', { id:E.isNew?undefined:x.id, cid:E.cid, title:x.title, office:x.office, team:x.team, description:x.description, pay_min:x.pay_min, pay_max:x.pay_max, pay_unit:x.pay_unit, questions:x.questions, owner:x.owner, status:x.status }))
+        .then(r=>{ if (!r) return; closeSheet(); hireRefresh(); toast(E.isNew?'Opening added':'Saved'); }); return true; }
+    if (a==='hire-op-del') { const id=x.id; saving(el, 'Deleting…', ()=>call('apiDeleteOpening', id)).then(r=>{ if (!r) return; closeSheet(); hireRefresh();
+        toast('Deleted', ()=>call('apiRestoreOpening', id).then(()=>{ hireRefresh(); toast('Restored'); }).catch(e=>toast(errText(e))), { label:'Undo' }); }); return true; }
+  }
+  if (S.sheet==='hireedit' && S.hireE) { const E=S.hireE, x=E.item;
+    const read=()=>{ [['he-name','name'],['he-email','email'],['he-phone','phone'],['he-url','resume_url']].forEach(([id,k])=>{ const t=val(id); if (t!=null) x[k]=t; }); };
+    if (a==='he-op') { read(); x.opening_id=x.opening_id===v?'':v; renderSheet(); return true; }
+    if (a==='hire-edit-back') { hireSwap('hireapp'); return true; }
+    if (a==='hire-save') { read(); if (!String(x.name||'').trim()) { mkErr('Add their name.'); return true; }
+      if (E.isNew) E.cid=E.cid||newCid();
+      saving(el, 'Saving…', ()=>call('apiSaveApplicant', { id:E.isNew?undefined:x.id, cid:E.cid, name:x.name, email:x.email, phone:x.phone, opening_id:x.opening_id, resume_url:x.resume_url }))
+        .then(r=>{ if (!r) return; if (E.isNew) { closeSheet(); hireRefresh(); toast('Added'); } else { hireAppSaved(r); hireSwap('hireapp'); toast('Saved'); } }); return true; }
+  }
+  if (S.sheet==='hirecard' && S.hireC) { const E=S.hireC, x=E.item;
+    if (a==='hc-stage') { x.notes=val('hc-notes')||x.notes; x.stage=v; renderSheet(); return true; }
+    if (a==='hc-rate') { x.notes=val('hc-notes')||x.notes; x.ratings=Object.assign({}, x.ratings, { [el.dataset.k]:Number(v) }); renderSheet(); return true; }
+    if (a==='hc-rec') { x.notes=val('hc-notes')||x.notes; x.recommend=v; renderSheet(); return true; }
+    if (a==='hire-card-back') { hireSwap('hireapp'); return true; }
+    if (a==='hire-card-save') { x.notes=val('hc-notes')||''; if (!Object.keys(x.ratings||{}).length) { mkErr('Rate at least one trait.'); return true; }
+      const id=S.hireA.id; saving(el, 'Saving…', ()=>call('apiSaveScorecard', id, x)).then(r=>{ if (!r) return; hireAppSaved({ id:id }); hireSwap('hireapp'); toast('Scorecard saved'); }); return true; }
+  }
+  if (S.sheet==='hireapp' && S.hireA) { const A=S.hireA;
+    const save=(patch, msg)=>call('apiSaveApplicant', Object.assign({ id:A.id }, patch)).then(r=>{ hireAppSaved(r); if (msg) toast(msg); }).catch(e=>{ toast(errText(e)); hireAppSaved({ id:A.id }); });
+    if (a==='hire-stage') { if (A.stage===v) return true; A.stage=v; renderSheet(); haptic(); save({ stage:v }, 'Moved to '+v); return true; }
+    if (a==='hire-reason') { A.closed_reason=v; renderSheet(); save({ closed_reason:v }); return true; }
+    if (a==='hire-owner') { A.owner=A.owner===v?'':v; renderSheet(); save({ owner:A.owner }, A.owner?firstName(A.owner)+' owns it':'No owner'); return true; }
+    if (a==='hire-next') { const n=val('ha-next')||'', d=val('ha-date')||''; saving(el, 'Saving…', ()=>call('apiSaveApplicant', { id:A.id, next_step:n, next_date:d })).then(r=>{ if (r) { hireAppSaved(r); toast('Saved'); } }); return true; }
+    if (a==='hire-note') { const t=(val('ha-note')||'').trim(); if (!t) return true; const cid=newCid();
+      saving(el, 'Adding…', ()=>call('apiApplicantNote', A.id, t, cid)).then(r=>{ if (r) { const ta=document.getElementById('ha-note'); if (ta) ta.value=''; hireAppSaved({ id:A.id }); } }); return true; }
+    if (a==='hire-edit') { S.hireE={ item:{ id:A.id, name:A.name, email:A.email, phone:A.phone, opening_id:A.opening_id, resume_url:A.resume_url }, isNew:false }; hireSwap('hireedit'); return true; }
+    if (a==='hire-card-new' || a==='hire-card') { const c=a==='hire-card' ? (A.scorecards||[]).find(z=>z.id===el.dataset.id) : (A.scorecards||[]).find(z=>z.mine && z.stage===(['Phone Screen','Interview','Working Interview'].indexOf(A.stage)>=0?A.stage:'Interview'));
+      if (a==='hire-card' && c && !c.mine) return true;
+      S.hireC={ item:c ? { stage:c.stage, ratings:Object.assign({}, c.ratings), recommend:c.recommend, notes:c.notes } : { stage:['Phone Screen','Interview','Working Interview'].indexOf(A.stage)>=0?A.stage:'Interview', ratings:{}, recommend:'', notes:'' } };
+      hireSwap('hirecard'); return true; }
+    if (a==='hire-del') { const id=A.id; saving(el, 'Deleting…', ()=>call('apiDeleteApplicant', id)).then(r=>{ if (!r) return; closeSheet(); hireRefresh();
+        toast('Deleted', ()=>call('apiRestoreApplicant', id).then(()=>{ hireRefresh(); toast('Restored'); }).catch(e=>toast(errText(e))), { label:'Undo' }); }); return true; }
+  }
+  return false;
+}
+
 // ===== Patient-name guard (Dec 1, Brayden) =====
 // textProblem = Code.gs textGuard_ (the rules). guardAsk checks text before it posts and, when something looks like a patient's
 // name, health details or a password, ASKS: Edit (go back and rephrase) or Post Anyway (recorded with the post). Never silent.
@@ -5180,9 +5407,9 @@ function renderRoom(m){
   const id=S.roomId, R=S.room && S.room.id===id ? S.room : null, info=((S.chat&&S.chat.rooms)||[]).find(r=>r.id===id)||{};
   if (!R) { m.innerHTML=backLink()+'<h2>'+esc(info.name||'Chat')+'</h2><div class="skel" style="height:200px"></div>'; roomLoad(id).then(()=>{ if (S.view==='room') render(); call('apiChatRead', id).catch(()=>{}); }).catch(e=>{ if (S.view==='room') { toast(errText(e)); go('chat'); } }); chatTick(); return; }
   let lastDay='';
-  const msgs=R.messages.map(x=>{ const day=String(x.created_at).slice(0,10), sep=day!==lastDay ? '<div class="chat-day">'+esc(day===S.data.today?'Today':fmtDate(day))+'</div>' : ''; lastDay=day;
-    return sep+'<div class="chat-msg'+(x.mine?' mine':'')+'"><button type="button" class="chat-b'+(x.hidden?' hidden':'')+'" data-act="msg-tap" data-id="'+esc(x.id)+'">'+(x.mine||R.kind==='dm'?'':'<b>'+esc(firstName(x.author))+'</b>')
-      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,''))+'</small></button></div>'; }).join('');
+  const msgs=R.messages.filter(x=>!pendingChats(id).some(p=>p.id===x.id)).concat(pendingChats(id)).map(x=>{ const day=String(x.created_at).slice(0,10), sep=day!==lastDay ? '<div class="chat-day">'+esc(day===S.data.today?'Today':fmtDate(day))+'</div>' : ''; lastDay=day;
+    return sep+'<div class="chat-msg'+(x.mine?' mine':'')+(x.pending?' pending':'')+'"><button type="button" class="chat-b'+(x.hidden?' hidden':'')+'" data-act="msg-tap" data-id="'+esc(x.id)+'">'+(x.mine||R.kind==='dm'?'':'<b>'+esc(firstName(x.author))+'</b>')
+      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,'')))+'</small></button></div>'; }).join('');
   const canPost=R.members.some(p=>p.email===S.data.me);
   m.innerHTML=backLink()+'<div class="head-row room-head"><h2>'+(R.kind==='channel'?'# ':'')+esc(R.name)+'</h2><button type="button" class="linkbtn" data-act="room-mute">'+(info.muted?'Unmute':'Mute')+'</button></div>'
     +'<p class="small muted">'+esc(R.members.length+' '+(R.members.length===1?'person':'people')+(R.kind!=='channel'?': '+listNames(R.members.map(p=>firstName(p.email))):''))+'</p>'
@@ -5204,8 +5431,10 @@ async function chatSend(el){
   const g=await guardAsk(text, 'chat'); if (!g) return;
   const cid=newCid(); ta.value=''; S.chatDraft=S.chatDraft||{}; S.chatDraft[id]='';
   const tmp={ id:'tmp'+cid, author:S.data.me, text:text, created_at:S.data.today+' '+new Date().toTimeString().slice(0,8), mine:true }; if (S.room && S.room.id===id) { S.room.messages.push(tmp); render(); }
+  const offline=()=>{ if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); queueChat(id, text, cid, g.guardOk); render(); toast('No connection. Your message sends when you\'re back online.'); };   // Dec 1 (reliability)
+  if (!navigator.onLine && !MOCK) return offline();
   call('apiChatSend', id, text, !!g.guardOk, cid).then(m=>{ if (S.room && S.room.id===id) { const i=S.room.messages.indexOf(tmp); if (i>=0) S.room.messages[i]=m; } })
-    .catch(e=>{ if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); S.chatDraft[id]=text; render(); toast('Not sent. '+errText(e)); });
+    .catch(e=>{ if (isNetErr(e)) return offline(); if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); S.chatDraft[id]=text; render(); toast('Not sent. '+errText(e)); });
 }
 function chatClick(a, el, v){
   if (a==='room-open') { S.roomId=el.dataset.id; S.room=null; go('room','Chat'); return true; }
@@ -5468,6 +5697,7 @@ function timeCard(){
     +'<button type="button" class="btn primary" data-act="tc-punch" data-val="out">Clock Out</button></div>';
   else body='<div class="tc-state"><b>Clocked Out</b><span>This week: '+wk+'</span></div><div class="tc-acts"><button type="button" class="btn primary" data-act="tc-punch" data-val="in">Clock In</button></div>';
   const tsh=(T.todayShifts||[]).map(s=>hm12(s.start)+'–'+hm12(s.end)+(s.title?' '+esc(s.title):'')).join(', ');
+  body+=unsentPunchesHtml();   // Dec 1 (reliability)
   return '<div class="card time-card'+(T.open?' on':'')+'"><div class="tc-head"><span class="sec">Time Clock</span><button type="button" class="linkbtn" data-act="ts-mine">Your Timesheet ›</button></div>'
     +'<div class="tc-today"><span>'+(tsh?'Today: '+tsh:'No shift scheduled today')+'</span><button type="button" class="linkbtn" data-act="go" data-view="schedule" data-back="'+(mkOnly()?'Marketing':'Huddle')+'">Schedule ›</button></div>'+body+'</div>';
 }
@@ -5482,9 +5712,13 @@ function timeWhere(){
 async function timePunch(el, action, type){
   const label={ in:'Clocking in…', out:'Clocking out…', 'break-start':'Starting…', 'break-end':'Ending…' }[action]||'Saving…';
   // #250: the phone's location is asked for only when a live office geofence applies to this person (S.time.geo); it's never stored.
-  const r=await saving(el, label, async()=>{ const where=(action==='in' || action==='out') && (S.time||{}).geo ? await timeWhere() : null;
-    return call('apiPunch', action, Object.assign({}, where||{}, type?{ type:type }:{}, where?{}:{ lat:null }), isPhone()?'phone':'computer'); });
+  const r=await saving(el, label, async()=>{ const where=(action==='in' || action==='out') && (S.time||{}).geo ? await timeWhere() : null, method=isPhone()?'phone':'computer';
+    // Dec 1 (reliability): no connection → the punch waits on this phone with the time it was tapped (sent when back online)
+    if (!navigator.onLine && !MOCK) { queuePunch(action, type, where, method); return { queued:true }; }
+    try { return await call('apiPunch', action, Object.assign({}, where||{}, type?{ type:type }:{}, where?{}:{ lat:null }), method); }
+    catch(e){ if (isNetErr(e)) { queuePunch(action, type, where, method); return { queued:true }; } throw e; } });
   if (!r) return;
+  if (r.queued) { haptic(); toast('No connection. Your '+(PUNCH_WORDS[action]||'punch')+' at '+hhmm(localStamp())+' is saved on this phone and sends when you\'re back online.'); render(); return; }
   S.time=r; S.timeAt=Date.now(); haptic();
   const flag=action==='in' && r.open && r.open.flags ? ' · '+r.open.flags : '';
   toast({ in:'Clocked in at '+hhmm(r.open && r.open.start)+flag, out:'Clocked out. '+fmtHours((r.totals||{}).total)+' this pay period', 'break-start':'Break started', 'break-end':'Back from break' }[action]||'Saved');
@@ -5777,7 +6011,7 @@ function renderMore(m){
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
     +(staffOnly() ? gr('password',LOCK.replace('class="lock" ',''),'Password', '<span class="small muted">'+(S.data.hasPassword?'Change':'Set')+'</span>')
         +row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide')+row('data-act="tour-open"',ICON.tour,'Welcome Tour')   // Dec 1: the staff guide and tour   // Dec 1: the staff app's Account (no leadership guide, tour or tools)
-      : (mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
+      : (mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':'')+gr('hiring',ICON.review,'Hiring', S.data.hiringWaiting?'<span class="count">'+S.data.hiringWaiting+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
       +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
       +(timeOnHere() ? gr('schedule', ICON.tour, 'Schedule')+row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets')+gr('timeset', GEAR, 'Time Clock Settings')+row('data-act="kiosk-setup"', ICON.tools, 'Time Clock Kiosk') : '') : '')
       +(!mkOnly() && S.data.staffApp && S.data.staffApp.ring!=='off' ? gr('staffhome',ICON.home,'Preview the Staff App') : ''))+'</div>'
@@ -6527,6 +6761,10 @@ function renderSheetBody(){
   if (S.sheet==='cklog' && S.ckE) { el.innerHTML=ckLogSheet(); el.scrollTop=top; return; }
   if (S.sheet==='credit' && S.credE) { el.innerHTML=credSheet(); el.scrollTop=top; return; }
   if (S.sheet==='mytime' && S.myTime) { el.innerHTML=myTimeSheet(); el.scrollTop=top; return; }   // #250: your time records
+  if (S.sheet==='hireapp' && S.hireA) { el.innerHTML=hireAppSheet(); el.scrollTop=top; return; }   // Dec 1: Hiring
+  if (S.sheet==='hireedit' && S.hireE) { el.innerHTML=hireEditSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='hireopen' && S.hireO) { el.innerHTML=hireOpSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='hirecard' && S.hireC) { el.innerHTML=hireCardSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upedit' && S.upE) { el.innerHTML=upSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upstats') { el.innerHTML=upStatsSheet(); el.scrollTop=top; return; }
   if (S.sheet==='recog' && S.recE) { el.innerHTML=recSheet(); el.scrollTop=top; return; }
@@ -6620,6 +6858,8 @@ function renderSheetBody(){
   }
   if (S.sheet==='mtgagenda') { el.innerHTML=meetingAgendaSheet(); return; }
   if (S.sheet==='stinvite') { el.innerHTML=stInviteSheet(); el.scrollTop=top; return; }   // Dec 1: Team Settings › People
+  if (S.sheet==='statusmsg') { el.innerHTML=statusMsgSheet(); return; }   // Dec 1 (reliability)
+  if (S.sheet==='restore') { el.innerHTML=restoreSheet(); return; }
   if (S.sheet==='stperson') { el.innerHTML=stPersonSheet(); el.scrollTop=top; return; }
   if (S.sheet==='tmperson') { el.innerHTML=dirPersonSheet(); return; }   // Dec 1 (Phase 1): Team
   if (S.sheet==='tmevent') { el.innerHTML=eventSheet(); el.scrollTop=top; return; }
@@ -6866,6 +7106,7 @@ function teamSettingsHtml(){
     +tog('report_email','on','off','Accountability Report in Monday\'s Email','Monday\'s Your Week also brings Since Last Tactical and the rest of the team\'s items, with a print link')
     +tog('anniversary_posts','on','off','Anniversary Posts','On each work anniversary Alfred posts a recognition to Updates, from each person\'s start date in their profile')
     +'<div class="set-field">Keep Team Chat<small>Older messages are removed each morning. A legal hold keeps everything</small>'+segRow('team-set', t.chat_retention||'1095', [['365','1 Year'],['1095','3 Years'],['2555','7 Years'],['0','Forever']], 'chat_retention')+'</div>'
+    +'<div class="set-field">Hiring Records<small>Applicant records are deleted this long after their last activity (never less than a year)</small>'+segRow('team-set', t.hiring_retention||'730', [['365','1 Year'],['730','2 Years'],['1095','3 Years']], 'hiring_retention')+'</div>'
     +tog('chat_legal_hold','on','off','Chat Legal Hold','Keeps every chat message, whatever the setting above, until it\'s turned off')
     +tog('alfred_chat','on','off','Alfred Chat','The hat button on every screen for questions and change requests. Off hides it for everyone')
     +tog('time_clock','on','off','Time Clock','The Time Clock card and timesheets for everyone (Phase 4, replacing Connecteam\'s clock). Leave off until the switch-over')
@@ -6912,11 +7153,17 @@ const ADMIN_TOOLS = [
   ['weekly','apiAdminWeeklySuggestions','Send Weekly Suggestions Now','Alfred\'s Monday suggestions for improving Huddle, emailed to you now','Send'],
   ['chatexport','apiAdminChatExport','Export Chat','Every chat message in the retention window as a spreadsheet (CSV), hidden and deleted ones included. Approvers only','Export'],
   ['gusto','apiAdminGustoFeed','Gusto Calendar Feed','Paste Gusto\'s private calendar address (the iCal link from Gusto\'s time-off calendar sync) for Who\'s Out and birthdays. Huddle reads it every 3 hours and keeps only names and dates. Saved privately; only its end is ever shown. Leave it empty and tap Check for the status, or type off to remove it','Save'],
+  ['ctstaff-check','apiAdminCtStaff','Check Connecteam Staff','Reads Connecteam\'s active users (name, mobile, email, title, team, office, start date, birthday, manager) and shows who would be added as staff. Changes nothing','Check'],
+  ['ctstaff-import','apiAdminCtStaff','Import Connecteam Staff','Adds exactly the people the last Check listed (within an hour) to People as staff, Not Invited: no email is sent and they can\'t sign in until invited from Team Settings › People. Opens once the staff app is in','Import'],
+  ['ctcontacts-check','apiAdminCtContacts','Check Vendor Contacts','Paste Connecteam\'s Directory work contacts (or any list): one per line, name, company, phone, email, with tabs or commas. Shows what would be added. Changes nothing','Check'],
+  ['ctcontacts-import','apiAdminCtContacts','Import Vendor Contacts','Adds exactly what the last Check listed (check again if you change the list); skips ones already there','Import'],
+  ['ctarchive-check','apiAdminCtArchive','Check Connecteam Archive','Lists the spreadsheets it will make, then its progress and anything it couldn\'t read, and what to export from Connecteam by hand','Check'],
+  ['ctarchive-start','apiAdminCtArchive','Start Connecteam Archive','Saves users, every form\'s submissions, 4 years of time activities and shifts, and time-off requests and balances as spreadsheets in Drive › Connecteam Archive. Runs in the background','Start'],
   ['problems','apiAdminProblems','Status','Recent problems, meetings that could not be processed, and this month\'s Alfred chat use and cost','Show'],
   ['sample-add','apiAdminAddSample','Load Sample Data','Demo meetings, tasks and topics marked [Sample], for showing the app','Load','demo'],
   ['sample-remove','apiAdminRemoveSample','Remove Sample Data','Deletes everything marked [Sample]. Real tasks are not touched','Remove','demo']
 ].concat(WEB ? [['signout-all','apiSignOutEveryone','Sign Out Everyone','Ends every Huddle sign-in on every phone and computer, yours too. Use it if a phone is lost; everyone signs in with Google again','Sign Out']] : []);
-const ADMIN_ARM = ['sample-remove','signout-all','cfon','cfoff','ctimport'];   // these need a second tap
+const ADMIN_ARM = ['sample-remove','signout-all','cfon','cfoff','ctimport','ctstaff-import','ctcontacts-import','ctarchive-start'];   // these need a second tap
 // Critique 4 (Sec #18): open tasks whose owners are all off the team (People tab active = no) drop off the report and the
 // reminders, so Admin Tools lists them to hand off or close.
 function orphanTasksHtml(){
@@ -6926,12 +7173,16 @@ function orphanTasksHtml(){
 }
 function adminToolsHtml(){
   const A=S.admin=S.admin||{out:{}};
-  return staffAppHtml()+'<h3 class="set-sec">Tools</h3>'   // Dec 1: Staff App, People and Audit Log
+  const sb=S.banner!==undefined ? S.banner : S.data.banner;
+  return '<h3 class="set-sec">When Something Goes Wrong</h3><div class="set-card">'   // Dec 1 (reliability)
+    +'<button type="button" class="set-row" data-act="rel-banner"><span>Status Message<small>'+(sb&&sb.text?'Showing: '+esc(sb.text):'A short notice on every phone and the sign-in screen')+'</small></span><span class="chev" aria-hidden="true">›</span></button>'
+    +'<button type="button" class="set-row" data-act="go" data-view="backups" data-back="Admin Tools"><span>Backups and Export<small>Daily backups, Export Everything to Drive, restore</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
+    +staffAppHtml()+'<h3 class="set-sec">Tools</h3>'   // Dec 1: Staff App, People and Audit Log
     +'<div class="set-card"><button type="button" class="set-row" data-act="go" data-view="requests" data-back="Admin Tools"><span>Change Requests<small>Everyone\'s feature requests and bug reports</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<div class="set-card mt-l">'+ADMIN_TOOLS.filter(t=>t[5]!=='demo' || A.demo).map(([k,fn,l,d,b])=>{
     const arm=A.armed===k, o=A.out[k];
-    return '<div class="set-row admin-row"><span>'+l+'<small>'+d+'</small>'+(k==='gusto'?'<input type="password" id="gustoUrl" class="cf-secret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://… (iCal link)" value="'+esc(A.gu||'')+'">':'')+(k==='cfconnect'?'<input type="password" id="cfSecret" class="cf-secret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the password" value="'+esc(A.cfs||'')+'">':'')+'</span>'
-      +'<button type="button" class="btn sm '+(arm?'danger-btn':'ghost')+'" data-act="admin" data-key="'+k+'"'+(A.busy?' disabled':'')+'>'+(A.busy===k?'Working…':arm?(k==='signout-all'?'Tap again to sign out':k==='cfon'||k==='cfoff'?'Tap again to switch':k==='ctimport'?'Tap again to import':'Tap again to remove'):b)+'</button></div>'
+    return '<div class="set-row admin-row"><span>'+l+'<small>'+d+'</small>'+(k==='gusto'?'<input type="password" id="gustoUrl" class="cf-secret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://… (iCal link)" value="'+esc(A.gu||'')+'">':'')+(k==='ctcontacts-check'?'<textarea id="ctContacts" class="cf-secret" rows="4" placeholder="Name, Company, Phone, Email (one per line)">'+esc(A.ctc||'')+'</textarea>':'')+(k==='cfconnect'?'<input type="password" id="cfSecret" class="cf-secret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the password" value="'+esc(A.cfs||'')+'">':'')+'</span>'
+      +'<button type="button" class="btn sm '+(arm?'danger-btn':'ghost')+'" data-act="admin" data-key="'+k+'"'+(A.busy?' disabled':'')+'>'+(A.busy===k?'Working…':arm?(k==='signout-all'?'Tap again to sign out':k==='cfon'||k==='cfoff'?'Tap again to switch':k==='ctimport'||k==='ctstaff-import'||k==='ctcontacts-import'?'Tap again to import':k==='ctarchive-start'?'Tap again to start':'Tap again to remove'):b)+'</button></div>'
       +(o?'<div class="admin-out'+(o.err?' err':'')+'" role="status">'+(o.data?problemsHtml(o.data):esc(o.text))+'</div>':'');
   }).join('')+(A.demo?'':'<button type="button" class="set-row" data-act="admin-demo"><span>Demo Data<small>Load or remove the sample tasks and meetings</small></span><span class="chev" aria-hidden="true">›</span></button>')
     +'</div><p class="set-note">Only approvers see these. Every action is recorded in the AdminLog tab of the Google Sheet.</p>'+orphanTasksHtml()
@@ -6960,6 +7211,8 @@ async function runAdmin(k){
   try {
     let r;
     if (k==='gusto') { r=await call(t[1], String(A.gu||'').trim()); A.gu=''; }   // Dec 1: never kept on screen after saving
+    else if (k==='ctstaff-import' || k==='ctarchive-start') r=await call(t[1], true);   // Dec 1: Connecteam migration (Check = the same call without true)
+    else if (k==='ctcontacts-check' || k==='ctcontacts-import') r=await call(t[1], String(A.ctc||''), k==='ctcontacts-import');
     else if (k==='cfconnect') { const v=String(A.cfs||'').trim(); if (!v) throw new Error('Paste the password into the box first.'); r=await call(t[1], v); A.cfs=''; }
     else r=await call(t[1]);
     if (typeof r==='string' && r.indexOf('CSV:')===0) { const csv=r.slice(4), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download='huddle-chat-'+S.data.today+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000); r='Saved huddle-chat-'+S.data.today+'.csv ('+Math.max(0, csv.split('\r\n').length-1)+' messages).'; }   // Dec 1: Export Chat
@@ -10324,7 +10577,7 @@ document.addEventListener('input', e=>{
   if (e.target.id==='f-title' && S.edit && S.edit.isNew) { const b=document.querySelector('#sheet [data-act="add-task"]'); if (b) b.disabled=!e.target.value.trim(); }
   if (e.target.id==='f-details' && S.edit && !S.edit.isNew) autoGrow(e.target, 320);
 });
-document.addEventListener('input', e=>{ if (e.target.id==='cfSecret' && S.admin) S.admin.cfs=e.target.value; if (e.target.id==='gustoUrl' && S.admin) S.admin.gu=e.target.value; });
+document.addEventListener('input', e=>{ if (e.target.id==='cfSecret' && S.admin) S.admin.cfs=e.target.value; if (e.target.id==='gustoUrl' && S.admin) S.admin.gu=e.target.value; if (e.target.id==='ctContacts' && S.admin) S.admin.ctc=e.target.value; });
 document.addEventListener('input', e=>{ if (e.target.id==='lv-title') S.lvTitle=e.target.value; if (e.target.id==='mtg-ctx' && S.mtg) S.mtg.ctx=e.target.value; });
 // Phones: tapping away from an empty search box closes it (no Cancel button needed).
 document.addEventListener('focusout', e=>{
@@ -10409,7 +10662,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || updClick(a, el, v) || recClick(a, el, v) || chatClick(a, el, v) || staffClick(a, el, v) || teamClick(a, el, v) || trainClick(a, el, v) || formsClick(a, el, v) || journeyClick(a, el, v) || autoClick(a, el, v))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || hireClick(a, el, v) || updClick(a, el, v) || relClick(a, el, v) || recClick(a, el, v) || chatClick(a, el, v) || staffClick(a, el, v) || teamClick(a, el, v) || trainClick(a, el, v) || formsClick(a, el, v) || journeyClick(a, el, v) || autoClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -10892,6 +11145,7 @@ document.addEventListener('input', e=>{
   if (k==='mq') { S.mq=e.target.value; searchMeetings(); return; }
   if (k==='tq') { S.tq=e.target.value; renderTopicResults(); return; }
   if (k==='kq') { S.kq=e.target.value; renderMkResults(); return; }
+  if (k==='hireq') { S.hireQ=e.target.value; const pos=e.target.selectionStart; render(); const i=document.querySelector('[data-input="hireq"]'); if (i) { i.focus(); try { i.setSelectionRange(pos,pos); } catch(err){} } return; }
   if (k==='credq') { S.credQ=e.target.value; const pos=e.target.selectionStart; render(); const i=document.querySelector('[data-input="credq"]'); if (i) { i.focus(); try { i.setSelectionRange(pos,pos); } catch(err){} } return; }
   if (k==='p-note') { const p=proposalAt(e.target); if (p && p.touch) { p.touch.note=e.target.value; const h=document.getElementById('p-hint-'+e.target.dataset.i+'-'+e.target.dataset.j); if (h) h.innerHTML=touchProblem(e.target.value) ? touchHint(e.target.value) : ''; } return; }
   if (k==='tc-note') { if (S.tc) S.tc.item.note=e.target.value; const h=document.getElementById('tc-hint'); if (h) h.innerHTML=touchHint(e.target.value); return; }
@@ -11074,8 +11328,8 @@ function webSignIn(msg, reloadAfter){
     +'<div class="si-btn" id="siBtn"><span class="si-wait">Loading Google sign-in…</span></div>'
     +'<p class="si-note">Leadership: your @prescottendo.com Google account. Team: the Google account or email your invitation went to.</p>'
     +'<div id="siAlt"></div>'   // Dec 1: Sign In with Email (staff and leads)
-    +'<p class="si-err" id="siErr" role="alert"></p></div>';
-  document.body.appendChild(el);
+    +'<p class="si-err" id="siErr" role="alert"></p><div id="siBanner">'+bannerHtml(S.banner, true)+'</div></div>';   // Dec 1 (reliability): the status message
+  document.body.appendChild(el); bannerPoll();
   el.dataset.reload = reloadAfter ? '1' : '';
   document.body.classList.add('signing-in'); webTint();
   document.getElementById('siErr').textContent = msg || '';
@@ -11374,6 +11628,58 @@ function renderAudit(m){
         return '<div class="set-row st-audit"><span>'+esc(what)+'<small>'+esc(fmtDate(String(x.at).slice(0,10)))+' '+esc(String(x.at).slice(11,16))+' · '+esc(who(x.by))+(x.details?' · '+esc(x.details):'')+'</small></span></div>'; }).join('')+'</div>'
       : '<div class="empty"><b>Nothing Yet</b>Invitations, sign-ins and offboarding show here.</div>')
     +'<p class="set-note">The last 200 account changes, newest first. Kept in the AuditLog tab.</p></div>';
+}
+// ===== Admin Tools › Status Message, Backups and Export (Dec 1, reliability) =====
+function statusMsgSheet(){
+  const E=S.smEdit||{ text:'', hours:0 }, sb=S.banner!==undefined ? S.banner : S.data.banner;
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Status Message</h3><button type="button" class="btn primary sm" data-act="sm-post">Post</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label for="sm-text">Message</label><textarea id="sm-text" rows="3" maxlength="160" placeholder="Chat is down for now. Use the phone tree.">'+esc(E.text)+'</textarea>'
+    +'<label>Show It</label>'+segRow('sm-hours', String(E.hours||0), [['0','Until Cleared'],['4','4 Hours'],['12','12 Hours'],['24','1 Day']])
+    +'<p class="small muted mt-s">Every phone shows it within 2 minutes, at the top of each screen, and so does the sign-in screen (before anyone signs in), so keep it general: no names or patient details.</p>'
+    +(sb && sb.text ? '<button type="button" class="btn ghost mt-m" data-act="sm-clear">Clear the Message</button>' : '')+'</div>';
+}
+function restoreSheet(){
+  const f=S.rsFile||{};
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Restore</h3><span></span></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><p>Everything in Huddle goes back to <b>'+esc(f.name||'')+'</b> ('+esc(f.at||'')+'). Anything saved since then is replaced.</p>'
+    +'<p class="small muted">Huddle first saves a full copy of everything as it is now (in Huddle Exports, marked "before restore"), so a restore can be undone the same way. Post a Status Message first so nobody saves in the meantime.</p>'
+    +'<label for="rs-typed">Type RESTORE to confirm</label><input type="text" id="rs-typed" autocapitalize="characters" autocomplete="off" spellcheck="false">'
+    +'<button type="button" class="btn danger-btn mt-m" data-act="rs-go">Restore Everything</button></div>';
+}
+function renderBackups(m){
+  const head=backLink()+'<div class="head-row"><h2>Backups and Export</h2></div>';
+  if (!S.bk) {
+    m.innerHTML='<div class="settings">'+head+'<div class="skel" style="height:220px"></div></div>';
+    if (!S.bkLoading) { S.bkLoading=true; call('apiAdminBackups').then(r=>{ S.bk=r; S.bkLoading=false; if (S.view==='backups') render(); })
+      .catch(()=>{ S.bkLoading=false; if (S.view==='backups') m.innerHTML='<div class="settings">'+head+loadFail('the backups')+'</div>'; }); }
+    return;
+  }
+  const kb=n=>n>1e6 ? (n/1e6).toFixed(1)+' MB' : Math.max(1, Math.round(n/1e3))+' KB';
+  m.innerHTML='<div class="settings">'+head
+    +'<div class="set-card set-pad"><p class="small">Every morning Huddle saves a backup of every table and setting in Drive (Huddle Backups, the last 14 days). Export Everything makes a full dated copy you keep: the same file, plus one spreadsheet file (CSV) per table.</p>'
+    +'<button type="button" class="btn primary mt-m" data-act="bk-export">Export Everything</button>'
+    +(S.bkLast ? '<p class="small mt-s">Saved: <a href="'+esc(S.bkLast.url)+'" target="_blank" rel="noopener">'+esc(S.bkLast.name)+'</a> ('+S.bkLast.tabs+' tables)</p>' : S.bk.exportFolder ? '<p class="small mt-s"><a href="'+esc(S.bk.exportFolder)+'" target="_blank" rel="noopener">Open Huddle Exports in Drive</a></p>' : '')+'</div>'
+    +'<h3 class="set-sec">Restore</h3>'
+    +(S.bk.files.length ? '<div class="set-card">'+S.bk.files.map(f=>'<button type="button" class="set-row" data-act="bk-restore" data-id="'+esc(f.id)+'"><span>'+esc(f.kind==='daily'?'Daily Backup':'Export')+' · '+esc(fmtDate(String(f.at).slice(0,10)))+' '+esc(String(f.at).slice(11,16))+'<small>'+esc(f.name)+' · '+kb(f.size)+'</small></span><span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>'
+      : '<div class="empty"><b>No Backups Yet</b>The first one is made tomorrow morning, or tap Export Everything.</div>')
+    +'<p class="set-note">Backups are private to the operations@ account in Drive. Passwords are sealed (encrypted) when the Worker has its backup key; otherwise they\'re left out and staff use Forgot Password after a restore. See docs/runbook.md.</p></div>';
+}
+function relClick(a, el, v){
+  if (a==='rel-banner') { const sb=S.banner!==undefined ? S.banner : S.data.banner; S.smEdit={ text:(sb&&sb.text)||'', hours:0 }; S.sheet='statusmsg'; showSheet(); return true; }
+  if (a==='sm-hours') { const t=document.getElementById('sm-text'); if (t) S.smEdit.text=t.value; S.smEdit.hours=Number(v)||0; renderSheet(); return true; }
+  if (a==='sm-post' || a==='sm-clear') { const t=document.getElementById('sm-text'), text=a==='sm-clear' ? '' : (t ? t.value.trim() : '');
+    if (a==='sm-post' && !text) { mkErr('Write the message, or tap Cancel.'); return true; }
+    saving(el, a==='sm-clear'?'Clearing…':'Posting…', ()=>call('apiSetStatusBanner', text, S.smEdit.hours).then(b=>({ b:b }))).then(r=>{ if (!r) return; closeSheet(true); bannerSet(r.b); render();
+      toast(text ? 'Posted. Every phone shows it within 2 minutes.' : 'Message cleared.'); });
+    return true; }
+  if (a==='bk-export') { saving(el, 'Exporting… (up to a minute)', ()=>call('apiAdminExportEverything')).then(r=>{ if (!r) return; S.bkLast=r; S.bk=null; render(); toast('Exported '+r.tabs+' tables to Drive.'); }); return true; }
+  if (a==='bk-restore') { S.rsFile=((S.bk&&S.bk.files)||[]).find(f=>f.id===el.dataset.id); if (!S.rsFile) return true; S.sheet='restore'; showSheet(); return true; }
+  if (a==='rs-go') { const typed=(document.getElementById('rs-typed')||{}).value||'';
+    if (typed.trim()!=='RESTORE') { mkErr('Type RESTORE (in capitals) to confirm.'); return true; }
+    saving(el, 'Restoring… (a few minutes)', ()=>call('apiAdminRestoreBackup', S.rsFile.id, typed.trim())).then(msg=>{ if (!msg) return; closeSheet(true); S.bk=null;
+      askLive('Restored', esc(msg)+' Reload Huddle now; other phones pick it up when they next open it.', 'Reload Now', ()=>location.reload(), null, { no:'Later' }); });
+    return true; }
+  return false;
 }
 function staffClick(a, el, v){
   if (a==='st-person') { stOpenPerson(el.dataset.email); return true; }
@@ -12099,6 +12405,7 @@ function webDoorPage(kind, code){
 function mockDoor(body){
   const no=e=>({ ok:false, auth:true, error:e }), pwBad=p=>String(p||'').length<10 ? 'Use at least 10 characters.' : '';
   const asStaff=()=>{ Mock._asStaff=true; return { ok:true, token:'0'.repeat(96), me:'rosa@sample' }; };
+  if (body.door==='status') return Promise.resolve({ ok:true, banner:Mock._banner||null });   // Dec 1 (reliability)
   const r=body.login ? { ok:true, token:'0'.repeat(96), me:'brayden@sample' }
     : body.door==='invite' ? (body.code==='demo' ? { ok:true, name:'Rosa Diaz', first:'Rosa', email:'rosa@sample', open:true } : no('That invitation has expired or was already used. Ask your manager to send a new one.'))
     : body.door==='accept' || body.door==='reset' ? (pwBad(body.password) ? { ok:false, error:pwBad(body.password) } : asStaff())
@@ -12332,6 +12639,24 @@ function makeMock(REAL){
     CR('cr4',E.BC,'CPR/BLS','BLS Provider','','American Heart Association',d(19),'https://drive.google.com/sample-bls'),
     CR('cr5','Sam Rivera','Radiography Certificate','Radiography certificate','RAD-SAMPLE-12','Arizona State Board of Dental Examiners',d(301),'',E.JS),
     CR('cr6',E.EP,'CPR/BLS','BLS Provider','','American Red Cross','','',E.EP)];
+  // Dec 1 (Hiring, leadership only): made-up openings, applicants (example.com addresses), notes and scorecards
+  const HQ=['Why would you like to work with us?','Tell us about a time you went out of your way for a patient, customer or coworker.','What would your last manager say you do best?','When could you start, and are you looking for full-time or part-time?'];
+  const hOps=[{ id:'op1', title:'Dental Assistant', office:'Prescott Valley', team:'Dental Assistants', description:'Chairside assisting for root canals and retreatments. Monday to Thursday, 7am to 5:30pm. We train on our microscopes and digital X-rays.', pay_min:'21', pay_max:'27', pay_unit:'hour', questions:HQ, owner:E.BC, status:'open' },
+    { id:'op2', title:'Care Coordinator', office:'Prescott', team:'Care Coordinators', description:'The first voice patients hear: scheduling, insurance questions and making every visit easy.', pay_min:'19', pay_max:'23', pay_unit:'hour', questions:HQ, owner:E.EP, status:'open' },
+    { id:'op3', title:'Insurance Coordinator', office:'Both', team:'Insurance', description:'Verifications, claims and patient estimates.', pay_min:'', pay_max:'', pay_unit:'hour', questions:HQ, owner:E.JS, status:'closed' }];
+  const hPay=o=>{ const a=Number(o.pay_min)||0, b=Number(o.pay_max)||0, u=o.pay_unit==='year'?' a year':' an hour'; return a&&b?'$'+a+'–$'+b+u:a?'From $'+a+u:b?'Up to $'+b+u:''; };
+  const HA=(id,op,name,stage,days,owner,next,nd,src)=>({ id:id, opening_id:op, name:name, email:name.split(' ')[0].toLowerCase()+'@example.com', phone:'(928) 555-01'+String(10+id.length*7+days).slice(-2), stage:stage, stage_at:d(-days)+' 09:00', applied_at:d(-days-3)+' 18:20',
+    owner:owner||'', next_step:next||'', next_date:nd==null?'':d(nd), source:src||'apply', resume_url:'https://drive.google.com/sample-resume-'+id, closed_reason:'', answers:HQ.map((q,i)=>({ q:q, a:['I love helping nervous patients feel calm, and I hear you treat people like family.','A patient missed her ride home after sedation, so I stayed and waited with her until her son arrived.','That I stay calm when the day goes sideways and keep everyone on schedule.','Two weeks after an offer. Full-time.'][i] })) });
+  const hApps=[HA('ha1','op1','Jordan Sample','Applied',0,'','',null), HA('ha2','op1','Casey Example','Phone Screen',2,E.BC,'Call to set up an interview',0), HA('ha3','op1','Morgan Placeholder','Interview',4,E.BC,'In-person interview',3),
+    HA('ha4','op2','Taylor Demo','Working Interview',1,E.EP,'Working interview',2), HA('ha5','op2','Avery Testcase','Offer',2,E.EP,'Waiting on their answer',1,'added'), HA('ha6','op1','Riley Notreal','Applied',1,'','',null),
+    Object.assign(HA('ha7','op3','Quinn Sampleton','Hired',20,E.JS,'',null), { hired_at:d(-20) }), Object.assign(HA('ha8','op2','Drew Fictional','Not Moving Forward',6,E.EP,'',null), { closed_reason:'Not the right fit' })];
+  const hNotes=[{ id:'hn1', applicant_id:'ha3', author:E.BC, kind:'note', text:'Great phone screen. Three years at a general practice; wants to learn endo.', created_at:d(-4)+' 14:05' }, { id:'hn2', applicant_id:'ha3', author:E.BC, kind:'stage', text:'Phone Screen → Interview', created_at:d(-4)+' 14:06' }];
+  const hCards=[{ id:'hc1', applicant_id:'ha3', by:E.BC, stage:'Phone Screen', ratings:{ 'Humble':5, 'Hungry':4, 'People Smart':4 }, recommend:'Yes', notes:'Warm, asked good questions about the team.', updated_at:d(-4) },
+    { id:'hc2', applicant_id:'ha4', by:E.EP, stage:'Interview', ratings:{ 'Humble':4, 'Hungry':5, 'People Smart':5, 'Skills for the Role':4 }, recommend:'Strong Yes', notes:'Already knows our scheduling software.', updated_at:d(-2) },
+    { id:'hc3', applicant_id:'ha4', by:E.DS, stage:'Interview', ratings:{ 'Humble':4, 'Hungry':4, 'People Smart':5, 'Skills for the Role':4 }, recommend:'Yes', notes:'', updated_at:d(-2) }];
+  const hOut=a=>{ const o=hOps.find(x=>x.id===a.opening_id)||{}, cs=hCards.filter(c=>c.applicant_id===a.id), all=[]; cs.forEach(c=>Object.values(c.ratings).forEach(v=>all.push(v)));
+    return Object.assign({}, a, { opening:o.title||'General', office:o.office||'', days:Math.max(0, Math.round((new Date(today+'T12:00:00')-new Date(String(a.stage_at).slice(0,10)+'T12:00:00'))/864e5)), score:all.length?Math.round(all.reduce((s,v)=>s+v,0)/all.length*10)/10:null, cards:cs.length }); };
+  const hOpen=['Applied','Phone Screen','Interview','Working Interview','Offer'];
   const credOut=c=>{ const days=c.expires?Math.round((new Date(c.expires+'T12:00:00')-new Date(today+'T12:00:00'))/864e5):null; const p=people.find(x=>x.email===c.person);
     return Object.assign({}, c, { days:days, state:days==null?'nodate':days<0?'expired':days<=60?'soon':'ok', person_name:p?p.name:c.person, renewer:c.owner||(p?p.email:E.JS) }); };
   // Dec 1 (repeating tasks): the starting set, with their current tasks; two checklist templates
@@ -12422,7 +12747,7 @@ function makeMock(REAL){
   const adminLog=[{at:d(-2)+' 15:10',user:'Claude',action:'status',result:'Inbox: 0 waiting, 0 with errors.'},
     {at:d(-1)+' 07:00',user:'Scheduled job',action:'error: morningJobs',result:'Exception: Service invoked too many times for one day: email.'}];
   const alog=(action,result)=>{ adminLog.push({at:today+' 12:00',user:me,action:action,result:result}); return result; };
-  const team={time_clock:'on',review_mode:'on',auto_approve:'on',status_from_meeting:'auto',weekly_digest:'on',report_email:'on',report_weekday:'2',tactical_weekday:'4',reminder_days_ahead:'2',alfred_chat:'on',touch_days:'90',anniversary_posts:'on',chat_retention:'1095',chat_legal_hold:'off'};
+  const team={time_clock:'on',review_mode:'on',auto_approve:'on',status_from_meeting:'auto',weekly_digest:'on',report_email:'on',report_weekday:'2',tactical_weekday:'4',reminder_days_ahead:'2',alfred_chat:'on',touch_days:'90',anniversary_posts:'on',chat_retention:'1095',chat_legal_hold:'off',hiring_retention:'730'};
   // Nov 17: a chat saved from another device, so the preview shows one that has to be fetched.
   let mkStore=null; const MK=()=>MkLocal(mkStore||(mkStore=sampleMkt()));
   // Dec 1: meeting agendas in the stand-in server (same rules as Code.gs, set_minutes / add only for the practice meeting)
@@ -12505,6 +12830,11 @@ function makeMock(REAL){
       apiSetStaffApp:(ring,pilot)=>{ const l=[].concat(pilot||[]).filter(e=>list.some(p=>p.email===e && (p.access==='staff'||p.access==='lead')));
         if (ring==='pilot' && !l.length) throw new Error('Pick at least one person for the pilot.'); O.ring=ring; O.pilot=l; log('staff app switched', ring, ring==='pilot'?l.join(', '):''); return { ring:O.ring, pilot:O.pilot.slice() }; },
       apiAuditLog:()=>O.audit.slice(0,200),
+      // Dec 1 (reliability): the status message, backups and restore (preview only: nothing is saved)
+      apiSetStatusBanner:(t,h)=>{ Mock._banner=t ? { text:String(t).slice(0,160), by:'Brayden Smith', at:today+' 09:00', until:'' } : null; log(t?'status message posted':'status message cleared', 'Huddle', t||''); return Mock._banner; },
+      apiAdminBackups:()=>({ exportFolder:'', files:[0,1,2].map(i=>({ id:'bk'+i, name:'huddle-backup-'+d(-i)+'.json', kind:'daily', at:d(-i)+' 07:00', size:840000+i*1000 })) }),
+      apiAdminExportEverything:()=>({ url:'#', name:'Huddle Export '+today+' 10.30', tabs:58, rows:4210 }),
+      apiAdminRestoreBackup:(id, typed)=>{ if (typed!=='RESTORE') throw new Error('Type RESTORE to confirm.'); return 'Restored 58 tables (preview: nothing changed).'; },
       apiSetMyPassword:(cur,next)=>{ if (String(next||'').length<10) throw new Error('Use at least 10 characters.'); return { ok:true, signedOut:1 }; }
     };
     // The staff app's start-up data, as a sample teammate (Rosa) sees it.
@@ -12680,6 +13010,7 @@ function makeMock(REAL){
       outThisWeek:(()=>{ const wd=(new Date(today+'T12:00:00').getDay()+6)%7, mon=d(-wd); return [{ name:'Sam Rivera', email:'', from:addDays(mon,1), to:addDays(mon,2), more:false }, { name:'Erin Pickett', email:E.EP, from:addDays(mon,4), to:addDays(mon,6), more:true }]; })(),   // Dec 1: Who's Out (made-up)
       updatesUnread:ups.filter(u=>u.status==='published' && u.author!==me && !(u.reads[me]||{}).seen_at).length,   // Dec 1
       credsSoon:creds.filter(c=>c.expires && credOut(c).days<=60).length,   // Dec 1
+      hiringWaiting:hApps.filter(a=>!a.deleted_at && ((a.stage==='Applied' && !a.owner) || (a.owner===me && a.next_date && a.next_date<=today))).length,   // Dec 1: Hiring
       checksDue:checks.filter(c=>c.assign===me && !ckLogs.some(l=>l.check_id===c.id && l.due===c.due)).length,   // Dec 1
       repeatRules:repeats.reduce((o,r)=>{ if (r.kind==='task' && !r.deleted_at) o[r.id]=r.rule; return o; }, {}),   // Dec 1
       tip:{ id:'pickup', guide:'marketing', title:'Pick Up a Task', text:'Marketing › To-Dos starts with Marketing tasks nobody owns yet, sorted by how long they take. Have 15 minutes? Tap Pick Up on a Quick one.', show:{ view:'marketing', ktab:'todos', sel:'#main .mg-head' } }}),
@@ -12801,12 +13132,33 @@ function makeMock(REAL){
     apiMilestones:()=>({ anniversaries:true, kinds:['Promotion','New Role','Project Completed','Retirement','Other'], list:milestonesM.filter(r=>!r.deleted_at) }),
     apiDeleteMilestone:id=>{ const r=milestonesM.find(x=>x.id===id); if (r) r.deleted_at=today; return { ok:true }; },
     apiAdminGustoFeed:url=>'Saved (…sample). Read just now: 4 time-off entries in the next 60 days (2 this week), 9 birthdays. Only names and dates are kept. (Sample: nothing was read from Gusto.)',
+    apiAdminCtStaff:go=>go ? 'Import opens once the staff app (#210, #217) is merged. (Sample: nothing was read from Connecteam.)' : 'Ready to add 3 staff as Not Invited (no email is sent): Lena Ortiz (Dental Assistants, Prescott Valley, Dental Assistant); Sam Rivera (Front Office, Both, Receptionist); Tom Nguyen (Care Coordinators, Prescott, Care Coordinator). 6 already on Huddle. 2 archived in Connecteam, skipped. (Sample)',
+    apiAdminCtContacts:(text,go)=>(go?'Added ':'Ready to add ')+String(text||'').split('\n').filter(l=>l.trim()).length+' contacts (sample).',
+    apiAdminCtArchive:go=>go ? 'Queued (sample).' : 'Not started. (Sample) Export by hand: Updates / news feed posts; Chat history; Courses and training records.',
     apiTellTeam:(kind,id)=>{ const u=UP('u'+Date.now(), { title:kind==='decision'?'A decision from the leadership team':'Tell the team', body:'[What this means for you, and when it starts.]', status:'draft', author:me, published_at:'', source:kind+':'+id }); ups.push(u); return upOut(u); },
     // Dec 1: credentials (leadership only), in memory
     apiCredentials:()=>({ kinds:['License','DEA Registration','Malpractice Policy','CPR/BLS','Radiography Certificate','Other'], list:creds.filter(c=>!c.deleted_at).map(credOut).sort((a,b)=>(a.days==null?1e9:a.days)-(b.days==null?1e9:b.days)) }),
     apiSaveCredential:x=>{ let c=creds.find(z=>z.id===x.id); if (!c) { c={ id:'cr'+Date.now() }; creds.push(c); } ['person','kind','label','number','issuer','expires','file_url','owner','notes'].forEach(k=>{ if (x[k]!=null) c[k]=x[k]; }); return credOut(c); },
     apiDeleteCredential:id=>{ const c=creds.find(z=>z.id===id); if (c) c.deleted_at=today; return { ok:true }; },
     apiRestoreCredential:id=>{ const c=creds.find(z=>z.id===id); if (c) c.deleted_at=''; return c?credOut(c):{ ok:true }; },
+    // Dec 1: Hiring (leadership only), in memory
+    apiHiring:()=>({ stages:hOpen.concat(['Hired','Not Moving Forward']), openStages:hOpen, offices:['Prescott','Prescott Valley','Both'], teams:['Dental Assistants','Care Coordinators','Insurance','Front Office','Back Office','Endodontists','Bookkeeping','Marketing','Other'],
+      traits:['Humble','Hungry','People Smart','Skills for the Role'], recommend:['Strong Yes','Yes','No','Strong No'], closeReasons:['Not the right fit','Withdrew','Position filled','No response','Other'], defaultQuestions:HQ, retentionDays:730,
+      applyUrl:location.href.split(/[?#]/)[0].replace(/[^/]*$/,'')+'apply/', openings:hOps.filter(o=>!o.deleted_at).map(o=>Object.assign({}, o, { pay:hPay(o), count:hApps.filter(a=>a.opening_id===o.id && !a.deleted_at && hOpen.indexOf(a.stage)>=0).length })),
+      applicants:hApps.filter(a=>!a.deleted_at).map(hOut).sort((a,b)=>String(b.applied_at).localeCompare(String(a.applied_at))) }),
+    apiApplicant:id=>{ const a=hApps.find(x=>x.id===id); if (!a) throw new Error('That applicant isn\'t there any more.');
+      return Object.assign(hOut(a), { notes:hNotes.filter(n=>n.applicant_id===id).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at))), scorecards:hCards.filter(c=>c.applicant_id===id).map(c=>Object.assign({}, c, { mine:c.by===me })) }); },
+    apiSaveOpening:x=>{ let o=hOps.find(z=>z.id===x.id); if (!o) { o={ id:'op'+Date.now(), status:'open' }; hOps.push(o); } ['title','office','team','description','pay_min','pay_max','pay_unit','questions','owner','status'].forEach(k=>{ if (x[k]!=null) o[k]=x[k]; }); return Object.assign({}, o, { pay:hPay(o) }); },
+    apiDeleteOpening:id=>{ const o=hOps.find(z=>z.id===id); if (o) o.deleted_at=today; return { ok:true }; },
+    apiRestoreOpening:id=>{ const o=hOps.find(z=>z.id===id); if (o) o.deleted_at=''; return { ok:true }; },
+    apiSaveApplicant:x=>{ let a=hApps.find(z=>z.id===x.id); if (!a) { a={ id:'ha'+Date.now(), stage:'Applied', stage_at:today+' 09:00', applied_at:today+' 09:00', source:'added', answers:[] }; hApps.push(a); }
+      if (x.stage && x.stage!==a.stage) { hNotes.push({ id:'hn'+Date.now(), applicant_id:a.id, author:me, kind:'stage', text:a.stage+' → '+x.stage, created_at:today+' 12:00' }); a.stage_at=today+' 12:00'; }
+      ['name','email','phone','opening_id','resume_url','stage','owner','next_step','next_date','closed_reason'].forEach(k=>{ if (x[k]!=null) a[k]=x[k]; }); return hOut(a); },
+    apiApplicantNote:(id,text)=>{ hNotes.push({ id:'hn'+Date.now(), applicant_id:id, author:me, kind:'note', text:text, created_at:today+' 12:00' }); return { ok:true }; },
+    apiDeleteApplicantNote:nid=>{ const i=hNotes.findIndex(n=>n.id===nid); if (i>=0) hNotes.splice(i,1); return { ok:true }; },
+    apiSaveScorecard:(id,x)=>{ let c=hCards.find(z=>z.applicant_id===id && z.by===me && z.stage===x.stage); if (!c) { c={ id:'hc'+Date.now(), applicant_id:id, by:me, stage:x.stage }; hCards.push(c); } Object.assign(c, { ratings:x.ratings, recommend:x.recommend, notes:x.notes, updated_at:today }); return Object.assign({}, c, { mine:true }); },
+    apiDeleteApplicant:id=>{ const a=hApps.find(z=>z.id===id); if (a) a.deleted_at=today; return { ok:true }; },
+    apiRestoreApplicant:id=>{ const a=hApps.find(z=>z.id===id); if (a) a.deleted_at=''; return { ok:true }; },
     // Dec 1: compliance checks and their permanent log, in memory (made-up)
     apiChecks:()=>({ today:today, offices:['Prescott','Prescott Valley'], owner:E.BC, canEdit:true, checks:checks.filter(c=>!c.deleted_at).map(c=>{ const log=ckLogs.filter(l=>l.check_id===c.id && l.due===c.due).slice(-1)[0]||null;
       return Object.assign({}, c, { text:repeatText(c.rule), log:log, state:log ? (log.result==='fail'?'failed':'done') : (c.due===today?'due':'late') }); }) }),
