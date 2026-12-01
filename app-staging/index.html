@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"7e29237-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"fedf31b-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -11595,6 +11595,9 @@ function webCall(fn, args){
 // The session ended (expired, signed out elsewhere, Sign Out Everyone): forget it and this person's saved lists, keep the
 // unsent changes in case the same person signs back in, and show the sign-in screen.
 function webSignedOut(msg){
+  // Dec 2 (pilot dry run): calls already on their way when a session ends would replace the reason ("Huddle for the team isn't
+  // open yet") with the generic line; keep the first reason for a minute.
+  const W=webSignedOut; if (msg) { W.last=msg; W.at=Date.now(); } else if (W.last && Date.now()-W.at<60000) msg=W.last;
   webForget([WEB_KEYS.token].concat(WEB_PERSONAL)); nativePost({ type:'signedOut' });
   try { navigator.clearAppBadge().catch(()=>{}); } catch(e){}   // Critique 4 (bug #2)
   webSignIn(msg || (S.data ? 'You were signed out. Sign in again to keep going.' : ''), !!S.data);
@@ -11681,6 +11684,7 @@ function webSignedInWith(req){
   webPost(req).then(r=>{
     box.classList.remove('busy');
     if (!r || !r.ok || !r.token) { err.textContent=(r && r.error) || 'That sign-in didn\'t work. Try again.'; return; }
+    webSignedOut.last='';   // Dec 2: a new session; an old sign-out reason no longer applies
     // A different person on this device: their saved lists and unsent changes must not carry over.
     let prev=''; try { prev=localStorage.getItem(WEB_KEYS.me)||''; } catch(e){}
     if (prev && prev!==r.me) webForget(WEB_PERSONAL.concat(['lt-outbox']));
