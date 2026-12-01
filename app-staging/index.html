@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"c1d766f-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"42dc9d7-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -811,6 +811,14 @@
   .up-acts { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; } .up-act { min-height:44px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:none; color:inherit; font:inherit; font-size:var(--fs-sub); }
   .up-act.on { color:var(--red); } .up-seen { margin-left:auto; } .up-cms { margin-top:10px; }
   .up-mini { display:block; width:100%; text-align:left; padding:12px 14px; margin-bottom:8px; font:inherit; color:inherit; } .up-mini small { display:block; color:var(--muted); font-size:var(--fs-sub); } .up-mini.unseen { box-shadow:inset 3px 0 0 var(--heading); }
+  /* Dec 1: Chat */
+  .chat-list { display:flex; flex-direction:column; gap:6px; margin:12px 0 96px; }
+  .chat-msg { display:flex; } .chat-msg.mine { justify-content:flex-end; }
+  .chat-b { max-width:82%; text-align:left; padding:8px 12px; border-radius:18px; border:0; background:var(--card); color:inherit; font:inherit; line-height:1.35; overflow-wrap:anywhere; }
+  .chat-msg.mine .chat-b { background:var(--heading); color:#fff; } .chat-msg.mine .chat-b a { color:#fff; }
+  .chat-b b { display:block; font-size:var(--fs-sub); } .chat-b small { display:block; margin-top:2px; font-size:var(--fs-cap); opacity:.7; } .chat-b.hidden i { color:var(--muted); }
+  .chat-day { align-self:center; font-size:var(--fs-cap); color:var(--muted); margin:8px 0 2px; }
+  .chat-box { position:sticky; bottom:calc(var(--navh, 64px) + 8px); } .room-head { justify-content:space-between; gap:12px; } .room-head h2 { flex:1; min-width:0; } .muted-count { opacity:.5; }
   .up-caps { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; } .anniv-row input { max-width:170px; }
   .dr-tell { display:block; margin:0 0 6px 16px; font-size:var(--fs-sub); }   /* Dec 1: Tell the Team on a decision */
   /* Dec 1: Compliance Logs */
@@ -2298,7 +2306,7 @@ function pref(k, def){ try { return localStorage.getItem(k) || def; } catch(e){ 
 function setPref(k, v){ try { localStorage.setItem(k, v); } catch(e){} syncPrefs(); }
 // The phone's storage can be wiped when the app updates, so these choices are also saved to your account and put back
 // whenever this phone's copy is missing (restorePrefs runs on every start).
-const SYNC_PREFS=['lt-tour','lt-welcomed','lt-theme','lt-text','lt-start','lt-layout','lt-chime','lt-swipe','lt-used'];
+const SYNC_PREFS=['lt-tour','lt-welcomed','lt-theme','lt-text','lt-start','lt-layout','lt-chime','lt-swipe','lt-used','chat-quiet'];
 let prefT=null;
 function syncPrefs(){
   if (MOCK || !S.data) return;
@@ -2453,17 +2461,18 @@ function bootFailed(e){
 function startParam(){
   return new Promise(ok=>{
     // ?meeting=ID (the summary email's link) opens that meeting's summary on the Meetings screen.
-    const pick=(v,mtg,task,sugg,upd)=>{ v=String(v||''); if (task) S.startTask=String(task); if (sugg) { S.startSuggest=String(sugg); v='requests'; }
+    const pick=(v,mtg,task,sugg,upd,room)=>{ v=String(v||''); if (task) S.startTask=String(task); if (sugg) { S.startSuggest=String(sugg); v='requests'; }
       if (upd) { S.upGo=String(upd); S.upTab='feed'; v='updates'; }   // Dec 1: an Updates notification
+      if (v==='chat' && room) { S.roomId=String(room); S.room=null; v='room'; }   // Dec 1: a chat notification
       if (v==='live') { S.startLive=true; v='meetings'; }   // a "meeting started" notification
-      const allowed=['mine','team','meetings','topics','marketing','settings','requests','deleted','updates','checks','creds'].concat(S.data.isApprover?['review','admin']:[]);
+      const allowed=['mine','team','meetings','topics','marketing','settings','requests','deleted','updates','checks','creds','chat'].concat(S.data.isApprover?['review','admin']:[]);
       if (mtg && S.data.meetings && S.data.meetings[mtg]) { S.startMeeting=String(mtg); v='meetings'; }
       if (v==='report') { S.startReport=true; v='team'; }   // the report email's link (?view=report) on the web address
       ok(allowed.indexOf(v)>=0?v:''); };
     setTimeout(()=>ok(''), 1500);
     // The web address reads its own address too, then tidies it away so a later reload doesn't jump back.
-    try { if (MOCK || WEB) { const q=new URLSearchParams(location.search); pick(q.get('view'), q.get('meeting'), q.get('task'), q.get('suggest'), q.get('update')); if (WEB && location.search) history.replaceState(null, '', location.pathname); }
-      else google.script.url.getLocation(l=>pick(l && l.parameter && l.parameter.view, l && l.parameter && l.parameter.meeting, null, null, l && l.parameter && l.parameter.update)); } catch(e){ ok(''); }
+    try { if (MOCK || WEB) { const q=new URLSearchParams(location.search); pick(q.get('view'), q.get('meeting'), q.get('task'), q.get('suggest'), q.get('update'), q.get('room')); if (WEB && location.search) history.replaceState(null, '', location.pathname); }
+      else google.script.url.getLocation(l=>pick(l && l.parameter && l.parameter.view, l && l.parameter && l.parameter.meeting, null, null, l && l.parameter && l.parameter.update, l && l.parameter && l.parameter.room)); } catch(e){ ok(''); }
   });
 }
 // AP-6: three lines for someone opening the app for the first time on this device. Shown once.
@@ -3057,6 +3066,8 @@ function renderPage(){
   if (S.view==='checks') return done(renderChecks(m));   // Dec 1: Compliance Logs
   if (S.view==='updates') return done(renderUpdates(m));   // Dec 1: Updates
   if (S.view==='anniv') return done(renderAnniv(m));   // Dec 1: Work Anniversaries
+  if (S.view==='chat') return done(renderChat(m));   // Dec 1: Chat
+  if (S.view==='room') return done(renderRoom(m));
   if (S.view==='creds') return done(renderCreds(m));   // Dec 1: Credentials (leadership only)
   if (S.view==='checkset') return done(renderCheckSet(m));
   if (S.view==='review') return done(renderReview(m));
@@ -3280,6 +3291,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  chat:'Mock chatRooms / chatMsgsM: All Team and Leadership channels with messages, a Holiday Party Planning group, a direct message from Dr. Smith; send, mute, report and quiet hours work in memory (Account › Chat, For You › Chat Messages)',
   recognize:'Mock ups u6 (People Smart for Erin) and u7 (Alfred’s work-anniversary post); 🏅 Recognize on Updates; Team Settings › Work Anniversaries lists sample start dates',
   announce:'Mock ups u5: a draft from a meeting decision under Updates › Drafts › Announcements from Meetings; Tell the Team on any sample decision makes another',
   updates:'Mock ups: a pinned policy post that needs I\u2019ve Read This (with who has read it), news with likes and a comment, a picture post from IT/Tech, a scheduled post and a draft from a meeting decision (Huddle tab Updates card, Updates view)',
@@ -3327,7 +3339,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -3346,6 +3358,7 @@ function renderHome(m){
   const rows=row('data-act="go" data-view="mine"','Overdue',late,'late')
     +row('data-act="go-today"','Due Today',today,'')
     +row('data-act="home-waiting"','Waiting on You',waiting.length,'gold')
+    +(typeof S.data.chatUnread==='number' ? row('data-act="chat-go"','Chat Messages',S.data.chatUnread,'gold') : '')   // Dec 1: Chat
     +(typeof S.data.checksDue==='number' ? row('data-act="go" data-view="checks" data-back="Huddle"','Checks Due',S.data.checksDue,'gold') : '')   // Dec 1: Compliance Logs
     +(S.data.isApprover?row('data-act="go" data-view="review" data-back="Huddle"','To Review',rc,'gold'):'');
   m.innerHTML='<div class="head-row home-title"><h2>Huddle</h2></div>'+timeCard()+tipCard()+reachCard('home')   // Dec 1: Dr. Smith's Doctors to Reach. Nov 16 (Brayden): the Home tab's page is titled Huddle
@@ -4890,6 +4903,84 @@ function recClick(a, el, v){
   return false;
 }
 
+// ===== Chat (Dec 1, Brayden: Phase 2 communications) =====
+// View 'chat' (rooms: channels I'm in, other channels for approvers, groups and direct messages; quiet hours) and view 'room'
+// (S.roomId; messages, the composer, Mute; tap a message for Report Patient Info / Delete). New messages arrive over the /live
+// socket ({"t":"chat"}) where Huddle runs on Cloudflare, else by polling every 5 seconds while chat is open. Text only.
+// Every message goes through guardAsk first.
+const QUIET_OPTS=[['','Off'],['21-7','9pm–7am'],['20-6','8pm–6am'],['22-6','10pm–6am']];
+function chatOpen(){ return S.view==='chat' || S.view==='room'; }
+function chatLoad(){ return call('apiChat').then(r=>{ S.chat=r; S.data.chatUnread=(r.rooms||[]).filter(x=>x.member && !x.muted).reduce((a,x)=>a+x.unread,0); return r; }); }
+function roomLoad(id){ return call('apiChatRoom', id).then(r=>{ if (S.roomId===id) { S.room=r; } return r; }); }
+function teamChatRefresh(){ if (S.view==='chat') chatLoad().then(()=>{ if (S.view==='chat') render(); }).catch(()=>{});
+  if (S.view==='room' && S.roomId) { const id=S.roomId, n=(S.room&&S.room.messages||[]).length; roomLoad(id).then(r=>{ if (S.view==='room' && S.roomId===id && r.messages.length!==n) { render(); call('apiChatRead', id).catch(()=>{}); } }).catch(()=>{}); } }
+function chatTick(){ clearInterval(S.chatT); if (!chatOpen()) return; S.chatT=setInterval(()=>{ if (!chatOpen()) { clearInterval(S.chatT); return; } if (!(LIVEWS.ws && LIVEWS.ok)) teamChatRefresh(); }, 5000); liveSocket(); }
+function renderChat(m){
+  const head=backLink()+'<div class="head-row"><h2>Chat</h2></div>';
+  if (!S.chat) { m.innerHTML=head+'<div class="skel" style="height:200px"></div>'; chatLoad().then(()=>{ if (S.view==='chat') render(); }).catch(()=>{ if (S.view==='chat') m.innerHTML=head+loadFail('Chat'); }); chatTick(); return; }
+  const R=S.chat.rooms||[], q=pref('chat-quiet','');
+  const row=r=>'<button type="button" class="set-row chat-row" data-act="room-open" data-id="'+esc(r.id)+'"><span class="mk-main">'+(r.kind==='channel'?'# ':'')+esc(r.name)+(r.muted?' <span class="small muted">🔕</span>':'')
+    +'<small>'+(r.last ? esc(firstName(r.last.author))+': '+esc(r.last.text) : r.kind==='channel' ? r.members+' member'+(r.members===1?'':'s') : 'No messages yet')+'</small></span>'
+    +(r.unread && !r.muted ? '<span class="count">'+r.unread+'</span>' : r.unread ? '<span class="count muted-count">'+r.unread+'</span>' : '')+'<span class="chev" aria-hidden="true">›</span></button>';
+  const ch=R.filter(r=>r.kind==='channel' && r.member).sort((a,b)=>a.sort-b.sort), other=R.filter(r=>r.kind==='channel' && !r.member).sort((a,b)=>a.sort-b.sort);
+  const dm=R.filter(r=>r.kind!=='channel').sort((a,b)=>String((b.last||{}).at||'').localeCompare(String((a.last||{}).at||'')));
+  m.innerHTML=head+'<div class="mg-head mg-only"><button type="button" class="capsule" data-act="chat-new">＋ New Message</button></div>'
+    +'<h3 class="set-sec">Channels</h3><div class="set-card mrows">'+(ch.length?ch.map(row).join(''):'<p class="none">No channels yet.</p>')+'</div>'
+    +'<h3 class="set-sec">Groups &amp; Direct Messages</h3><div class="set-card mrows">'+(dm.length?dm.map(row).join(''):'<p class="none">Start one with ＋ New Message.</p>')+'</div>'
+    +(other.length?'<h3 class="set-sec">Other Channels</h3><p class="set-note">You\'re not in these yet; they fill in when staff join Huddle. Approvers can read them.</p><div class="set-card mrows">'+other.map(row).join('')+'</div>':'')
+    +'<h3 class="set-sec">Quiet Hours</h3><div class="set-card set-pad"><div class="chips" role="group" aria-label="Quiet hours">'+QUIET_OPTS.map(([v,l])=>'<button type="button" class="'+(q===v?'on':'')+'" data-act="chat-quiet" data-val="'+v+'" aria-pressed="'+(q===v)+'">'+l+'</button>').join('')+'</div>'
+    +'<p class="small muted mt-s">No chat notifications during these hours. Mute a single conversation from inside it.</p></div>'
+    +'<p class="set-note">Text only. Never patient names or health details: Alfred checks every message, and anyone can tap a message to report it.</p>';
+  chatTick();
+}
+function renderRoom(m){
+  const id=S.roomId, R=S.room && S.room.id===id ? S.room : null, info=((S.chat&&S.chat.rooms)||[]).find(r=>r.id===id)||{};
+  if (!R) { m.innerHTML=backLink()+'<h2>'+esc(info.name||'Chat')+'</h2><div class="skel" style="height:200px"></div>'; roomLoad(id).then(()=>{ if (S.view==='room') render(); call('apiChatRead', id).catch(()=>{}); }).catch(e=>{ if (S.view==='room') { toast(errText(e)); go('chat'); } }); chatTick(); return; }
+  let lastDay='';
+  const msgs=R.messages.map(x=>{ const day=String(x.created_at).slice(0,10), sep=day!==lastDay ? '<div class="chat-day">'+esc(day===S.data.today?'Today':fmtDate(day))+'</div>' : ''; lastDay=day;
+    return sep+'<div class="chat-msg'+(x.mine?' mine':'')+'"><button type="button" class="chat-b'+(x.hidden?' hidden':'')+'" data-act="msg-tap" data-id="'+esc(x.id)+'">'+(x.mine||R.kind==='dm'?'':'<b>'+esc(firstName(x.author))+'</b>')
+      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,''))+'</small></button></div>'; }).join('');
+  const canPost=R.members.some(p=>p.email===S.data.me);
+  m.innerHTML=backLink()+'<div class="head-row room-head"><h2>'+(R.kind==='channel'?'# ':'')+esc(R.name)+'</h2><button type="button" class="linkbtn" data-act="room-mute">'+(info.muted?'Unmute':'Mute')+'</button></div>'
+    +'<p class="small muted">'+esc(R.members.length+' '+(R.members.length===1?'person':'people')+(R.kind!=='channel'?': '+listNames(R.members.map(p=>firstName(p.email))):''))+'</p>'
+    +'<div class="chat-list" id="chatList">'+(msgs||'<p class="none">No messages yet. Say hello.</p>')+'</div>'
+    +(canPost ? '<div class="cbox chat-box"><textarea id="chat-text" rows="1" placeholder="Message'+(R.kind==='channel'?' #'+esc(R.name):'')+'">'+esc(S.chatDraft&&S.chatDraft[id]||'')+'</textarea><button type="button" class="send" data-act="chat-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
+      : '<p class="set-note">You can read this channel; only its members post.</p>');
+  const L=document.getElementById('chatList'); if (L) setTimeout(()=>{ window.scrollTo(0, document.body.scrollHeight); }, 30);
+  chatTick();
+}
+function chatNewSheet(){
+  const E=S.chatNew;
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>New Message</h3><button type="button" class="btn primary sm" data-act="chat-start">Start</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label>To</label><div class="chips" role="group">'+(S.data.people||[]).filter(p=>p.email!==S.data.me).map(p=>'<button type="button" class="'+(E.who.indexOf(p.email)>=0?'on':'')+'" data-act="chat-who" data-val="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>'
+    +(E.who.length>1?'<label for="chat-gname">Group Name</label><input type="text" id="chat-gname" value="'+esc(E.name||'')+'" placeholder="Holiday party planning">':'')
+    +'<p class="small muted mt-s">One person is a direct message; two or more is a group chat.</p></div>';
+}
+async function chatSend(el){
+  const id=S.roomId, ta=document.getElementById('chat-text'), text=ta ? ta.value.trim() : ''; if (!text) return;
+  const g=await guardAsk(text, 'chat'); if (!g) return;
+  const cid=newCid(); ta.value=''; S.chatDraft=S.chatDraft||{}; S.chatDraft[id]='';
+  const tmp={ id:'tmp'+cid, author:S.data.me, text:text, created_at:S.data.today+' '+new Date().toTimeString().slice(0,8), mine:true }; if (S.room && S.room.id===id) { S.room.messages.push(tmp); render(); }
+  call('apiChatSend', id, text, !!g.guardOk, cid).then(m=>{ if (S.room && S.room.id===id) { const i=S.room.messages.indexOf(tmp); if (i>=0) S.room.messages[i]=m; } })
+    .catch(e=>{ if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); S.chatDraft[id]=text; render(); toast('Not sent. '+errText(e)); });
+}
+function chatClick(a, el, v){
+  if (a==='room-open') { S.roomId=el.dataset.id; S.room=null; go('room','Chat'); return true; }
+  if (a==='chat-go') { S.chat=null; go('chat', S.view==='home'?'Huddle':'Account'); return true; }
+  if (a==='chat-new') { S.chatNew={ who:[], name:'' }; S.sheet='chatnew'; showSheet(); return true; }
+  if (a==='chat-who') { const L=S.chatNew.who, i=L.indexOf(v); const n=document.getElementById('chat-gname'); if (n) S.chatNew.name=n.value; if (i>=0) L.splice(i,1); else L.push(v); renderSheet(); return true; }
+  if (a==='chat-start') { const n=document.getElementById('chat-gname'); if (n) S.chatNew.name=n.value; if (!S.chatNew.who.length) { mkErr('Pick who to message.'); return true; }
+    saving(el, 'Starting…', ()=>call('apiChatNew', { members:S.chatNew.who, name:S.chatNew.who.length>1 ? (S.chatNew.name||'') : '' })).then(r=>{ if (!r) return; closeSheet(true); S.chat=null; S.roomId=r.id; S.room=null; go('room','Chat'); }); return true; }
+  if (a==='chat-send') { chatSend(el); return true; }
+  if (a==='chat-quiet') { setPref('chat-quiet', v); render(); toast(v ? 'Quiet from '+(QUIET_OPTS.find(o=>o[0]===v)||[])[1] : 'Quiet hours off'); return true; }
+  if (a==='room-mute') { const info=((S.chat&&S.chat.rooms)||[]).find(r=>r.id===S.roomId)||{}, on=!info.muted; call('apiChatMute', S.roomId, on).then(()=>{ info.muted=on; render(); toast(on?'Muted. No notifications from this conversation.':'Unmuted'); }).catch(e=>toast(errText(e))); return true; }
+  if (a==='msg-tap') { const x=((S.room&&S.room.messages)||[]).find(z=>z.id===el.dataset.id); if (!x || x.hidden || /^tmp/.test(x.id)) return true;
+    if (x.mine) askLive('Delete This Message?', 'It disappears for everyone. Approvers can still see it in the chat export.', 'Delete', ()=>call('apiChatMsgDelete', x.id).then(()=>{ S.room.messages=S.room.messages.filter(z=>z!==x); render(); setTimeout(render, 400); }).catch(e=>toast(errText(e))), null, { danger:true });
+    else askLive('Report Patient Information?', 'This hides the message for everyone right away and tells Brayden. Use it when a message names a patient or shares health details.', 'Report and Hide', ()=>call('apiChatReport', x.id).then(()=>{ x.hidden=true; x.text=''; render(); setTimeout(render, 400); toast('Hidden and reported. Thank you.'); }).catch(e=>toast(errText(e))), null, { danger:true });
+    return true; }
+  return false;
+}
+
 // Sample data for the Marketing tab (Account › Show Sample Data): dates move with today.
 function sampleMkt(){
   const t=S.data.today, d=n=>addDays(t, n), ppl=S.data.people||[], em=n=>{ const p=ppl.find(x=>x.name.indexOf(n)===0); return p ? p.email : S.data.me; };
@@ -5158,7 +5249,7 @@ function renderMore(m){
     +'<h3 class="set-sec">General</h3><div class="menu more-menu">'   // Nov 17 (Brayden): the group's name
     +gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':'')
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
-    +(mkOnly() ? '' : gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
+    +(mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
     +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')+'</div>'
     +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
@@ -5685,6 +5776,7 @@ function renderSheetBody(){
   if (S.sheet==='upedit' && S.upE) { el.innerHTML=upSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upstats') { el.innerHTML=upStatsSheet(); el.scrollTop=top; return; }
   if (S.sheet==='recog' && S.recE) { el.innerHTML=recSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='chatnew' && S.chatNew) { el.innerHTML=chatNewSheet(); el.scrollTop=top; return; }
   if (S.sheet==='ckedit' && S.ckX) { el.innerHTML=ckEditSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refall') { el.innerHTML=refAllSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repdrill') { el.innerHTML=repDrillSheet(); el.scrollTop=top; return; }
@@ -5965,7 +6057,7 @@ async function restoreTopic(id, el){
 // NN-3: at most one morning email a day. The report and Your Week replace that day's reminder; nothing goes out on the
 // tactical day or the day before. Day names follow Team Settings (dayName).
 // #3 (Nov 16): one switch per kind of news. Each goes to your phone when Huddle notifications are on, otherwise by email.
-const NOTIFY_OPTS = [['updates','Updates'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['tips','Weekly Tips from Alfred']];
+const NOTIFY_OPTS = [['chat','Chat Messages'],['updates','Updates'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['tips','Weekly Tips from Alfred']];
 const EMAIL_OPTS = [
   ['digest','Monday “Your Week”','Your week at a glance and the Accountability Report before the tactical'],
   ['summary','Meeting Summaries','The full summary after each meeting (it\'s also posted in Connecteam)']
@@ -6001,6 +6093,8 @@ function teamSettingsHtml(){
     +tog('status_from_meeting','auto','comment','Meeting Updates Change Status','When someone reports progress in a meeting, Alfred updates the task\'s status (always logged in History)')
     +tog('report_email','on','off','Accountability Report in Monday\'s Email','Monday\'s Your Week also brings Since Last Tactical and the rest of the team\'s items, with a print link')
     +tog('anniversary_posts','on','off','Anniversary Posts','On each work anniversary Alfred posts a recognition to Updates (start dates are under Work Anniversaries)')
+    +'<div class="set-field">Keep Team Chat<small>Older messages are removed each morning. A legal hold keeps everything</small>'+segRow('team-set', t.chat_retention||'1095', [['365','1 Year'],['1095','3 Years'],['2555','7 Years'],['0','Forever']], 'chat_retention')+'</div>'
+    +tog('chat_legal_hold','on','off','Chat Legal Hold','Keeps every chat message, whatever the setting above, until it\'s turned off')
     +tog('alfred_chat','on','off','Alfred Chat','The hat button on every screen for questions and change requests. Off hides it for everyone')
     +tog('time_clock','on','off','Time Clock','The Time Clock card and timesheets for everyone (Phase 4, replacing Connecteam\'s clock). Leave off until the switch-over')
     +'<div class="set-field">Tactical Day<small>Used for default due dates ("Next Tactical")</small>'+segRow('team-set', t.tactical_weekday, WEEKDAYS, 'tactical_weekday')+'</div>'
@@ -6044,6 +6138,7 @@ const ADMIN_TOOLS = [
   ['ctcheck','apiAdminCheckOutreach','Check Connecteam Outreach','Reads Connecteam\'s Daily Dr. Outreach Form and counts what would come over: entries, doctors matched, notes with patient details taken out. Changes nothing','Check'],
   ['ctimport','apiAdminImportOutreach','Import Connecteam Outreach','Brings those entries into the Doctor Outreach Log, once. Running it again adds only entries that are new since','Import'],
   ['weekly','apiAdminWeeklySuggestions','Send Weekly Suggestions Now','Alfred\'s Monday suggestions for improving Huddle, emailed to you now','Send'],
+  ['chatexport','apiAdminChatExport','Export Chat','Every chat message in the retention window as a spreadsheet (CSV), hidden and deleted ones included. Approvers only','Export'],
   ['problems','apiAdminProblems','Status','Recent problems, meetings that could not be processed, and this month\'s Alfred chat use and cost','Show'],
   ['sample-add','apiAdminAddSample','Load Sample Data','Demo meetings, tasks and topics marked [Sample], for showing the app','Load','demo'],
   ['sample-remove','apiAdminRemoveSample','Remove Sample Data','Deletes everything marked [Sample]. Real tasks are not touched','Remove','demo']
@@ -6092,6 +6187,7 @@ async function runAdmin(k){
     let r;
     if (k==='cfconnect') { const v=String(A.cfs||'').trim(); if (!v) throw new Error('Paste the password into the box first.'); r=await call(t[1], v); A.cfs=''; }
     else r=await call(t[1]);
+    if (typeof r==='string' && r.indexOf('CSV:')===0) { const csv=r.slice(4), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download='huddle-chat-'+S.data.today+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000); r='Saved huddle-chat-'+S.data.today+'.csv ('+Math.max(0, csv.split('\r\n').length-1)+' messages).'; }   // Dec 1: Export Chat
     A.out[k]=k==='problems' ? {data:r} : {text:r && typeof r==='object' && r.sent ? 'Sent to '+r.sent+' device'+(r.sent===1?'':'s')+'.' : r};
     if (k==='problems') { try { A.out[k].data.usage=await call('apiAdminAlfredUsage'); } catch(e){} }
     if (k==='signout-all') { A.busy=null; render(); setTimeout(()=>webSignedOut('Everyone was signed out, you too. Sign in again to keep going.'), 1500); return; }
@@ -6951,7 +7047,7 @@ function livePollFast(){
 // Google's server has no sockets, so there the checks above carry on as before.
 const LIVEWS = { ws:null, ok:false, tries:0, next:0, ping:0 };
 function liveSocket(){
-  const want = !!(WEB && !/script\.google/.test(WEB.api) && S.data && S.live && !document.hidden && webToken());
+  const want = !!(WEB && !/script\.google/.test(WEB.api) && S.data && (S.live || chatOpen()) && !document.hidden && webToken());   // Dec 1: chat uses it too
   if (!want) { if (LIVEWS.ws) { try { LIVEWS.ws.close(); } catch(e){} LIVEWS.ws=null; LIVEWS.ok=false; } return; }
   if (LIVEWS.ws) { if (LIVEWS.ok && Date.now()-LIVEWS.ping > 25000) { LIVEWS.ping=Date.now(); try { LIVEWS.ws.send('ping'); } catch(e){} } return; }
   if (Date.now() < LIVEWS.next || typeof WebSocket !== 'function') return;
@@ -6963,7 +7059,8 @@ function liveSocket(){
     let m=null; try { m=JSON.parse(e.data); } catch(x){}
     if (!m) return;
     if (m.t==='hello') { LIVEWS.ok=true; LIVEWS.tries=0; LIVEWS.ping=Date.now(); }
-    if (m.t==='live') { S.liveChecked=0; if (livePoll.busy) livePoll.again=true; else livePoll(); }
+    if (m.t==='live' && S.live) { S.liveChecked=0; if (livePoll.busy) livePoll.again=true; else livePoll(); }
+    if (m.t==='chat') teamChatRefresh();   // Dec 1
   };
   ws.onclose=()=>{ if (LIVEWS.ws===ws) { LIVEWS.ws=null; LIVEWS.ok=false; LIVEWS.tries++; LIVEWS.next=Date.now()+Math.min(30000, 1000*Math.pow(2, LIVEWS.tries)); } };
   ws.onerror=()=>{ try { ws.close(); } catch(e){} };
@@ -9142,7 +9239,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || updClick(a, el, v) || recClick(a, el, v))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || updClick(a, el, v) || recClick(a, el, v) || chatClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -10127,6 +10224,13 @@ function makeMock(REAL){
          {at:d(-5)+' 08:55',user:E.BS,field:'due',old_value:d(-7),new_value:d(-2)},{at:d(-5)+' 08:55',user:E.BS,field:'status',old_value:'Not Done',new_value:'Blocked'}]};
   tasks.find(t=>t.id==='t22').status='Blocked';
   let me=REAL && REAL.me && Object.values(E).indexOf(REAL.me)>=0 ? REAL.me : E.BC;
+  // Dec 1 (chat): made-up channels, a group and a direct message
+  const allE=people.map(p=>p.email), chatRooms=[{ id:'cr1', kind:'channel', name:'All Team', members:allE, sort:0 }, { id:'cr2', kind:'channel', name:'Leadership', members:allE, sort:1 },
+    { id:'cr3', kind:'channel', name:'Prescott Valley', members:[E.DS], sort:7 }, { id:'cr4', kind:'group', name:'Holiday Party Planning', members:[me,E.EP,E.JS] }, { id:'cr5', kind:'dm', name:'', members:[me,E.DS] }];
+  const CM=(id,room,author,text,dd,t)=>({ id:id, room_id:room, author:author, text:text, created_at:d(dd)+' '+t });
+  const chatMsgsM=[CM('cm1','cr1',E.JS,'Reminder: holiday party RSVPs are due Friday.',-1,'08:02:10'), CM('cm2','cr1',E.EP,'Done! Bringing my famous green chile dip.',-1,'08:15:44'),
+    CM('cm3','cr2',E.DS,'Great tactical today. Let\'s keep the scheduling line the only number on the pads.',0,'10:05:00'), CM('cm4','cr4',E.EP,'Booked the back room at the restaurant for the 19th.',0,'09:12:00'),
+    CM('cm5','cr5',E.DS,'Can you check the CE schedule for January when you get a minute?',0,'11:40:00')];
   // The guided tactical five days ago (it goes with meeting m1), with its Accountability review.
   const RV=(id,before,after,dueBefore,newDue,note,by)=>{ const t=tasks.find(x=>x.id===id); return { task_id:id, owners:t.owners.split(',').map(x=>x.trim()), title:t.title,
     due_before:dueBefore, status_before:before, status_after:after, new_due:newDue, note:note||'', by:by||E.BS, at:d(-5)+' 08:41' }; };
@@ -10163,7 +10267,7 @@ function makeMock(REAL){
   const adminLog=[{at:d(-2)+' 15:10',user:'Claude',action:'status',result:'Inbox: 0 waiting, 0 with errors.'},
     {at:d(-1)+' 07:00',user:'Scheduled job',action:'error: morningJobs',result:'Exception: Service invoked too many times for one day: email.'}];
   const alog=(action,result)=>{ adminLog.push({at:today+' 12:00',user:me,action:action,result:result}); return result; };
-  const team={time_clock:'on',review_mode:'on',auto_approve:'on',status_from_meeting:'auto',weekly_digest:'on',report_email:'on',report_weekday:'2',tactical_weekday:'4',reminder_days_ahead:'2',alfred_chat:'on',touch_days:'90',anniversary_posts:'on'};
+  const team={time_clock:'on',review_mode:'on',auto_approve:'on',status_from_meeting:'auto',weekly_digest:'on',report_email:'on',report_weekday:'2',tactical_weekday:'4',reminder_days_ahead:'2',alfred_chat:'on',touch_days:'90',anniversary_posts:'on',chat_retention:'1095',chat_legal_hold:'off'};
   // Nov 17: a chat saved from another device, so the preview shows one that has to be fetched.
   let mkStore=null; const MK=()=>MkLocal(mkStore||(mkStore=sampleMkt()));
   // Dec 1: meeting agendas in the stand-in server (same rules as Code.gs, set_minutes / add only for the practice meeting)
@@ -10210,6 +10314,7 @@ function makeMock(REAL){
   };
   return {
     apiBootstrap:()=>({timeClock:true,scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),
+      chatUnread:2,   // Dec 1
       updatesUnread:ups.filter(u=>u.status==='published' && u.author!==me && !(u.reads[me]||{}).seen_at).length,   // Dec 1
       credsSoon:creds.filter(c=>c.expires && credOut(c).days<=60).length,   // Dec 1
       checksDue:checks.filter(c=>c.assign===me && !ckLogs.some(l=>l.check_id===c.id && l.due===c.due)).length,   // Dec 1
@@ -10298,6 +10403,19 @@ function makeMock(REAL){
     apiSetMyPrefs:o=>o,
     apiSetMyReminderDays:n=>n,
     apiTeamSettings:()=>Object.assign({}, team),
+    // Dec 1: chat, in memory (made-up)
+    apiChat:()=>({ seq:'', quiet:'', rooms:chatRooms.map(r=>{ const mm=chatMsgsM.filter(x=>x.room_id===r.id), last=mm[mm.length-1];
+      return { id:r.id, kind:r.kind, name:r.kind==='dm'?nameOf(r.members.find(e=>e!==me)||me):r.name, members:r.members.length, member:r.members.indexOf(me)>=0, muted:!!r.muted, sort:r.sort||0,
+        unread:mm.filter(x=>x.author!==me && x.created_at>(r.read||'')).length, last:last?{ text:last.hidden?'(hidden)':last.text.slice(0,80), author:last.author, at:last.created_at }:null }; }) }),
+    apiChatRoom:id=>{ const r=chatRooms.find(x=>x.id===id); return { id:r.id, kind:r.kind, name:r.kind==='dm'?nameOf(r.members.find(e=>e!==me)||me):r.name, members:r.members.map(e=>({ email:e, name:nameOf(e) })),
+      messages:chatMsgsM.filter(x=>x.room_id===id && !x.deleted_at).map(x=>Object.assign({}, x, { mine:x.author===me, text:x.hidden?'':x.text })) }; },
+    apiChatRead:id=>{ const r=chatRooms.find(x=>x.id===id); r.read=today+' 23:59'; return { ok:true }; },
+    apiChatMute:(id,on)=>{ chatRooms.find(x=>x.id===id).muted=!!on; return { muted:!!on }; },
+    apiChatSend:(id,text)=>{ const m={ id:'cm'+Date.now(), room_id:id, author:me, text:text, created_at:today+' '+new Date().toTimeString().slice(0,8) }; chatMsgsM.push(m); return Object.assign({ mine:true }, m); },
+    apiChatMsgDelete:id=>{ const m=chatMsgsM.find(x=>x.id===id); if (m) m.deleted_at=today; return { ok:true }; },
+    apiChatReport:id=>{ const m=chatMsgsM.find(x=>x.id===id); if (m) m.hidden=true; return { ok:true }; },
+    apiChatNew:x=>{ const members=[me].concat(x.members); let r=x.members.length===1 && chatRooms.find(z=>z.kind==='dm' && z.members.length===2 && z.members.indexOf(x.members[0])>=0); if (!r) { r={ id:'cr'+Date.now(), kind:x.members.length===1?'dm':'group', name:x.name||'', members:members }; chatRooms.push(r); } return { id:r.id }; },
+    apiAdminChatExport:()=>'CSV:"Sent","Room","From","Message"\r\n"'+today+' 08:02","All Team","Jared Smith","Reminder: holiday party RSVPs by Friday"',
     // Dec 1: Updates, in memory
     apiUpdates:()=>({ feed:ups.filter(u=>u.status==='published' && !u.deleted_at).sort((a,b)=>(b.pinned==='yes')-(a.pinned==='yes') || String(b.published_at).localeCompare(a.published_at)).map(upOut),
       drafts:ups.filter(u=>u.status!=='published' && !u.deleted_at && u.author===me).map(upOut), publishers:['Leadership Team','IT/Tech','Alfred'], offices:['Prescott','Prescott Valley'],
