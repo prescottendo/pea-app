@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1c7a36c-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"69dd30e-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3522,6 +3522,7 @@ const SAMPLE_COVERS={
   st_clock:'Mock STF.boot timeClock on: the Time Clock card on the sample Staff Home (?as=staff)',
   st_read:'Mock ups: a pinned policy post that needs I\u2019ve Read This, seen by staff in Updates (?as=staff)',
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
+  chatpin:'Mock chat: tap a message to react or Pin to the Top (in memory); pins show above the conversation',
   chatreply:'Mock chat: tap a message for Reply (quoted), and on yours Edit or Delete (in memory)',
   st_reply:'Mock chat (?as=staff): tap a message to reply; tap yours to edit or delete',
   upreact:'Mock Updates: ☺︎＋ on any published post adds 👍 😂 🎉 😮 🙏 (in memory); the composer has Turn Off Comments',
@@ -5593,13 +5594,15 @@ function renderRoom(m){
   if (!R) { m.innerHTML=backLink()+'<h2>'+esc(info.name||'Chat')+'</h2><div class="skel" style="height:200px"></div>'; roomLoad(id).then(()=>{ if (S.view==='room') render(); call('apiChatRead', id).catch(()=>{}); }).catch(e=>{ if (S.view==='room') { toast(errText(e)); go('chat'); } }); chatTick(); return; }
   let lastDay='';
   const msgs=R.messages.filter(x=>!pendingChats(id).some(p=>p.id===x.id)).concat(pendingChats(id)).map(x=>{ const day=String(x.created_at).slice(0,10), sep=day!==lastDay ? '<div class="chat-day">'+esc(day===S.data.today?'Today':fmtDate(day))+'</div>' : ''; lastDay=day;
-    return sep+'<div class="chat-msg'+(x.mine?' mine':'')+(x.pending?' pending':'')+'"><button type="button" class="chat-b'+(x.hidden?' hidden':'')+'" data-act="msg-tap" data-id="'+esc(x.id)+'">'+(x.mine||R.kind==='dm'?'':'<b>'+esc(firstName(x.author))+'</b>')
+    return sep+'<div class="chat-msg'+(x.mine?' mine':'')+(x.pending?' pending':'')+'" id="cm-'+esc(x.id)+'"><button type="button" class="chat-b'+(x.hidden?' hidden':'')+'" data-act="msg-tap" data-id="'+esc(x.id)+'">'+(x.mine||R.kind==='dm'?'':'<b>'+esc(firstName(x.author))+'</b>')
       +(x.reply && !x.hidden?'<span class="chat-quote"><b>'+esc(firstName(x.reply.author))+'</b> '+esc(x.reply.text)+'</span>':'')   // Dec 2 (parity sweep): a reply
       +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,''))+(x.edited_at?' · edited':''))+'</small></button>'
-      +(x.hidden?'':attShowHtml(x.files, 'chat'))+'</div>'; }).join('');   // Dec 2: photos and files
+      +(x.hidden?'':attShowHtml(x.files, 'chat'))
+      +((x.reacts||[]).length?'<div class="chat-reacts">'+x.reacts.map(r=>'<button type="button" class="chat-react'+(r.mine?' on':'')+'" data-act="chat-react" data-id="'+esc(x.id)+'" data-val="'+esc(r.emoji)+'" aria-pressed="'+!!r.mine+'" aria-label="'+esc(r.emoji+' '+r.n+': '+listNames(r.who||[]))+'">'+r.emoji+' '+r.n+'</button>').join('')+'</div>':'')+'</div>'; }).join('');   // Dec 2: photos and files; reactions
   const canPost=R.members.some(p=>p.email===S.data.me);
   m.innerHTML=backLink()+'<div class="head-row room-head"><h2>'+(R.kind==='channel'?'# ':'')+esc(R.name)+'</h2><button type="button" class="linkbtn" data-act="room-mute">'+(info.muted?'Unmute':'Mute')+'</button></div>'
     +'<p class="small muted">'+esc(R.members.length+' '+(R.members.length===1?'person':'people')+(R.kind!=='channel'?': '+listNames(R.members.map(p=>firstName(p.email))):''))+'</p>'
+    +((R.pins||[]).length?'<div class="chat-pins">'+R.pins.slice(0,3).map(p=>'<button type="button" class="chat-pin" data-act="pin-go" data-id="'+esc(p.id)+'">📌 <b>'+esc(firstName(p.author))+'</b> '+esc(p.text)+'</button>').join('')+'</div>':'')   // Dec 2 (parity sweep)
     +'<div class="chat-list" id="chatList">'+(msgs||'<p class="none">No messages yet. Say hello.</p>')+'</div>'
     +(canPost && S.chatReply && S.chatReply.room===id ? '<div class="chat-reply-bar"><span>Replying to <b>'+esc(firstName(S.chatReply.author))+'</b>: '+esc(clip(S.chatReply.text||'📎 Attachment', 70))+'</span><button type="button" class="att-x" data-act="reply-x" aria-label="Cancel the reply">×</button></div>' : '')
     +(canPost ? '<div class="att-items chat-att" id="att-'+('chat:'+id).replace(/[^\w-]/g,'_')+'">'+attItemsHtml('chat:'+id)+'</div><div class="cbox chat-box"><button type="button" class="chat-clip" data-act="att-add" data-key="'+esc('chat:'+id)+'" data-scope="chat" aria-label="Attach photos or files">📎</button><textarea id="chat-text" rows="1" placeholder="Message'+(R.kind==='channel'?' #'+esc(R.name):'')+'">'+esc(S.chatDraft&&S.chatDraft[id]||'')+'</textarea><button type="button" class="send" data-act="chat-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
@@ -5608,11 +5611,13 @@ function renderRoom(m){
   chatTick();
 }
 // Dec 2 (parity sweep): what you can do with a message
+const CHAT_REACTS=['👍','❤️','😂','🎉','😮','🙏'];
 function msgMenuSheet(){
   const x=S.msgMenu||{}, row=(act,l,cls)=>'<button type="button" class="set-row'+(cls?' '+cls:'')+'" data-act="'+act+'"><span>'+l+'</span></button>';
   return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Message</h3><span></span></div>'
     +'<div class="set-card set-pad"><p class="small">'+(x.text?esc(clip(x.text,140)):'📎 Attachment')+'</p></div>'
-    +'<div class="set-card mt-m">'+row('mm-reply','Reply')+(x.mine?row('mm-edit','Edit')+row('mm-del','Delete Message','del-row'):row('mm-report','Report Patient Information','del-row'))+'</div>';
+    +'<div class="chips mt-m chat-react-pick" role="group" aria-label="React">'+CHAT_REACTS.map(e=>'<button type="button" class="'+((x.reacts||[]).some(r=>r.emoji===e && r.mine)?'on':'')+'" data-act="mm-react" data-val="'+e+'">'+e+'</button>').join('')+'</div>'
+    +'<div class="set-card mt-m">'+row('mm-reply','Reply')+(S.room && S.room.canPin ? row('mm-pin', x.pinned?'Unpin':'Pin to the Top') : '')+(x.mine?row('mm-edit','Edit')+row('mm-del','Delete Message','del-row'):row('mm-report','Report Patient Information','del-row'))+'</div>';
 }
 function msgEditSheet(){
   const E=S.msgEdit||{};
@@ -5720,6 +5725,8 @@ document.head.insertAdjacentHTML('beforeend', '<style>.att-area{margin-top:8px}.
   +'.att-name small{font-weight:400;color:var(--muted)}.att-x{border:0;background:none;color:var(--muted);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}.att-add{display:inline-block;margin:8px 0 4px}'
   +'.att-show{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.att-photo img{display:block;max-width:100%;width:auto;height:auto;max-height:320px;border-radius:12px;background:var(--field)}'
   +'.att-show.chat .att-photo img{max-width:220px;max-height:220px}.att-file{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-weight:600;font-size:var(--fs-sub);text-decoration:none;color:inherit;background:var(--card)}'
+  +'.chat-reacts{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.chat-msg.mine .chat-reacts{justify-content:flex-end}.chat-react{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 8px;font-size:var(--fs-sub);min-height:28px;cursor:pointer}.chat-react.on{border-color:var(--primary);font-weight:600}'
+  +'.chat-pins{display:flex;flex-direction:column;gap:4px;margin:8px 0}.chat-pin{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;text-align:left;font-size:var(--fs-sub);cursor:pointer;overflow-wrap:anywhere}.chat-msg.flash .chat-b{outline:2px solid var(--gold,#C6A85C)}.chat-react-pick button{font-size:20px}'
   +'.chat-quote{display:block;border-left:3px solid var(--gold,#C6A85C);padding:2px 0 2px 8px;margin:2px 0 6px;font-size:var(--fs-sub);color:var(--muted);text-align:left}.chat-quote b{color:inherit}'
   +'.chat-reply-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:8px 0 0;border-left:3px solid var(--gold,#C6A85C);background:var(--card);border-radius:8px;font-size:var(--fs-sub)}'
   +'.att-file small{font-weight:400;color:var(--muted)}.chat-msg.mine .att-show{justify-content:flex-end}.chat-tools{display:flex;align-items:flex-end;gap:4px}.chat-clip{border:0;background:none;color:var(--muted);min-width:40px;min-height:40px;font-size:20px;cursor:pointer}</style>');
@@ -5739,6 +5746,12 @@ function chatClick(a, el, v){
     S.msgMenu=x; S.sheet='msgmenu'; showSheet(); return true; }   // Dec 2 (parity sweep): Reply, Edit, Delete, Report
   if (a==='mm-reply') { const x=S.msgMenu; closeSheet(true); if (!x) return true; S.chatReply={ room:S.roomId, id:x.id, author:x.author, text:x.text||'' }; render(); setTimeout(()=>{ const t=document.getElementById('chat-text'); if (t) t.focus(); }, 60); return true; }
   if (a==='reply-x') { S.chatReply=null; render(); return true; }
+  // Dec 2 (parity sweep): reactions and pins
+  if (a==='mm-react' || a==='chat-react') { const id=a==='mm-react' ? (S.msgMenu||{}).id : el.dataset.id; if (a==='mm-react') closeSheet(true); if (!id) return true; haptic();
+    call('apiChatReact', id, v).then(m=>{ if (S.room) { const i=S.room.messages.findIndex(z=>z.id===m.id); if (i>=0) S.room.messages[i]=m; } render(); }).catch(e=>toast(errText(e))); return true; }
+  if (a==='mm-pin') { const x=S.msgMenu; closeSheet(true); if (!x) return true;
+    call('apiChatPin', x.id, !x.pinned).then(()=>roomLoad(S.roomId)).then(()=>{ render(); toast(x.pinned?'Unpinned':'Pinned to the top'); }).catch(e=>toast(errText(e))); return true; }
+  if (a==='pin-go') { const t=document.getElementById('cm-'+el.dataset.id); if (t) { t.scrollIntoView({ block:'center' }); t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'), 1200); } else toast('That message is further back than this chat shows.'); return true; }
   if (a==='mm-edit') { const x=S.msgMenu; if (!x) return true; S.msgEdit={ id:x.id, text:x.text||'' }; S.sheet='msgedit'; renderSheet(); return true; }
   if (a==='mm-edit-save') { const E=S.msgEdit, ta=document.getElementById('me-text'); if (!E || !ta) return true; const t=ta.value.trim();
     guardAsk(t, 'chat', 'msgedit').then(g=>{ if (!g) return; saving(el, 'Saving…', ()=>call('apiChatEdit', E.id, t, !!g.guardOk)).then(m=>{ if (!m) return; S.msgEdit=null; closeSheet(true); if (S.room) { const i=S.room.messages.findIndex(z=>z.id===m.id); if (i>=0) S.room.messages[i]=m; } render(); }); }); return true; }
@@ -14008,9 +14021,13 @@ function makeMock(REAL){
       return { id:r.id, kind:r.kind, name:r.kind==='dm'?nameOf(r.members.find(e=>e!==me)||me):r.name, members:r.members.length, member:r.members.indexOf(me)>=0, muted:!!r.muted, sort:r.sort||0,
         unread:mm.filter(x=>x.author!==me && x.created_at>(r.read||'')).length, last:last?{ text:last.hidden?'(hidden)':last.text.slice(0,80), author:last.author, at:last.created_at }:null }; }) }),
     apiChatRoom:id=>{ const r=chatRooms.find(x=>x.id===id); if (Mock && Mock._asStaff && !(r.kind==='channel' && r.name==='All Team') && r.members.indexOf('rosa@sample')<0) throw new Error('That conversation isn\'t open to you.'); return { id:r.id, kind:r.kind, name:r.kind==='dm'?nameOf(r.members.find(e=>e!==me)||me):r.name, members:r.members.map(e=>({ email:e, name:nameOf(e) })),
-      messages:chatMsgsM.filter(x=>x.room_id===id && !x.deleted_at).map(x=>Object.assign({}, x, { mine:x.author===me, text:x.hidden?'':x.text })) }; },
+      messages:chatMsgsM.filter(x=>x.room_id===id && !x.deleted_at).map(x=>Object.assign({}, x, { mine:x.author===me, text:x.hidden?'':x.text })),
+      pins:chatMsgsM.filter(x=>x.room_id===id && x.pinned && !x.deleted_at).map(x=>({ id:x.id, author:x.author, text:x.text })), canPin:true }; },   // Dec 2: pins
     apiChatRead:id=>{ const r=chatRooms.find(x=>x.id===id); r.read=today+' 23:59'; return { ok:true }; },
     apiChatMute:(id,on)=>{ chatRooms.find(x=>x.id===id).muted=!!on; return { muted:!!on }; },
+    apiChatReact:(mid,e)=>{ const m=chatMsgsM.find(x=>x.id===mid), R=m.reactsRaw=m.reactsRaw||{}, L=(R[e]||[]).filter(x=>x!==me); if (L.length===(R[e]||[]).length) L.push(me); if (L.length) R[e]=L; else delete R[e];
+      m.reacts=CHAT_REACTS.filter(k=>(R[k]||[]).length).map(k=>({ emoji:k, n:R[k].length, mine:R[k].indexOf(me)>=0, who:R[k].map(firstName) })); return Object.assign({}, m, { mine:m.author===me }); },   // Dec 2
+    apiChatPin:(mid,on)=>{ const m=chatMsgsM.find(x=>x.id===mid); m.pinned=!!on; m.pinned_at=on?today+' 12:00':''; return Object.assign({}, m, { mine:m.author===me }); },
     apiChatEdit:(mid,text)=>{ const m=chatMsgsM.find(x=>x.id===mid); m.text=text; m.edited_at=today+' 12:00'; return Object.assign({ mine:true }, m); },   // Dec 2
     apiChatSend:(id,text,g,cid,files,replyTo)=>{ const rp=replyTo ? chatMsgsM.find(x=>x.id===replyTo) : null; const att=((S.att||{})['chat:'+id]||[]).concat(((S.room||{}).messages||[]).flatMap(x=>x.files||[])), m={ id:'cm'+Date.now(), room_id:id, author:me, text:text, created_at:today+' '+new Date().toTimeString().slice(0,8),
       files:(files||[]).map(fid=>att.find(f=>f.fid===fid)).filter(Boolean), reply:rp ? { id:rp.id, author:rp.author, text:rp.text } : null }; chatMsgsM.push(m); return Object.assign({ mine:true }, m); },   // Dec 2: sample attachments stay on this phone
