@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"e60e90d-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"b5e1f65-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -1687,7 +1687,21 @@
   .coach-acts .sp { flex:1; }
   .coach-acts .linkbtn { padding:8px 0; }
   .coach-sample { width:100%; margin-top:8px; }
-  .empty-acts { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; }
+  /* Critique 5 stage 3: the team guide inside the app (Account › Help & Guide) */
+  .guide-toc { margin:0 0 16px; }
+  .guide-view section { display:grid; gap:10px; margin:0 0 28px; scroll-margin-top:calc(var(--top-safe) + 64px); }
+  .guide-view h2 { font-size:var(--fs-title); margin:0; }
+  .guide-view h3 { font-size:var(--fs-cap); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:6px 0 0; }
+  .guide-view p, .guide-view li { font-size:var(--fs-sub); line-height:1.45; }
+  .guide-view p { margin:0; } .guide-view ul, .guide-view ol { margin:0; padding-left:1.2em; display:grid; gap:6px; }
+  .guide-view li::marker { color:var(--gold); }
+  .guide-view .ui { font-weight:600; background:var(--line-soft); color:var(--heading); padding:1px 6px; border-radius:6px; }
+  .guide-view .note { border-left:3px solid var(--gold); padding:4px 0 4px 12px; color:var(--muted); }
+  .guide-view .tbl { overflow-x:auto; } .guide-view table { border-collapse:collapse; width:100%; font-size:var(--fs-sub); background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .guide-view th, .guide-view td { text-align:left; padding:8px 10px; border-top:1px solid var(--line-soft); vertical-align:top; }
+  .guide-view thead th { border-top:none; font-size:var(--fs-cap); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .guide-view .two { display:grid; gap:12px; } .guide-view .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid; gap:8px; }
+  .guide-view .box svg { width:16px; height:16px; color:var(--gold); }
   .tour-legend.row { display:flex; gap:16px; flex-wrap:wrap; }
   .tour-legend.row > div { gap:8px; }
   body.coach-on .alf-fab { pointer-events:none; }
@@ -2435,9 +2449,29 @@ function maybeWelcome(){
   if (pref('lt-tour','')==='5' || pref('lt-tour','')==='6') { if (isStandalone()) setTimeout(maybePushAsk, 1500); return; }
   setPref('lt-tour','6'); setPref('lt-welcomed','1'); tourOpen();
 }
-// Critique 5 stage 3: the team guide (docs/team-how-to.html, published with the app). Tips link to their section.
-const GUIDE_URL='';
-function openGuide(anchor){ if (!GUIDE_URL) return; const u=GUIDE_URL+(anchor?'#'+anchor:''); try { window.open(u, '_blank', 'noopener'); } catch(e){ location.href=u; } }
+// Critique 5 stage 3: the team guide (docs/team-how-to.html) inside the app, only for people signed in (apiGuide; never
+// published). Marketing-only people get their sections. Tips' "Learn More" opens it at their section.
+const GUIDE_URL='in-app';
+function openGuide(anchor){ S.guideAnchor=anchor||''; go('guide', S.view==='more' ? 'Account' : (S.view==='marketing' ? 'Marketing' : 'Huddle')); }
+function guideLocal(){   // the preview (stand-in server): read the file next door and cut it up the same way
+  return fetch('../../docs/team-how-to.html').then(r=>r.text()).then(t=>{ const out=[], re=/<section id="([a-z-]+)">([\s\S]*?)<\/section>/g, mk=['set-up','marketing','notifications','account']; let m;
+    while ((m=re.exec(t))) if (!mkOnly() || mk.indexOf(m[1])>=0) out.push({ id:m[1], html:m[2].replace(/<script[\s\S]*?<\/script>/gi,'') }); return { sections:out, partial:mkOnly() }; });
+}
+async function renderGuide(m){
+  const head=backLink()+'<div class="head-row"><h2>Help &amp; Guide</h2></div>';
+  if (!S.guide || S.guide.mk!==mkOnly()) {
+    m.innerHTML=head+'<div class="list"><div class="skel" style="height:120px"></div><div class="skel" style="height:200px"></div></div>';
+    try { const g=await (MOCK && !WEB ? guideLocal() : call('apiGuide')); S.guide=Object.assign({ mk:mkOnly() }, g); }
+    catch(e){ if (S.view==='guide') m.innerHTML=head+loadFail('the guide'); return; }
+    if (S.view!=='guide') return;
+  }
+  const g=S.guide;
+  m.innerHTML=head+(g.partial?'<p class="small muted">The parts of the team guide for Marketing.</p>':'')
+    +((g.sections||[]).length>2?'<div class="chips guide-toc" role="navigation" aria-label="Sections">'+(g.sections||[]).map(x=>{ const h=(/<h2>([\s\S]*?)<\/h2>/.exec(x.html)||[])[1]||x.id; return '<button type="button" data-act="guide-jump" data-val="'+esc(x.id)+'">'+h.replace(/<[^>]+>/g,'').replace(/&#127913;/g,'').trim()+'</button>'; }).join('')+'</div>':'')
+    +'<div class="guide-view">'+(g.sections||[]).map(x=>'<section id="g-'+esc(x.id)+'">'+String(x.html).replace(/<a href="(https:\/\/[^"]+)"/g, '<a target="_blank" rel="noopener" href="$1"')+'</section>').join('')+'</div>';
+  const a=S.guideAnchor; S.guideAnchor='';
+  if (a) setTimeout(()=>{ const el=document.getElementById('g-'+a); if (el) el.scrollIntoView({ block:'start' }); }, 60);
+}
 function isStandalone(){ try { return !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch(e){ return false; } }
 function tourOpen(){ COACH=mkOnly() ? MK_TOUR : COACH_TOUR; S.coachTip=false; S.coachMtg=false; startCoach(); }
 // The first time this person joins or starts a meeting (any phone), Huddle offers the meeting tour.
@@ -2787,7 +2821,7 @@ function navKind(el){
 // back: the screen this one was reached from ('More', 'Settings', 'My Tasks'), shown as "‹ More" above the title (AP-1).
 function go(v, back){
   if (v==='topics') { v='meetings'; S.mtab='topics'; back=null; }
-  if (mkOnly() && ['marketing','more','settings','reports','report','office'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
+  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
   if (S.tv && v!=='live') { S.tv=false; document.body.classList.remove('tv'); }
   // Each visit to a screen starts with no filters, so a person or priority picked on Team Tasks doesn't follow you around (BUG-12).
   if (v!==S.view) { S.q=''; S.status='open'; S.priority=''; S.meeting=''; S.sort='due'; S.person=''; S.searchOpen=false; S.mSearch=false;
@@ -2994,7 +3028,8 @@ function renderPage(){
   if (S.view==='checkset') return done(renderCheckSet(m));
   if (S.view==='review') return done(renderReview(m));
   if (S.view==='topics') return meltAsync(m, done(renderTopics(m)));
-  if (mkOnly() && ['marketing','more','settings','reports','report','office'].indexOf(S.view)<0) S.view='marketing';
+  if (mkOnly() && ['marketing','more','settings','reports','report','office','guide'].indexOf(S.view)<0) S.view='marketing';
+  if (S.view==='guide') return done(renderGuide(m));   // Critique 5 stage 3: Help & Guide
   if (S.view==='meetings') return meltAsync(m, done(renderMeetings(m)));
   if (S.view==='marketing') return meltAsync(m, done(renderMarketing(m)));
   if (S.view==='reports') return done(renderReports(m));   // Nov 17: Marketing › Reports
@@ -8872,6 +8907,7 @@ function actClick(e, el){
   else if (a==='tour-open') tourOpen();
   else if (a==='sample-on') sampleSwitch(true);
   else if (a==='guide-open') openGuide(v);
+  else if (a==='guide-jump') { const el=document.getElementById('g-'+v); if (el) el.scrollIntoView({ behavior:REDUCED?'auto':'smooth', block:'start' }); }
   else if (a==='help-open') openGuide(mkOnly() ? 'marketing' : '');
   else if (a==='coach-sample') { endCoach(); if (!sampleOn()) sampleSwitch(true); }
   else if (a==='mtab') { S.mtab=v; render(); }
@@ -9602,7 +9638,7 @@ function webStart(){
 // this device's notifications (SAMPLE_REAL). Nothing sample is ever saved on the phone (FAKE() guards the caches) or sent
 // to the sheet. Turning it on or off reloads the app. Sample people use the signed-in team's addresses; the page itself
 // holds no real addresses or numbers (it is published on a public site).
-const SAMPLE_REAL=['apiSignOut','apiSignOutEveryone','apiPushRegister','apiPushUpdate','apiPushUnregister','apiPushTest','apiSetMyPrefs'];
+const SAMPLE_REAL=['apiGuide','apiSignOut','apiSignOutEveryone','apiPushRegister','apiPushUpdate','apiPushUnregister','apiPushTest','apiSetMyPrefs'];
 function FAKE(){ return MOCK || !!S.sample; }
 let Mock=null;
 function makeMock(REAL){
@@ -9816,7 +9852,7 @@ function makeMock(REAL){
       credsSoon:creds.filter(c=>c.expires && credOut(c).days<=60).length,   // Dec 1
       checksDue:checks.filter(c=>c.assign===me && !ckLogs.some(l=>l.check_id===c.id && l.due===c.due)).length,   // Dec 1
       repeatRules:repeats.reduce((o,r)=>{ if (r.kind==='task' && !r.deleted_at) o[r.id]=r.rule; return o; }, {}),   // Dec 1
-      tip:{ id:'pickup', title:'Pick Up a Task', text:'Marketing › To-Dos starts with Marketing tasks nobody owns yet, sorted by how long they take. Have 15 minutes? Tap Pick Up on a Quick one.', show:{ view:'marketing', ktab:'todos', sel:'#main .mg-head' } }}),
+      tip:{ id:'pickup', guide:'marketing', title:'Pick Up a Task', text:'Marketing › To-Dos starts with Marketing tasks nobody owns yet, sorted by how long they take. Have 15 minutes? Tap Pick Up on a Quick one.', show:{ view:'marketing', ktab:'todos', sel:'#main .mg-head' } }}),
     apiTasks:()=>tasks,
     apiSaveTask:t=>{ const i=tasks.findIndex(x=>x.id===t.id);
       if (i>=0) t=Object.assign({}, tasks[i], t);   // like the server: an edit only changes the fields it sends
