@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"80c2840-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"7cefd68-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -2959,6 +2959,7 @@ function renderPage(){
   if (S.view==='home') return done(renderHome(m));
   if (S.view==='more') return done(renderMore(m));
   if (S.view==='teamset') return done(renderTeamSettings(m));
+  if (S.view==='repeats') return done(renderRepeats(m));   // Dec 1: Repeating Tasks & Checklists
   if (S.view==='review') return done(renderReview(m));
   if (S.view==='topics') return meltAsync(m, done(renderTopics(m)));
   if (mkOnly() && ['marketing','more','settings','reports','report','office'].indexOf(S.view)<0) S.view='marketing';
@@ -3174,6 +3175,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  repeat:'Mock repeats: the four seeded repeating tasks (Scorecard and Referral Tracker by the 5th, the two quarterly reviews) with current tasks marked Repeats, and the New-Hire Onboarding and New-Referrer Welcome checklists (Team Settings › Repeating Tasks & Checklists; Start makes the tasks)',
   touchreport:'Marketing › Offices › Reports › Doctor Touches: of the sample Tier 1–2 offices, Granite and Pine Ridge are touched; Thumb Butte, Mingus View and Willow Creek are not',
   reach:'sampleMkt reach: Thumb Butte and Mingus View (slipping) and Willow Creek (no touch in 205 days) on the sample Huddle tab and Marketing › Offices; Ask Becky, Done and Not Now all work',
   ctimport:'Mock apiAdminCheckOutreach / apiAdminImportOutreach answer with a made-up report (Admin Tools); the imported touches are the sampleMkt touches marked connecteam',
@@ -3212,7 +3214,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -4288,6 +4290,98 @@ function reachClick(a, el){
   return true;
 }
 
+// ===== Repeating tasks and checklists (Dec 1, Brayden) =====
+// Rules as Code.gs keeps them: daily · weekly:<0-6> · monthly:<day> · quarterly:<day> · yearly:<MM-DD> · nth:<1-4|-1>:<0-6>.
+// A task's series rule is S.data.repeatRules[task.repeat_id]. The task panel's Repeat row sets it (apiSetTaskRepeat); Team
+// Settings › Repeating Tasks & Checklists (view 'repeats', sheet 'rpedit') edits the series and the checklist templates.
+const WD_LONG=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], WD_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function ordinal(n){ n=Number(n); return n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th'); }
+function repeatText(rule){
+  const p=String(rule||'').split(':');
+  if (p[0]==='daily') return 'Every day';
+  if (p[0]==='weekly') return 'Weekly on '+WD_LONG[Number(p[1])];
+  if (p[0]==='monthly') return 'Monthly, by the '+ordinal(p[1]);
+  if (p[0]==='quarterly') return 'Quarterly, by the '+ordinal(p[1])+' (Jan, Apr, Jul, Oct)';
+  if (p[0]==='yearly') return 'Yearly on '+MON_SHORT[Number(p[1].slice(0,2))-1]+' '+Number(p[1].slice(3,5));
+  if (p[0]==='nth') return 'The '+(p[1]==='-1'?'last':ordinal(p[1]))+' '+WD_LONG[Number(p[2])]+' of each month';
+  return 'Never';
+}
+function taskRule(t){ return t && t.repeat_id ? ((S.data.repeatRules||{})[t.repeat_id]||'') : ''; }
+// Chips that pick a rule; the defaults come from the date (its weekday, day of the month).
+function rulePicker(rule, date, act){
+  const d=date||S.data.today, x=new Date(d+'T12:00:00'), wd=x.getDay(), day=x.getDate(), nth=Math.ceil(day/7)>4?-1:Math.ceil(day/7), p=String(rule||'').split(':'), kind=p[0]||'';
+  const chip=(v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'" aria-pressed="'+!!on+'">'+esc(l)+'</button>';
+  const kinds=[['','Never'],['daily','Daily'],['weekly:'+wd,'Weekly'],['monthly:'+day,'Monthly'],['quarterly:'+day,'Quarterly'],['yearly:'+d.slice(5),'Yearly'],['nth:'+nth+':'+wd,(nth===-1?'Last':ordinal(nth))+' '+WD_SHORT[wd]]];
+  let sub='';
+  if (kind==='weekly') sub=WD_SHORT.map((w,i)=>chip('weekly:'+i, w, Number(p[1])===i)).join('');
+  if (kind==='monthly' || kind==='quarterly') sub=[1,5,10,15,20,25,31].map(n=>chip(kind+':'+n, n===31?'Last Day':'By the '+ordinal(n), Number(p[1])===n)).join('');
+  if (kind==='nth') sub=[1,2,3,4,-1].map(n=>chip('nth:'+n+':'+p[2], n===-1?'Last':ordinal(n), Number(p[1])===n)).join('')+'</div><div class="chips mt-s" role="group">'+WD_SHORT.map((w,i)=>chip('nth:'+p[1]+':'+i, w, Number(p[2])===i)).join('');
+  return '<div class="chips" role="group" aria-label="Repeats">'+kinds.map(([v,l])=>chip(v, l, v ? kind===v.split(':')[0] : !kind)).join('')+'</div>'
+    +(sub ? '<div class="chips mt-s" role="group">'+sub+'</div>' : '')
+    +(kind ? '<p class="small muted mt-s">'+esc(repeatText(rule))+'. The next one comes when this one is done or its date passes; a reminder 3 days before.</p>' : '');
+}
+async function setTaskRepeat(t, rule){
+  const prev=t.repeat_id||'', prevRule=taskRule(t);
+  try { const r=await call('apiSetTaskRepeat', t.id, rule);
+    replaceTask(r.task); S.data.repeatRules=S.data.repeatRules||{}; if (r.task.repeat_id && r.rule) S.data.repeatRules[r.task.repeat_id]=r.rule;
+    if (S.edit && S.edit.task.id===t.id) Object.assign(S.edit.task, { repeat_id:r.task.repeat_id||'', due:r.task.due });
+    renderSheet(); render(); toast(rule ? 'Repeats: '+repeatText(rule) : 'Doesn\'t repeat any more');
+  } catch(e){ toast('Couldn\'t save. '+errText(e)); }
+}
+// Team Settings › Repeating Tasks & Checklists
+function renderRepeats(m){
+  if (!S.rep) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Repeating Tasks</h2><div class="skel" style="height:160px"></div></div>';
+    call('apiRepeats').then(r=>{ S.rep=r; if (S.view==='repeats') render(); }).catch(()=>{ if (S.view==='repeats') m.innerHTML='<div class="settings">'+backLink()+'<h2>Repeating Tasks</h2>'+loadFail('Repeating Tasks')+'</div>'; }); return; }
+  const L=S.rep.list||[], who=r=>listNames(String(r.owners||'').split(',').map(s=>s.trim()).filter(Boolean).map(firstName))||'No one';
+  const row=r=>'<button type="button" class="set-row" data-act="rp-open" data-id="'+esc(r.id)+'"><span>'+esc(r.title)+'<small>'+esc(who(r))+' · '+esc(r.text)+(r.kind!=='checklist' && r.next_due?' · next '+esc(fmtDate(r.next_due)):'')+(r.active==='no'?' · Paused':'')+'</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  const tasks=L.filter(r=>r.kind!=='checklist'), lists=L.filter(r=>r.kind==='checklist');
+  m.innerHTML='<div class="settings">'+backLink()+'<h2>Repeating Tasks</h2>'
+    +'<div class="mg-head"><h3 class="set-sec">Repeating</h3>'+(S.rep.canEdit?'<button type="button" class="capsule" data-act="rp-new" data-kind="task">＋ New</button>':'')+'</div>'
+    +'<div class="set-card">'+(tasks.length ? tasks.map(row).join('') : '<p class="none">Nothing repeats yet.</p>')+'</div>'
+    +'<p class="set-note">One task at a time: the next comes when it\'s done or its date passes, and the owner is reminded 3 days before. Any task can repeat from its Repeat row.</p>'
+    +'<div class="mg-head"><h3 class="set-sec">Checklists</h3>'+(S.rep.canEdit?'<button type="button" class="capsule" data-act="rp-new" data-kind="checklist">＋ New</button>':'')+'</div>'
+    +'<div class="set-card">'+(lists.length ? lists.map(row).join('') : '<p class="none">No checklists yet.</p>')+'</div>'
+    +'<p class="set-note">Start a checklist by hand (a new hire, a new referring office): each step becomes a task with its own date.</p></div>';
+}
+function rpOpen(item, isNew){ S.rpE={ item:Object.assign({ items:[] }, item), isNew:!!isNew, label:'', start:S.data.today }; S.sheet='rpedit'; showSheet(); }
+function rpSheet(){
+  const E=S.rpE, x=E.item, ck=x.kind==='checklist', ow=String(x.owners||'').split(',').map(s=>s.trim()).filter(Boolean), can=S.rep && S.rep.canEdit;
+  const people=(S.data.members && S.data.members.length ? S.data.members : S.data.people);
+  const steps=(x.items||[]).map(i=>i.text+(i.days?' +'+i.days:'')).join('\n');
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(E.isNew?(ck?'New Checklist':'New Repeating Task'):(ck?'Checklist':'Repeating Task'))+'</h3>'
+    +(can?'<button type="button" class="btn primary sm" data-act="rp-save">'+(E.isNew?'Add':'Save')+'</button>':'')+'</div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label for="rp-title">Title</label><input type="text" id="rp-title" value="'+esc(x.title||'')+'" placeholder="'+(ck?'New-Hire Onboarding':'Update the Monthly Results Scorecard')+'">'
+    +'<label>Owners</label><div class="chips" role="group">'+people.map(p=>'<button type="button" class="'+(ow.indexOf(p.email)>=0?'on':'')+'" data-act="rp-owner" data-val="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>'
+    +(ck ? '<label for="rp-steps">Steps</label><textarea id="rp-steps" rows="8" placeholder="One step per line. Add +7 for 7 days after the start.">'+esc(steps)+'</textarea><p class="small muted mt-s">One step per line; "+7" at the end means 7 days after the start date.</p>'
+      : '<label>Repeats</label>'+rulePicker(x.rule||'monthly:5', S.data.today, 'rp-rule'))
+    +'<label for="rp-details">Details</label><textarea id="rp-details" rows="3">'+esc(x.details||'')+'</textarea></div>'
+    +'<div class="set-card mt-m">'+switchRow('rp-area', x.area==='marketing', 'Marketing', 'Its tasks also show on Marketing › To-Dos')
+    +(E.isNew||ck ? '' : switchRow('rp-active', x.active!=='no', 'On', 'Off pauses it: no new tasks until it\'s back on'))+'</div>'
+    +(ck && !E.isNew ? '<h3 class="set-sec">Start This Checklist</h3><div class="set-card set-pad"><label for="rp-label">For</label><input type="text" id="rp-label" value="'+esc(E.label)+'" placeholder="'+(/referr/i.test(x.title)?'Pinecrest Dental':'Sam Rivera')+'">'
+      +'<label for="rp-start" class="mt-s">Start Date</label><input type="date" id="rp-start" value="'+esc(E.start)+'"><button type="button" class="btn primary mt-m" data-act="rp-start">Start Checklist</button></div>' : '')
+    +(E.isNew || !can ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="rp-del"><span>Delete</span></button></div>');
+}
+function rpRead(){ const E=S.rpE, x=E.item, v=id=>{ const el=document.getElementById(id); return el ? el.value : null; };
+  if (v('rp-title')!=null) x.title=v('rp-title'); if (v('rp-details')!=null) x.details=v('rp-details'); if (v('rp-label')!=null) E.label=v('rp-label'); if (v('rp-start')) E.start=v('rp-start');
+  if (v('rp-steps')!=null) x.items=v('rp-steps').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const m=/\s*\+\s*(\d{1,3})\s*$/.exec(l); return { text:m?l.slice(0,m.index).trim():l, days:m?Number(m[1]):0 }; });
+  return x; }
+function repeatClick(a, el, v){
+  if (a==='rp-set') { const t=S.edit && find(S.edit.task.id); if (t) setTaskRepeat(t, v); return true; }
+  if (a==='rp-open') { const r=((S.rep&&S.rep.list)||[]).find(x=>x.id===el.dataset.id); if (r) rpOpen(r, false); return true; }
+  if (a==='rp-new') { rpOpen({ kind:el.dataset.kind, title:'', owners:S.data.me, rule:'monthly:5', details:'', area:'', items:[] }, true); return true; }
+  if (!S.rpE) return false;
+  const x=S.rpE.item;
+  if (a==='rp-owner') { rpRead(); const L=String(x.owners||'').split(',').map(s=>s.trim()).filter(Boolean), i=L.indexOf(v); if (i>=0) L.splice(i,1); else L.push(v); x.owners=L.join(', '); renderSheet(); return true; }
+  if (a==='rp-rule') { rpRead(); x.rule=v||'monthly:5'; renderSheet(); return true; }
+  if (a==='rp-save') { rpRead(); if (!String(x.title||'').trim()) { mkErr('Give it a title first.'); return true; }
+    const body={ id:S.rpE.isNew?undefined:x.id, kind:x.kind, title:x.title, owners:x.owners, details:x.details, area:x.area||'', rule:x.kind==='checklist'?undefined:x.rule, items:x.kind==='checklist'?x.items:undefined, active:x.active };
+    saving(el, 'Saving…', ()=>call('apiSaveRepeat', body)).then(r=>{ if (!r) return; S.rep=null; closeSheet(); render(); toast('Saved'); }); return true; }
+  if (a==='rp-del') { saving(el, 'Deleting…', ()=>call('apiDeleteRepeat', x.id)).then(r=>{ if (!r) return; S.rep=null; closeSheet(); render(); toast('Deleted. Its open task stays.'); }); return true; }
+  if (a==='rp-start') { rpRead(); if (!String(S.rpE.label||'').trim()) { mkErr('Who or what is it for?'); return true; }
+    saving(el, 'Starting…', ()=>call('apiStartChecklist', x.id, S.rpE.label, S.rpE.start)).then(r=>{ if (!r) return; (r.tasks||[]).forEach(replaceTask); closeSheet(); render(); toast((r.tasks||[]).length+' tasks added for '+S.rpE.label.trim()); }); return true; }
+  return false;
+}
+
 // Sample data for the Marketing tab (Account › Show Sample Data): dates move with today.
 function sampleMkt(){
   const t=S.data.today, d=n=>addDays(t, n), ppl=S.data.people||[], em=n=>{ const p=ppl.find(x=>x.name.indexOf(n)===0); return p ? p.email : S.data.me; };
@@ -4658,6 +4752,7 @@ function metaLine(t){
   if (t.status==='In Progress') bits.push('<span class="tag prog">In Progress</span>');
   if (t.status==='Blocked') bits.push('<span class="tag blk">Blocked</span>');
   if (t.status==='Needs Review') bits.push('<span>For '+esc(listNames(owners(t).map(firstName))||'no one yet')+'</span>');
+  if (t.repeat_id) bits.push('<span title="'+esc(repeatText(taskRule(t)))+'">↻ Repeats</span>');   // Dec 1
   if (isPriv(t)) bits.push('<span>'+LOCK+'Only Me</span>');
   else if (t.source && t.source!=='manual') bits.push('<span>From '+esc(meetingName(t))+'</span>');
   // Each piece after the first carries its own dot, so a wrapped line never ends with a stray "·".
@@ -4696,7 +4791,8 @@ function taskRow(t, mode){
   const pr=String(t.priority||'').toLowerCase(), date=dateLine(t);
   const review = t.status==='Needs Review' ? 'For '+esc(ownerText(all)||'no one yet') : '';
   const who = S.view==='team' && !review && all.length ? '<span class="who">'+esc(all.length>=(S.data.people||[]).length && all.length>2 ? 'Everyone' : listNames(all.map(firstName)))+'</span>' : '';
-  const line=[who, blk?'<span>Blocked'+(t.waiting_on?' · Waiting on '+esc(waitName(t.waiting_on)):'')+'</span>':'', date, review].filter(Boolean).join(' · ');
+  const rep=t.repeat_id && !done ? '<span class="rep" title="'+esc(repeatText(taskRule(t)))+'" aria-label="Repeats: '+esc(repeatText(taskRule(t)))+'">↻</span>' : '';   // Dec 1: repeating
+  const line=[who, blk?'<span>Blocked'+(t.waiting_on?' · Waiting on '+esc(waitName(t.waiting_on)):'')+'</span>':'', date ? date+(rep?' '+rep:'') : rep, review].filter(Boolean).join(' · ');
   return '<article class="task row-a pr-'+(pr||'none')+(done?' done':'')+'" data-act="task" data-id="'+t.id+'">'
     +'<i class="pbar" aria-hidden="true"></i>'
     +'<button type="button" class="circ box'+(done?' on':prog?' prog':blk?' blk':'')+'" data-act="circle" data-id="'+t.id+'" aria-label="'+(done?'Done. Hold to change: ':prog?'In progress. Mark done, or hold for other statuses: ':blk?'Blocked. Mark done, or hold for other statuses: ':'Mark done, or hold for other statuses: ')+esc(t.title)+(t.priority?', '+esc(t.priority)+' priority':'')+'"'
@@ -4983,6 +5079,7 @@ function renderSheetBody(){
   if (S.sheet==='mk' && S.mk) { el.innerHTML=mkSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refoffice') { el.innerHTML=refOfficeSheet(); el.scrollTop=top; return; }
   if (S.sheet==='touch' && S.tc) { el.innerHTML=touchSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='rpedit' && S.rpE) { el.innerHTML=rpSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refall') { el.innerHTML=refAllSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repdrill') { el.innerHTML=repDrillSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repfilter') { el.innerHTML=repFilterSheet(); el.scrollTop=top; return; }
@@ -5150,6 +5247,7 @@ function renderSheetBody(){
     +row('status','Status', review?'Waiting in Review':esc(label(t.status)))+pick('status', review ? '<p class="small muted">'+(S.data.isApprover?'Approve it on the Review screen to start it.':'An approver will look at it soon.')+'</p>' : seg('status',['Not Done','In Progress','Blocked','Done']))
     +(t.status==='Blocked' ? row('waiting','Waiting On', t.waiting_on?esc(waitName(t.waiting_on)):'Someone?')+pick('waiting', waiting) : '')
     +row('due','Due', t.due?esc(fmtDate(t.due)):'No Date')+pick('due', dates)
+    +(review ? '' : row('repeat','Repeat', esc(taskRule(t) ? repeatText(taskRule(t)) : 'Never'))+pick('repeat', rulePicker(taskRule(t), t.due, 'rp-set')))   // Dec 1
     +row('priority','Priority', t.priority?MARKS[t.priority]+' '+esc(t.priority):'None')+pick('priority', seg('priority',['High','Medium','Low']))
     +row('owners','Owners', isPriv(t)?LOCK+' Only Me':esc(listNames(sel.map(firstName))||(t.area==='marketing'?'Anyone (Pick Up)':'No one')))+pick('owners', ownerChips)
     +(t.area==='marketing' ? row('size','Size', t.size?esc(t.size):'Not set')+pick('size', seg('size',['Quick','Medium','Big'])) : '')
@@ -5287,6 +5385,7 @@ function teamSettingsHtml(){
   const tac=tmpl('tactical'), tacMin=tac.steps.reduce((n,x)=>n+(Number(x.mins)||0),0);
   return '<h3 class="set-sec">Meeting Agenda</h3><div class="set-card"><button type="button" class="set-row" data-act="mtg-agenda"><span>Weekly Tactical<small>'+tac.steps.length+' steps · '+tacMin+' min'+(tac.custom?' · changed from the standard':'')+'</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<p class="set-note">In a meeting, say "Alfred, make Accountability five minutes" and the host can apply it. Edit by hand here.</p>'
+    +'<h3 class="set-sec">Repeating Tasks</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="repeats" data-back="Team Settings"><span>Repeating Tasks &amp; Checklists<small>Monthly updates, quarterly reviews, onboarding and welcome checklists</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<h3 class="set-sec">Team Settings</h3><div class="set-card">'
     +tog('review_mode','on','off','Review Meeting Tasks','New tasks Alfred finds wait in Review until an approver approves them')
     +tog('auto_approve','on','off','Auto-Approve After 24 Hours','While Review is on: tasks Alfred is sure about are approved by Alfred if nobody acts within a day. Ones it\'s unsure about always wait')
@@ -7544,7 +7643,7 @@ function updateAlfredFab(){
   const fab=document.getElementById('alfFab'); if (!fab) return;
   // #43 (Nov 16): the short Account pages (and Notifications, Team Settings, Admin Tools, Recently Deleted, Change Requests)
   // have no hat, so it never sits on top of their rows; Alfred is on the task and meeting screens.
-  fab.hidden=!alfredEnabled() || ['more','settings','teamset','admin','deleted','requests'].indexOf(S.view)>=0;
+  fab.hidden=!alfredEnabled() || ['more','settings','teamset','repeats','admin','deleted','requests'].indexOf(S.view)>=0;
   placeAlfred(false);
   // Nov 10: place it again once the new screen has laid out (the tab bar and + can move a moment after a render).
   cancelAnimationFrame(updateAlfredFab.raf); updateAlfredFab.raf=requestAnimationFrame(()=>requestAnimationFrame(()=>placeAlfred(false)));
@@ -8408,7 +8507,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -8855,6 +8954,7 @@ function switchChanged(a, el){
   breadcrumb(el);
   if (a==='task-area') { if (S.edit) { S.edit.task.area=el.checked ? 'marketing' : ''; if (S.edit.isNew) renderSheet(); else queueSave(0); } return; }
   if (a==='sample') { sampleSwitch(el.checked); return; }
+  if (a==='rp-area' || a==='rp-active') { if (S.rpE) { rpRead(); if (a==='rp-area') S.rpE.item.area=el.checked?'marketing':''; else S.rpE.item.active=el.checked?'yes':'no'; } return; }   // Dec 1
   if (a==='tsound') { setPref('lt-tsound', el.checked ? 'on' : 'off'); if (el.checked) taskSound('Done'); return; }
   if (a==='nm-listen') { setPref('lt-autolisten', el.checked ? 'on' : 'off'); return; }
   if (a==='private-toggle') togglePrivate();
@@ -9301,6 +9401,17 @@ function makeMock(REAL){
     Object.assign(T('Tell your team: the new scheduling line is the only number on referral pads','EP','Done','High',-3,'m1','Cascading communication from the Weekly Tactical.'), { kind:'cascade' })];
   tasks.forEach(t=>{ if (t.status==='Needs Review') t.created_at=d(-1)+' 14:05'; });
   tasks.push(Object.assign(T('Book my CE renewal before December','BC','Not Done','Low',6,''), { source:'manual', meeting_id:'', private:'yes', created_by:E.BC }));
+  // Dec 1 (repeating tasks): the starting set, with their current tasks; two checklist templates
+  const nextDay=(day)=>{ const x=new Date(today+'T12:00:00'); if (x.getDate()>day) x.setMonth(x.getMonth()+1); x.setDate(day); return x.toLocaleDateString('en-CA'); };
+  const repeats=[
+    { id:'rp1', kind:'task', title:'Update the Monthly Results Scorecard', owners:E.BS, rule:'monthly:5', details:'Last month\'s numbers in the Monthly Results Scorecard sheet.', area:'', active:'yes', items:[] },
+    { id:'rp2', kind:'task', title:'Update the Referral Tracker', owners:E.BC, rule:'monthly:5', details:'Last month\'s cases from the PBS report.', area:'marketing', active:'yes', items:[] },
+    { id:'rp3', kind:'task', title:'Quarterly safety and infection-control review', owners:E.BC, rule:'quarterly:15', details:'', area:'', active:'yes', items:[] },
+    { id:'rp4', kind:'task', title:'Quarterly HR review', owners:E.JS, rule:'quarterly:15', details:'', area:'', active:'yes', items:[] },
+    { id:'rp5', kind:'checklist', title:'New-Hire Onboarding', owners:E.JS, details:'', area:'', active:'yes', items:[{text:'Send the offer letter and confirm the start date',days:0},{text:'Add to Gusto: I-9, W-4 and direct deposit',days:0},{text:'OSHA, HIPAA and infection-control training',days:7},{text:'30-day check-in',days:30},{text:'90-day review',days:90}] },
+    { id:'rp6', kind:'checklist', title:'New-Referrer Welcome', owners:E.BC, details:'', area:'marketing', active:'yes', items:[{text:'Thank-you call or note to the doctor',days:0},{text:'Welcome gift delivery',days:7},{text:'Dr. Smith lunch or visit',days:30}] }];
+  repeats.filter(r=>r.kind==='task').forEach(r=>{ const t=Object.assign(T(r.title, Object.keys(E).find(k=>E[k]===r.owners)||'BC', 'Not Done', 'Medium', null, ''), { due:r.rule==='monthly:5'?nextDay(5):d(14), source:'Repeating', meeting_id:'', repeat_id:r.id, area:r.area, details:r.details });
+    r.current_task_id=t.id; tasks.push(t); });
   // Dec 1 (sample data for Marketing To-Dos, Pick Up a Task and Week): Marketing tasks, some with no owner yet, sized
   const MKT=(title,who,due,size,details)=>Object.assign(T(title,who,'Not Done','Medium',due,'',details), { area:'marketing', size:size, source:'manual', meeting_id:'' });
   tasks.push(MKT('Order holiday cards for referring offices','BC',0,'Medium'), MKT('Get the office list from the referral report','BC',2,'Quick'),
@@ -9418,6 +9529,7 @@ function makeMock(REAL){
   };
   return {
     apiBootstrap:()=>({scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),
+      repeatRules:repeats.reduce((o,r)=>{ if (r.kind==='task' && !r.deleted_at) o[r.id]=r.rule; return o; }, {}),   // Dec 1
       tip:{ id:'pickup', title:'Pick Up a Task', text:'Marketing › To-Dos starts with Marketing tasks nobody owns yet, sorted by how long they take. Have 15 minutes? Tap Pick Up on a Quick one.', show:{ view:'marketing', ktab:'todos', sel:'#main .mg-head' } }}),
     apiTasks:()=>tasks,
     apiSaveTask:t=>{ const i=tasks.findIndex(x=>x.id===t.id);
@@ -9502,6 +9614,14 @@ function makeMock(REAL){
     apiSetMyPrefs:o=>o,
     apiSetMyReminderDays:n=>n,
     apiTeamSettings:()=>Object.assign({}, team),
+    // Dec 1: repeating tasks and checklists, in memory
+    apiRepeats:()=>({ canEdit:true, list:repeats.filter(r=>!r.deleted_at).map(r=>Object.assign({}, r, { text:r.kind==='checklist' ? r.items.length+' steps' : repeatText(r.rule), next_due:(tasks.find(t=>t.id===r.current_task_id)||{}).due||'' })) }),
+    apiSaveRepeat:x=>{ let r=repeats.find(z=>z.id===x.id); if (!r) { r={ id:'rp'+Date.now(), kind:x.kind, active:'yes', items:[] }; repeats.push(r); } Object.keys(x).forEach(k=>{ if (x[k]!=null) r[k]=x[k]; }); return r; },
+    apiDeleteRepeat:id=>{ const r=repeats.find(z=>z.id===id); if (r) r.deleted_at=today; return { ok:true }; },
+    apiSetTaskRepeat:(id,rule)=>{ const t=tasks.find(x=>x.id===id); if (!rule) { t.repeat_id=''; return { task:t, rule:'', text:'' }; }
+      let r=t.repeat_id && repeats.find(z=>z.id===t.repeat_id); if (!r) { r={ id:'rp'+Date.now(), kind:'task', title:t.title, owners:t.owners, active:'yes', items:[] }; repeats.push(r); }
+      r.rule=rule; r.current_task_id=t.id; t.repeat_id=r.id; return { task:t, rule:rule, text:repeatText(rule) }; },
+    apiStartChecklist:(id,label,start)=>{ const r=repeats.find(z=>z.id===id); return { tasks:r.items.map(i=>{ const t=Object.assign(T(i.text+' · '+label, Object.keys(E).find(k=>E[k]===r.owners)||'BC', 'Not Done', 'Medium', null, ''), { due:addDays(start||today, i.days), source:'Checklist: '+r.title, meeting_id:'', area:r.area }); tasks.push(t); return t; }) }; },
     apiSetTeamSetting:(k,v)=>{ team[k]=v; return { value:v, defaultDue:d(2) }; },
     // Preview only: "_blip(n)" makes the next n reads come back empty, like a read that lands mid-save.
     apiLiveGet:()=>{ if (blips>0) { blips--; return {state:null, now:Date.now()}; }
