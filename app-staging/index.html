@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"59c67fa-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"6d4ad61-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -2622,7 +2622,7 @@ const STAFF_TOUR=[
   { view:'staffhome', sel:'#main [data-view="updates"]', h:'Your Work', b:'<p>Practice news in <b>Updates</b> (tap <b>I\'ve Read This</b> on policy posts), messages in <b>Chat</b>, and the <b>Library</b>, where Alfred answers questions from the handbook (if he doesn\'t know, tap <b>Ask a Person</b>). Never put patient information in Huddle.</p>' },
   { view:'staffhome', sel:'#main .tm-cel', h:'Celebrations and Events', b:'<p>Who\'s celebrating today, and what\'s coming up. Tap an event to say if you\'re going.</p>' },
   { view:'staffhome', sel:'#main [data-view="directory"]', h:'Directory', b:'<p>Everyone\'s title, office and phone, with tap to call, text or email.</p>' },
-  { view:'staffhome', sel:'.mebtn', h:'Your Account', b:'<p>Your initials: <b>Notifications</b>, your <b>Password</b>, <b>My Profile</b> and <b>Help &amp; Guide</b>, which explains everything in a few short sections.</p>' }
+  { view:'staffhome', sel:'.mebtn', h:'Your Account', b:'<p>Your initials: <b>Notifications</b>, your <b>Password</b>, <b>My Profile</b>, <b>Mileage</b>, <b>Report an Issue</b> and <b>Help &amp; Guide</b>, which explains everything in a few short sections.</p>' }
 ];
 function guideKind(){ return staffOnly() ? 'staff' : mkOnly() ? 'mk' : 'lead'; }   // Dec 1: staff get docs/staff-guide.html
 function guideLocal(){   // the preview (stand-in server): read the file next door and cut it up the same way
@@ -3519,6 +3519,7 @@ const SAMPLE_COVERS={
   st_library:'Mock: three made-up Library files and Ask Alfred answers in the preview (Account › Library, ?as=staff)',
   st_issue:'Mock: Report an Issue (nothing is sent) and four made-up vendors in Important Contacts (?as=staff)',
   st_help:'Mock apiHelpRequests: Rosa\'s sample request, and Ask a Person from a sample question (?as=staff)',
+  st_pulse:'Mock apiPulse: this month unanswered, on the sample Staff Home (?as=staff)',
   teamhub:'Mock TM: Maria\'s birthday today, Tom\'s 3-year anniversary in 2 days, 4 events with RSVPs, phones on the Directory; Huddle tab › Team and the Staff Home (?as=staff); staging seeds the same (stagingTeamSeed_)',
   whosout:'Mock outThisWeek: Sam Rivera (two days) and Erin (Friday into next week) on the Huddle tab\u2019s Out This Week and the practice Weekly Tactical\u2019s first step; Admin Tools › Gusto Calendar Feed answers with a sample status',
   ctmigrate:'Admin Tools › Check Connecteam Staff / Vendor Contacts / Archive and the three Undo buttons answer with made-up reports in the preview (nothing is read from Connecteam)',
@@ -3643,7 +3644,7 @@ NAV_ORDER.pulse=4;
 function pulseLoad(){
   const m=S.data.today.slice(0,7); if ((S.pulse && S.pulse.month===m) || S.pulseLoading) return;
   S.pulseLoading=true;
-  call('apiPulse').then(r=>{ S.pulse=r; S.pulseLoading=false; if (!r.answered && (S.view==='home' || S.view==='marketing' || S.view==='staffhome')) render();   /* Dec 1: the Staff Home shows it too (wiring, part 2) */ }).catch(()=>{ S.pulseLoading=false; });
+  call('apiPulse').then(r=>{ S.pulse=r; S.pulseLoading=false; if (!r.answered && (S.view==='home' || S.view==='marketing' || S.view==='staffhome')) render(); }).catch(()=>{ S.pulseLoading=false; });
 }
 function pulseCard(){
   pulseLoad(); const p=S.pulse; if (!p || p.answered) return '';
@@ -6238,7 +6239,7 @@ function miCsv(d){
   return rows.map(r=>r.map(q).join(',')).join('\r\n');
 }
 function miClick(a, el, v){
-  if (a==='mi-go') { if (mkOnly()) { S.back='Account'; S.view='mileage'; window.scrollTo(0,0); render(); } else go('mileage', 'Account'); return true; }
+  if (a==='mi-go') { if (mkOnly()) { S.back='Account'; S.view='mileage'; window.scrollTo(0,0); render(); } else go('mileage', S.view==='staffhome' ? 'Huddle' : 'Account'); return true; }
   if (a==='mi-month') { const st=S.mi, n=miShift(st.month, Number(v)); if (n>S.data.today.slice(0,7)) return true; st.month=n; st.data=null; render(); return true; }
   if (a==='mi-all') { S.mi.all=v==='1'; S.mi.data=null; render(); return true; }
   if (a==='mi-new') { miNew(); return true; }
@@ -6627,7 +6628,7 @@ function finishRow(row){
 function goalsLoad(force){
   if (S.goalsBusy || (!force && S.goals && S.goals.date===S.data.today && Date.now()-(S.goalsAt||0)<60000)) return;
   S.goalsBusy=true;
-  call('apiGoals').then(r=>{ const was=JSON.stringify(S.goals); S.goals=r; S.goalsAt=Date.now(); S.goalsBusy=false; if (S.view==='home' && JSON.stringify(r)!==was && !(document.activeElement||document.body).closest('.goal-card')) render(); })
+  call('apiGoals').then(r=>{ const was=JSON.stringify(S.goals); S.goals=r; S.goalsAt=Date.now(); S.goalsBusy=false; if ((S.view==='home' || S.view==='staffhome') && JSON.stringify(r)!==was && !(document.activeElement||document.body).closest('.goal-card')) render(); })
     .catch(()=>{ S.goalsBusy=false; S.goalsAt=Date.now(); });
 }
 function goalCard(){
@@ -6647,7 +6648,7 @@ function goalCard(){
 function goalPut(office, field, val){
   const o=S.goals.offices.find(x=>x.office===office); if (!o) return; const old=o[field]; o[field]=val; o.updated_at=new Date().toTimeString().slice(0,5).padStart(5,'0'); o.updated_at=S.data.today+' '+o.updated_at; o.by_name=nameOf(S.data.me);
   render(); S.goalsAt=Date.now();
-  call('apiSetGoal', office, field, val).then(r=>{ S.goals=r; S.goalsAt=Date.now(); if (S.view==='home') render(); })
+  call('apiSetGoal', office, field, val).then(r=>{ S.goals=r; S.goalsAt=Date.now(); if (S.view==='home' || S.view==='staffhome') render(); })
     .catch(err=>{ o[field]=old; render(); toast(String(err && err.message || err).replace(/^(Exception|Error):\s*/,'')); });
 }
 function goalClick(a, el, v){
@@ -6667,9 +6668,13 @@ teamSettingsHtml=(base=>function(){ const h=base.apply(this, arguments); if (!S.
   if (!S.goalSetup) { if (!S.goalSetupBusy) { S.goalSetupBusy=true; call('apiGoalSetup').then(r=>{ S.goalSetup=r; S.goalSetupBusy=false; if (S.view==='teamset') render(); }).catch(()=>{ S.goalSetupBusy=false; }); }
     return h+'<h3 class="set-sec">Daily Goal Board</h3><div class="skel" style="height:96px"></div>'; }
   return h+'<h3 class="set-sec">Daily Goal Board</h3><div class="set-card">'+S.goalSetup.map(x=>'<div class="set-field">'+esc(x.office)+'<small>Who enters treatments done (approvers can too) and the usual daily goal</small>'
-    +'<div class="chips mt-s" role="group">'+(S.data.people||[]).map(p=>'<button type="button" class="'+(x.entry===p.email?'on':'')+'" data-act="gs-who" data-office="'+esc(x.office)+'" data-val="'+esc(p.email)+'" aria-pressed="'+(x.entry===p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div>'
+    +'<div class="chips mt-s" role="group">'+goalPeople().map(p=>'<button type="button" class="'+(x.entry===p.email?'on':'')+'" data-act="gs-who" data-office="'+esc(x.office)+'" data-val="'+esc(p.email)+'" aria-pressed="'+(x.entry===p.email)+'">'+esc(p.staff ? p.name : firstName(p.email))+'</button>').join('')+'</div>'
     +'<label class="goal-set mt-s">Usual goal <input type="number" class="goal-in" inputmode="numeric" min="0" max="999" value="'+x.goal+'" data-goal-setup="'+esc(x.office)+'"></label></div>').join('')
-    +'</div><p class="set-note">Numbers only: never a patient\'s name or details. Staff will enter their office\'s numbers once the staff app is on.</p>'; })(teamSettingsHtml);
+    +'</div><p class="set-note">Numbers only: never a patient\'s name or details. Staff picked here enter their office\'s numbers from their Staff Home once their staff app is open.</p>'; })(teamSettingsHtml);
+// Dec 2 (staff wiring): leadership plus active staff (from Team Settings › People), so a staff member can enter an office's numbers.
+function goalPeople(){ const lead=S.data.people||[]; if (typeof stLoadPeople==='function') stLoadPeople();
+  const st=(typeof stPeople==='function' ? stPeople() : []).filter(p=>(p.access==='staff' || p.access==='lead') && p.status==='active' && !lead.some(x=>x.email===p.email)).map(p=>({ email:p.email, name:p.name, staff:true }));
+  return lead.concat(st); }
 document.head.insertAdjacentHTML('beforeend', '<style>.goal-row{padding:12px 16px}.goal-row+.goal-row{border-top:1px solid var(--line)}.goal-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}'
   +'.goal-name{font-weight:600;flex-basis:100%}.goal-top{row-gap:4px}.goal-ctl{display:flex;align-items:center;gap:8px}.goal-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:22px;font-weight:600;line-height:1}'
   +'.goal-btn:disabled{opacity:.4}.goal-num{font-family:var(--serif);font-size:var(--fs-large);min-width:36px;text-align:center;color:var(--ink)}.goal-of{color:var(--muted);display:flex;align-items:center;gap:6px}'
@@ -8204,14 +8209,6 @@ renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (!helpRow
   if (!m.querySelector('[data-view="help"]')) { if (lib) lib.insertAdjacentHTML('afterend', btn); else { const g=[...m.querySelectorAll('h3.set-sec')].find(h=>/^General$/i.test(h.textContent.trim())), menu=g && g.nextElementSibling; if (menu) menu.insertAdjacentHTML('beforeend', btn); } }
   return r; })(renderMore);
 TIP_ACTS['help-from-ask']='helpdesk'; TIP_ACTS['help-new']='helpdesk';
-// Dec 1 (wiring, part 2; found on staging): staff get Building and Equipment too (Report an Issue, Important Contacts). In
-// renderMore it sits inside the leadership-only part, so for staff it's added here, after the Library section (else before Sign Out).
-renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (!staffOnly() || staffLacks('contacts') || m.querySelector('[data-act="is-new"]')) return r;
-  const row=(attrs,icon,l)=>'<button type="button" '+attrs+'><span class="menu-ico">'+icon+'</span><span class="grow">'+l+'</span><span class="chev" aria-hidden="true">›</span></button>';
-  const html='<h3 class="set-sec">Building and Equipment</h3><div class="menu more-menu">'+row('data-act="is-new"',ICON.issue,'Report an Issue')+row('data-act="go" data-view="contacts" data-back="Account"',ICON.phone,'Important Contacts')+'</div>';
-  const lib=[...m.querySelectorAll('h3.set-sec')].find(h=>/^Library$/i.test(h.textContent.trim())), libMenu=lib && lib.nextElementSibling, out=m.querySelector('.menu.mt-l');
-  if (libMenu) libMenu.insertAdjacentHTML('afterend', html); else if (out) out.insertAdjacentHTML('beforebegin', html); else m.insertAdjacentHTML('beforeend', html);
-  return r; })(renderMore);
 // Dec 1: Alfred's chat cites Library files as #doc-<id>; tapping one closes the chat and opens the file.
 actClick=(base=>function(e, el){ if (S.data && el.dataset.act==='alf-doc') { const id=el.dataset.id; closeAlfred().then(()=>{ S.libDocId=id; S.libTab=0; go('libdoc', 'Library'); }); return; } return base(e, el); })(actClick);
 // Help desk notices have their own switch in Account › Notifications.
@@ -8251,6 +8248,27 @@ makeMock=(base=>function(REAL){
     apiHelpRequests:()=>{ const r=help(); return st() ? Object.assign({}, r, { assigned:[], others:[], mine:[].concat(r.assigned, r.mine).filter(x=>x.requester===S.data.me).map(route) }) : r; },
     apiHelpNew:f=>st() ? route(hnew(f)) : hnew(f),
     apiHelpUpdate:(id,f)=>st() ? route(hup(id,f)) : hup(id,f)
+  });
+})(makeMock);
+
+// Dec 2 (staff wiring): in the staff preview Rosa sees only her own mileage (no Everyone; two sample trips dated today, so
+// this month always has some), Today's Goals without the − / + (she isn't her office's entry person), and Important Contacts
+// without editing.
+makeMock=(base=>function(REAL){
+  const B=base(REAL), mi=B.apiMileage, gl=B.apiGoals, ct=B.apiContacts, B_saveTrip=B.apiSaveTrip, B_deleteTrip=B.apiDeleteTrip, st=()=>!!(Mock && Mock._asStaff);
+  let rt=null;
+  const rosa=()=>{ if (rt) return rt; const t=B.apiBootstrap().today, P='200 Sample Ave, Prescott Valley, AZ', Q='100 Sample St, Prescott, AZ';
+    return rt=[{ id:'rmi1', date:t, email:'rosa@sample', from_label:'Prescott Valley', from_address:P, to_label:'Prescott', to_address:Q, purpose:'Supplies', note:'', miles:8.9, miles_how:'maps', round_trip:false, certified:true, created_at:t+' 09:30' },
+      { id:'rmi2', date:t, email:'rosa@sample', from_label:'Prescott Valley', from_address:P, to_label:'Mingus View Dental', to_address:'400 Example Way, Prescott Valley, AZ', purpose:'Delivery', note:'', miles:3.1, miles_how:'maps', round_trip:true, certified:true, created_at:t+' 11:15' }]; };
+  const rosaMiles=m=>{ const r=mi(m, false), list=rosa().filter(t=>t.date.slice(0,7)===r.month).map(t=>Object.assign({}, t)); return Object.assign({}, r, { all:false, canAll:false, trips:list, totals:[] }); };
+  return Object.assign(B, {
+    apiMileage:(m, all)=>st() ? rosaMiles(m) : mi(m, all),
+    apiSaveTrip:(t)=>{ if (!st()) return B_saveTrip(t); if (!t.certified) throw new Error('Tick the box to certify the trip.'); const miles=Math.round(parseFloat(String(t.miles).replace(/[^\d.]/g,''))*10)/10;
+      if (!(miles>0)) throw new Error('Add the miles (tap Calculate, or type them).'); const row=Object.assign({}, t, { id:t.id||'rmi'+(rosa().length+1)+'x', email:'rosa@sample', miles:miles, round_trip:!!t.round_trip, certified:true, created_at:t.created_at||t.date+' 12:00' }); delete row.cid;
+      const i=rosa().findIndex(x=>x.id===row.id); if (i>=0) rt[i]=row; else rt.push(row); return Object.assign({}, row); },
+    apiDeleteTrip:(id)=>{ if (!st()) return B_deleteTrip(id); const i=rosa().findIndex(x=>x.id===id); if (i>=0) rt.splice(i,1); return { ok:true }; },
+    apiGoals:()=>{ const r=gl(); return st() ? Object.assign({}, r, { offices:r.offices.map(o=>Object.assign({}, o, { canEdit:false })) }) : r; },
+    apiContacts:()=>{ const r=ct(); return st() ? Object.assign({}, r, { canEdit:false }) : r; }
   });
 })(makeMock);
 
@@ -11703,7 +11721,7 @@ function stPerson(email){ return stPeople().find(p=>p.email===email); }
 function stLoadPeople(force){
   if (S.pplLoading || (S.ppl && !force)) return;
   S.pplLoading=true;
-  call('apiTeamPeople').then(r=>{ S.ppl=r; S.pplLoading=false; S.pplFailed=false; if (['people','admin','audit'].indexOf(S.view)>=0) render(); if (S.sheet==='stperson' || S.sheet==='stinvite') renderSheet(); })
+  call('apiTeamPeople').then(r=>{ S.ppl=r; S.pplLoading=false; S.pplFailed=false; if (['people','admin','audit','teamset'].indexOf(S.view)>=0) render(); if (S.sheet==='stperson' || S.sheet==='stinvite') renderSheet(); })
     .catch(()=>{ S.pplLoading=false; S.pplFailed=true; if (S.view==='people') render(); });
 }
 // The Staff Home: who you are, who your manager is, and what's coming. Leadership sees their own card in the preview.
@@ -11715,7 +11733,7 @@ function renderStaffHome(m){
     +'<div class="set-card set-pad st-me">'+avatar(S.data.me,56)+'<div><div class="st-hi">Good '+partOfDay()+', '+esc(first)+'</div>'
     +'<div class="small">'+esc(p.title||'')+(p.lead?' <span class="st-chip lead">Lead</span>':'')+'</div>'
     +(where?'<div class="small muted">'+esc(where)+'</div>':'')+(p.manager?'<div class="small muted">Your manager: '+esc(p.manager)+'</div>':'')+'</div></div>'
-    +(staffOnly() ? tipCard()+staffWorkHtml()+pulseCard() : '')   // Dec 1 (wiring): this week's tip, Time Clock, Updates, Chat, Schedule; part 2: the Monthly Pulse
+    +(staffOnly() ? tipCard()+staffWorkHtml()+goalCard()+pulseCard()+staffMoreHtml() : '')   // Dec 1 (wiring): this week's tip, Time Clock, Updates, Chat, Schedule; Dec 2: Today's Goals, the Monthly Pulse, Mileage and the building
     +(teamOn() ? teamHubHtml(preview ? 'Staff Home' : 'Huddle') : '')   // Dec 1 (Phase 1)
     +'<h3 class="set-sec">Coming to Huddle</h3><div class="set-card">'
     +STAFF_SOON.map(([t,d])=>'<div class="set-row st-soon"><span>'+esc(t)+'<small>'+esc(d)+'</small></span><span class="small muted">Soon</span></div>').join('')+'</div>'
@@ -11731,6 +11749,19 @@ function staffWorkHtml(){
     +go('library','Library and Ask Alfred','The handbook, procedures and how-tos; ask Alfred a question')
     +go('help','Help Requests','Ask a person when Alfred doesn\'t know')+'</div>';
 }
+// Dec 2 (staff wiring): Mileage, Report an Issue and Important Contacts on the Staff Home (Account has them too).
+function staffMoreHtml(){
+  const act=(a,l,d)=>'<button type="button" class="set-row" data-act="'+a+'"><span>'+l+'<small>'+d+'</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  return '<h3 class="set-sec">Driving and the Building</h3><div class="set-card">'+act('mi-go','Mileage','Log a work trip; your month\'s total')
+    +act('is-new','Report an Issue','Something broken at the office? It goes to the person who fixes it')
+    +'<button type="button" class="set-row" data-act="go" data-view="contacts" data-back="Huddle"><span>Important Contacts<small>The plumber, HVAC, IT and the rest, with tap to call</small></span><span class="chev" aria-hidden="true">›</span></button></div>';
+}
+// Staff Account: the same Building and Equipment group leadership has (Mileage is already under General), above Sign Out.
+renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (!staffOnly() || m.querySelector('[data-act="is-new"]')) return r;
+  const out=m.querySelector('.menu.mt-l'), row=(attrs,icon,l)=>'<button type="button" '+attrs+'><span class="menu-ico">'+icon+'</span><span class="grow">'+l+'</span><span class="chev" aria-hidden="true">›</span></button>';
+  if (out) out.insertAdjacentHTML('beforebegin', '<h3 class="set-sec">Building and Equipment</h3><div class="menu more-menu">'+row('data-act="is-new"',ICON.issue,'Report an Issue')+row('data-act="go" data-view="contacts" data-back="Account"',ICON.phone,'Important Contacts')+'</div>');
+  return r; })(renderMore);
+TIP_ACTS['is-send']='issue';
 // Account › Password (staff and leads): set one (if you signed in with Google) or change it.
 function renderPassword(m){
   const has=!!S.data.hasPassword, P=S.pw=S.pw||{};
