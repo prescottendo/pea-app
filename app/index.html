@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"e7d5c0b-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1c7a36c-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3522,6 +3522,8 @@ const SAMPLE_COVERS={
   st_clock:'Mock STF.boot timeClock on: the Time Clock card on the sample Staff Home (?as=staff)',
   st_read:'Mock ups: a pinned policy post that needs I\u2019ve Read This, seen by staff in Updates (?as=staff)',
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
+  chatreply:'Mock chat: tap a message for Reply (quoted), and on yours Edit or Delete (in memory)',
+  st_reply:'Mock chat (?as=staff): tap a message to reply; tap yours to edit or delete',
   upreact:'Mock Updates: ☺︎＋ on any published post adds 👍 😂 🎉 😮 🙏 (in memory); the composer has Turn Off Comments',
   attach:'Mock: Holiday Party Photos has an uploaded photo and a PDF; the Holiday Party Planning group has a photo; 📎 in a chat attaches on this phone only (apiFileStart is a stand-in)',
   st_attach:'Mock (?as=staff): 📎 in a chat attaches a photo or file on this phone only',
@@ -5592,16 +5594,30 @@ function renderRoom(m){
   let lastDay='';
   const msgs=R.messages.filter(x=>!pendingChats(id).some(p=>p.id===x.id)).concat(pendingChats(id)).map(x=>{ const day=String(x.created_at).slice(0,10), sep=day!==lastDay ? '<div class="chat-day">'+esc(day===S.data.today?'Today':fmtDate(day))+'</div>' : ''; lastDay=day;
     return sep+'<div class="chat-msg'+(x.mine?' mine':'')+(x.pending?' pending':'')+'"><button type="button" class="chat-b'+(x.hidden?' hidden':'')+'" data-act="msg-tap" data-id="'+esc(x.id)+'">'+(x.mine||R.kind==='dm'?'':'<b>'+esc(firstName(x.author))+'</b>')
-      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,'')))+'</small></button>'
+      +(x.reply && !x.hidden?'<span class="chat-quote"><b>'+esc(firstName(x.reply.author))+'</b> '+esc(x.reply.text)+'</span>':'')   // Dec 2 (parity sweep): a reply
+      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,''))+(x.edited_at?' · edited':''))+'</small></button>'
       +(x.hidden?'':attShowHtml(x.files, 'chat'))+'</div>'; }).join('');   // Dec 2: photos and files
   const canPost=R.members.some(p=>p.email===S.data.me);
   m.innerHTML=backLink()+'<div class="head-row room-head"><h2>'+(R.kind==='channel'?'# ':'')+esc(R.name)+'</h2><button type="button" class="linkbtn" data-act="room-mute">'+(info.muted?'Unmute':'Mute')+'</button></div>'
     +'<p class="small muted">'+esc(R.members.length+' '+(R.members.length===1?'person':'people')+(R.kind!=='channel'?': '+listNames(R.members.map(p=>firstName(p.email))):''))+'</p>'
     +'<div class="chat-list" id="chatList">'+(msgs||'<p class="none">No messages yet. Say hello.</p>')+'</div>'
+    +(canPost && S.chatReply && S.chatReply.room===id ? '<div class="chat-reply-bar"><span>Replying to <b>'+esc(firstName(S.chatReply.author))+'</b>: '+esc(clip(S.chatReply.text||'📎 Attachment', 70))+'</span><button type="button" class="att-x" data-act="reply-x" aria-label="Cancel the reply">×</button></div>' : '')
     +(canPost ? '<div class="att-items chat-att" id="att-'+('chat:'+id).replace(/[^\w-]/g,'_')+'">'+attItemsHtml('chat:'+id)+'</div><div class="cbox chat-box"><button type="button" class="chat-clip" data-act="att-add" data-key="'+esc('chat:'+id)+'" data-scope="chat" aria-label="Attach photos or files">📎</button><textarea id="chat-text" rows="1" placeholder="Message'+(R.kind==='channel'?' #'+esc(R.name):'')+'">'+esc(S.chatDraft&&S.chatDraft[id]||'')+'</textarea><button type="button" class="send" data-act="chat-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
       : '<p class="set-note">You can read this channel; only its members post.</p>');
   const L=document.getElementById('chatList'); if (L) setTimeout(()=>{ window.scrollTo(0, document.body.scrollHeight); }, 30);
   chatTick();
+}
+// Dec 2 (parity sweep): what you can do with a message
+function msgMenuSheet(){
+  const x=S.msgMenu||{}, row=(act,l,cls)=>'<button type="button" class="set-row'+(cls?' '+cls:'')+'" data-act="'+act+'"><span>'+l+'</span></button>';
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Message</h3><span></span></div>'
+    +'<div class="set-card set-pad"><p class="small">'+(x.text?esc(clip(x.text,140)):'📎 Attachment')+'</p></div>'
+    +'<div class="set-card mt-m">'+row('mm-reply','Reply')+(x.mine?row('mm-edit','Edit')+row('mm-del','Delete Message','del-row'):row('mm-report','Report Patient Information','del-row'))+'</div>';
+}
+function msgEditSheet(){
+  const E=S.msgEdit||{};
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Edit Message</h3><button type="button" class="btn primary sm" data-act="mm-edit-save">Save</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><textarea id="me-text" rows="4">'+esc(E.text||'')+'</textarea><p class="small muted mt-s">Everyone in the chat sees it was edited. The earlier wording is kept for the chat record.</p></div>';
 }
 function chatNewSheet(){
   const E=S.chatNew;
@@ -5620,7 +5636,8 @@ async function chatSend(el){
   const tmp={ id:'tmp'+cid, author:S.data.me, text:text, files:att, created_at:S.data.today+' '+new Date().toTimeString().slice(0,8), mine:true }; if (S.room && S.room.id===id) { S.room.messages.push(tmp); render(); }
   const offline=()=>{ if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); queueChat(id, text, cid, g.guardOk); render(); toast('No connection. Your message sends when you\'re back online.'); };   // Dec 1 (reliability)
   if (!navigator.onLine && !MOCK) return offline();
-  call('apiChatSend', id, text, !!g.guardOk, cid, att.map(f=>f.fid)).then(m=>{ if (S.room && S.room.id===id) { const i=S.room.messages.indexOf(tmp); if (i>=0) S.room.messages[i]=m; } })
+  const rep=S.chatReply && S.chatReply.room===id ? S.chatReply : null; S.chatReply=null; if (rep) tmp.reply={ id:rep.id, author:rep.author, text:clip(rep.text||'📎 Attachment', 90) };   // Dec 2
+  call('apiChatSend', id, text, !!g.guardOk, cid, att.map(f=>f.fid), rep ? rep.id : '').then(m=>{ if (S.room && S.room.id===id) { const i=S.room.messages.indexOf(tmp); if (i>=0) S.room.messages[i]=m; } })
     .catch(e=>{ if (isNetErr(e) && !att.length) return offline(); if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); S.chatDraft[id]=text; att.forEach(f=>attList(key).push(f)); render(); toast('Not sent. '+errText(e)); });
 }
 // ===== Attachments: photos and files in Updates and Chat (Dec 2, Brayden) =====
@@ -5703,6 +5720,8 @@ document.head.insertAdjacentHTML('beforeend', '<style>.att-area{margin-top:8px}.
   +'.att-name small{font-weight:400;color:var(--muted)}.att-x{border:0;background:none;color:var(--muted);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}.att-add{display:inline-block;margin:8px 0 4px}'
   +'.att-show{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.att-photo img{display:block;max-width:100%;width:auto;height:auto;max-height:320px;border-radius:12px;background:var(--field)}'
   +'.att-show.chat .att-photo img{max-width:220px;max-height:220px}.att-file{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-weight:600;font-size:var(--fs-sub);text-decoration:none;color:inherit;background:var(--card)}'
+  +'.chat-quote{display:block;border-left:3px solid var(--gold,#C6A85C);padding:2px 0 2px 8px;margin:2px 0 6px;font-size:var(--fs-sub);color:var(--muted);text-align:left}.chat-quote b{color:inherit}'
+  +'.chat-reply-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:8px 0 0;border-left:3px solid var(--gold,#C6A85C);background:var(--card);border-radius:8px;font-size:var(--fs-sub)}'
   +'.att-file small{font-weight:400;color:var(--muted)}.chat-msg.mine .att-show{justify-content:flex-end}.chat-tools{display:flex;align-items:flex-end;gap:4px}.chat-clip{border:0;background:none;color:var(--muted);min-width:40px;min-height:40px;font-size:20px;cursor:pointer}</style>');
 function chatClick(a, el, v){
   if (a==='att-add') { attPick(el.dataset.key, el.dataset.scope||'chat'); return true; }
@@ -5717,7 +5736,14 @@ function chatClick(a, el, v){
   if (a==='chat-quiet') { setPref('chat-quiet', v); render(); toast(v ? 'Quiet from '+(QUIET_OPTS.find(o=>o[0]===v)||[])[1] : 'Quiet hours off'); return true; }
   if (a==='room-mute') { const info=((S.chat&&S.chat.rooms)||[]).find(r=>r.id===S.roomId)||{}, on=!info.muted; call('apiChatMute', S.roomId, on).then(()=>{ info.muted=on; render(); toast(on?'Muted. No notifications from this conversation.':'Unmuted'); }).catch(e=>toast(errText(e))); return true; }
   if (a==='msg-tap') { const x=((S.room&&S.room.messages)||[]).find(z=>z.id===el.dataset.id); if (!x || x.hidden || /^tmp/.test(x.id)) return true;
-    if (x.mine) askLive('Delete This Message?', 'It disappears for everyone. Approvers can still see it in the chat export.', 'Delete', ()=>call('apiChatMsgDelete', x.id).then(()=>{ S.room.messages=S.room.messages.filter(z=>z!==x); render(); setTimeout(render, 400); }).catch(e=>toast(errText(e))), null, { danger:true });
+    S.msgMenu=x; S.sheet='msgmenu'; showSheet(); return true; }   // Dec 2 (parity sweep): Reply, Edit, Delete, Report
+  if (a==='mm-reply') { const x=S.msgMenu; closeSheet(true); if (!x) return true; S.chatReply={ room:S.roomId, id:x.id, author:x.author, text:x.text||'' }; render(); setTimeout(()=>{ const t=document.getElementById('chat-text'); if (t) t.focus(); }, 60); return true; }
+  if (a==='reply-x') { S.chatReply=null; render(); return true; }
+  if (a==='mm-edit') { const x=S.msgMenu; if (!x) return true; S.msgEdit={ id:x.id, text:x.text||'' }; S.sheet='msgedit'; renderSheet(); return true; }
+  if (a==='mm-edit-save') { const E=S.msgEdit, ta=document.getElementById('me-text'); if (!E || !ta) return true; const t=ta.value.trim();
+    guardAsk(t, 'chat', 'msgedit').then(g=>{ if (!g) return; saving(el, 'Saving…', ()=>call('apiChatEdit', E.id, t, !!g.guardOk)).then(m=>{ if (!m) return; S.msgEdit=null; closeSheet(true); if (S.room) { const i=S.room.messages.findIndex(z=>z.id===m.id); if (i>=0) S.room.messages[i]=m; } render(); }); }); return true; }
+  if (a==='mm-del' || a==='mm-report') { const x=S.msgMenu; closeSheet(true); if (!x) return true;
+    if (a==='mm-del') askLive('Delete This Message?', 'It disappears for everyone. Approvers can still see it in the chat export.', 'Delete', ()=>call('apiChatMsgDelete', x.id).then(()=>{ S.room.messages=S.room.messages.filter(z=>z!==x); render(); setTimeout(render, 400); }).catch(e=>toast(errText(e))), null, { danger:true });
     else askLive('Report Patient Information?', 'This hides the message for everyone right away and tells Brayden. Use it when a message names a patient or shares health details.', 'Report and Hide', ()=>call('apiChatReport', x.id).then(()=>{ x.hidden=true; x.text=''; render(); setTimeout(render, 400); toast('Hidden and reported. Thank you.'); }).catch(e=>toast(errText(e))), null, { danger:true });
     return true; }
   return false;
@@ -7107,6 +7133,8 @@ function renderSheetBody(){
   if (S.sheet==='upstats') { el.innerHTML=upStatsSheet(); el.scrollTop=top; return; }
   if (S.sheet==='recog' && S.recE) { el.innerHTML=recSheet(); el.scrollTop=top; return; }
   if (S.sheet==='chatnew' && S.chatNew) { el.innerHTML=chatNewSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='msgmenu' && S.msgMenu) { el.innerHTML=msgMenuSheet(); el.scrollTop=top; return; }   // Dec 2 (parity sweep)
+  if (S.sheet==='msgedit' && S.msgEdit) { el.innerHTML=msgEditSheet(); el.scrollTop=top; return; }
   if (S.sheet==='ckedit' && S.ckX) { el.innerHTML=ckEditSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refall') { el.innerHTML=refAllSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repdrill') { el.innerHTML=repDrillSheet(); el.scrollTop=top; return; }
@@ -13983,8 +14011,9 @@ function makeMock(REAL){
       messages:chatMsgsM.filter(x=>x.room_id===id && !x.deleted_at).map(x=>Object.assign({}, x, { mine:x.author===me, text:x.hidden?'':x.text })) }; },
     apiChatRead:id=>{ const r=chatRooms.find(x=>x.id===id); r.read=today+' 23:59'; return { ok:true }; },
     apiChatMute:(id,on)=>{ chatRooms.find(x=>x.id===id).muted=!!on; return { muted:!!on }; },
-    apiChatSend:(id,text,g,cid,files)=>{ const att=((S.att||{})['chat:'+id]||[]).concat(((S.room||{}).messages||[]).flatMap(x=>x.files||[])), m={ id:'cm'+Date.now(), room_id:id, author:me, text:text, created_at:today+' '+new Date().toTimeString().slice(0,8),
-      files:(files||[]).map(fid=>att.find(f=>f.fid===fid)).filter(Boolean) }; chatMsgsM.push(m); return Object.assign({ mine:true }, m); },   // Dec 2: sample attachments stay on this phone
+    apiChatEdit:(mid,text)=>{ const m=chatMsgsM.find(x=>x.id===mid); m.text=text; m.edited_at=today+' 12:00'; return Object.assign({ mine:true }, m); },   // Dec 2
+    apiChatSend:(id,text,g,cid,files,replyTo)=>{ const rp=replyTo ? chatMsgsM.find(x=>x.id===replyTo) : null; const att=((S.att||{})['chat:'+id]||[]).concat(((S.room||{}).messages||[]).flatMap(x=>x.files||[])), m={ id:'cm'+Date.now(), room_id:id, author:me, text:text, created_at:today+' '+new Date().toTimeString().slice(0,8),
+      files:(files||[]).map(fid=>att.find(f=>f.fid===fid)).filter(Boolean), reply:rp ? { id:rp.id, author:rp.author, text:rp.text } : null }; chatMsgsM.push(m); return Object.assign({ mine:true }, m); },   // Dec 2: sample attachments stay on this phone
     apiChatMsgDelete:id=>{ const m=chatMsgsM.find(x=>x.id===id); if (m) m.deleted_at=today; return { ok:true }; },
     apiChatReport:id=>{ const m=chatMsgsM.find(x=>x.id===id); if (m) m.hidden=true; return { ok:true }; },
     apiChatNew:x=>{ const members=[me].concat(x.members); let r=x.members.length===1 && chatRooms.find(z=>z.kind==='dm' && z.members.length===2 && z.members.indexOf(x.members[0])>=0); if (!r) { r={ id:'cr'+Date.now(), kind:x.members.length===1?'dm':'group', name:x.name||'', members:members }; chatRooms.push(r); } return { id:r.id }; },
