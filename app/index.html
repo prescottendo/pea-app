@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5743b07-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"a05f7d7-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3356,6 +3356,7 @@ const SAMPLE_COVERS={
   prep:'Next Tactical card: sample tasks due before Thursday',
   alfredtask:'Mock alfred() proposals: task cards to confirm',
   push:'none: turning on notifications uses the real phone, even in sample mode',
+  quiet:'Account › Notifications: every switch, with the Mock\'s sample choices',
   blocked:'Mock tasks with waiting_on',
   mention:'Mock comments with @mentions',
   search:'Mock tasks (23) to search',
@@ -6363,6 +6364,12 @@ const EMAIL_OPTS = [
   ['summary','Meeting Summaries','The full summary after each meeting (it\'s also posted in Connecteam)']
 ];
 const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+// Critique 5 (Nov 30): Monthly Referral Report (off unless you're in marketing) and Your Change Requests have switches too;
+// from 6pm to 7am and on weekends notifications wait for the 7am run (Meeting Started excepted). Added here, away from the
+// lists above, so other changes to those lists don't collide.
+const NOTIFY_DESC = { marketing:'Posts to approve, deliveries at 4:00pm the day before, posts at 7:30am the day they\'re due', referral_report:'When a new month is in the Referral Tracker', requests:'When your Bug report or Feature request is approved, declined or live', reminders:'Overdue tasks, and tasks still in Review after a day (Brayden and Jared)' };
+[['referral_report','Monthly Referral Report'],['requests','Your Change Requests']].forEach(o=>{ if (NOTIFY_OPTS.some(x=>x[0]===o[0])) return; const i=NOTIFY_OPTS.findIndex(x=>x[0]==='tips'); NOTIFY_OPTS.splice(i<0?NOTIFY_OPTS.length:i, 0, o); });
+if (!EMAIL_OPTS.some(x=>x[0]==='suggestions')) EMAIL_OPTS.push(['suggestions','Alfred\'s Weekly Suggestions','Monday: ideas for improving Huddle, in your morning email (change request approvers)']);
 function dayName(v){ return v!=='' && v!=null && DAY_NAMES[Number(v)] ? DAY_NAMES[Number(v)] : ''; }
 // AP-3: a real checkbox with the iPhone's "switch" look (it clicks under the finger on iOS 18). Handled on "change".
 function switchRow(act, on, label, desc, attrs){
@@ -6510,10 +6517,10 @@ function renderSettings(m){
   m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'
     +allow
     +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'
-    +NOTIFY_OPTS.filter(([k])=>!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions').map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, k==='marketing'?'Posts to approve, deliveries tomorrow, offices due for a visit':'', 'data-kind="'+k+'"')).join('')
-    +'</div><p class="set-note">'+(st==='on' ? 'Sent to this '+(dev==='iPhone'?dev:dev.toLowerCase())+'.' : 'Sent by email until you allow notifications on your phone.')+' Meeting Started is only a phone notification.</p>'
+    +NOTIFY_OPTS.filter(([k])=>!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report').map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
+    +'</div><p class="set-note">'+(st==='on' ? 'Sent to this '+(dev==='iPhone'?dev:dev.toLowerCase())+'.' : 'Sent by email until you allow notifications on your phone.')+' From 6pm to 7am and on weekends they wait, and come together at 7am. Meeting Started is only a phone notification and is never held.</p>'
     +'<h3 class="set-sec">Emails</h3><div class="set-card">'
-    +EMAIL_OPTS.map(([k,l,d])=>switchRow('email-toggle', em[k]!==false, l, d, 'data-kind="'+k+'"')).join('')
+    +EMAIL_OPTS.filter(([k])=>k!=='suggestions' || S.data.isRequestApprover).map(([k,l,d])=>switchRow('email-toggle', em[k]!==false, l, d, 'data-kind="'+k+'"')).join('')
     +'</div></div>';
 }
 // #44 (Nov 16): offer notifications once, when they're useful: after the welcome tour, and when you join a meeting.
