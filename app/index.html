@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1d0fff9-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"880e47c-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -5604,9 +5604,10 @@ function renderRoom(m){
   const msgs=R.messages.filter(x=>!pendingChats(id).some(p=>p.id===x.id)).concat(pendingChats(id)).map(x=>{ const day=String(x.created_at).slice(0,10), sep=day!==lastDay ? '<div class="chat-day">'+esc(day===S.data.today?'Today':fmtDate(day))+'</div>' : ''; lastDay=day;
     return sep+'<div class="chat-msg'+(x.mine?' mine':'')+(x.pending?' pending':'')+'" id="cm-'+esc(x.id)+'"><button type="button" class="chat-b'+(x.hidden?' hidden':'')+'" data-act="msg-tap" data-id="'+esc(x.id)+'">'+(x.mine||R.kind==='dm'?'':'<b>'+esc(firstName(x.author))+'</b>')
       +(x.reply && !x.hidden?'<span class="chat-quote"><b>'+esc(firstName(x.reply.author))+'</b> '+esc(x.reply.text)+'</span>':'')   // Dec 2 (parity sweep): a reply
-      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,''))+(x.edited_at?' · edited':''))+'</small></button>'
+      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(trM(x)))+'<small>'+(trShown('m:'+x.id)?'Translated · tap for the original · ':'')+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,''))+(x.edited_at?' · edited':''))+'</small></button>'
       +(x.hidden?'':attShowHtml(x.files, 'chat'))
       +((x.reacts||[]).length?'<div class="chat-reacts">'+x.reacts.map(r=>'<button type="button" class="chat-react'+(r.mine?' on':'')+'" data-act="chat-react" data-id="'+esc(x.id)+'" data-val="'+esc(r.emoji)+'" aria-pressed="'+!!r.mine+'" aria-label="'+esc(r.emoji+' '+r.n+': '+listNames(r.who||[]))+'">'+r.emoji+' '+r.n+'</button>').join('')+'</div>':'')+'</div>'; }).join('');   // Dec 2: photos and files; reactions
+  trAskMsgs(R.messages);   // Dec 2: automatic translation (part 2)
   const canPost=R.canPost!=null ? !!R.canPost : R.members.some(p=>p.email===S.data.me);   // Dec 2: announcement channels
   m.innerHTML=backLink()+'<div class="head-row room-head"><h2>'+(R.kind==='channel'?'# ':'')+esc(R.name)+'</h2>'+(R.canManage?'<button type="button" class="linkbtn" data-act="room-info">'+(R.kind==='group'?'Group':'Channel')+'</button>':'')+'<button type="button" class="linkbtn" data-act="room-mute">'+(info.muted?'Unmute':'Mute')+'</button></div>'
     +'<p class="small muted">'+esc(R.members.length+' '+(R.members.length===1?'person':'people')+(R.kind!=='channel'?': '+listNames(R.members.map(p=>firstName(p.email))):''))+'</p>'
@@ -5642,7 +5643,7 @@ function msgMenuSheet(){
   return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Message</h3><span></span></div>'
     +'<div class="set-card set-pad"><p class="small">'+(x.text?esc(clip(x.text,140)):'📎 Attachment')+'</p></div>'
     +'<div class="chips mt-m chat-react-pick" role="group" aria-label="React">'+CHAT_REACTS.map(e=>'<button type="button" class="'+((x.reacts||[]).some(r=>r.emoji===e && r.mine)?'on':'')+'" data-act="mm-react" data-val="'+e+'">'+e+'</button>').join('')+'</div>'
-    +'<div class="set-card mt-m">'+row('mm-reply','Reply')+(x.text?row('mm-fwd','Forward'):'')+(S.room && S.room.canPin ? row('mm-pin', x.pinned?'Unpin':'Pin to the Top') : '')+(x.mine?row('mm-edit','Edit')+row('mm-del','Delete Message','del-row'):row('mm-report','Report Patient Information','del-row'))+'</div>';
+    +'<div class="set-card mt-m">'+(trGet('m:'+x.id) && !trGet('m:'+x.id).same && trLang()!=='en' ? row('mm-tr', (S.trOrig||{})['m:'+x.id]?'Show Translation':'Show Original') : '')+row('mm-reply','Reply')+(x.text?row('mm-fwd','Forward'):'')+(S.room && S.room.canPin ? row('mm-pin', x.pinned?'Unpin':'Pin to the Top') : '')+(x.mine?row('mm-edit','Edit')+row('mm-del','Delete Message','del-row'):row('mm-report','Report Patient Information','del-row'))+'</div>';
 }
 function msgEditSheet(){
   const E=S.msgEdit||{};
@@ -11989,6 +11990,16 @@ function trAsk(list){
       if (S.view==='updates') render(); })
     .catch(()=>{ S.trBusy=false; });
 }
+function trM(x){ const k='m:'+x.id; return trShown(k) && trGet(k).text ? trGet(k).text : x.text; }
+// Chat (part 2): the newest 40 messages on screen that haven't been asked for yet (attachment-only and hidden ones skipped)
+function trAskMsgs(list){
+  if (trLang()==='en' || S.trBusyM || S.trCapped) return; S.tr=S.tr||{};
+  const items=(list||[]).filter(x=>x && x.text && !x.hidden && !/^tmp/.test(x.id) && !S.tr['m:'+x.id]).slice(-40).map(x=>({ k:'m', id:x.id }));
+  if (!items.length) return; S.trBusyM=true;
+  call('apiTranslate', items).then(r=>{ S.trBusyM=false; Object.assign(S.tr, (r&&r.out)||{}); if (r&&r.capped) S.trCapped=true;
+      items.forEach(x=>{ const k='m:'+x.id; if (!S.tr[k]) S.tr[k]={ same:true }; }); if (S.view==='room') render(); })
+    .catch(()=>{ S.trBusyM=false; });
+}
 function trLangHtml(){
   if (mkOnly() || !(staffOnly() || newOn())) return '';
   const cur=((S.data&&S.data.prefs)||{}).lang||'en';
@@ -11999,6 +12010,7 @@ renderSettings=(base=>function(m){ const r=base.apply(this, arguments); const h=
 actClick=(base=>function(e, el){
   if (S.data && el.dataset.act==='tr-lang') { const v=el.dataset.val; call('apiSetMyPrefs', { lang:v }).then(p=>{ S.data.prefs=Object.assign({}, S.data.prefs, p||{}, { lang:v }); S.tr={}; S.trOrig={}; S.trCapped=false; render();
       toast(v==='en' ? 'Updates and chat show as written.' : 'Updates and chat now show in '+(TR_LANGS.find(x=>x[0]===v)||[])[1]+'.'); }).catch(err=>toast('Couldn\'t change it. '+errText(err))); return; }
+  if (S.data && el.dataset.act==='mm-tr') { const x=S.msgMenu; closeSheet(true); if (x) { S.trOrig=S.trOrig||{}; S.trOrig['m:'+x.id]=!S.trOrig['m:'+x.id]; render(); } return; }
   if (S.data && el.dataset.act==='tr-tog') { S.trOrig=S.trOrig||{}; const k=el.dataset.val; S.trOrig[k]=!S.trOrig[k]; render(); return; }
   return base(e, el); })(actClick);
 TIP_ACTS['tr-lang']='translate';
@@ -14141,7 +14153,8 @@ function makeMock(REAL){
     apiRestoreUpdate:id=>{ const u=ups.find(z=>z.id===id); if (u) u.deleted_at=''; return { ok:true }; },
     // Dec 2: automatic translation, made up (the real one is Claude on the server): "(Español) " in front of each title and body
     apiTranslate:items=>({ lang:'es', out:Object.fromEntries((items||[]).map(x=>{ const u=x.k==='u' && ups.find(z=>z.id===x.id);
-      return x.k==='u' ? ['u:'+x.id, { title:u&&u.title?'(Español) '+u.title:'', body:u&&u.body?'(Español) '+u.body:'', same:!u }] : ['c:'+x.id, { same:true }]; })) }),
+      const cm=x.k==='m' && chatMsgsM.find(z=>z.id===x.id);
+      return x.k==='u' ? ['u:'+x.id, { title:u&&u.title?'(Español) '+u.title:'', body:u&&u.body?'(Español) '+u.body:'', same:!u }] : x.k==='m' ? ['m:'+x.id, cm ? { text:'(Español) '+cm.text, same:false } : { same:true }] : [x.k+':'+x.id, { same:true }]; })) }),
     apiUpdateSeen:ids=>{ [].concat(ids).forEach(id=>{ const u=ups.find(z=>z.id===id); if (u) { u.reads[me]=u.reads[me]||{ seen_at:today+' 12:00', ack_at:'' }; } }); return { ok:true }; },
     apiUpdateAck:id=>{ const u=ups.find(z=>z.id===id); u.reads[me]={ seen_at:today+' 12:00', ack_at:today+' 12:00' }; return { ack_at:today+' 12:00' }; },
     apiUpdateReact:(id,e)=>{ const u=ups.find(z=>z.id===id), R=u.reactsRaw=u.reactsRaw||{}, L=(R[e]||[]).filter(x=>x!==me); if (L.length===(R[e]||[]).length) L.push(me); if (L.length) R[e]=L; else delete R[e];
