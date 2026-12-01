@@ -8,7 +8,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/html2canvas/ https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; connect-src 'self' https://huddle-staging.operations-6b3.workers.dev wss://huddle-staging.operations-6b3.workers.dev/live https://accounts.google.com/gsi/ wss://api.deepgram.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/html2canvas/ https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com https://huddle-staging.operations-6b3.workers.dev/file/; connect-src 'self' https://huddle-staging.operations-6b3.workers.dev wss://huddle-staging.operations-6b3.workers.dev/live https://huddle-staging.operations-6b3.workers.dev/file/ https://accounts.google.com/gsi/ wss://api.deepgram.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Huddle</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EBE6D9">
@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"0fb8197-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"c64d09d-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3529,6 +3529,8 @@ const SAMPLE_COVERS={
   st_clock:'Mock STF.boot timeClock on: the Time Clock card on the sample Staff Home (?as=staff)',
   st_read:'Mock ups: a pinned policy post that needs I\u2019ve Read This, seen by staff in Updates (?as=staff)',
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
+  attach:'Mock: Holiday Party Photos has an uploaded photo and a PDF; the Holiday Party Planning group has a photo; 📎 in a chat attaches on this phone only (apiFileStart is a stand-in)',
+  st_attach:'Mock (?as=staff): 📎 in a chat attaches a photo or file on this phone only',
   st_shift:'Mock mockSched(): open shifts on the sample Schedule (?as=staff)',
   st_profile:'Mock STF.boot tip: this tip on the sample Staff Home, and Mock TM My Profile (?as=staff)',
   st_org:'Mock (?as=staff): Directory › Org Chart shows Becky and Erin with their reports (from the sample managers)',
@@ -5369,8 +5371,9 @@ function linkify(text){ return esc(text).replace(/https?:\/\/[^\s<]+/g, u=>'<a h
 function isImg(u){ return /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u) || /googleusercontent\.com\//.test(u); }
 function updCard(u, compact){
   const pub=u.publisher || nameOf(u.author), lead=!!u.stats;
-  const imgs=(u.images||[]).map(i=>isImg(i.url) ? '<img class="up-img" src="'+esc(i.url)+'" alt="'+esc(i.name||'Picture')+'" loading="lazy">' : '<a class="linkbtn" href="'+esc(i.url)+'" target="_blank" rel="noopener">Open the Picture ›</a>').join('');
-  const files=(u.files||[]).map(f=>'<a class="up-file" href="'+esc(f.url)+'" target="_blank" rel="noopener">📎 '+esc(f.name||f.url.replace(/^https:\/\//,'').slice(0,40))+'</a>').join('');
+  const imgs=(u.images||[]).filter(i=>!i.fid).map(i=>isImg(i.url) ? '<img class="up-img" src="'+esc(i.url)+'" alt="'+esc(i.name||'Picture')+'" loading="lazy">' : '<a class="linkbtn" href="'+esc(i.url)+'" target="_blank" rel="noopener">Open the Picture ›</a>').join('')
+    +attShowHtml((u.images||[]).concat(u.files||[]), 'up');   // Dec 2: uploaded photos and files
+  const files=(u.files||[]).filter(f=>!f.fid).map(f=>'<a class="up-file" href="'+esc(f.url)+'" target="_blank" rel="noopener">📎 '+esc(f.name||f.url.replace(/^https:\/\//,'').slice(0,40))+'</a>').join('');
   const ack=u.ack==='yes' && u.status==='published' ? (u.acked ? '<p class="up-ack done">✓ You confirmed you read this '+esc(updWhen(u.acked))+'</p>' : '<div class="up-ack"><span>Please confirm you\'ve read this.</span><button type="button" class="btn primary sm" data-act="up-ack" data-id="'+esc(u.id)+'">I\'ve Read This</button></div>') : '';
   const badge=u.kind==='recognition' && u.badge ? '<span class="up-badge">'+((BADGES.find(b=>b[0]===u.badge)||[])[1]||'🏅')+' '+esc(u.badge)+(u.for_people?' · '+esc(listNames(String(u.for_people).split(',').map(s=>s.trim()).filter(Boolean).map(firstName))):'')+'</span>' : '';
   const open=S.upOpen===u.id, cm=u.comments||[];
@@ -5413,7 +5416,8 @@ function renderUpdates(m){
   if (S.upGo) { const el=document.querySelector('[data-up="'+(window.CSS&&CSS.escape?CSS.escape(S.upGo):S.upGo)+'"]'); S.upGo=null; if (el) el.scrollIntoView({ block:'start' }); }
   if (tab==='feed') setTimeout(updSeenSend, 1200);
 }
-function upNew(extra){ S.upE={ hadPoll:!!(extra && extra.poll), item:Object.assign({ title:'', body:'', images:[], files:[], audience:{ all:true }, publisher:'', pinned:'', ack:'', status:'draft', publish_at:'' }, extra||{}), isNew:!(extra && extra.id), when:'now' }; S.sheet='upedit'; showSheet(); }
+function upNew(extra){ attList('up').length=0; ((extra && extra.images)||[]).concat((extra && extra.files)||[]).filter(f=>f && f.fid).forEach(f=>attList('up').push(Object.assign({}, f)));   // Dec 2
+  S.upE={ hadPoll:!!(extra && extra.poll), item:Object.assign({ title:'', body:'', images:[], files:[], audience:{ all:true }, publisher:'', pinned:'', ack:'', status:'draft', publish_at:'' }, extra||{}), isNew:!(extra && extra.id), when:'now' }; S.sheet='upedit'; showSheet(); }
 function upSheet(){
   const E=S.upE, x=E.item, A=x.audience||{ all:true }, U=S.upd||{ publishers:[], teams:[], offices:[] };
   const chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'" aria-pressed="'+!!on+'">'+esc(l)+'</button>';
@@ -5423,8 +5427,9 @@ function upSheet(){
     +'<div class="form"><label for="up-title">Title</label><input type="text" id="up-title" value="'+esc(x.title||'')+'" placeholder="New phone hours start Monday">'
     +'<label for="up-body">Message</label><textarea id="up-body" rows="6" placeholder="What everyone should know">'+esc(x.body||'')+'</textarea>'
     +'<p class="small muted mt-s">Never patient names or health details. Alfred checks before it posts.</p>'
-    +'<label for="up-imgs">Pictures</label><textarea id="up-imgs" rows="2" placeholder="Picture or Google Drive links, one per line">'+esc((x.images||[]).map(i=>i.url).join('\n'))+'</textarea>'
-    +'<label for="up-files">Attachments</label><textarea id="up-files" rows="2" placeholder="Name | link, one per line (Google Drive, a form…)">'+esc((x.files||[]).map(f=>(f.name?f.name+' | ':'')+f.url).join('\n'))+'</textarea>'
+    +'<label>Photos and Files</label>'+attAreaHtml('up', 'update')   // Dec 2
+    +'<label for="up-imgs">Picture Links</label><textarea id="up-imgs" rows="2" placeholder="Picture or Google Drive links, one per line">'+esc((x.images||[]).filter(i=>!i.fid).map(i=>i.url).join('\n'))+'</textarea>'
+    +'<label for="up-files">Attachment Links</label><textarea id="up-files" rows="2" placeholder="Name | link, one per line (Google Drive, a form…)">'+esc((x.files||[]).filter(f=>!f.fid).map(f=>(f.name?f.name+' | ':'')+f.url).join('\n'))+'</textarea>'
     +'<label>Send To</label><div class="chips" role="group">'+chip('up-aud','all','Everyone',!!A.all)+(U.offices||[]).map(o=>chip('up-aud','offices:'+o,o,has('offices',o))).join('')+'</div>'
     +'<div class="chips mt-s" role="group" aria-label="Teams">'+(U.teams||[]).map(t=>chip('up-aud','teams:'+t,t,has('teams',t))).join('')+'</div>'
     +(U.lead ? '<p class="small muted mt-s">As a lead, you post to everyone, your office or your team.</p>'   // Dec 1: a Lead's choices are only their own office and teams, as themselves
@@ -5440,17 +5445,19 @@ function upSheet(){
 }
 function upRead(){ const x=S.upE.item, v=id=>{ const el=document.getElementById(id); return el ? el.value : null; };
   if (v('up-title')!=null) x.title=v('up-title'); if (v('up-body')!=null) x.body=v('up-body');
-  if (v('up-imgs')!=null) x.images=v('up-imgs').split('\n').map(s=>s.trim()).filter(Boolean).map(u=>({ url:u }));
-  if (v('up-files')!=null) x.files=v('up-files').split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{ const p=l.split('|').map(s=>s.trim()); return p.length>1 ? { name:p[0], url:p[1] } : { url:p[0] }; });
+  const att=attList('up').filter(f=>f.fid && !f.err), up=f=>({ fid:f.fid, name:f.name, kind:f.kind, mime:f.mime, size:f.size, w:f.w, h:f.h, url:f.url });   // Dec 2
+  if (v('up-imgs')!=null) x.images=v('up-imgs').split('\n').map(s=>s.trim()).filter(Boolean).map(u=>({ url:u })).concat(att.filter(f=>f.kind==='image').map(up));
+  if (v('up-files')!=null) x.files=v('up-files').split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{ const p=l.split('|').map(s=>s.trim()); return p.length>1 ? { name:p[0], url:p[1] } : { url:p[0] }; }).concat(att.filter(f=>f.kind!=='image').map(up));
   if (v('up-at')) x.publish_at=v('up-at').replace('T',' ');
   if (x.poll && v('up-pq')!=null) { x.poll.question=v('up-pq'); x.poll.options=v('up-po').split('\n').map(o=>o.trim()).filter(Boolean); }   // Dec 2
   return x; }
 async function upSave(el, status){
   const E=S.upE; if (!E) return; const x=upRead();
   if (!String(x.title||'').trim() && !String(x.body||'').trim()) return mkErr('Write something first.');
-  if ((x.images||[]).concat(x.files||[]).some(i=>!/^https:\/\//i.test(i.url))) return mkErr('Links start with https://');
+  if (attBusy('up')) return mkErr('Wait for the photos and files to finish uploading.');   // Dec 2
+  if ((x.images||[]).concat(x.files||[]).some(i=>!i.fid && !/^https:\/\//i.test(i.url))) return mkErr('Links start with https://');
   let g={ ok:true };
-  if (status!=='draft') { g=await guardAsk((x.title||'')+'\n'+(x.body||''), x.kind==='recognition'?'recognition':'update', 'upedit'); if (!g) return; if (S.sheet!=='upedit') { S.sheet='upedit'; showSheet(); await new Promise(r=>setTimeout(r,350)); } }
+  if (status!=='draft') { g=await guardAsk((x.title||'')+'\n'+(x.body||'')+'\n'+attList('up').map(f=>f.name).join('\n'), x.kind==='recognition'?'recognition':'update', 'upedit'); if (!g) return; if (S.sheet!=='upedit') { S.sheet='upedit'; showSheet(); await new Promise(r=>setTimeout(r,350)); } }
   E.cid=E.cid||newCid();
   const body=Object.assign({}, x, { id:E.isNew?undefined:x.id, status:status, cid:E.cid, guardOk:!!g.guardOk, guardNote:g.note||'' });
   // Dec 2: the poll goes with it (null removes one the update had; untouched when it had votes)
@@ -5574,7 +5581,7 @@ function renderChat(m){
     +(other.length?'<h3 class="set-sec">Other Channels</h3><p class="set-note">You\'re not in these yet; they fill in when staff join Huddle. Approvers can read them.</p><div class="set-card mrows">'+other.map(row).join('')+'</div>':'')
     +'<h3 class="set-sec">Quiet Hours</h3><div class="set-card set-pad"><div class="chips" role="group" aria-label="Quiet hours">'+QUIET_OPTS.map(([v,l])=>'<button type="button" class="'+(q===v?'on':'')+'" data-act="chat-quiet" data-val="'+v+'" aria-pressed="'+(q===v)+'">'+l+'</button>').join('')+'</div>'
     +'<p class="small muted mt-s">No chat notifications during these hours. Mute a single conversation from inside it.</p></div>'
-    +'<p class="set-note">Text only. Never patient names or health details: Alfred checks every message, and anyone can tap a message to report it.</p>';
+    +'<p class="set-note">Never patient names, health details or patient photos: Alfred checks every message, and anyone can tap a message to report it. Attach photos and files with 📎 (up to 10 MB each).</p>';
   chatTick();
 }
 function renderRoom(m){
@@ -5583,12 +5590,13 @@ function renderRoom(m){
   let lastDay='';
   const msgs=R.messages.filter(x=>!pendingChats(id).some(p=>p.id===x.id)).concat(pendingChats(id)).map(x=>{ const day=String(x.created_at).slice(0,10), sep=day!==lastDay ? '<div class="chat-day">'+esc(day===S.data.today?'Today':fmtDate(day))+'</div>' : ''; lastDay=day;
     return sep+'<div class="chat-msg'+(x.mine?' mine':'')+(x.pending?' pending':'')+'"><button type="button" class="chat-b'+(x.hidden?' hidden':'')+'" data-act="msg-tap" data-id="'+esc(x.id)+'">'+(x.mine||R.kind==='dm'?'':'<b>'+esc(firstName(x.author))+'</b>')
-      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,'')))+'</small></button></div>'; }).join('');
+      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(x.text))+'<small>'+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,'')))+'</small></button>'
+      +(x.hidden?'':attShowHtml(x.files, 'chat'))+'</div>'; }).join('');   // Dec 2: photos and files
   const canPost=R.members.some(p=>p.email===S.data.me);
   m.innerHTML=backLink()+'<div class="head-row room-head"><h2>'+(R.kind==='channel'?'# ':'')+esc(R.name)+'</h2><button type="button" class="linkbtn" data-act="room-mute">'+(info.muted?'Unmute':'Mute')+'</button></div>'
     +'<p class="small muted">'+esc(R.members.length+' '+(R.members.length===1?'person':'people')+(R.kind!=='channel'?': '+listNames(R.members.map(p=>firstName(p.email))):''))+'</p>'
     +'<div class="chat-list" id="chatList">'+(msgs||'<p class="none">No messages yet. Say hello.</p>')+'</div>'
-    +(canPost ? '<div class="cbox chat-box"><textarea id="chat-text" rows="1" placeholder="Message'+(R.kind==='channel'?' #'+esc(R.name):'')+'">'+esc(S.chatDraft&&S.chatDraft[id]||'')+'</textarea><button type="button" class="send" data-act="chat-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
+    +(canPost ? '<div class="att-items chat-att" id="att-'+('chat:'+id).replace(/[^\w-]/g,'_')+'">'+attItemsHtml('chat:'+id)+'</div><div class="cbox chat-box"><button type="button" class="chat-clip" data-act="att-add" data-key="'+esc('chat:'+id)+'" data-scope="chat" aria-label="Attach photos or files">📎</button><textarea id="chat-text" rows="1" placeholder="Message'+(R.kind==='channel'?' #'+esc(R.name):'')+'">'+esc(S.chatDraft&&S.chatDraft[id]||'')+'</textarea><button type="button" class="send" data-act="chat-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
       : '<p class="set-note">You can read this channel; only its members post.</p>');
   const L=document.getElementById('chatList'); if (L) setTimeout(()=>{ window.scrollTo(0, document.body.scrollHeight); }, 30);
   chatTick();
@@ -5601,16 +5609,102 @@ function chatNewSheet(){
     +'<p class="small muted mt-s">One person is a direct message; two or more is a group chat.</p></div>';
 }
 async function chatSend(el){
-  const id=S.roomId, ta=document.getElementById('chat-text'), text=ta ? ta.value.trim() : ''; if (!text) return;
-  const g=await guardAsk(text, 'chat'); if (!g) return;
-  const cid=newCid(); ta.value=''; S.chatDraft=S.chatDraft||{}; S.chatDraft[id]='';
-  const tmp={ id:'tmp'+cid, author:S.data.me, text:text, created_at:S.data.today+' '+new Date().toTimeString().slice(0,8), mine:true }; if (S.room && S.room.id===id) { S.room.messages.push(tmp); render(); }
+  const id=S.roomId, ta=document.getElementById('chat-text'), text=ta ? ta.value.trim() : '', key='chat:'+id, att=attList(key).filter(f=>f.fid && !f.err);   // Dec 2: photos and files
+  if (attBusy(key)) { toast('Wait for the upload to finish.'); return; }
+  if (!text && !att.length) return;
+  if (att.length && !navigator.onLine && !MOCK) { toast('Photos and files need a connection. Try again when you\'re back online.'); return; }
+  const g=await guardAsk([text].concat(att.map(f=>f.name)).filter(Boolean).join('\n'), 'chat'); if (!g) return;
+  const cid=newCid(); if (ta) ta.value=''; S.chatDraft=S.chatDraft||{}; S.chatDraft[id]=''; attList(key).length=0;
+  const tmp={ id:'tmp'+cid, author:S.data.me, text:text, files:att, created_at:S.data.today+' '+new Date().toTimeString().slice(0,8), mine:true }; if (S.room && S.room.id===id) { S.room.messages.push(tmp); render(); }
   const offline=()=>{ if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); queueChat(id, text, cid, g.guardOk); render(); toast('No connection. Your message sends when you\'re back online.'); };   // Dec 1 (reliability)
   if (!navigator.onLine && !MOCK) return offline();
-  call('apiChatSend', id, text, !!g.guardOk, cid).then(m=>{ if (S.room && S.room.id===id) { const i=S.room.messages.indexOf(tmp); if (i>=0) S.room.messages[i]=m; } })
-    .catch(e=>{ if (isNetErr(e)) return offline(); if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); S.chatDraft[id]=text; render(); toast('Not sent. '+errText(e)); });
+  call('apiChatSend', id, text, !!g.guardOk, cid, att.map(f=>f.fid)).then(m=>{ if (S.room && S.room.id===id) { const i=S.room.messages.indexOf(tmp); if (i>=0) S.room.messages[i]=m; } })
+    .catch(e=>{ if (isNetErr(e) && !att.length) return offline(); if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); S.chatDraft[id]=text; att.forEach(f=>attList(key).push(f)); render(); toast('Not sent. '+errText(e)); });
 }
+// ===== Attachments: photos and files in Updates and Chat (Dec 2, Brayden) =====
+// ＋ Photos or Files (Updates) and the paperclip (Chat) first show the "No Patient Photos" reminder, then the phone's picker.
+// Photos are shrunk on the phone (longest side 1600, JPEG) before they're sent; anything over 10 MB is refused. Each file goes
+// up in 1 MB parts with the signature apiFileStart gave (to the Worker's /file/put), then the post or message names it by id.
+// The lists hand back short-lived links (/file/get…), resolved against Huddle's server address (attUrl). S.att[key] holds
+// what's being attached: key 'up' (the Update composer) or 'chat:<room>'. Items: { fid, name, mime, kind, size, url, w, h, pct, busy, err }.
+const ATT_ACCEPT='image/*,application/pdf,.pdf,.docx,.xlsx,.pptx,.txt,.csv', ATT_MAX=10*1024*1024;
+const ATT_EXT={ pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation', txt:'text/plain', csv:'text/csv', jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', gif:'image/gif', webp:'image/webp', heic:'image/heic', heif:'image/heif' };
+function attMime(f){ const t=String(f.type||'').toLowerCase(), e=((/\.([a-z0-9]+)$/i.exec(f.name||'')||[])[1]||'').toLowerCase(); return t || ATT_EXT[e] || ''; }
+function attKind(m){ return /^image\//.test(m)?'image':m==='application/pdf'?'pdf':/word/.test(m)?'doc':/sheet/.test(m)?'sheet':/presentation/.test(m)?'slides':'text'; }
+function attUrl(u){ if (!u || /^(data|blob|https?):|^#/.test(u)) return u||'#'; try { return new URL(u, WEB && WEB.api ? WEB.api : location.href).href; } catch(e){ return u; } }
+function attSize(n){ n=Number(n)||0; return n>=1048576 ? (n/1048576).toFixed(1)+' MB' : Math.max(1, Math.round(n/1024))+' KB'; }
+// A photo becomes a JPEG with its longest side at most 1600 (HEIC from an iPhone too, where the browser can read it). GIFs and
+// other files go as they are.
+async function attShrink(file){
+  const mime=attMime(file);
+  if (!/^image\//.test(mime) || mime==='image/gif') return { blob:file, name:file.name||'file', mime:mime, w:0, h:0 };
+  const u=URL.createObjectURL(file);
+  try {
+    const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('This phone can\'t read that photo. Try a JPEG or PNG.')); i.src=u; });
+    const k=Math.min(1, 1600/Math.max(img.naturalWidth||1, img.naturalHeight||1)), w=Math.max(1, Math.round(img.naturalWidth*k)), h=Math.max(1, Math.round(img.naturalHeight*k));
+    const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+    const blob=await new Promise(ok=>c.toBlob(ok, 'image/jpeg', 0.82)); if (!blob) throw new Error('That photo couldn\'t be prepared.');
+    return { blob:blob, name:String(file.name||'photo').replace(/\.[a-z0-9]+$/i,'')+'.jpg', mime:'image/jpeg', w:w, h:h };
+  } finally { URL.revokeObjectURL(u); }
+}
+async function attUpload(file, scope, onPct){
+  const sh=await attShrink(file);
+  if (!sh.mime) throw new Error('"'+(file.name||'That file')+'" isn\'t a kind Huddle can attach.');
+  if (sh.blob.size>ATT_MAX) throw new Error('"'+sh.name+'" is over 10 MB. Send a smaller one, or a Google Drive link.');
+  const st=await call('apiFileStart', { name:sh.name, mime:sh.mime, size:sh.blob.size, w:sh.w, h:sh.h, scope:scope });
+  if (!st.mock) for (let i=0; i<st.parts; i++) {
+    const part=sh.blob.slice(i*st.part, Math.min(sh.blob.size, (i+1)*st.part), 'text/plain');   // text/plain: no extra CORS round trip
+    const r=await fetch(new URL('/file/put?id='+st.id+'&n='+st.parts+'&i='+i+'&e='+st.exp+'&s='+st.sig, WEB.api).href, { method:'POST', body:part, credentials:'omit', cache:'no-store' })
+      .catch(()=>{ throw new Error('NetworkError: Connection failure'); });
+    if (!r.ok) { let m=''; try { m=(await r.json()).error; } catch(e){} throw new Error(m || 'The upload didn\'t go through. Try again.'); }
+    if (onPct) onPct((i+1)/st.parts);
+  }
+  return { fid:st.id, name:sh.name, mime:sh.mime, kind:attKind(sh.mime), size:sh.blob.size, w:sh.w, h:sh.h, url:URL.createObjectURL(sh.blob), local:true };
+}
+function attList(key){ S.att=S.att||{}; return S.att[key]=S.att[key]||[]; }
+function attBusy(key){ return attList(key).some(x=>x.busy); }
+function attPaint(key){ const el=document.getElementById('att-'+key.replace(/[^\w-]/g,'_')); if (el) el.innerHTML=attItemsHtml(key); }
+function attItemsHtml(key){
+  return attList(key).map((x,i)=>'<span class="att-item'+(x.err?' bad':'')+'">'+(x.kind==='image' && x.url ? '<img src="'+esc(attUrl(x.url))+'" alt="">' : '<span class="att-ico">📎</span>')
+    +'<span class="att-name">'+esc(x.name||'File')+'<small>'+(x.err ? esc(x.err) : x.busy ? 'Uploading… '+Math.round(100*(x.pct||0))+'%' : attSize(x.size))+'</small></span>'
+    +'<button type="button" class="att-x" data-act="att-rm" data-key="'+esc(key)+'" data-i="'+i+'" aria-label="Remove '+esc(x.name||'file')+'">×</button></span>').join('');
+}
+function attAreaHtml(key, scope){
+  return '<div class="att-area"><div class="att-items" id="att-'+key.replace(/[^\w-]/g,'_')+'">'+attItemsHtml(key)+'</div>'
+    +'<button type="button" class="linkbtn att-add" data-act="att-add" data-key="'+esc(key)+'" data-scope="'+esc(scope)+'">＋ Photos or Files</button>'
+    +'<p class="small muted">Up to 10 MB each. Never patient photos, x-rays or documents with patient details.</p></div>';
+}
+function attAdd(key, file, scope){
+  const L=attList(key), x={ name:file.name||'file', kind:attKind(attMime(file)), busy:true, pct:0 }; L.push(x); attPaint(key);
+  attUpload(file, scope, p=>{ x.pct=p; attPaint(key); }).then(r=>{ Object.assign(x, r, { busy:false }); attPaint(key); })
+    .catch(e=>{ x.busy=false; x.err=isNetErr(e) ? 'No connection. Remove it and try again.' : errText(e); attPaint(key); });
+}
+// The reminder comes first; the picker opens from its button (the tap is what lets the phone open its photo library).
+function attPick(key, scope){
+  const open=()=>{ const inp=document.createElement('input'); inp.type='file'; inp.multiple=true; inp.accept=ATT_ACCEPT; inp.style.display='none'; document.body.appendChild(inp);
+    inp.addEventListener('change', ()=>{ const fs=Array.from(inp.files||[]); inp.remove(); fs.slice(0, 6).forEach(f=>attAdd(key, f, scope)); if (fs.length>6) toast('Six at a time.'); });
+    inp.click(); };
+  const title='No Patient Photos', body='Never attach photos, x-rays, schedules or documents that show a patient or their details. Alfred checks the words; the pictures are up to you.';
+  if (S.sheet) askOver(title, body, 'Choose Photos or Files', open); else askLive(title, body, 'Choose Photos or Files', open);
+}
+// What a message or update shows: photos (tap for the full size) and files (tap to open or download).
+function attShowHtml(list, cls){
+  const L=(list||[]).filter(f=>f && f.fid); if (!L.length) return '';
+  return '<div class="att-show '+(cls||'')+'">'+L.map(f=>f.kind==='image'
+      ? '<a class="att-photo" href="'+esc(attUrl(f.url))+'" target="_blank" rel="noopener"><img src="'+esc(attUrl(f.url))+'" alt="'+esc(f.name||'Photo')+'" loading="lazy"'+(f.w&&f.h?' width="'+f.w+'" height="'+f.h+'"':'')+'></a>'
+      : '<a class="att-file" href="'+esc(attUrl(f.url))+'" target="_blank" rel="noopener">📎 '+esc(f.name||'File')+' <small>'+attSize(f.size)+'</small></a>').join('')+'</div>';
+}
+document.head.insertAdjacentHTML('beforeend', '<style>.att-area{margin-top:8px}.att-items{display:flex;flex-wrap:wrap;gap:8px}.att-items:empty{display:none}'
+  +'.att-item{display:flex;align-items:center;gap:8px;max-width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.att-item.bad{border-color:var(--p-high)}'
+  +'.att-item img{width:44px;height:44px;object-fit:cover;border-radius:8px}.att-ico{font-size:var(--fs-title)}.att-name{display:flex;flex-direction:column;min-width:0;font-size:var(--fs-sub);font-weight:600;overflow-wrap:anywhere}'
+  +'.att-name small{font-weight:400;color:var(--muted)}.att-x{border:0;background:none;color:var(--muted);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}.att-add{display:inline-block;margin:8px 0 4px}'
+  +'.att-show{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.att-photo img{display:block;max-width:100%;width:auto;height:auto;max-height:320px;border-radius:12px;background:var(--field)}'
+  +'.att-show.chat .att-photo img{max-width:220px;max-height:220px}.att-file{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-weight:600;font-size:var(--fs-sub);text-decoration:none;color:inherit;background:var(--card)}'
+  +'.att-file small{font-weight:400;color:var(--muted)}.chat-msg.mine .att-show{justify-content:flex-end}.chat-tools{display:flex;align-items:flex-end;gap:4px}.chat-clip{border:0;background:none;color:var(--muted);min-width:40px;min-height:40px;font-size:20px;cursor:pointer}</style>');
 function chatClick(a, el, v){
+  if (a==='att-add') { attPick(el.dataset.key, el.dataset.scope||'chat'); return true; }
+  if (a==='att-rm') { const L=attList(el.dataset.key), i=Number(el.dataset.i); if (L[i]) L.splice(i,1); attPaint(el.dataset.key); return true; }
   if (a==='room-open') { S.roomId=el.dataset.id; S.room=null; go('room','Chat'); return true; }
   if (a==='chat-go') { S.chat=null; go('chat', S.view==='home'?'Huddle':'Account'); return true; }
   if (a==='chat-new') { S.chatNew={ who:[], name:'' }; S.sheet='chatnew'; showSheet(); return true; }
@@ -13343,7 +13437,8 @@ function makeMock(REAL){
     UP('u1', { title:'Updated Sharps and Spill Policy', body:'The sharps and spill policy has a new page for the Prescott Valley sterilization room. Please read it and tap I\'ve Read This by Friday.', publisher:'Leadership Team', author:E.JS, pinned:'yes', ack:'yes', published_at:d(-2)+' 07:30',
       files:[{ name:'Sharps and Spill Policy (Google Drive)', url:'https://drive.google.com/sample-policy' }], reads:{ [E.DS]:{ seen_at:d(-2)+' 08:10', ack_at:d(-2)+' 08:11' }, [E.BC]:{ seen_at:d(-1)+' 09:00', ack_at:'' } } }),
     UP('u2', { title:'New Phone Hours Start Monday', body:'Starting Monday the phones open at 7:30am at both offices. The front desk schedule is updated in Gusto.', author:E.EP, published_at:d(-1)+' 12:15', likes:[E.DS,E.JS], comments:[{ id:'uc1', author:E.DS, text:'Thanks, Erin. This will help our early patients a lot.', created_at:d(-1)+' 12:40' }] }),
-    UP('u3', { title:'Holiday Party Photos', body:'Thank you all for a great night! More pictures are in the shared album.', publisher:'IT/Tech', author:E.BS, published_at:d(-4)+' 16:00', images:[{ url:'https://drive.google.com/sample-album' }], likes:[E.BC,E.EP,E.JS] }),
+    UP('u3', { title:'Holiday Party Photos', body:'Thank you all for a great night! More pictures are in the shared album.', publisher:'IT/Tech', author:E.BS, published_at:d(-4)+' 16:00', images:[{ url:'https://drive.google.com/sample-album' }, { fid:'smp1', name:'Sample Party Photo.jpg', kind:'image', mime:'image/png', size:127, w:48, h:48, url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAARklEQVR42u3UMQ0AIAwAwc7oQU2DQJSgCxEsbbjkBdz0MWaWKoCAgICAgICAgICagc5epQICAvoP5NRAQEBAQEBAQEBAT13ZmSNqDYYrvwAAAABJRU5ErkJggg==' }],
+      files:[{ fid:'smp2', name:'Sample Party Menu.pdf', kind:'pdf', mime:'application/pdf', size:184320, url:'#' }], likes:[E.BC,E.EP,E.JS] }),   // Dec 2: an uploaded photo and file (made up)
     UP('u6', { kind:'recognition', badge:'People Smart', for_people:E.EP, title:'People Smart · Erin', body:'Erin stayed late to walk a new front desk teammate through the holiday schedule. Thank you!', author:E.BC, published_at:d(-1)+' 17:05', likes:[E.DS,E.BS,E.JS] }),
     UP('u7', { kind:'recognition', badge:'Work Anniversary', title:'Happy 5-Year Anniversary, Jared!', body:'Jared joined the practice five years ago this week. Thank you for five years with the team!', publisher:'Alfred', author:'', published_at:d(-3)+' 07:00', likes:[E.BC] }),
     UP('u4', { title:'December Schedule Reminder', body:'The office closes at noon on December 24.', status:'scheduled', publish_at:d(3)+' 08:00', author:E.BC, published_at:'' }),
@@ -13457,7 +13552,8 @@ function makeMock(REAL){
   const CM=(id,room,author,text,dd,t)=>({ id:id, room_id:room, author:author, text:text, created_at:d(dd)+' '+t });
   const chatMsgsM=[CM('cm1','cr1',E.JS,'Reminder: holiday party RSVPs are due Friday.',-1,'08:02:10'), CM('cm2','cr1',E.EP,'Done! Bringing my famous green chile dip.',-1,'08:15:44'),
     CM('cm3','cr2',E.DS,'Great tactical today. Let\'s keep the scheduling line the only number on the pads.',0,'10:05:00'), CM('cm4','cr4',E.EP,'Booked the back room at the restaurant for the 19th.',0,'09:12:00'),
-    CM('cm5','cr5',E.DS,'Can you check the CE schedule for January when you get a minute?',0,'11:40:00')];
+    CM('cm5','cr5',E.DS,'Can you check the CE schedule for January when you get a minute?',0,'11:40:00'),
+    Object.assign(CM('cm6','cr4',E.EP,'Here\'s the sample flyer for the party.',0,'09:20:00'), { files:[{ fid:'smp3', name:'Sample Flyer.jpg', kind:'image', mime:'image/png', size:127, w:48, h:48, url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAARklEQVR42u3UMQ0AIAwAwc7oQU2DQJSgCxEsbbjkBdz0MWaWKoCAgICAgICAgICagc5epQICAvoP5NRAQEBAQEBAQEBAT13ZmSNqDYYrvwAAAABJRU5ErkJggg==' }] })];   // Dec 2
   // The guided tactical five days ago (it goes with meeting m1), with its Accountability review.
   const RV=(id,before,after,dueBefore,newDue,note,by)=>{ const t=tasks.find(x=>x.id===id); return { task_id:id, owners:t.owners.split(',').map(x=>x.trim()), title:t.title,
     due_before:dueBefore, status_before:before, status_after:after, new_due:newDue, note:note||'', by:by||E.BS, at:d(-5)+' 08:41' }; };
@@ -13878,7 +13974,8 @@ function makeMock(REAL){
       messages:chatMsgsM.filter(x=>x.room_id===id && !x.deleted_at).map(x=>Object.assign({}, x, { mine:x.author===me, text:x.hidden?'':x.text })) }; },
     apiChatRead:id=>{ const r=chatRooms.find(x=>x.id===id); r.read=today+' 23:59'; return { ok:true }; },
     apiChatMute:(id,on)=>{ chatRooms.find(x=>x.id===id).muted=!!on; return { muted:!!on }; },
-    apiChatSend:(id,text)=>{ const m={ id:'cm'+Date.now(), room_id:id, author:me, text:text, created_at:today+' '+new Date().toTimeString().slice(0,8) }; chatMsgsM.push(m); return Object.assign({ mine:true }, m); },
+    apiChatSend:(id,text,g,cid,files)=>{ const att=((S.att||{})['chat:'+id]||[]).concat(((S.room||{}).messages||[]).flatMap(x=>x.files||[])), m={ id:'cm'+Date.now(), room_id:id, author:me, text:text, created_at:today+' '+new Date().toTimeString().slice(0,8),
+      files:(files||[]).map(fid=>att.find(f=>f.fid===fid)).filter(Boolean) }; chatMsgsM.push(m); return Object.assign({ mine:true }, m); },   // Dec 2: sample attachments stay on this phone
     apiChatMsgDelete:id=>{ const m=chatMsgsM.find(x=>x.id===id); if (m) m.deleted_at=today; return { ok:true }; },
     apiChatReport:id=>{ const m=chatMsgsM.find(x=>x.id===id); if (m) m.hidden=true; return { ok:true }; },
     apiChatNew:x=>{ const members=[me].concat(x.members); let r=x.members.length===1 && chatRooms.find(z=>z.kind==='dm' && z.members.length===2 && z.members.indexOf(x.members[0])>=0); if (!r) { r={ id:'cr'+Date.now(), kind:x.members.length===1?'dm':'group', name:x.name||'', members:members }; chatRooms.push(r); } return { id:r.id }; },
@@ -13889,6 +13986,7 @@ function makeMock(REAL){
       teams:['Leadership','Managers','Doctors','Care Coordinators','Dental Assistants','Hygienists','Front Office','Back Office','Marketing','Bookkeeping','Insurance'], canPin:true, canEditAll:true, canPost:true },
       // Dec 1: ?as=lead is Rosa as a Lead (Prescott Valley, Dental Assistants): her own office and team, as herself, pins; ?as=staff only reads
       Mock && Mock._asStaff ? { canEditAll:false, canPost:!!Mock._asLead, canPin:!!Mock._asLead, lead:true, publishers:[], offices:['Prescott Valley'], teams:['Dental Assistants'] } : {}),
+    apiFileStart:f=>({ mock:true, id:'mf'+Date.now()+Math.floor(Math.random()*1000), parts:1, part:1048576, exp:Date.now()+1800000, sig:'' }),   // Dec 2: nothing is uploaded in sample mode
     apiSaveUpdate:x=>{ let u=ups.find(z=>z.id===x.id); if (!u) { u=UP('u'+Date.now(), { author:upWho(), status:'draft', published_at:'' }); ups.push(u); }
       ['title','body','images','files','audience','publisher','pinned','ack','publish_at','kind','badge','for_people'].forEach(k=>{ if (x[k]!=null) u[k]=x[k]; });
       if (x.poll && x.status!=='draft' && typeof textProblem==='function' && !x.guardOk) { const t=textProblem(x.poll.question+'\n'+(x.poll.options||[]).join('\n')); if (t) throw new Error('GUARD:'+t.kind+':'+t.reason); }
