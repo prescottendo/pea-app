@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"6fef5a8-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"ae1bff1-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3546,6 +3546,7 @@ const SAMPLE_COVERS={
   reviewready:'Mock Review: two flagged cards (one Owner Unclear with owner chips) and two that look fine (Approve 2 Ready)',
   payday:'Mock apiTimeToday / apiPayday / apiGustoCsv: today\'s board (on time, late, not in) and last pay period\'s issues (unapproved timesheets, a flagged punch, overtime) with Download for Gusto',
   schedule:'Mock apiSchedule (MSH): this week and last on Front Office and Back Office, an open Insurance Coordinator shift, a draft All Team Meeting, a 48-hour warning; Copy Last Week and Publish work',
+  schedsetup:'Mock apiScheduleSetup / apiSaveScheduleSetup: Time Clock Settings › Schedules edits the four sample schedules in memory, and the Schedule screen and its add-shift sheet use the edits',
   timeclock:'Mock apiTimeState / apiPunch: the Time Clock card on the sample Huddle tab, last pay period\'s made-up shifts with one flagged punch and overtime (Your Timesheet ‹)',
   textsize:'Account › Text Size works the same in sample mode (this device only)',
   sampledata:'the switch itself: Account › Show Sample Data turns on the whole Mock (Marketing for Ashley); the tour\'s last step and the empty Tasks / Meetings lists offer it too',
@@ -6035,6 +6036,53 @@ async function renderTimeSet(m){
       +'<div class="tp-acts"><button type="button" class="btn ghost sm" data-act="tp-flag" data-email="'+esc(p.email)+'" data-k="exempt">'+(p.exempt?'Not Exempt':'Exempt')+'</button><button type="button" class="btn ghost sm" data-act="tp-flag" data-email="'+esc(p.email)+'" data-k="geo_exempt">'+(p.geo_exempt?'Use Geofence':'Skip Geofence')+'</button><button type="button" class="btn ghost sm" data-act="tp-code" data-email="'+esc(p.email)+'">'+(p.hasCode?'New Code':'Set Code')+'</button></div></div>').join('')+'</div>'
     +'<h3 class="set-sec">Kiosks</h3>'+(A.kiosks.length?'<div class="set-card">'+A.kiosks.map(k=>'<div class="set-row"><span>'+esc(k.name)+'<small>'+esc(k.office)+' · started '+esc(fmtDate(String(k.created_at).slice(0,10)))+' by '+esc(firstName(k.created_by))+(k.last_used_at?' · last used '+esc(fmtDate(String(k.last_used_at).slice(0,10))):'')+'</small></span><button type="button" class="btn ghost sm" data-act="kiosk-revoke" data-id="'+esc(k.id)+'">Turn Off</button></div>').join('')+'</div>':'<p class="none">No kiosks yet. Start one from Account › Time Clock Kiosk on the front-desk device.</p>');
 }
+// Dec 2 (gap list C-16): Time Clock Settings › Schedules (approvers): each schedule's name, rows and shift templates, edited in a
+// sheet ('schedit'): rows one per line, templates one per line as "Name, start, end" (7:15, 07:15 or 7:15 am). Reset to Default
+// goes back to the built-in list. Server: apiScheduleSetup / apiSaveScheduleSetup; it refuses removing a row with upcoming shifts.
+function schSetHtml(){
+  const X=S.schSet;
+  if (!X) { call('apiScheduleSetup').then(r=>{ S.schSet=r; if (S.view==='timeset') render(); }).catch(()=>{}); return '<h3 class="set-sec">Schedules</h3><div class="skel" style="height:80px"></div>'; }
+  return '<h3 class="set-sec">Schedules</h3><div class="set-card">'+X.schedules.map(d=>'<button type="button" class="set-row" data-act="sch-edit" data-id="'+esc(d.id)+'"><span>'+esc(d.name)
+    +'<small>'+d.rows.length+' row'+(d.rows.length===1?'':'s')+' · '+d.templates.length+' shift template'+(d.templates.length===1?'':'s')+(d.custom?' · changed here':'')+'</small></span><span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>'
+    +'<p class="set-note">Approvers change each schedule\'s rows (like PRC and PV) and the shift templates shown when adding a shift.</p>';
+}
+function schTplText(L){ return (L||[]).map(t=>t.title+', '+t.start+', '+t.end).join('\n'); }
+function schEditSheet(){
+  const E=S.schE, d=E.d;
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+esc(d.name)+'</h3><button type="button" class="btn primary sm" data-act="sch-save">Save</button></div>'
+    +'<div class="form"><label for="sch-name">Name</label><input type="text" class="box" id="sch-name" maxlength="40" value="'+esc(E.name)+'">'
+    +'<label for="sch-rows">Rows (one per line)</label><textarea class="box" id="sch-rows" rows="5" placeholder="PRC&#10;PV">'+esc(E.rows)+'</textarea>'
+    +'<p class="small muted">'+d.rows.map((r,i)=>d.upcoming[i]?esc(r)+' has '+d.upcoming[i]+' upcoming shift'+(d.upcoming[i]===1?'':'s'):'').filter(Boolean).join(' · ')+(d.upcoming.some(Boolean)?'. A row with upcoming shifts can\'t be removed.':'')+'</p>'
+    +'<label for="sch-tpl">Shift Templates (one per line: name, start, end)</label><textarea class="box" id="sch-tpl" rows="8" placeholder="Opening CC, 7:15, 5:00 pm">'+esc(E.tpl)+'</textarea>'
+    +'<p class="small muted">Times like 7:15, 17:00 or 5:00 pm.</p></div>'
+    +(d.custom?'<button type="button" class="linkbtn mt-m" data-act="sch-reset">Reset to Default</button>':'');
+}
+function schRead(){ const E=S.schE; ['name','rows','tpl'].forEach(k=>{ const el=document.getElementById('sch-'+k); if (el) E[k]=el.value; }); }
+function schClick(a, el){
+  if (a==='sch-edit') { const d=S.schSet.schedules.find(x=>x.id===el.dataset.id); if (!d) return true; S.schE={ d:d, name:d.name, rows:d.rows.join('\n'), tpl:schTplText(d.templates) }; S.sheet='schedit'; showSheet(); return true; }
+  if (a==='sch-save' || a==='sch-reset') { const E=S.schE; schRead();
+    const tpls=String(E.tpl||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const p=l.split(/\s*,\s*/); return { title:p.slice(0, Math.max(1, p.length-2)).join(', '), start:p.length>2?p[p.length-2]:'', end:p.length>2?p[p.length-1]:'' }; });
+    call('apiSaveScheduleSetup', E.d.id, a==='sch-reset' ? null : { name:E.name, rows:String(E.rows||'').split('\n'), templates:tpls })
+      .then(r=>{ S.schSet=r; S.sched=null; closeSheet(); toast(a==='sch-reset' ? 'Back to the default.' : 'Saved.'); if (S.view==='timeset') render(); }).catch(err=>toast(errText(err)));
+    return true; }
+  return false;
+}
+actClick=(base=>function(e, el){ if (S.data && schClick(el.dataset.act, el)) return; return base(e, el); })(actClick);
+renderSheetBody=(base=>function(){ if (S.sheet==='schedit' && S.schE) { const el=document.getElementById('sheet'), top=el.scrollTop; el.innerHTML=schEditSheet(); el.scrollTop=top; return; } return base(); })(renderSheetBody);
+renderTimeSet=(base=>async function(m){ const r=await base.apply(this, arguments);
+  if (S.view==='timeset' && S.data.isApprover && S.timeAdm && !m.querySelector('[data-act="sch-edit"]')) m.insertAdjacentHTML('beforeend', '<div class="settings-tail">'+schSetHtml()+'</div>');
+  return r; })(renderTimeSet);
+makeMock=(base=>function(REAL){
+  const B=base(REAL), sched=B.apiSchedule, MSS={}, rowsOf={ front:['PRC','PV','PRC & PV','Marketing','Remote'], back:['PRC','PV'], endo:['PRC','PV'], lead:['PRC','PV','PRC & PV'] };
+  const setup=()=>({ schedules:['front','back','endo','lead'].map(id=>{ const d=B.apiSchedule(id);   /* the wrapped one below, with any edits */ return { id:id, name:d.schedule.name, custom:!!d.custom, rows:d.schedule.rows, templates:d.templates, upcoming:d.schedule.rows.map(()=>0) }; }) });
+  return Object.assign(B, {
+    apiSchedule:(id, wk)=>{ const d=sched(id, wk), o=MSS[d.schedule.id]; return o ? Object.assign({}, d, { custom:true, schedule:Object.assign({}, d.schedule, { name:o.name, rows:o.rows }), templates:o.templates }) : d; },
+    apiScheduleSetup:()=>setup(),
+    apiSaveScheduleSetup:(id, x)=>{ if (x===null) delete MSS[id]; else { const rows=x.rows.map(r=>String(r).trim()).filter(Boolean); if (!rows.length) throw new Error('Keep at least one row.');
+      const tm=v=>{ const m=/^\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?\s*$/i.exec(String(v||'')); if (!m) throw new Error('Type times like 7:15 or 5:00 pm.'); let h=+m[1]; const ap=(m[3]||'').toLowerCase(); if (ap[0]==='p' && h<12) h+=12; if (ap[0]==='a' && h===12) h=0; return ('0'+h).slice(-2)+':'+(m[2]||'00'); };   // like the server's schedTime_
+      MSS[id]={ name:x.name||id, rows:rows, templates:x.templates.map(t=>({ title:t.title, start:tm(t.start), end:tm(t.end) })) }; } return setup(); }
+  });
+})(makeMock);
 function ofcRead(){ return [...document.querySelectorAll('#main .ofc')].map((c,i)=>{ const v=k=>(c.querySelector('[data-of="'+k+'"]')||{}).value||''; return { id:v('id'), name:v('name'), lat:v('lat'), lng:v('lng'), radius:v('radius'), mode:(S.timeAdm.offices[i]||{}).mode||'flag' }; }); }
 
 // ===== Schedule (Phase 4 part 4) =====
