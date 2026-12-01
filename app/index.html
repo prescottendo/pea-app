@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"86413c5-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1df3fc6-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3501,6 +3501,9 @@ const SAMPLE_COVERS={
   st_shift:'Mock mockSched(): open shifts on the sample Schedule (?as=staff)',
   st_profile:'Mock STF.boot tip: this tip on the sample Staff Home, and Mock TM My Profile (?as=staff)',
   st_guide:'docs/staff-guide.html: Help & Guide for staff reads it in the preview (?as=staff)',
+  st_mileage:'Mock: six made-up trips in Account › Mileage (also on the sample Staff Home\'s Account, ?as=staff)',
+  st_library:'Mock: three made-up Library files and Ask Alfred answers in the preview (Account › Library, ?as=staff)',
+  st_issue:'Mock: Report an Issue (nothing is sent) and four made-up vendors in Important Contacts (?as=staff)',
   teamhub:'Mock TM: Maria\'s birthday today, Tom\'s 3-year anniversary in 2 days, 4 events with RSVPs, phones on the Directory; Huddle tab › Team and the Staff Home (?as=staff); staging seeds the same (stagingTeamSeed_)',
   whosout:'Mock outThisWeek: Sam Rivera (two days) and Erin (Friday into next week) on the Huddle tab\u2019s Out This Week and the practice Weekly Tactical\u2019s first step; Admin Tools › Gusto Calendar Feed answers with a sample status',
   ctmigrate:'Admin Tools › Check Connecteam Staff / Vendor Contacts / Archive and the three Undo buttons answer with made-up reports in the preview (nothing is read from Connecteam)',
@@ -11582,8 +11585,8 @@ function webServiceWorker(){
 // staff app on in rings in Admin Tools › Staff App, and can preview the Staff Home from Account while it isn't Off.
 function staffOnly(){ return !!(S.data && S.data.access==='staff'); }
 const STAFF_VIEWS=['staffhome','more','settings','password','directory','events','myprofile','training','course','forms','formsign','journeys','updates','chat','room','time','schedule','guide'];   // + Dec 1 wiring: Updates, Chat, Time Clock, Schedule
-const STAFF_SOON=[['Who\'s Out','From the Gusto calendar, so you know who\'s in'],
-  ['Library','Handbooks, procedures and how-tos, with Alfred to answer questions']];
+STAFF_VIEWS.push('mileage','contacts','library','libdoc','help');   // Dec 1 (wiring, part 2): Mileage, Important Contacts, Library and Ask Alfred, Help Requests (Account rows appear once listed here)
+const STAFF_SOON=[['Who\'s Out','From the Gusto calendar, so you know who\'s in']];   // Dec 1: the Library is open now (wiring, part 2)
 const STAFF_RING_OPTS=[['off','Off','Nobody outside leadership can sign in to the staff app.'],['leadership','Leadership Preview','Only leadership: Account › Preview the Staff App shows what the team will see.'],
   ['pilot','Pilot','Only the people picked below (start with the Front Office and Back Office Managers).'],['all','Everyone','Everyone you invite can sign in.']];
 function stChip(st){ const l={ invited:'Invited', active:'Active', offboarded:'Offboarded', 'not invited':'Not Invited' }[st]||''; return l ? '<span class="st-chip '+esc(String(st).replace(/\s+/g,'-'))+'">'+l+'</span>' : ''; }
@@ -11604,7 +11607,7 @@ function renderStaffHome(m){
     +'<div class="set-card set-pad st-me">'+avatar(S.data.me,56)+'<div><div class="st-hi">Good '+partOfDay()+', '+esc(first)+'</div>'
     +'<div class="small">'+esc(p.title||'')+(p.lead?' <span class="st-chip lead">Lead</span>':'')+'</div>'
     +(where?'<div class="small muted">'+esc(where)+'</div>':'')+(p.manager?'<div class="small muted">Your manager: '+esc(p.manager)+'</div>':'')+'</div></div>'
-    +(staffOnly() ? tipCard()+staffWorkHtml() : '')   // Dec 1 (wiring): this week's tip, Time Clock, Updates, Chat, Schedule
+    +(staffOnly() ? tipCard()+staffWorkHtml()+pulseCard() : '')   // Dec 1 (wiring): this week's tip, Time Clock, Updates, Chat, Schedule; part 2: the Monthly Pulse
     +(teamOn() ? teamHubHtml(preview ? 'Staff Home' : 'Huddle') : '')   // Dec 1 (Phase 1)
     +'<h3 class="set-sec">Coming to Huddle</h3><div class="set-card">'
     +STAFF_SOON.map(([t,d])=>'<div class="set-row st-soon"><span>'+esc(t)+'<small>'+esc(d)+'</small></span><span class="small muted">Soon</span></div>').join('')+'</div>'
