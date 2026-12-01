@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"4415637-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"4b963ff-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -2644,7 +2644,7 @@ async function renderGuide(m){
   const head=backLink()+'<div class="head-row"><h2>Help &amp; Guide</h2></div>';
   if (!S.guide || S.guide.kind!==guideKind()) {
     m.innerHTML=head+'<div class="list"><div class="skel" style="height:120px"></div><div class="skel" style="height:200px"></div></div>';
-    try { const g=await (MOCK && !WEB ? guideLocal() : call('apiGuide')); if (!newOn() && g && g.sections) g.sections=g.sections.filter(x=>GUIDE_NEW.indexOf(x.id)<0);   // Dec 2: wait for the Staff App switch
+    try { const g=await (MOCK && !WEB ? guideLocal() : call('apiGuide')); if (!newOn() && g && g.sections) g.sections=g.sections.filter(x=>GUIDE_NEW.indexOf(x.id)<0).map(x=>({ id:x.id, html:x.html.replace(/<(span|p|li)\b[^>]*\bdata-staff-app\b[^>]*>[\s\S]*?<\/\1>/g,'') }));   // Dec 2: wait for the Staff App switch
       S.guide=Object.assign({ mk:mkOnly(), kind:guideKind() }, g); }
     catch(e){ if (S.view==='guide') m.innerHTML=head+loadFail('the guide'); return; }
     if (S.view!=='guide') return;
@@ -4976,7 +4976,7 @@ function ckEditSheet(){
     +'<div class="form"><label for="ckx-title">Name</label><input type="text" id="ckx-title" value="'+esc(x.title||'')+'" placeholder="Eyewash Check">'
     +'<label>Office</label><div class="chips" role="group">'+offs.map(o=>chip('ckx-office', o==='Both offices'?'':o, o, (x.office||'')===(o==='Both offices'?'':o))).join('')+'</div>'
     +'<label>How Often</label><div class="chips mt-s" role="group">'+chip('ckx-rule','weekdays','Every Weekday',x.rule==='weekdays')+'</div>'+rulePicker(x.rule==='weekdays'?'':x.rule, S.data.today, 'ckx-rule')
-    +'<label>Done By</label><div class="chips" role="group">'+(S.data.people||[]).map(p=>chip('ckx-assign', p.email, firstName(p.email), x.assign===p.email)).join('')+chip('ckx-assign','team:front office','Front Office Team',x.assign==='team:front office')+chip('ckx-assign','team:back office','Back Office Team',x.assign==='team:back office')+chip('ckx-assign','team:dental assistants','Dental Assistants',x.assign==='team:dental assistants')+'</div><p class="small muted mt-s">A team check is logged by anyone on that team at that office, in the staff app. Leadership can always log it too, and a missed one is reported once staff can sign in.</p>'
+    +'<label>Done By</label><div class="chips" role="group">'+(S.data.people||[]).map(p=>chip('ckx-assign', p.email, firstName(p.email), x.assign===p.email)).join('')+chip('ckx-assign','team:front office','Front Office Team',x.assign==='team:front office')+chip('ckx-assign','team:back office','Back Office Team',x.assign==='team:back office')+(newOn() || x.assign==='team:dental assistants' ? chip('ckx-assign','team:dental assistants','Dental Assistants',x.assign==='team:dental assistants') : '')+'</div><p class="small muted mt-s">A team check is logged by anyone on that team at that office, in the staff app. Leadership can always log it too, and a missed one is reported once staff can sign in.</p>'
     +'<label for="ckx-items">Items to Check</label><textarea id="ckx-items" rows="6" placeholder="One per line">'+esc((x.items||[]).join('\n'))+'</textarea></div>'
     +(E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="ck-x-del"><span>Remove Check (Logs Stay)</span></button></div>');
 }
@@ -6077,6 +6077,7 @@ async function renderTimeSet(m){
 // sheet ('schedit'): rows one per line, templates one per line as "Name, start, end" (7:15, 07:15 or 7:15 am). Reset to Default
 // goes back to the built-in list. Server: apiScheduleSetup / apiSaveScheduleSetup; it refuses removing a row with upcoming shifts.
 function schSetHtml(){
+  if (!newOn()) return '';   // Dec 2: waits for the Staff App switch
   const X=S.schSet;
   if (!X) { call('apiScheduleSetup').then(r=>{ S.schSet=r; if (S.view==='timeset') render(); }).catch(()=>{}); return '<h3 class="set-sec">Schedules</h3><div class="skel" style="height:80px"></div>'; }
   return '<h3 class="set-sec">Schedules</h3><div class="set-card">'+X.schedules.map(d=>'<button type="button" class="set-row" data-act="sch-edit" data-id="'+esc(d.id)+'"><span>'+esc(d.name)
@@ -6107,7 +6108,7 @@ function schClick(a, el){
 actClick=(base=>function(e, el){ if (S.data && schClick(el.dataset.act, el)) return; return base(e, el); })(actClick);
 renderSheetBody=(base=>function(){ if (S.sheet==='schedit' && S.schE) { const el=document.getElementById('sheet'), top=el.scrollTop; el.innerHTML=schEditSheet(); el.scrollTop=top; return; } return base(); })(renderSheetBody);
 renderTimeSet=(base=>async function(m){ const r=await base.apply(this, arguments);
-  if (S.view==='timeset' && S.data.isApprover && S.timeAdm && !m.querySelector('[data-act="sch-edit"]')) m.insertAdjacentHTML('beforeend', '<div class="settings-tail">'+schSetHtml()+'</div>');
+  if (S.view==='timeset' && S.data.isApprover && S.timeAdm && newOn() && !m.querySelector('[data-act="sch-edit"]'))   // Dec 2: Schedules wait for the Staff App switch m.insertAdjacentHTML('beforeend', '<div class="settings-tail">'+schSetHtml()+'</div>');
   return r; })(renderTimeSet);
 makeMock=(base=>function(REAL){
   const B=base(REAL), sched=B.apiSchedule, MSS={}, rowsOf={ front:['PRC','PV','PRC & PV','Marketing','Remote'], back:['PRC','PV'], endo:['PRC','PV'], lead:['PRC','PV','PRC & PV'] };
