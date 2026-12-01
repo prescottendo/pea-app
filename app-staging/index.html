@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"9bf6c21-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"40d1283-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3561,6 +3561,7 @@ const SAMPLE_COVERS={
   touch:'sampleMkt touches: Granite Dental (a lunch with a follow-up task, a case follow-up), Pine Ridge, Sundog, Thumb Butte, Willow Creek; Mingus View has none. Open an office or doctor for Log a Touch and the Timeline',
   statusmsg:'Mock: Admin Tools › Status Message (apiSetStatusBanner, shown on every screen and the sign-in screen) and three sample daily backups in Backups and Export',
   invite:'Mock STF: Maria, Tom (Lead), Lena and Sam active, Rosa invited, Owen offboarded; Team Settings › People, Admin Tools › Staff App (pilot: Maria, Tom) and Audit Log; ?as=staff shows the Staff Home; staging seeds the same (STAGING_STAFF_)',
+  invitemany:'Mock STF: Ava Brooks and Ivy Chen are Not Invited (from the import); Invite Not Invited People lists them and Send marks them invited',
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   postapprove:'sampleMkt: two posts wait for Becky (the sample person is the marketing approver): Approve on each row, read-only view when opened',
   reviewready:'Mock Review: two flagged cards (one Owner Unclear with owner chips) and two that look fine (Approve 2 Ready)',
@@ -11925,6 +11926,36 @@ function renderPeople(m){
     +grp('Leadership', all.filter(p=>!p.access), 'Leadership and Marketing are changed on the People tab of the Google Sheet.')
     +grp('Marketing', all.filter(p=>p.access==='marketing'))+'</div>';
 }
+// Dec 2 (getting ready for the Everyone ring): Invite Not Invited People. A pick list of everyone added without an invitation
+// (the Connecteam import, Mark Hired), all ticked; Invite N asks first with the count and names, then apiInviteMany sends each one
+// their own invitation (the same email and 7-day link as Send Invitation, each in the Audit Log).
+function stNotInvited(){ return stPeople().filter(p=>(p.access==='staff'||p.access==='lead') && p.status==='not invited').sort((a,b)=>String(a.name).localeCompare(String(b.name))); }
+renderPeople=(base=>function(m){ const r=base.apply(this, arguments); const L=S.ppl ? stNotInvited() : [], b=m.querySelector('.st-inv');
+  if (L.length && b && !m.querySelector('[data-act="stb-open"]')) b.insertAdjacentHTML('afterend', '<button type="button" class="btn ghost mt-s st-bulk" data-act="stb-open">Invite Not Invited People ('+L.length+')</button>');
+  return r; })(renderPeople);
+function stBulkSheet(){
+  const L=stNotInvited(), B=S.stb, n=L.filter(p=>B.pick[p.email]).length;
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Invite People</h3><button type="button" class="btn primary sm" data-act="stb-send"'+(n?'':' disabled')+'>Invite '+n+'</button></div>'
+    +'<p class="small muted sheet-sub">Each person gets their own email with a link to join, good for 7 days, the same as Send Invitation. Everyone ticked is invited.</p>'
+    +'<button type="button" class="linkbtn" data-act="stb-all">'+(n===L.length?'Untick All':'Tick All')+'</button>'
+    +'<div class="set-card mrows">'+L.map(p=>{ const on=!!B.pick[p.email]; return '<button type="button" class="set-row stb-row" role="checkbox" aria-checked="'+on+'" data-act="stb-pick" data-email="'+esc(p.email)+'"><span>'+esc(p.name)+'<small>'+esc([p.title||p.team, p.office, p.email].filter(Boolean).join(' · '))+'</small></span><span class="stb-box'+(on?' on':'')+'" aria-hidden="true">'+(on?'✓':'')+'</span></button>'; }).join('')+'</div>';
+}
+function stBulkClick(a, el){
+  if (a==='stb-open') { S.stb={ pick:{} }; stNotInvited().forEach(p=>{ S.stb.pick[p.email]=true; }); S.sheet='stbulk'; showSheet(); return true; }
+  if (!S.stb) return false;
+  if (a==='stb-pick') { const e=el.dataset.email; S.stb.pick[e]=!S.stb.pick[e]; renderSheet(); return true; }   // a row button toggles (the page's click handling cancels a checkbox's own change)
+  if (a==='stb-all') { const L=stNotInvited(), all=L.every(p=>S.stb.pick[p.email]); L.forEach(p=>{ S.stb.pick[p.email]=!all; }); renderSheet(); return true; }
+  if (a==='stb-send') { const L=stNotInvited().filter(p=>S.stb.pick[p.email]); if (!L.length) return true;
+    askLive('Send '+L.length+' Invitation'+(L.length===1?'':'s')+'?', L.map(p=>esc(p.name)).join(', ')+'. Each gets an email with a link to join Huddle, good for 7 days.', 'Send', ()=>{
+      call('apiInviteMany', L.map(p=>p.email)).then(r=>{ S.ppl.people=r.people||S.ppl.people; S.audit=null; S.stb=null; closeSheet();
+        toast('Sent '+r.sent.length+' invitation'+(r.sent.length===1?'':'s')+(r.skipped.length?'; skipped '+r.skipped.map(x=>x.name+' ('+x.why+')').join(', '):'')+'.'); if (S.view==='people') render(); })
+        .catch(err=>toast(errText(err))); });
+    return true; }
+  return false;
+}
+actClick=(base=>function(e, el){ if (S.data && stBulkClick(el.dataset.act, el)) return; return base(e, el); })(actClick);
+document.head.insertAdjacentHTML('beforeend', '<style>.stb-row{width:100%;text-align:left}.stb-box{flex:none;width:24px;height:24px;border-radius:6px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700}.stb-box.on{background:var(--primary);border-color:var(--primary);color:#fff}</style>');
+renderSheetBody=(base=>function(){ if (S.sheet==='stbulk' && S.stb) { const el=document.getElementById('sheet'), top=el.scrollTop; el.innerHTML=stBulkSheet(); el.scrollTop=top; return; } return base(); })(renderSheetBody);
 // The invitation and person panels share one form (S.stf).
 const ST_FIELDS=[['name','Name','text','First and last name'],['email','Email','email','The email the invitation goes to'],['title','Title','text','Dental Assistant']];
 function stForm(f, opts){
@@ -13431,7 +13462,9 @@ function makeMock(REAL){
         st('Lena Park','lena@sample','Care Coordinator','staff','Care Coordinators','Prescott',E.BC,'active',true),
         st('Sam Ortiz','sam@sample','Insurance Coordinator','staff','Insurance','Both',E.BC,'active',false),
         st('Rosa Diaz','rosa@sample','Dental Assistant','staff','Dental Assistants','Prescott Valley',E.EP,'invited',false),
-        st('Owen Hart','owen@sample','Care Coordinator','staff','Care Coordinators','Prescott',E.BC,'offboarded',false)]);
+        st('Owen Hart','owen@sample','Care Coordinator','staff','Care Coordinators','Prescott',E.BC,'offboarded',false),
+        Object.assign(st('Ava Brooks','ava@sample','Dental Assistant','staff','Dental Assistants','Prescott Valley',E.EP,'not invited',false), { invited_at:'' }),   // Dec 2: added by the Connecteam import
+        Object.assign(st('Ivy Chen','ivy@sample','Sterilization Tech','staff','Back Office','Prescott',E.EP,'not invited',false), { invited_at:'' })]);
     const O={ ring:'pilot', pilot:['maria@sample','tom@sample'], list, audit:[] };
     const log=(action,target,details,by)=>O.audit.unshift({ at:today+' '+String(new Date().getHours()).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'), by:by||me, action, target, details:details||'' });
     [[-20,'invited','maria@sample','Staff, Dental Assistant'],[-19,'invitation accepted (password set)','maria@sample','','maria@sample'],[-18,'staff app switched','pilot','maria@sample, tom@sample'],
@@ -13449,6 +13482,7 @@ function makeMock(REAL){
         if (!p) { p={ email, access:'staff', title:'', team:'', office:'', manager:'' }; list.push(p); }
         clean(p, i); Object.assign(p, { status:'invited', invited_at:today+' 12:00', invite_expires:d(7)+' 12:00', offboarded_at:'', password:false });
         log('invited', email, [p.access==='lead'?'Lead':'Staff', p.title].filter(Boolean).join(', ')); return { ok:true, link:'', emailed:true, people:out() }; },
+      apiInviteMany:L=>{ const sent=[]; [].concat(L||[]).forEach(e=>{ const p=find(e); if (p && p.status==='not invited') { p.status='invited'; p.invited_at=d(0)+' 12:00'; p.invite_expires=d(7)+' 12:00'; log('invited', p.email, 'first invitation (added without one)'); sent.push(p.name); } }); return { sent, skipped:[], people:out() }; },   // Dec 2
       apiResendInvite:(e,copy)=>{ const p=find(e); p.invite_expires=d(7)+' 12:00'; if (p.status==='not invited') p.status='invited'; log(copy?'invitation link copied':'invitation sent again', p.email, copy?'to send by hand; earlier links stop working':'earlier links stop working'); return { ok:true, link:copy?link():'', emailed:!copy, people:out() }; },
       apiSavePersonInfo:(e,ch)=>{ const p=find(e); ch=ch||{}; if ((!p.access || p.access==='marketing') && (ch.name || ch.access || ch.team!=null || ch.title!=null)) throw new Error('Leadership names and roles are changed on the People tab.'); clean(p, ch); log('details changed', p.email, 'Title, team, office or manager'); return { ok:true, people:out() }; },
       apiOffboardPerson:e=>{ const p=find(e); if (p.email===me) throw new Error('You can\'t offboard yourself.'); Object.assign(p, { status:'offboarded', offboarded_at:today+' 12:00', password:false, invite_expires:'' });
