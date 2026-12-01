@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"627ba01-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"9aad066-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -2144,6 +2144,10 @@ const MARKS = { Low:'<i class="pdot p-low" aria-hidden="true"></i>', Medium:'<i 
 // sign-in), the old Google address (google.script.run) and the sample-data preview in a plain browser (Mock).
 const WEB = window.HUDDLE_WEB && window.HUDDLE_WEB.api ? window.HUDDLE_WEB : null;
 const MOCK = !WEB && !(window.google && google.script && google.script.run);
+// Dec 1: native hook. Inside the Huddle iPhone app (ios/), the app sets window.HuddleNativeApp before this page runs
+// (ios/Huddle/App/Bridge.swift has the whole contract). In a browser it's null and none of the hook does anything.
+const NATIVE = window.HuddleNativeApp && window.HuddleNativeApp.platform ? window.HuddleNativeApp : null;
+function nativePost(m){ try { if (NATIVE) NATIVE.post(m); } catch(e){} }
 // Critique 5 stage 3: follows the setting live (turning Reduce Motion on or off applies without reopening the app).
 let REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 try { const mq=matchMedia('(prefers-reduced-motion: reduce)'), f=e=>{ REDUCED=e.matches; }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); } catch(e){}
@@ -5027,7 +5031,7 @@ function renderHiring(m){
     m.innerHTML=head+seg+'<div class="mg-head mg-only"><button type="button" class="capsule" data-act="hire-op-new">＋ New Opening</button></div>'
       +(H.applyUrl ? '<div class="set-card set-pad"><b>Apply Page</b><p class="small muted mt-s">Anyone can apply here without signing in. Share it on job sites, Indeed or social posts; each opening also has its own link.</p><p class="small mt-s hire-url">'+esc(H.applyUrl)+'</p><button type="button" class="linkbtn mt-s" data-act="hire-copy" data-val="'+esc(H.applyUrl)+'">Copy Link</button></div>' : '')
       +(open.length ? '<h3 class="set-sec">Open · '+open.length+'</h3><div class="set-card mrows">'+open.map(row).join('')+'</div>' : '<div class="empty"><b>No Open Positions</b>Add an opening and it shows on the apply page right away.</div>')
-      +(closed.length ? '<h3 class="set-sec">Closed · '+closed.length+'</h3><div class="set-card mrows">'+closed.map(row).join('')+'</div>' : '')+foot;
+      +(closed.length ? '<h3 class="set-sec">Closed · '+closed.length+'</h3><div class="set-card mrows">'+closed.map(row).join('')+'</div>' : '')+hireSettingsCard()+foot;
     return;
   }
   const q=String(S.hireQ||'').trim().toLowerCase(), opf=S.hireOp||'';
@@ -5061,7 +5065,7 @@ function hireAppSheet(){
   if (A.stage==='Not Moving Forward') h+='<div class="chips mt-s" role="group" aria-label="Why">'+(H.closeReasons||[]).map(r=>chip('hire-reason', r, r, A.closed_reason===r)).join('')+'</div>';
   h+='<h3 class="set-sec">Owner</h3><div class="chips" role="group" aria-label="Owner">'+people.map(p=>chip('hire-owner', p.email, firstName(p.email), A.owner===p.email)).join('')+'</div>'
     +'<h3 class="set-sec">Next Step</h3><div class="form"><input type="text" id="ha-next" value="'+esc(A.next_step||'')+'" placeholder="Call to set up an interview"><input type="date" id="ha-date" class="mt-s" value="'+esc(A.next_date||'')+'"></div>'
-    +'<button type="button" class="btn sm mt-s" data-act="hire-next">Save Next Step</button>';
+    +'<button type="button" class="btn sm mt-s" data-act="hire-next">Save Next Step</button>'+hireActionsHtml(A);
   if ((A.answers||[]).length) h+='<h3 class="set-sec">Their Answers</h3><div class="set-card set-pad">'+A.answers.map(x=>'<p class="small muted">'+esc(x.q||'')+'</p><p class="mt-s hire-ans">'+esc(x.a||'—')+'</p>').join('<hr class="soft">')+'</div>';
   h+='<h3 class="set-sec">Scorecards'+(cards.length?' · '+cards.length:'')+'</h3>';
   if (cards.length) h+='<div class="set-card set-pad">'+traits.map(t=>{ const v=hireTraitAvg(cards,t); return '<div class="hire-trait"><span>'+esc(t)+'</span><b>'+(v==null?'—':'★ '+v)+'</b></div>'; }).join('')+'</div>'
@@ -5165,6 +5169,100 @@ function hireClick(a, el, v){
       hireSwap('hirecard'); return true; }
     if (a==='hire-del') { const id=A.id; saving(el, 'Deleting…', ()=>call('apiDeleteApplicant', id)).then(r=>{ if (!r) return; closeSheet(); hireRefresh();
         toast('Deleted', ()=>call('apiRestoreApplicant', id).then(()=>{ hireRefresh(); toast('Restored'); }).catch(e=>toast(errText(e))), { label:'Undo' }); }); return true; }
+  }
+  return false;
+}
+
+// Hiring, part 3 (Dec 1): interview invitations (sheet 'hireinv'), offer letters from the Google Doc template ('hireoffer'),
+// Mark Hired → People, ready to invite, and onboarding ('hirehire'); Openings › Settings card (template, apply-page contact).
+function hireWhenLong(at){ if (!at) return ''; const d=String(at).slice(0,10), t=String(at).slice(11,16), h=Number(t.slice(0,2)); return fmtDate(d)+(t?' at '+((h%12)||12)+':'+t.slice(3,5)+(h<12?'am':'pm'):''); }
+function hireActionsHtml(A){
+  let h='<h3 class="set-sec">Next Moves</h3><div class="set-card">';
+  if (A.interview_at) h+='<div class="set-row"><span>Interview<small>'+esc(hireWhenLong(A.interview_at))+' · invitation sent</small></span><button type="button" class="linkbtn" data-act="hire-inv-cancel">Cancel</button></div>';
+  h+='<button type="button" class="set-row" data-act="hire-inv"><span>'+(A.interview_at?'Reschedule Interview':'Schedule Interview')+'<small>A calendar invitation to them and the interviewers</small></span><span class="chev">›</span></button>';
+  if (A.offer_doc_url) h+='<a class="set-row" href="'+esc(A.offer_doc_url)+'" target="_blank" rel="noopener"><span>Open Offer Letter<small>In Drive › Offer Letters</small></span><span class="chev">›</span></a>';
+  h+='<button type="button" class="set-row" data-act="hire-offer"><span>'+(A.offer_doc_url?'Make a New Offer Letter':'Make Offer Letter')+'<small>From the practice\'s Google Doc template</small></span><span class="chev">›</span></button>';
+  h+=A.stage==='Hired' && A.person_email ? '<div class="set-row"><span>Hired<small>In People as '+esc(A.person_email)+', ready to invite (Team Settings › People)</small></span></div>'
+    : '<button type="button" class="set-row" data-act="hire-hire"><span>Mark Hired<small>Adds them to People, ready to invite, and starts onboarding</small></span><span class="chev">›</span></button>';
+  return h+'</div>';
+}
+function hireChip(act,v,l,on){ return '<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'">'+esc(l)+'</button>'; }
+function hireInvSheet(){
+  const x=S.hireI, people=S.data.people||[];
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="hire-sub-back">Cancel</button><h3>Interview</h3><button type="button" class="btn primary sm" data-act="hire-inv-send">Send</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label>What</label><div class="chips" role="group">'+['Phone Screen','Interview','Working Interview'].map(k=>hireChip('hi-kind',k,k,x.kind===k)).join('')+'</div>'
+    +'<label for="hi-date">Day</label><input type="date" id="hi-date" value="'+esc(x.date||'')+'"><label for="hi-time">Time</label><input type="time" id="hi-time" value="'+esc(x.time||'')+'" step="900">'
+    +'<label>How Long</label><div class="chips" role="group">'+[[20,'20 Min'],[30,'30 Min'],[45,'45 Min'],[60,'1 Hour'],[240,'4 Hours']].map(([m,l])=>hireChip('hi-min',m,l,Number(x.minutes)===m)).join('')+'</div>'
+    +'<label>Interviewers</label><div class="chips" role="group">'+people.map(p=>hireChip('hi-who',p.email,firstName(p.email),(x.who||[]).indexOf(p.email)>=0)).join('')+'</div>'
+    +'<label for="hi-where">Where</label><input type="text" id="hi-where" value="'+esc(x.where||'')+'" placeholder="Prescott Valley office, or We\'ll call you">'
+    +'<label for="hi-msg">Note for Them</label><textarea id="hi-msg" rows="3" placeholder="Parking, what to bring (they see this in the invitation)">'+esc(x.message||'')+'</textarea>'
+    +'<p class="small muted">The invitation comes from Huddle\'s calendar to '+esc(S.hireA.email||'their email')+' and each interviewer.</p></div>';
+}
+function hireOfferSheet(){
+  const x=S.hireF, H=S.hire||{};
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="hire-sub-back">Cancel</button><h3>Offer Letter</h3><button type="button" class="btn primary sm" data-act="hire-offer-make">Make It</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label for="hf-pos">Position</label><input type="text" id="hf-pos" value="'+esc(x.position||'')+'">'
+    +'<label>Office</label><div class="chips" role="group">'+(H.offices||[]).map(o=>hireChip('hf-office',o,o,x.office===o)).join('')+'</div>'
+    +'<label for="hf-start">Start Date</label><input type="date" id="hf-start" value="'+esc(x.start_date||'')+'">'
+    +'<label for="hf-pay">Pay</label><input type="text" id="hf-pay" inputmode="decimal" value="'+esc(x.pay||'')+'" placeholder="24">'
+    +'<div class="chips mt-s" role="group">'+hireChip('hf-unit','hour','An Hour',(x.pay_unit||'hour')==='hour')+hireChip('hf-unit','year','A Year',x.pay_unit==='year')+'</div>'
+    +'<p class="small muted mt-m">Huddle copies the template from Hiring › Openings › Settings into Drive › Offer Letters and fills in {{Name}}, {{First Name}}, {{Position}}, {{Office}}, {{Start Date}}, {{Pay}} and {{Today}}. Read it over before you send it.</p></div>';
+}
+function hireHireSheet(){
+  const x=S.hireH, H=S.hire||{}, people=S.data.people||[];
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="hire-sub-back">Cancel</button><h3>Mark Hired</h3><button type="button" class="btn primary sm" data-act="hire-hire-save">Hired</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><label for="hh-email">Email for Huddle</label><input type="email" id="hh-email" inputmode="email" value="'+esc(x.email||'')+'">'
+    +'<label for="hh-title">Title</label><input type="text" id="hh-title" value="'+esc(x.title||'')+'">'
+    +'<label>Team</label><div class="chips" role="group">'+(H.teams||[]).map(t=>hireChip('hh-team',t,t,x.team===t)).join('')+'</div>'
+    +'<label>Office</label><div class="chips" role="group">'+(H.offices||[]).map(o=>hireChip('hh-office',o,o,x.office===o)).join('')+'</div>'
+    +'<label>Manager</label><div class="chips" role="group">'+people.map(p=>hireChip('hh-manager',p.email,firstName(p.email),x.manager===p.email)).join('')+'</div>'
+    +'<label for="hh-start">Start Date</label><input type="date" id="hh-start" value="'+esc(x.start_date||'')+'">'
+    +'<label>Huddle Access</label><div class="seg" role="group">'+hireChip('hh-access','staff','Staff',x.access!=='lead')+hireChip('hh-access','lead','Lead',x.access==='lead')+'</div>'
+    +'<p class="small muted mt-m">They\'re added to People, ready to invite from Team Settings › People. They can\'t sign in until you send the invitation. With a start date, their onboarding plan starts too.</p></div>';
+}
+function hireSettingsCard(){
+  const st=S.hireSet;
+  if (!st) { call('apiHiringSettings').then(r=>{ S.hireSet=r; if (S.view==='hiring' && S.hireTab==='openings') render(); }).catch(()=>{}); return ''; }
+  return '<h3 class="set-sec">Settings</h3><div class="set-card set-pad"><div class="form"><label for="hs-tpl">Offer Letter Template (Google Doc)</label><input type="url" id="hs-tpl" inputmode="url" value="'+esc(st.offer_template||'')+'" placeholder="https://docs.google.com/document/d/…">'
+    +'<p class="small muted">Write {{Name}}, {{Position}}, {{Start Date}}, {{Pay}} and the other fields where they go. Share the Doc with operations@ so Huddle can copy it.</p>'
+    +'<label for="hs-contact">Privacy Contact on the Apply Page</label><input type="email" id="hs-contact" inputmode="email" value="'+esc(st.contact_email||'')+'" placeholder="Who applicants email to see or delete their information"></div>'
+    +'<button type="button" class="btn sm mt-s" data-act="hire-set-save">Save Settings</button></div>';
+}
+function hire3Click(a, el, v){
+  const val=id=>{ const e=document.getElementById(id); return e ? e.value : null; }, A=S.hireA, H=S.hire||{};
+  if (a==='hire-set-save') { saving(el, 'Saving…', ()=>call('apiSetHiringSettings', { offer_template:val('hs-tpl')||'', contact_email:val('hs-contact')||'' })).then(r=>{ if (r) { S.hireSet=r; render(); toast('Saved'); } }); return true; }
+  if (!A) return false;
+  if (a==='hire-sub-back') { hireSwap('hireapp'); return true; }
+  if (a==='hire-inv') { const op=(H.openings||[]).find(o=>o.id===A.opening_id)||{};
+    S.hireI={ kind:['Phone Screen','Interview','Working Interview'].indexOf(A.stage)>=0 ? (A.stage==='Phone Screen'?'Interview':A.stage) : (A.stage==='Applied'?'Phone Screen':'Interview'), date:addDays(S.data.today,2), time:'10:00', minutes:45, who:[S.data.me].concat(A.owner && A.owner!==S.data.me?[A.owner]:[]), where:op.office && op.office!=='Both' ? op.office+' office' : '', message:'' };
+    if (S.hireI.kind==='Phone Screen') { S.hireI.minutes=20; S.hireI.where='We\'ll call you'; } if (S.hireI.kind==='Working Interview') S.hireI.minutes=240;
+    hireSwap('hireinv'); return true; }
+  if (a==='hire-offer') { const op=(H.openings||[]).find(o=>o.id===A.opening_id)||{}, inf=A.hire_info||{};
+    S.hireF={ position:inf.title||op.title||'', office:inf.office||op.office||'', start_date:inf.start_date||'', pay:inf.pay||'', pay_unit:inf.pay_unit||op.pay_unit||'hour' }; hireSwap('hireoffer'); return true; }
+  if (a==='hire-hire') { const op=(H.openings||[]).find(o=>o.id===A.opening_id)||{}, inf=A.hire_info||{};
+    S.hireH={ email:A.email||'', title:inf.title||op.title||'', team:op.team||'', office:inf.office||op.office||'', manager:A.owner||'', start_date:inf.start_date||'', access:'staff' }; hireSwap('hirehire'); return true; }
+  if (a==='hire-inv-cancel') { askLive('Cancel the Interview?', 'The calendar invitation is removed for '+esc(A.name)+' and the interviewers.', 'Cancel Interview', ()=>call('apiCancelInterview', A.id).then(()=>{ hireAppSaved({ id:A.id }); toast('Interview canceled'); }).catch(e=>toast(errText(e))), null, { no:'Keep It', danger:true }); return true; }
+  if (S.sheet==='hireinv' && S.hireI) { const x=S.hireI, read=()=>{ x.date=val('hi-date')||x.date; x.time=val('hi-time')||x.time; x.where=val('hi-where'); x.message=val('hi-msg'); };
+    if (a==='hi-kind') { read(); x.kind=v; x.minutes=v==='Phone Screen'?20:v==='Working Interview'?240:45; renderSheet(); return true; }
+    if (a==='hi-min') { read(); x.minutes=Number(v); renderSheet(); return true; }
+    if (a==='hi-who') { read(); const i=x.who.indexOf(v); if (i>=0) x.who.splice(i,1); else x.who.push(v); renderSheet(); return true; }
+    if (a==='hire-inv-send') { read(); if (!x.date || !x.time) { mkErr('Pick the day and time.'); return true; } if (!A.email) { mkErr('Add their email first (Edit).'); return true; }
+      saving(el, 'Sending…', ()=>call('apiScheduleInterview', A.id, { kind:x.kind, when:x.date+' '+x.time, minutes:x.minutes, interviewers:x.who, where:x.where, message:x.message }))
+        .then(r=>{ if (!r) return; hireAppSaved({ id:A.id }); hireSwap('hireapp'); toast('Invitation sent for '+r.when); }); return true; }
+  }
+  if (S.sheet==='hireoffer' && S.hireF) { const x=S.hireF, read=()=>{ x.position=val('hf-pos'); x.start_date=val('hf-start'); x.pay=val('hf-pay'); };
+    if (a==='hf-office') { read(); x.office=v; renderSheet(); return true; }
+    if (a==='hf-unit') { read(); x.pay_unit=v; renderSheet(); return true; }
+    if (a==='hire-offer-make') { read(); if (!String(x.position||'').trim()) { mkErr('Add the position.'); return true; }
+      saving(el, 'Making…', ()=>call('apiMakeOffer', A.id, x)).then(r=>{ if (!r) return; hireAppSaved({ id:A.id }); hireSwap('hireapp'); toast('Offer letter ready', ()=>window.open(r.url, '_blank', 'noopener'), { label:'Open' }); }); return true; }
+  }
+  if (S.sheet==='hirehire' && S.hireH) { const x=S.hireH, read=()=>{ x.email=val('hh-email'); x.title=val('hh-title'); x.start_date=val('hh-start'); };
+    if (a==='hh-team') { read(); x.team=x.team===v?'':v; renderSheet(); return true; }
+    if (a==='hh-office') { read(); x.office=x.office===v?'':v; renderSheet(); return true; }
+    if (a==='hh-manager') { read(); x.manager=x.manager===v?'':v; renderSheet(); return true; }
+    if (a==='hh-access') { read(); x.access=v; renderSheet(); return true; }
+    if (a==='hire-hire-save') { read(); if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(x.email||'').trim())) { mkErr('Add the email they\'ll use for Huddle.'); return true; }
+      saving(el, 'Saving…', ()=>call('apiHireApplicant', A.id, x)).then(r=>{ if (!r) return; hireAppSaved({ id:A.id }); hireSwap('hireapp'); haptic(); toast('Hired! Invite them from Team Settings › People'+(r.onboarding?'; onboarding started':'')+'.'); }); return true; }
   }
   return false;
 }
@@ -5698,6 +5796,7 @@ function timeCard(){
   else body='<div class="tc-state"><b>Clocked Out</b><span>This week: '+wk+'</span></div><div class="tc-acts"><button type="button" class="btn primary" data-act="tc-punch" data-val="in">Clock In</button></div>';
   const tsh=(T.todayShifts||[]).map(s=>hm12(s.start)+'–'+hm12(s.end)+(s.title?' '+esc(s.title):'')).join(', ');
   body+=unsentPunchesHtml();   // Dec 1 (reliability)
+  if (NATIVE && NATIVE.nfc) body+='<div class="tc-acts"><button type="button" class="btn ghost sm" data-act="tc-nfc">Tap the Office Tag</button></div>';   // Dec 1: iPhone app NFC
   return '<div class="card time-card'+(T.open?' on':'')+'"><div class="tc-head"><span class="sec">Time Clock</span><button type="button" class="linkbtn" data-act="ts-mine">Your Timesheet ›</button></div>'
     +'<div class="tc-today"><span>'+(tsh?'Today: '+tsh:'No shift scheduled today')+'</span><button type="button" class="linkbtn" data-act="go" data-view="schedule" data-back="'+(mkOnly()?'Marketing':'Huddle')+'">Schedule ›</button></div>'+body+'</div>';
 }
@@ -6765,6 +6864,9 @@ function renderSheetBody(){
   if (S.sheet==='hireedit' && S.hireE) { el.innerHTML=hireEditSheet(); el.scrollTop=top; return; }
   if (S.sheet==='hireopen' && S.hireO) { el.innerHTML=hireOpSheet(); el.scrollTop=top; return; }
   if (S.sheet==='hirecard' && S.hireC) { el.innerHTML=hireCardSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='hireinv' && S.hireI) { el.innerHTML=hireInvSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='hireoffer' && S.hireF) { el.innerHTML=hireOfferSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='hirehire' && S.hireH) { el.innerHTML=hireHireSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upedit' && S.upE) { el.innerHTML=upSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upstats') { el.innerHTML=upStatsSheet(); el.scrollTop=top; return; }
   if (S.sheet==='recog' && S.recE) { el.innerHTML=recSheet(); el.scrollTop=top; return; }
@@ -7062,7 +7164,7 @@ async function restoreTopic(id, el){
 // NN-3: at most one morning email a day. The report and Your Week replace that day's reminder; nothing goes out on the
 // tactical day or the day before. Day names follow Team Settings (dayName).
 // #3 (Nov 16): one switch per kind of news. Each goes to your phone when Huddle notifications are on, otherwise by email.
-const NOTIFY_OPTS = [['chat','Chat Messages'],['updates','Updates'],['events','Event Reminders'],['nudges','Reminders from Automations'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['training','Training, Forms and Onboarding'],['tips','Weekly Tips from Alfred']];
+const NOTIFY_OPTS = [['chat','Chat Messages'],['updates','Updates'],['events','Event Reminders'],['nudges','Reminders from Automations'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['training','Training, Forms and Onboarding'],['tips','Weekly Tips from Alfred'],['hiring','New Applicants']];
 const EMAIL_OPTS = [
   ['digest','Monday “Your Week”','Your week at a glance and the Accountability Report before the tactical'],
   ['summary','Meeting Summaries','The full summary after each meeting (it\'s also posted in Connecteam)']
@@ -7243,7 +7345,7 @@ function renderSettings(m){
   m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'
     +allow
     +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'
-    +NOTIFY_OPTS.filter(([k])=>((k!=='events' && k!=='training' && k!=='nudges') || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
+    +NOTIFY_OPTS.filter(([k])=>(k!=='hiring' || credOk()) && ((k!=='events' && k!=='training' && k!=='nudges') || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
     +'</div><p class="set-note">'+(st==='on' ? 'Sent to this '+(dev==='iPhone'?dev:dev.toLowerCase())+'.' : 'Sent by email until you allow notifications on your phone.')+' From 6pm to 7am and on weekends they wait, and come together at 7am. Meeting Started is only a phone notification and is never held.</p>'
     +'<h3 class="set-sec">Emails</h3><div class="set-card">'
     +EMAIL_OPTS.filter(([k])=>k!=='suggestions' || S.data.isRequestApprover).map(([k,l,d])=>switchRow('email-toggle', em[k]!==false, l, d, 'data-kind="'+k+'"')).join('')
@@ -10662,7 +10764,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || hireClick(a, el, v) || updClick(a, el, v) || relClick(a, el, v) || recClick(a, el, v) || chatClick(a, el, v) || staffClick(a, el, v) || teamClick(a, el, v) || trainClick(a, el, v) || formsClick(a, el, v) || journeyClick(a, el, v) || autoClick(a, el, v))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || hireClick(a, el, v) || hire3Click(a, el, v) || updClick(a, el, v) || relClick(a, el, v) || recClick(a, el, v) || chatClick(a, el, v) || staffClick(a, el, v) || teamClick(a, el, v) || trainClick(a, el, v) || formsClick(a, el, v) || journeyClick(a, el, v) || autoClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -10771,6 +10873,7 @@ function actClick(e, el){
   else if (a==='sample-on') sampleSwitch(true);
   else if (a==='guide-open') openGuide(v);
   else if (a==='tc-punch') timePunch(el, v, el.dataset.type);
+  else if (a==='tc-nfc') nativePost({ type:'nfc' });
   else if (a==='ts-edit') { const e=((S.timeView||{}).entries||[]).find(x=>x.id===id); if (e) { S.tsEdit={ mode:S.timeWho && S.timeWho!==S.data.me ? 'mgr' : 'own', who:S.timeWho||'', entryId:e.id, start:e.start, end:e.end }; S.sheet='tsedit'; showSheet(); } }
   else if (a==='ts-add') { S.tsEdit={ mode:S.timeWho && S.timeWho!==S.data.me ? 'mgr' : 'own', who:S.timeWho||'', entryId:'', start:'', end:'' }; S.sheet='tsedit'; showSheet(); }
   else if (a==='ts-save') tsSave(el);
@@ -11304,7 +11407,7 @@ function webCall(fn, args){
 // The session ended (expired, signed out elsewhere, Sign Out Everyone): forget it and this person's saved lists, keep the
 // unsent changes in case the same person signs back in, and show the sign-in screen.
 function webSignedOut(msg){
-  webForget([WEB_KEYS.token].concat(WEB_PERSONAL));
+  webForget([WEB_KEYS.token].concat(WEB_PERSONAL)); nativePost({ type:'signedOut' });
   try { navigator.clearAppBadge().catch(()=>{}); } catch(e){}   // Critique 4 (bug #2)
   webSignIn(msg || (S.data ? 'You were signed out. Sign in again to keep going.' : ''), !!S.data);
 }
@@ -11347,6 +11450,11 @@ function webLoadGis(){
 function webRenderButton(){
   const box=document.getElementById('siBtn'); if (!box) return;
   if (WEB && WEB.staging) { webStagingPick(box); return; }   // Dec 1: the staging copy signs in as a made-up person
+  if (NATIVE) {   // Dec 1 (native hook): Google blocks sign-in inside an app's web view, so the iPhone app does it
+    box.innerHTML='<button type="button" class="si-retry" id="siNative">Sign in with Google</button>';
+    document.getElementById('siNative').onclick=()=>{ document.getElementById('siErr').textContent=''; nativePost({ type:'google' }); };
+    return;
+  }
   webGoogleButton(box);
 }
 // Dec 1: no hd (hosted domain) hint, so personal Google accounts can be picked too: invited staff often use a Gmail. The
@@ -11389,6 +11497,7 @@ function webSignedInWith(req){
     let prev=''; try { prev=localStorage.getItem(WEB_KEYS.me)||''; } catch(e){}
     if (prev && prev!==r.me) webForget(WEB_PERSONAL.concat(['lt-outbox']));
     try { localStorage.setItem(WEB_KEYS.token, r.token); localStorage.setItem(WEB_KEYS.me, r.me); } catch(e){ err.textContent='This browser won\'t save your sign-in. Turn off Private Browsing, then try again.'; return; }
+    nativePost({ type:'signedIn', me:r.me });   // native hook: the app offers Face ID and turns on Apple push
     const el=document.getElementById('signin');
     if (el && el.dataset.reload) { location.reload(); return; }   // signed out mid-session: start clean
     // Batch 3 (MO-11): the sign-in screen stays while the app loads behind it (4 seconds at most), then fades away.
@@ -11402,12 +11511,29 @@ function webSignedInWith(req){
 function webSignOut(){
   const n=(S.outbox||[]).length;
   askLive('Sign Out?', n ? n+' change'+(n===1?' hasn\'t':'s haven\'t')+' been sent yet and will be lost. Sign out anyway?' : staffOnly() ? 'You\'ll sign in again next time.' : 'You\'ll sign in with Google again next time.', 'Sign Out', ()=>{
-    const done=()=>{ webForget([WEB_KEYS.token, WEB_KEYS.me, 'lt-outbox'].concat(WEB_PERSONAL)); try { google.accounts.id.disableAutoSelect(); } catch(e){}
+    const done=()=>{ webForget([WEB_KEYS.token, WEB_KEYS.me, 'lt-outbox'].concat(WEB_PERSONAL)); nativePost({ type:'signedOut' }); try { google.accounts.id.disableAutoSelect(); } catch(e){}
       try { navigator.clearAppBadge().catch(()=>{}); } catch(e){} location.reload(); };
     // Critique 4 (Sec #1): this device's notifications stop too (the server removes its notification address).
     const s=pushSaved();
     call('apiSignOut', s ? s.token : '').then(done, done);
   });
+}
+// Dec 1 (native hook): what the iPhone app calls on this page. googleToken: the app's Google sign-in finished (the server
+// accepts the iOS client too); apnsToken: the app's Apple push address, saved like a browser's ('apns:…' rows in PushTokens);
+// nfcPunch: a tapped office tag (apiNfcPunch; 'auto' clocks in, ends a break, or asks what to do). Then the app hears the hook is here.
+if (NATIVE) {
+  window.HuddleNativeHook = {
+    googleToken(t){ if (document.getElementById('signin')) webSignedInWith({ login:String(t||''), ua:navigator.userAgent }); },
+    googleFailed(m){ const e=document.getElementById('siErr'); if (e && m) e.textContent=String(m); },
+    apnsToken(t){ return (!WEB || webToken()) ? call('apiPushRegister', String(t||''), null, navigator.userAgent).then(()=>true, ()=>false) : false; },
+    nfcPunch(tag, action, type){
+      return call('apiNfcPunch', String(tag||''), action||'auto', type||'').then(r=>{
+        if (r && r.state) { S.time=r.state; S.timeAt=Date.now(); if (S.view==='home' || S.view==='marketing') render(); }
+        return { message:r.message||'', ask:!!r.ask, options:r.options||[] };
+      }, e=>({ error:errText(e) }));
+    }
+  };
+  setTimeout(()=>nativePost({ type:'hook', signedIn: WEB ? !!webToken() : true }), 0);
 }
 // The app updates itself: sw.js keeps this page on the phone (instant open, works with no signal) and fetches a newer
 // version in the background. When one is ready it applies right away if the app was only just opened, and otherwise
@@ -12657,6 +12783,7 @@ function makeMock(REAL){
   const hOut=a=>{ const o=hOps.find(x=>x.id===a.opening_id)||{}, cs=hCards.filter(c=>c.applicant_id===a.id), all=[]; cs.forEach(c=>Object.values(c.ratings).forEach(v=>all.push(v)));
     return Object.assign({}, a, { opening:o.title||'General', office:o.office||'', days:Math.max(0, Math.round((new Date(today+'T12:00:00')-new Date(String(a.stage_at).slice(0,10)+'T12:00:00'))/864e5)), score:all.length?Math.round(all.reduce((s,v)=>s+v,0)/all.length*10)/10:null, cards:cs.length }); };
   const hOpen=['Applied','Phone Screen','Interview','Working Interview','Offer'];
+  const hSet={ offer_template:'https://docs.google.com/document/d/sample-offer-template/edit', contact_email:'' };
   const credOut=c=>{ const days=c.expires?Math.round((new Date(c.expires+'T12:00:00')-new Date(today+'T12:00:00'))/864e5):null; const p=people.find(x=>x.email===c.person);
     return Object.assign({}, c, { days:days, state:days==null?'nodate':days<0?'expired':days<=60?'soon':'ok', person_name:p?p.name:c.person, renewer:c.owner||(p?p.email:E.JS) }); };
   // Dec 1 (repeating tasks): the starting set, with their current tasks; two checklist templates
@@ -13159,6 +13286,13 @@ function makeMock(REAL){
     apiSaveScorecard:(id,x)=>{ let c=hCards.find(z=>z.applicant_id===id && z.by===me && z.stage===x.stage); if (!c) { c={ id:'hc'+Date.now(), applicant_id:id, by:me, stage:x.stage }; hCards.push(c); } Object.assign(c, { ratings:x.ratings, recommend:x.recommend, notes:x.notes, updated_at:today }); return Object.assign({}, c, { mine:true }); },
     apiDeleteApplicant:id=>{ const a=hApps.find(z=>z.id===id); if (a) a.deleted_at=today; return { ok:true }; },
     apiRestoreApplicant:id=>{ const a=hApps.find(z=>z.id===id); if (a) a.deleted_at=''; return { ok:true }; },
+    apiHiringSettings:()=>Object.assign({}, hSet),
+    apiSetHiringSettings:x=>{ Object.assign(hSet, x); return Object.assign({}, hSet); },
+    apiScheduleInterview:(id,x)=>{ const a=hApps.find(z=>z.id===id); a.interview_at=x.when; if (hOpen.indexOf(x.kind)>hOpen.indexOf(a.stage)) { a.stage=x.kind; a.stage_at=today+' 12:00'; } a.next_step=x.kind+' '+x.when; a.next_date=x.when.slice(0,10);
+      hNotes.push({ id:'hn'+Date.now(), applicant_id:id, author:me, kind:'note', text:x.kind+' invitation sent for '+x.when, created_at:today+' 12:00' }); return { ok:true, when:x.when }; },
+    apiCancelInterview:id=>{ const a=hApps.find(z=>z.id===id); a.interview_at=''; return { ok:true }; },
+    apiMakeOffer:(id,x)=>{ if (!hSet.offer_template) throw new Error('Pick the offer letter template first: Hiring › Openings › Settings.'); const a=hApps.find(z=>z.id===id); a.offer_doc_url='https://docs.google.com/document/d/sample-offer/edit'; a.hire_info=Object.assign({}, a.hire_info, { title:x.position, office:x.office, start_date:x.start_date, pay:x.pay, pay_unit:x.pay_unit }); if (a.stage!=='Offer') { a.stage='Offer'; a.stage_at=today+' 12:00'; } return { ok:true, url:a.offer_doc_url }; },
+    apiHireApplicant:(id,x)=>{ const a=hApps.find(z=>z.id===id); a.stage='Hired'; a.stage_at=today+' 12:00'; a.person_email=x.email; a.hire_info=Object.assign({}, a.hire_info, x); return { ok:true, email:x.email, onboarding:!!x.start_date }; },
     // Dec 1: compliance checks and their permanent log, in memory (made-up)
     apiChecks:()=>({ today:today, offices:['Prescott','Prescott Valley'], owner:E.BC, canEdit:true, checks:checks.filter(c=>!c.deleted_at).map(c=>{ const log=ckLogs.filter(l=>l.check_id===c.id && l.due===c.due).slice(-1)[0]||null;
       return Object.assign({}, c, { text:repeatText(c.rule), log:log, state:log ? (log.result==='fail'?'failed':'done') : (c.due===today?'due':'late') }); }) }),
@@ -13288,6 +13422,13 @@ function makeMock(REAL){
       else if (action==='break-end' && br) br.end=n;
       else if (action==='out') { if (br) br.end=n; open.end=n; }
       return mockTime(); },
+    // Dec 1 (native hook): a tapped office tag in the sample app (any well-formed tag counts as Prescott)
+    apiNfcPunch:(tag, action, type)=>{ if (!/^nfc:[0-9a-f]{4,40}$/.test(String(tag||''))) throw new Error('That tag couldn\'t be read. Try again.');
+      const T=MT(), open=T.e.find(e=>!e.end), br=open && T.b.find(b=>b.entry_id===open.id && !b.end);
+      if (action==='auto') { if (!open) action='in'; else if (br) action='break-end';
+        else return { ask:true, message:'Clocked in since '+hhmm(open.start)+'. What now?', options:[{ action:'out', type:'', label:'Clock Out' }, { action:'break-start', type:'rest', label:'Start a Rest Break (10 min)' }, { action:'break-start', type:'meal', label:'Start a Meal Break (30 min)' }] }; }
+      const state=Mock.apiPunch(action, { type:type }); if (action==='in') { const e=MT().e.find(x=>!x.end); if (e) e.method_in='nfc'; }
+      return { message:({ in:'Clocked in at Prescott (Sample)', out:'Clocked out at Prescott (Sample)', 'break-start':(type==='meal'?'Meal':'Rest')+' Break started', 'break-end':'Break over. Back on the clock' }[action])+' · '+hhmm(mNow()), state:state }; },
     apiMeetingTemplates:()=>({ templates:MTPL(), changes:mLog.slice(0,20), personSecs:PERSON_SECS }),
     apiSaveMeetingTemplate:(type, steps)=>{ const T=MTPL(); T[type]=Object.assign(clone(TEMPLATES[type]), steps ? { steps:clone(steps), custom:true } : { custom:false }); mLog.unshift({ at:today+' 12:00', desc:steps?'Edited by hand in Team Settings':'Reset to the standard agenda', by:'You', ok:'You', how:'next' }); return { templates:T, changes:mLog.slice(0,20), personSecs:PERSON_SECS }; },
     apiMeetingChange:(id, how)=>{ const c=live && live.agenda && (live.agenda.changes||[]).find(x=>x.id===id); if (!c || c.state) return { state:live, now:Date.now() };

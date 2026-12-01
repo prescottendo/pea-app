@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://huddle-staging.operations-6b3.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script>window.APPLY_CONFIG={"api":"https://huddle-staging.operations-6b3.workers.dev"};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Dec 1 (Hiring, part 2): the public apply page. web/build.mjs fills in APPLY_CONFIG and the CSP and writes it to
+     pea-app/apply/ (staging: apply-staging/). No sign-in, no cookies, nothing stored in the browser. -->
+<title>Join Our Team · Prescott Endodontics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=STIX+Two+Text:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0A345A; --gold:#C6A85C; --page:#EBE6D9; --card:#fff; --ink:#1E2B38; --muted:#5E6873; --line:#DDD6C6; --red:#B3261E; --field:#fff; color-scheme:light dark; }
+  @media (prefers-color-scheme: dark) { :root { --page:#121A23; --card:#1B2633; --ink:#EEF1F4; --muted:#A7B1BC; --line:#2D3A48; --field:#152030; --navy:#8DB4DB; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.45 Inter, system-ui, -apple-system, sans-serif; -webkit-text-size-adjust:100%; }
+  header { background:#0A345A; color:#fff; padding:calc(env(safe-area-inset-top) + 20px) 16px 20px; border-bottom:3px solid var(--gold); }
+  header .in, main { max-width:640px; margin:0 auto; }
+  header h1 { font:600 26px/1.15 'STIX Two Text', Georgia, serif; margin:0; }
+  header p { margin:6px 0 0; opacity:.85; font-size:14px; }
+  main { padding:24px 16px calc(env(safe-area-inset-bottom) + 40px); }
+  h2 { font:600 20px/1.15 'STIX Two Text', Georgia, serif; color:var(--navy); margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
+  button.job { display:block; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; }
+  button.job b { display:block; font-size:16px; } .meta { color:var(--muted); font-size:14px; margin-top:2px; }
+  .desc { white-space:pre-wrap; margin:12px 0 0; }
+  .go { display:inline-block; margin-top:8px; color:var(--navy); font-weight:600; font-size:14px; }
+  label { display:block; font-weight:600; font-size:14px; margin:16px 0 6px; }
+  label small { font-weight:400; color:var(--muted); }
+  input[type=text], input[type=email], input[type=tel], input[type=url], textarea { width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  textarea { min-height:96px; resize:vertical; }
+  input:focus, textarea:focus, button:focus-visible { outline:2px solid var(--gold); outline-offset:1px; }
+  .check { display:flex; gap:10px; align-items:flex-start; font-weight:400; margin-top:20px; }
+  .check input { width:22px; height:22px; margin:1px 0 0; flex:none; accent-color:#0A345A; }
+  .primary { display:block; width:100%; margin-top:24px; background:#0A345A; color:#fff; border:none; border-radius:12px; padding:14px; font:600 16px Inter, system-ui, sans-serif; cursor:pointer; }
+  .primary[disabled] { opacity:.6; }
+  .link { background:none; border:none; color:var(--navy); font:600 14px Inter, system-ui, sans-serif; text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:3px; padding:8px 0; cursor:pointer; }
+  .err { color:var(--red); font-weight:600; min-height:1.45em; margin-top:12px; }
+  .note { font-size:14px; color:var(--muted); }
+  .hp { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+  .count { font-size:12px; color:var(--muted); text-align:right; margin-top:4px; }
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Join Our Team</h1><p id="practice">Prescott &amp; Prescott Valley Endodontic Associates</p></div></header>
+<main id="main" aria-live="polite"><p class="note">Loading open positions…</p></main>
+<script>
+window.APPLY_CONFIG = window.APPLY_CONFIG || { api: '' };
+// Preview only (opened straight from the repo, no server): made-up openings so the page can be tried.
+if (!window.APPLY_CONFIG.api && /^(localhost|127\.0\.0\.1|)$/.test(location.hostname)) window.APPLY_PREVIEW = function (b) {
+  var Q = ['Why would you like to work with us?', 'Tell us about a time you went out of your way for a patient, customer or coworker.', 'What would your last manager say you do best?', 'When could you start, and are you looking for full-time or part-time?'];
+  if (b.apply === 'openings') return { ok: true, practice: 'Prescott & Prescott Valley Endodontic Associates', contact: '', years: 2, openings: [
+    { id: 'op1', title: 'Dental Assistant', office: 'Prescott Valley', team: 'Dental Assistants', pay: '$21–$27 an hour', description: 'Chairside assisting for root canals and retreatments. Monday to Thursday, 7am to 5:30pm. We train on our microscopes and digital X-rays.', questions: Q },
+    { id: 'op2', title: 'Care Coordinator', office: 'Prescott', team: 'Care Coordinators', pay: '$19–$23 an hour', description: 'The first voice patients hear: scheduling, insurance questions and making every visit easy.', questions: Q }] };
+  return { ok: true };
+};
+(function () {
+  var API = window.APPLY_CONFIG.api, main = document.getElementById('main'), info = null, started = 0;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function post(body) {
+    if (!API) return Promise.resolve(window.APPLY_PREVIEW ? window.APPLY_PREVIEW(body) : { ok: false, error: 'This page isn\'t set up yet.' });
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), credentials: 'omit', cache: 'no-store', redirect: 'follow' })
+      .then(function (r) { return r.json(); });
+  }
+  function privacy() {
+    var y = (info && info.years) || 2;
+    return '<div class="card note"><b>How we use your information.</b> We use what you send only to consider you for a job here. Only our leadership team sees it. '
+      + 'We keep it for ' + y + ' year' + (y === 1 ? '' : 's') + ' after we last review it and then delete it, and we never sell or share it. '
+      + (info && info.contact ? 'To see it or have it deleted sooner, email <a href="mailto:' + esc(info.contact) + '">' + esc(info.contact) + '</a>. ' : 'To see it or have it deleted sooner, ask us at either office. ')
+      + 'Please don\'t include your age, health, family, religion or other personal details; we don\'t need them and won\'t ask. We are an equal opportunity employer.</div>';
+  }
+  function list() {
+    var ops = (info && info.openings) || [];
+    main.innerHTML = '<h2>Open Positions</h2>' + (ops.length ? ops.map(function (o) {
+      return '<button type="button" class="card job" data-id="' + esc(o.id) + '"><b>' + esc(o.title) + '</b><div class="meta">' + esc([o.office, o.team, o.pay].filter(Boolean).join(' · ')) + '</div><span class="go">View and Apply ›</span></button>';
+    }).join('') : '<div class="card">We don\'t have any open positions right now. Please check back soon.</div>') + privacy();
+    window.scrollTo(0, 0);
+  }
+  function form(o) {
+    started = Date.now();
+    main.innerHTML = '<button type="button" class="link" data-back="1">‹ All Positions</button>'
+      + '<div class="card"><h2>' + esc(o.title) + '</h2><div class="meta">' + esc([o.office, o.team, o.pay].filter(Boolean).join(' · ')) + '</div>' + (o.description ? '<p class="desc">' + esc(o.description) + '</p>' : '') + '</div>'
+      + '<form id="f" novalidate class="card"><h2>Apply</h2>'
+      + '<label for="a-name">Your Name</label><input type="text" id="a-name" autocomplete="name" maxlength="80" required>'
+      + '<label for="a-email">Email</label><input type="email" id="a-email" autocomplete="email" inputmode="email" maxlength="120" required>'
+      + '<label for="a-phone">Phone <small>(optional)</small></label><input type="tel" id="a-phone" autocomplete="tel" maxlength="30">'
+      + o.questions.map(function (q, i) { return '<label for="a-q' + i + '">' + esc(q) + '</label><textarea id="a-q' + i + '" maxlength="1500" data-q="' + i + '"></textarea>'; }).join('')
+      + '<label for="a-url">Link to Your Résumé <small>(optional: Google Drive, Dropbox or LinkedIn)</small></label><input type="url" id="a-url" inputmode="url" maxlength="500" placeholder="https://">'
+      + '<div class="hp" aria-hidden="true"><label for="a-web">Website</label><input type="text" id="a-web" name="website" tabindex="-1" autocomplete="off"></div>'
+      + '<label class="check"><input type="checkbox" id="a-ok"><span>I\'ve read how my information is used (below).</span></label>'
+      + '<div class="err" id="err" role="alert"></div><button type="submit" class="primary" id="go">Send My Application</button></form>' + privacy();
+    window.scrollTo(0, 0);
+    document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); send(o); });
+  }
+  function send(o) {
+    var v = function (id) { return (document.getElementById(id).value || '').trim(); }, err = document.getElementById('err'), go = document.getElementById('go');
+    err.textContent = '';
+    if (v('a-name').length < 2) { err.textContent = 'Please add your name.'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v('a-email'))) { err.textContent = 'Please check your email address.'; return; }
+    if (v('a-url') && !/^https:\/\//i.test(v('a-url'))) { err.textContent = 'Your résumé link should start with https://'; return; }
+    if (!document.getElementById('a-ok').checked) { err.textContent = 'Please confirm you\'ve read how we use your information.'; return; }
+    go.disabled = true; go.textContent = 'Sending…';
+    post({ apply: 'submit', opening_id: o.id, name: v('a-name'), email: v('a-email'), phone: v('a-phone'), resume_url: v('a-url'),
+      answers: o.questions.map(function (q, i) { return v('a-q' + i); }), website: document.getElementById('a-web').value, consent: true, elapsed: Date.now() - started })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error((r && r.error) || 'That didn\'t send. Please try again.');
+        main.innerHTML = '<div class="card"><h2>Thanks for Applying</h2><p>We received your application for <b>' + esc(o.title) + '</b>. If it\'s a fit, someone from our team will reach out by email or phone.</p>'
+          + '<button type="button" class="link" data-back="1">See Other Positions</button></div>' + privacy();
+        window.scrollTo(0, 0);
+      })
+      .catch(function (e) { go.disabled = false; go.textContent = 'Send My Application'; err.textContent = (e && e.message && !/fetch|network|JSON/i.test(e.message)) ? e.message : 'No connection right now. Please try again.'; });
+  }
+  main.addEventListener('click', function (e) {
+    var j = e.target.closest('[data-id]'), b = e.target.closest('[data-back]');
+    if (b) { history.replaceState(null, '', location.pathname); list(); return; }
+    if (j) { var o = info.openings.filter(function (x) { return x.id === j.getAttribute('data-id'); })[0]; if (o) { history.replaceState(null, '', location.pathname + '?o=' + encodeURIComponent(o.id)); form(o); } }
+  });
+  post({ apply: 'openings' }).then(function (r) {
+    if (!r || !r.ok) throw new Error((r && r.error) || '');
+    info = r; if (r.practice) document.getElementById('practice').textContent = r.practice;
+    var want = new URLSearchParams(location.search).get('o'), o = want && r.openings.filter(function (x) { return x.id === want; })[0];
+    if (o) form(o); else list();
+  }).catch(function (e) { main.innerHTML = '<div class="card">' + esc((e && e.message) || 'We couldn\'t load the open positions. Please try again in a minute.') + '</div>'; });
+})();
+</script>
+</body>
+</html>
