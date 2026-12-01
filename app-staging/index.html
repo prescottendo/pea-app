@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"d872244-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"fb5d832-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -722,6 +722,16 @@
   .tm-bday { display:grid; grid-template-columns:2fr 1fr; gap:12px; }
   .tm-notes { white-space:pre-wrap; font-size:var(--fs-sub); line-height:1.5; margin-bottom:16px; }
   .tm-past summary { cursor:pointer; list-style:none; } .tm-past summary::-webkit-details-marker { display:none; }
+  /* Dec 1 (Phase 3a): Training */
+  .st-chip.late { color:var(--red); border-color:var(--red); }
+  .tr-acts { display:flex; flex-wrap:wrap; gap:8px; } .tr-acts .btn { flex:1 1 auto; }
+  .tr-body { font-size:var(--fs-body); line-height:1.55; color:var(--ink); padding:4px 0; overflow-wrap:anywhere; }
+  .tr-q { margin:8px 0 0; border:1px solid var(--line); } .tr-q legend { font-weight:600; padding:0 4px; color:var(--ink); } .tr-q.miss { border-color:var(--red); }
+  .tr-choice { display:flex; gap:12px; align-items:flex-start; padding:10px 0; min-height:44px; font-size:var(--fs-body); cursor:pointer; } .tr-choice input { width:22px; height:22px; flex:0 0 auto; margin-top:1px; }
+  .tr-edit textarea, .tr-edit input[type=text] { width:100%; } .tr-edit-h { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .tr-ans { display:flex; gap:12px; align-items:center; margin-top:8px; } .tr-ans input[type=radio] { width:22px; height:22px; flex:0 0 auto; }
+  .tr-chips { margin-bottom:4px; }
+  .fm-body { white-space:normal; font-size:var(--fs-body); line-height:1.6; color:var(--ink); overflow-wrap:anywhere; } .fm-trail { line-height:1.6; overflow-wrap:anywhere; } .tr-title { margin:0 0 8px; overflow-wrap:anywhere; }
   .mk-row { display:flex !important; align-items:center; gap:12px; text-align:left; }
   .set-row.mk-row > span.mk-date, .set-row.mk-row > span.plats { flex:0 0 auto; } .set-row.mk-row > .mk-main { flex:1 1 auto; min-width:0; }
   /* Critique 5 stage 2: a waiting post's row carries a real Approve button (approver only); approver reads it before approving. */
@@ -2541,7 +2551,7 @@ function startParam(){
       if (upd) { S.upGo=String(upd); S.upTab='feed'; v='updates'; }   // Dec 1: an Updates notification
       if (v==='chat' && room) { S.roomId=String(room); S.room=null; v='room'; }   // Dec 1: a chat notification
       if (v==='live') { S.startLive=true; v='meetings'; }   // a "meeting started" notification
-      const allowed=['mine','team','meetings','topics','marketing','settings','requests','deleted','updates','checks','creds','chat'].concat(S.data.isApprover?['review','admin']:[]);
+      const allowed=['mine','team','meetings','topics','marketing','settings','requests','deleted','updates','checks','creds','chat'].concat(S.data.isApprover?['review','admin']:[], S.data.hub?['training','forms']:[]);
       if (mtg && S.data.meetings && S.data.meetings[mtg]) { S.startMeeting=String(mtg); v='meetings'; }
       if (v==='report') { S.startReport=true; v='team'; }   // the report email's link (?view=report) on the web address
       ok(allowed.indexOf(v)>=0?v:''); };
@@ -2919,7 +2929,7 @@ function morph(fn, kind){
   catch (err) { S.vt=null; fn(); }
 }
 // Where a screen sits, left to right, so a tab change knows which way to slide.
-const NAV_ORDER={ home:-1, staffhome:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4, password:4, people:4, audit:4, directory:4, events:4, myprofile:4 };
+const NAV_ORDER={ home:-1, staffhome:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4, password:4, people:4, audit:4, directory:4, events:4, myprofile:4, training:4, course:4, courseedit:4, trrecords:4, forms:4, formsign:4, formedit:4, formsigs:4 };
 const BOTTOM_TABS={ home:1, mine:1, team:1, meetings:1, marketing:1 };
 const TAB_VIEWS={ home:'Huddle', mine:'Tasks', team:'Tasks', meetings:'Meetings', marketing:'Marketing', review:'Review' };
 // Your initials (header on computers, title row on phones) open your page; a gold dot means meeting tasks wait in Review.
@@ -3149,6 +3159,14 @@ function renderPage(){
   if (S.view==='directory') return done(renderDirectory(m));   // Dec 1 (Phase 1): Team
   if (S.view==='events') return done(renderEvents(m));
   if (S.view==='myprofile') return done(renderMyProfile(m));
+  if (S.view==='training') return done(renderTraining(m));   // Dec 1 (Phase 3a)
+  if (S.view==='course') return done(renderCourse(m));
+  if (S.view==='courseedit') return done(renderCourseEdit(m));
+  if (S.view==='trrecords') return done(renderTrRecords(m));
+  if (S.view==='forms') return done(renderForms(m));   // Dec 1 (Phase 3c)
+  if (S.view==='formsign') return done(renderFormSign(m));
+  if (S.view==='formedit') return done(renderFormEdit(m));
+  if (S.view==='formsigs') return done(renderFormSigs(m));
   if (S.view==='teamset') return done(renderTeamSettings(m));
   if (S.view==='repeats') return done(renderRepeats(m));   // Dec 1: Repeating Tasks & Checklists
   if (S.view==='checks') return done(renderChecks(m));   // Dec 1: Compliance Logs
@@ -3389,6 +3407,8 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  forms:'Mock FRM: the Employee Handbook Acknowledgement is live (Maria and Tom signed with a full trail; Rosa and Becky asked; Lena overdue), a Cell Phone Policy draft; Download a PDF Copy and the CSV work; staging seeds the handbook form live',
+  training:'Mock TRN: Hand Hygiene (everyone, yearly, 3-question quiz; Tom overdue, Lena 67%), Bloodborne Pathogens (live session with a made-up trainer; Maria waiting for it), a Fire Safety draft; Draft with Alfred returns a Sharps Safety draft; Records export CSV',
   teamhub:'Mock TM: Maria\'s birthday today, Tom\'s 3-year anniversary in 2 days, 4 events with RSVPs, phones on the Directory; Huddle tab › Team and the Staff Home (?as=staff); staging seeds the same (stagingTeamSeed_)',
   chat:'Mock chatRooms / chatMsgsM: All Team and Leadership channels with messages, a Holiday Party Planning group, a direct message from Dr. Smith; send, mute, report and quiet hours work in memory (Account › Chat, For You › Chat Messages)',
   recognize:'Mock ups u6 (People Smart for Erin) and u7 (Alfred’s work-anniversary post); 🏅 Recognize on Updates; Team Settings › Work Anniversaries lists sample start dates',
@@ -3448,7 +3468,7 @@ const SAMPLE_COVERS={
   pulse:'Huddle tab: the Monthly Pulse card (sample: this month unanswered); Team Settings › Monthly Pulse Results shows made-up months',
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
-const TIP_ACTS={ 'st-invite':'invite', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
+const TIP_ACTS={ 'st-invite':'invite', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
   'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'pd-open':'payday', 'pd-gusto':'payday', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
@@ -5700,7 +5720,7 @@ function renderMore(m){
       +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
       +(timeOnHere() ? gr('schedule', ICON.tour, 'Schedule')+row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets')+gr('timeset', GEAR, 'Time Clock Settings')+row('data-act="kiosk-setup"', ICON.tools, 'Time Clock Kiosk') : '') : '')
       +(!mkOnly() && S.data.staffApp && S.data.staffApp.ring!=='off' ? gr('staffhome',ICON.home,'Preview the Staff App') : ''))+'</div>'
-    +(teamOn() && !staffOnly() ? '<h3 class="set-sec">Team</h3><div class="menu more-menu">'+gr('directory',ICON.team||ICON.tools,'Directory')+gr('events',ICON.meetings||ICON.tools,'Events')+'</div>' : '')
+    +(teamOn() && !staffOnly() ? '<h3 class="set-sec">Team</h3><div class="menu more-menu">'+gr('directory',ICON.team||ICON.tools,'Directory')+gr('events',ICON.meetings||ICON.tools,'Events')+gr('training',ICON.review||ICON.tools,'Training')+gr('forms',ICON.review||ICON.tools,'Forms')+'</div>' : '')
     +(staffOnly() ? '' : '<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
       +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
@@ -6541,6 +6561,8 @@ function renderSheetBody(){
   if (S.sheet==='stperson') { el.innerHTML=stPersonSheet(); el.scrollTop=top; return; }
   if (S.sheet==='tmperson') { el.innerHTML=dirPersonSheet(); return; }   // Dec 1 (Phase 1): Team
   if (S.sheet==='tmevent') { el.innerHTML=eventSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='trdraft') { el.innerHTML=trAlfredSheet(); return; }   // Dec 1 (Phase 3a)
+  if (S.sheet==='trsession') { el.innerHTML=trSessionSheet(); el.scrollTop=top; return; }
   if (S.sheet==='scgoal') {
     const x=scGoalItem(); if (!x) { closeSheet(true); return; }
     const hint={ 'Completed Cases':'Cases a month', 'Turnover Rate':'Percent a month; lower is better', 'eNPS':'−100 to 100; 30–50 is strong', 'Team Judgment':'1 to 5', 'Profitability':'Percentile, 0 to 100' }[x.name]||'';
@@ -6736,7 +6758,7 @@ async function restoreTopic(id, el){
 // NN-3: at most one morning email a day. The report and Your Week replace that day's reminder; nothing goes out on the
 // tactical day or the day before. Day names follow Team Settings (dayName).
 // #3 (Nov 16): one switch per kind of news. Each goes to your phone when Huddle notifications are on, otherwise by email.
-const NOTIFY_OPTS = [['chat','Chat Messages'],['updates','Updates'],['events','Event Reminders'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['tips','Weekly Tips from Alfred']];
+const NOTIFY_OPTS = [['chat','Chat Messages'],['updates','Updates'],['events','Event Reminders'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['training','Training and Forms'],['tips','Weekly Tips from Alfred']];
 const EMAIL_OPTS = [
   ['digest','Monday “Your Week”','Your week at a glance and the Accountability Report before the tactical'],
   ['summary','Meeting Summaries','The full summary after each meeting (it\'s also posted in Connecteam)']
@@ -6900,7 +6922,7 @@ function renderSettings(m){
   m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'
     +allow
     +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'
-    +NOTIFY_OPTS.filter(([k])=>(k!=='events' || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
+    +NOTIFY_OPTS.filter(([k])=>((k!=='events' && k!=='training') || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
     +'</div><p class="set-note">'+(st==='on' ? 'Sent to this '+(dev==='iPhone'?dev:dev.toLowerCase())+'.' : 'Sent by email until you allow notifications on your phone.')+' From 6pm to 7am and on weekends they wait, and come together at 7am. Meeting Started is only a phone notification and is never held.</p>'
     +'<h3 class="set-sec">Emails</h3><div class="set-card">'
     +EMAIL_OPTS.filter(([k])=>k!=='suggestions' || S.data.isRequestApprover).map(([k,l,d])=>switchRow('email-toggle', em[k]!==false, l, d, 'data-kind="'+k+'"')).join('')
@@ -10318,7 +10340,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || updClick(a, el, v) || recClick(a, el, v) || chatClick(a, el, v) || staffClick(a, el, v) || teamClick(a, el, v))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || updClick(a, el, v) || recClick(a, el, v) || chatClick(a, el, v) || staffClick(a, el, v) || teamClick(a, el, v) || trainClick(a, el, v) || formsClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -10807,6 +10829,10 @@ document.addEventListener('input', e=>{
 function switchChanged(a, el){
   breadcrumb(el);
   if (a==='st-pilot') { stPilotSwitch(el); return; }
+  if (a==='fm-consent') { S.fsOk=el.checked; return; }   // Dec 1 (Phase 3c)
+  if (a==='fe-resign') { if (S.fe) S.fe.resign=el.checked; return; }
+  if (a==='ce-live') { if (S.ce) { S.ce.live_required=el.checked; render(); } return; }   // Dec 1 (Phase 3a): Training
+  if (a==='trs-att') { if (S.trs) { const e=el.dataset.email, l=S.trs.att=S.trs.att||[]; const i=l.indexOf(e); if (el.checked && i<0) l.push(e); if (!el.checked && i>=0) l.splice(i,1); } return; }
   if (a==='mp-show' || a==='mp-cel') { S.mp=S.mp||Object.assign({}, S.data.myProfile||{}); S.mp[a==='mp-show'?'cell_show':'celebrate']=el.checked; return; }   // Dec 1: My Profile
   if (a==='task-area') { if (S.edit) { S.edit.task.area=el.checked ? 'marketing' : ''; if (S.edit.isNew) renderSheet(); else queueSave(0); } return; }
   if (a==='sample') { sampleSwitch(el.checked); return; }
@@ -11093,7 +11119,7 @@ function webServiceWorker(){
 // The server refuses every other call (STAFF_ROUTES in Code.gs). Leadership manages people in Team Settings › People, switches the
 // staff app on in rings in Admin Tools › Staff App, and can preview the Staff Home from Account while it isn't Off.
 function staffOnly(){ return !!(S.data && S.data.access==='staff'); }
-const STAFF_VIEWS=['staffhome','more','settings','password','directory','events','myprofile'];
+const STAFF_VIEWS=['staffhome','more','settings','password','directory','events','myprofile','training','course','forms','formsign'];
 const STAFF_SOON=[['Team Updates','News and announcements from the practice, in one place'],['Who\'s Out','From the Gusto calendar, so you know who\'s in'],
   ['Schedule and Time Clock','Your shifts, and clocking in and out'],['Forms and Training','Sign forms and keep your training records'],['Team Chat','Messages with your team and your office']];
 const STAFF_RING_OPTS=[['off','Off','Nobody outside leadership can sign in to the staff app.'],['leadership','Leadership Preview','Only leadership: Account › Preview the Staff App shows what the team will see.'],
@@ -11352,7 +11378,10 @@ function eventRows(list, back){
 }
 function teamRows(back){
   const go=(v,l,d)=>'<button type="button" class="set-row" data-act="go" data-view="'+v+'" data-back="'+back+'"><span>'+l+'<small>'+d+'</small></span><span class="chev" aria-hidden="true">›</span></button>';
-  return go('directory','Directory','Everyone on Huddle: call, text or email')+go('events','Events','What\'s coming up, with RSVP');
+  const tr=(S.data.hub && S.data.hub.training)||{ open:0, overdue:0 };
+  return go('directory','Directory','Everyone on Huddle: call, text or email')+go('events','Events','What\'s coming up, with RSVP')
+    +go('forms','Forms'+(((S.data.hub||{}).forms||{}).open?' <span class="count'+(((S.data.hub||{}).forms||{}).overdue?' late':'')+'">'+S.data.hub.forms.open+'</span>':''), ((S.data.hub||{}).forms||{}).open ? 'Forms waiting for your signature' : 'The handbook and forms you\'ve signed')
+    +go('training','Training'+(tr.open?' <span class="count'+(tr.overdue?' late':'')+'">'+tr.open+'</span>':''), tr.overdue ? tr.overdue+' overdue' : tr.open ? 'Courses to finish' : 'Courses and your records');
 }
 function teamHubHtml(back){
   const h=S.data.hub||{}, ev=h.events||[];
@@ -11484,6 +11513,306 @@ document.addEventListener('input', e=>{ const d=e.target.dataset||{};
   if (e.target.id==='dirQ') { S.dirQ=e.target.value; const l=document.getElementById('dirList'); if (l) l.innerHTML=dirListHtml(); return; }
   if (d.ctf && S.ctf) S.ctf[d.ctf]=e.target.value; if (d.evf && S.evf) S.evf[d.evf]=e.target.value; if (d.mp && S.mp) S.mp[d.mp]=e.target.value; });
 document.addEventListener('change', e=>{ const d=e.target.dataset||{}; if (d.ctf && S.ctf) S.ctf[d.ctf]=e.target.value; if (d.evf && S.evf) S.evf[d.evf]=e.target.value; if (d.mp && S.mp) S.mp[d.mp]=e.target.value; });
+
+/* ---------- Training: courses, quizzes and records (Dec 1, Phase 3a) ---------- */
+// Everyone: My Training (apiTraining().mine) and the course player (apiCourse, apiSubmitQuiz). Approvers also write courses
+// (courseedit; Alfred's first draft from a document: apiDraftCourse), approve them (apiApproveCourse assigns them), schedule
+// live sessions and record attendance (bloodborne pathogens), and see every record with CSV export.
+const TR_STATUS={ assigned:'To Do', waiting_live:'Live Session Next', complete:'Done', canceled:'Canceled (left the team)' };
+function trChip(t){ const late=t.status==='assigned' && t.due && t.due<S.data.today;
+  return '<span class="st-chip '+(t.status==='complete'?'active':late?'late':'invited')+'">'+(late?'Overdue':TR_STATUS[t.status]||t.status)+'</span>'; }
+function trLoad(force){
+  if (S.trLoading || (S.tr && !force)) return;
+  S.trLoading=true;
+  call('apiTraining').then(r=>{ S.tr=r; S.trLoading=false; S.trFailed=false; if (['training','courseedit','trrecords'].indexOf(S.view)>=0) render(); if (S.sheet==='trsession') renderSheet(); })
+    .catch(()=>{ S.trLoading=false; S.trFailed=true; if (S.view==='training') render(); });
+}
+function renderTraining(m){
+  if (!S.tr) { trLoad(); m.innerHTML='<div class="settings">'+backLink()+'<h2>Training</h2>'+(S.trFailed?loadFail('Training'):'<div class="skel" style="height:220px"></div>')+'</div>'; return; }
+  const T=S.tr, open=T.mine.filter(t=>t.status!=='complete'), done=T.mine.filter(t=>t.status==='complete');
+  const row=t=>'<button type="button" class="set-row" data-act="tr-open" data-id="'+esc(t.course_id)+'"><span>'+esc(t.course_title)
+    +'<small>'+(t.status==='complete' ? 'Done '+esc(short(String(t.completed_at).slice(0,10)))+(t.score?' · '+esc(t.score)+'%':'') : t.status==='waiting_live' ? 'Quiz passed. The live session with the trainer finishes it.' : 'Due '+esc(fmtDate(t.due)))+'</small></span>'+trChip(t)+'<span class="chev" aria-hidden="true">›</span></button>';
+  let h='<div class="settings">'+backLink()+'<div class="head-row"><h2>Training</h2></div>'
+    +'<h3 class="set-sec">To Do</h3>'+(open.length?'<div class="set-card">'+open.map(row).join('')+'</div>':'<div class="set-card set-pad small muted">Nothing to do right now.</div>')
+    +(done.length?'<h3 class="set-sec">Done</h3><div class="set-card">'+done.map(row).join('')+'</div>':'');
+  if (T.canManage) {
+    const st={ draft:'Draft', live:'Live', archived:'Archived' };
+    h+='<h3 class="set-sec">Courses (Approvers)</h3><div class="tr-acts"><button type="button" class="btn primary" data-act="tr-new">＋ New Course</button><button type="button" class="btn ghost" data-act="tr-alfred">'+ALF_HAT+' Draft with Alfred</button></div>'
+      +(T.courses.length?'<div class="set-card mt-m">'+T.courses.map(c=>'<button type="button" class="set-row" data-act="tr-edit" data-id="'+esc(c.id)+'"><span>'+esc(c.title)
+        +'<small>'+(c.status==='live'?c.done+' of '+c.assigned+' done'+(c.overdue?' · '+c.overdue+' overdue':'')+(c.waiting?' · '+c.waiting+' waiting for a live session':''):c.status==='draft'?'Not assigned yet':'No longer assigned')+(c.refresh_months?' · Yearly':'')+'</small></span>'
+        +'<span class="st-chip '+(c.status==='live'?'active':c.status==='draft'?'invited':'')+'">'+st[c.status]+'</span><span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>'
+        : '<p class="set-note">No courses yet. Start one by hand, or paste a policy and let Alfred draft it; nothing is assigned until you approve it.</p>')
+      +'<div class="set-card mt-m"><button type="button" class="set-row" data-act="go" data-view="trrecords" data-back="Training"><span>Training Records<small>Everyone\'s completions with the OSHA fields; export to a spreadsheet</small></span><span class="chev" aria-hidden="true">›</span></button></div>';
+  }
+  m.innerHTML=h+'</div>';
+}
+// The course player: lessons, then the quiz (or "I've Finished" when there's no quiz).
+function openCourse(id){ S.crs=null; S.crsId=id; S.qa={}; S.qres=null; go('course', 'Training');
+  call('apiCourse', id).then(r=>{ if (S.crsId!==id) return; S.crs=r; if (S.view==='course') render(); }).catch(e=>{ toast(errText(e)); if (S.view==='course') go('training'); }); }
+function lessonHtml(l, i){
+  const body=l.kind==='text' ? '<div class="tr-body">'+esc(l.body).replace(/\n/g,'<br>')+'</div>'
+    : '<a class="set-row tm-link" href="'+esc(l.url)+'" target="_blank" rel="noopener"><span>'+(l.kind==='video'?'Watch the Video':'Open the Document')+'<small>'+esc(l.url.replace(/^https:\/\//,'').slice(0,60))+'</small></span><span class="tm-act">Open</span></a>'+(l.body?'<div class="tr-body">'+esc(l.body).replace(/\n/g,'<br>')+'</div>':'');
+  return '<h3 class="set-sec">'+(i+1)+'. '+esc(l.title||'Lesson')+'</h3><div class="set-card'+(l.kind==='text'?' set-pad':'')+'">'+body+'</div>';
+}
+function renderCourse(m){
+  const r=S.crs; if (!r) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Course</h2><div class="skel" style="height:260px"></div></div>'; return; }
+  const c=r.course, t=r.mine, res=S.qres, quiz=c.quiz||[];
+  // the page title stays one short line (it glides into the top bar); the course's own name wraps underneath
+  let h='<div class="settings">'+backLink()+'<div class="head-row"><h2>Course</h2></div><div class="st-hi tr-title">'+esc(c.title)+'</div>'+(c.summary?'<p class="set-note">'+esc(c.summary)+'</p>':'')
+    +(t?'<div class="st-facts">'+trChip(t)+'<div class="small muted">'+(t.status==='complete'?'Done '+esc(fmtDate(String(t.completed_at).slice(0,10))):'Due '+esc(fmtDate(t.due)))+(c.live_required?' · Includes a live session with '+esc(c.trainer_name):'')+'</div></div>':'')
+    +c.lessons.map(lessonHtml).join('');
+  if (t && t.status==='assigned') {
+    if (quiz.length) h+='<h3 class="set-sec">Quiz · '+c.pass_pct+'% to Pass</h3>'+quiz.map((q,i)=>'<fieldset class="set-card set-pad tr-q'+(res && res.missed.indexOf(i)>=0?' miss':'')+'"><legend>'+(i+1)+'. '+esc(q.q)+'</legend>'
+        +q.choices.map((ch,j)=>'<label class="tr-choice"><input type="radio" name="q'+i+'" data-q="'+i+'" value="'+j+'"'+(S.qa[i]===j?' checked':'')+'> <span>'+esc(ch)+'</span></label>').join('')+'</fieldset>').join('')
+      +(res && !res.passed ? '<p class="err" role="alert">'+res.score+'%. You need '+res.pass_pct+'%. Look again at the questions marked in red, then try again.</p>' : '')
+      +'<button type="button" class="btn primary mt-m" data-act="tr-submit"'+(S.qBusy?' disabled':'')+'>'+(S.qBusy?'Checking…':'Submit Answers')+'</button>';
+    else h+='<button type="button" class="btn primary mt-m" data-act="tr-done">I\'ve Finished This Course</button>';
+  } else if (t && t.status==='waiting_live') h+='<div class="set-card set-pad mt-m small">You passed the quiz. This training finishes at the live session with '+esc(c.trainer_name)+'; your manager will tell you when.</div>';
+  else if (t && t.status==='complete') h+='<div class="set-card set-pad mt-m small">Done'+(t.score?' with '+esc(t.score)+'%':'')+'. Your record is kept for 6 years.</div>';
+  m.innerHTML=h+'</div>';
+}
+// Course editor (approvers). S.ce is the course being edited (lessons and quiz with answers).
+function trBlank(){ return { title:'', summary:'', lessons:[{ kind:'text', title:'', body:'' }], quiz:[], pass_pct:80, due_days:14, refresh_months:0, audience:{ roles:[], teams:[], offices:[] }, live_required:false, trainer_name:'', trainer_quals:'' }; }
+function openCourseEdit(c){ S.ce=JSON.parse(JSON.stringify(c)); S.ce.audience=Object.assign({ roles:[], teams:[], offices:[] }, S.ce.audience||{}); S.ceErr=''; go('courseedit','Training'); }
+function renderCourseEdit(m){
+  const c=S.ce; if (!c) { go('training'); return; }
+  const T=S.tr||{ teams:[], offices:[] }, a=c.audience, chips=(k,list,label)=>'<div class="chips tr-chips" role="group" aria-label="'+label+'">'+list.map(([v,l])=>'<button type="button" class="'+(a[k].indexOf(v)>=0?'on':'')+'" data-act="tr-aud" data-k="'+k+'" data-val="'+esc(v)+'">'+esc(l)+'</button>').join('')+'</div>';
+  const inp=(k,label,ph)=>'<label for="ce-'+k+'">'+label+'</label><input type="text" id="ce-'+k+'" data-ce="'+k+'" value="'+esc(c[k]||'')+'" placeholder="'+esc(ph||'')+'">';
+  const st=c.status||'draft', sess=((S.tr&&S.tr.sessions)||[]).filter(s=>s.course_id===c.id);
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>'+(c.id?'Edit Course':'New Course')+'</h2></div>'
+    +(c.draftedBy?'<div class="st-preview">Alfred drafted this from your document. Check every lesson and answer before you approve it.</div>':'')
+    +'<div class="form">'+inp('title','Title','Bloodborne Pathogens')+'<label for="ce-summary">Summary</label><textarea id="ce-summary" data-ce="summary" rows="2" placeholder="One sentence: what it covers">'+esc(c.summary||'')+'</textarea></div>'
+    +'<h3 class="set-sec">Lessons</h3>'+c.lessons.map((l,i)=>'<div class="form tr-edit mt-s"><div class="tr-edit-h"><b>Lesson '+(i+1)+'</b>'+segRow('ce-lkind', l.kind, [['text','Text'],['video','Video'],['doc','Doc or Slides']], String(i))+'</div>'
+        +'<input type="text" data-cl="'+i+'" data-f="title" value="'+esc(l.title||'')+'" placeholder="Lesson title" aria-label="Lesson '+(i+1)+' title">'
+        +(l.kind!=='text'?'<input type="text" class="mt-s" data-cl="'+i+'" data-f="url" value="'+esc(l.url||'')+'" placeholder="https:// link (YouTube, Google Doc or Slides)" aria-label="Lesson '+(i+1)+' link">':'')
+        +'<textarea class="mt-s" rows="'+(l.kind==='text'?6:2)+'" data-cl="'+i+'" data-f="body" placeholder="'+(l.kind==='text'?'What people need to know':'Optional note')+'" aria-label="Lesson '+(i+1)+' text">'+esc(l.body||'')+'</textarea>'
+        +'<button type="button" class="linkbtn danger mt-s" data-act="ce-ldel" data-i="'+i+'">Remove Lesson</button></div>').join('')
+    +'<button type="button" class="btn ghost mt-s" data-act="ce-ladd">＋ Add a Lesson</button>'
+    +'<h3 class="set-sec">Quiz</h3>'+c.quiz.map((q,i)=>'<div class="form tr-edit mt-s"><b>Question '+(i+1)+'</b><input type="text" class="mt-s" data-cq="'+i+'" data-f="q" value="'+esc(q.q||'')+'" placeholder="The question" aria-label="Question '+(i+1)+'">'
+        +q.choices.map((ch,j)=>'<div class="tr-ans"><input type="radio" name="ans'+i+'" data-act="ce-right" data-i="'+i+'" data-j="'+j+'"'+(Number(q.answer)===j?' checked':'')+' aria-label="Answer '+(j+1)+' is right"><input type="text" data-cq="'+i+'" data-j="'+j+'" value="'+esc(ch)+'" placeholder="Answer '+(j+1)+'" aria-label="Question '+(i+1)+' answer '+(j+1)+'"></div>').join('')
+        +'<p class="set-note">Tap the circle beside the right answer.</p><button type="button" class="linkbtn danger" data-act="ce-qdel" data-i="'+i+'">Remove Question</button></div>').join('')
+    +'<button type="button" class="btn ghost mt-s" data-act="ce-qadd">＋ Add a Question</button>'
+    +'<h3 class="set-sec">Who Takes It</h3><div class="form"><label>Roles (none picked = everyone)</label>'+chips('roles',[['staff','Staff'],['lead','Leads'],['leadership','Leadership']],'Roles')
+      +'<label>Teams (none = all)</label>'+chips('teams',(T.teams||[]).map(x=>[x,x]),'Teams')+'<label>Offices (none = both)</label>'+chips('offices',(T.offices||[]).filter(o=>o!=='Both').map(x=>[x,x]),'Offices')
+      +'<div class="tm-two"><div><label for="ce-due_days">Days to Finish</label><input type="text" inputmode="numeric" id="ce-due_days" data-ce="due_days" value="'+esc(String(c.due_days))+'"></div>'
+      +'<div><label for="ce-pass_pct">Passing Score %</label><input type="text" inputmode="numeric" id="ce-pass_pct" data-ce="pass_pct" value="'+esc(String(c.pass_pct))+'"></div></div>'
+      +'<label>Refresher</label>'+(c.live_required ? '<p class="small">Every year (OSHA requires yearly bloodborne pathogens training, so live-session courses are always yearly).</p>'   // Dec 1 (compliance review)
+        : segRow('ce-refresh', String(c.refresh_months||0), [['0','None'],['12','Every Year'],['24','Every 2 Years']]))+'</div>'
+    +'<h3 class="set-sec">Trainer</h3><div class="set-card">'+switchRow('ce-live', !!c.live_required, 'Needs a Live Session', 'For OSHA bloodborne pathogens: the course prepares people, and it finishes when they attend a live session with the trainer, who answers questions')+'</div>'
+    +'<div class="form mt-s">'+inp('trainer_name','Trainer\'s Name','Who teaches or answers questions')+inp('trainer_quals','Trainer\'s Qualifications','RDH, 12 years; OSHA-authorized trainer')+'<p class="set-note">Goes on every training record.</p></div>'
+    +(c.id && c.live_required ? '<h3 class="set-sec">Live Sessions</h3><div class="set-card">'+(sess.length?sess.map(s=>'<button type="button" class="set-row" data-act="tr-sess" data-id="'+esc(s.id)+'"><span>'+esc(fmtDate(s.date))+(s.time?' · '+esc(tmText(s.time)):'')+'<small>'+esc([s.place, s.trainer_name, s.attendees.length+' attended'].filter(Boolean).join(' · '))+'</small></span><span class="chev" aria-hidden="true">›</span></button>').join(''):'<div class="set-pad small muted">None scheduled yet.</div>')
+      +'<button type="button" class="set-row" data-act="tr-sess-new"><span>＋ Schedule a Session</span></button></div>' : '')
+    +'<div class="err" role="alert" id="ce-err">'+esc(S.ceErr||'')+'</div>'
+    +'<div class="tr-acts mt-m"><button type="button" class="btn ghost" data-act="ce-save"'+(S.ceBusy?' disabled':'')+'>'+(st==='live'?'Save Changes':'Save Draft')+'</button>'
+    +(st!=='live'?'<button type="button" class="btn primary" data-act="ce-approve"'+(S.ceBusy?' disabled':'')+'>Approve and Assign</button>':'<button type="button" class="btn ghost danger-btn" data-act="ce-archive">Stop Assigning</button>')+'</div>'
+    +'<p class="set-note">'+(st==='live'?'Live: assigned to everyone it\'s for, and to new people as they join.':'Nobody sees a draft. Approve and Assign gives it to everyone it\'s for, due in the days above.')+'</p></div>';
+}
+function trAlfredSheet(){
+  const d=S.trDraft||{};
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Draft with Alfred</h3><button type="button" class="btn primary sm" data-act="tr-draft-go"'+(d.busy?' disabled':'')+'>'+(d.busy?'Drafting…':'Draft')+'</button></div>'
+    +'<div class="err" id="f-err" role="alert">'+esc(d.err||'')+'</div><div class="form"><label for="trd-url">Google Doc Link</label><input type="text" id="trd-url" data-trd="url" value="'+esc(d.url||'')+'" placeholder="https://docs.google.com/document/d/…">'
+    +'<label for="trd-text">Or Paste the Text</label><textarea id="trd-text" data-trd="text" rows="8" placeholder="The policy or procedure">'+esc(d.text||'')+'</textarea></div>'
+    +'<p class="set-note">Alfred writes lessons and a quiz from it, using only what the document says. Nothing is saved or assigned until you check it and approve it. Never paste patient information.</p>';
+}
+function trSessionSheet(){
+  const f=S.trs||{}, c=S.ce||{}, T=S.tr||{}, cur=f.id ? (T.sessions||[]).find(s=>s.id===f.id) : null;
+  const who=((T.courses||[]).find(x=>x.id===c.id) && S.trPeople) || [];
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Live Session</h3><button type="button" class="btn primary sm" data-act="tr-sess-save"'+(f.busy?' disabled':'')+'>'+(f.busy?'Saving…':'Save')+'</button></div>'
+    +'<div class="err" id="f-err" role="alert">'+esc(f.err||'')+'</div><div class="form"><label for="trs-date">Date</label><input type="date" id="trs-date" data-trs="date" value="'+esc(f.date||'')+'">'
+    +'<label for="trs-time">Time</label><input type="time" id="trs-time" data-trs="time" value="'+esc(f.time||'')+'">'
+    +'<label for="trs-place">Place</label><input type="text" id="trs-place" data-trs="place" value="'+esc(f.place||'')+'">'
+    +'<label for="trs-tn">Trainer\'s Name</label><input type="text" id="trs-tn" data-trs="trainer_name" value="'+esc(f.trainer_name||'')+'">'
+    +'<label for="trs-tq">Trainer\'s Qualifications</label><input type="text" id="trs-tq" data-trs="trainer_quals" value="'+esc(f.trainer_quals||'')+'"></div>'
+    +(cur ? '<h3 class="set-sec">Who Attended</h3><div class="set-card">'+(who.length?who.map(p=>switchRow('trs-att', cur.attendees.indexOf(p.email)>=0 || (f.att||[]).indexOf(p.email)>=0, esc(p.name), esc(p.status==='complete'&&cur.attendees.indexOf(p.email)<0?'Already done':TR_STATUS[p.status]||''), 'data-email="'+esc(p.email)+'"'+(cur.attendees.indexOf(p.email)>=0?' disabled':''))).join(''):'<div class="set-pad small muted">Nobody is assigned this course yet.</div>')+'</div>'
+      +'<button type="button" class="btn primary mt-m" data-act="tr-att-save">Record Attendance</button><p class="set-note">Attending finishes their training with this session\'s date and trainer (the OSHA record).</p>' : '<p class="set-note">After the session, open it again to record who attended.</p>');
+}
+// Records (approvers): every completion with the OSHA fields, newest first; CSV made on the phone.
+function renderTrRecords(m){
+  if (!S.trRec) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Training Records</h2><div class="skel" style="height:220px"></div></div>';
+    call('apiTrainingRecords').then(r=>{ S.trRec=r; if (S.view==='trrecords') render(); }).catch(e=>{ if (S.view==='trrecords') m.innerHTML='<div class="settings">'+backLink()+'<h2>Training Records</h2>'+loadFail('Training Records')+'</div>'; }); return; }
+  const L=S.trRec;
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>Training Records</h2></div><button type="button" class="btn ghost" data-act="tr-csv">Export to a Spreadsheet (CSV)</button>'
+    +(L.length?'<div class="set-card mt-m">'+L.map(t=>'<div class="set-row st-audit"><span>'+esc(t.name)+' · '+esc(t.course_title)+'<small>'+(t.status==='complete'?'Done '+esc(t.completed_at)+' · trainer '+esc(t.trainer_name)+(t.score?' · '+esc(t.score)+'%':t.session_id?' · live session':''):esc(TR_STATUS[t.status]||t.status)+(t.status==='canceled'?'':' · due '+esc(t.due)))+'</small></span>'+trChip(t)+'</div>').join('')+'</div>'
+      : '<div class="empty"><b>No Records Yet</b>They appear as people are assigned and finish courses.</div>')
+    +'<p class="set-note">Kept 6 years (OSHA asks for 3 for bloodborne pathogens). Records are never deleted, and the Google Sheet keeps a copy.</p></div>';
+}
+// Dec 1 (review): a cell starting with = + - @ (or a tab/return) is read as a formula by spreadsheets, so it gets a leading '
+function csvCell(v){ let t=String(v==null?'':v); if (/^[=+\-@\t\r]/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; }
+function trCsv(){
+  const q=v=>csvCell(v), rows=[['Attendee','Job Title','Email','Course','Status','Assigned','Due','Completed (Training Date)','Score %','Attempts','Content Summary','Trainer','Trainer Qualifications','Live Session','Keep Until']];
+  (S.trRec||[]).forEach(t=>rows.push([t.name,t.job_title,t.email,t.course_title,TR_STATUS[t.status]||t.status,t.assigned_at,t.due,t.completed_at,t.score||(t.session_id?'Live session':''),t.attempts,t.content_summary,t.trainer_name,t.trainer_quals,t.session_id?'Yes':'',t.keep_until]));
+  const blob=new Blob([rows.map(r=>r.map(q).join(',')).join('\r\n')], { type:'text/csv' }), a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='training-records-'+S.data.today+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function trainClick(a, el, v){
+  const ce=S.ce;
+  if (a==='tr-open') { openCourse(el.dataset.id); return true; }
+  if (a==='tr-new') { openCourseEdit(trBlank()); return true; }
+  if (a==='tr-edit') { const c=(S.tr.courses||[]).find(x=>x.id===el.dataset.id); if (c) openCourseEdit(c); return true; }
+  if (a==='tr-alfred') { S.trDraft={}; S.sheet='trdraft'; showSheet(); return true; }
+  if (a==='tr-draft-go') { const d=S.trDraft; if (d.busy) return true; d.busy=true; d.err=''; renderSheet();
+    call('apiDraftCourse', { text:d.text||'', url:d.url||'' }).then(r=>{ closeSheet(true); openCourseEdit(Object.assign(trBlank(), r)); }).catch(e=>{ d.busy=false; d.err=errText(e); renderSheet(); }); return true; }
+  if (a==='tr-submit') { const q=(S.crs.course.quiz||[]); if (q.some((x,i)=>S.qa[i]==null)) { toast('Answer every question first.'); return true; }
+    S.qBusy=true; render(); call('apiSubmitQuiz', S.crs.course.id, q.map((x,i)=>S.qa[i])).then(r=>{ S.qBusy=false; S.qres=r; if (r.passed) { S.crs.mine.status=r.status; S.crs.mine.score=String(r.score); if (r.status==='complete') S.crs.mine.completed_at=S.data.today; S.tr=null; refreshHub();
+        toast(r.status==='complete'?'Passed with '+r.score+'%. Done!':'Passed with '+r.score+'%. The live session finishes it.'); } render(); window.scrollTo(0, r.passed?0:document.body.scrollHeight); })
+      .catch(e=>{ S.qBusy=false; render(); toast(errText(e)); }); return true; }
+  if (a==='tr-done') { call('apiCompleteCourse', S.crs.course.id).then(r=>{ S.crs.mine.status=r.status; S.crs.mine.completed_at=S.data.today; S.tr=null; refreshHub(); render(); toast('Done!'); }).catch(e=>toast(errText(e))); return true; }
+  if (a==='tr-csv') { trCsv(); return true; }
+  if (!ce && a.indexOf('ce-')===0) return true;
+  if (a==='ce-lkind') { ce.lessons[Number(el.dataset.key)].kind=v; render(); return true; }
+  if (a==='ce-ladd') { ce.lessons.push({ kind:'text', title:'', body:'' }); render(); return true; }
+  if (a==='ce-ldel') { ce.lessons.splice(Number(el.dataset.i),1); render(); return true; }
+  if (a==='ce-qadd') { ce.quiz.push({ q:'', choices:['','','',''], answer:0 }); render(); return true; }
+  if (a==='ce-qdel') { ce.quiz.splice(Number(el.dataset.i),1); render(); return true; }
+  if (a==='ce-refresh') { ce.refresh_months=Number(v); render(); return true; }
+  if (a==='tr-aud') { const k=el.dataset.k, l=ce.audience[k], i=l.indexOf(v); if (i>=0) l.splice(i,1); else l.push(v); render(); return true; }
+  if (a==='ce-save' || a==='ce-approve' || a==='ce-archive') {
+    if (a==='ce-archive') { askLive('Stop Assigning This Course?', 'Nobody new gets it, and no refreshers go out. Records already made are kept.', 'Stop Assigning', ()=>call('apiApproveCourse', ce.id, false).then(()=>{ S.tr=null; go('training'); toast('Not assigned any more'); }).catch(e=>toast(errText(e))), null, { danger:true }); return true; }
+    const save=Object.assign({}, ce, { quiz:ce.quiz.map(q=>{ const keep=q.choices.map((c,j)=>[c,j]).filter(x=>String(x[0]).trim()); return { q:q.q, choices:keep.map(x=>x[0]), answer:Math.max(0, keep.findIndex(x=>x[1]===Number(q.answer))) }; }) });
+    S.ceBusy=true; S.ceErr=''; render();
+    call('apiSaveCourse', save).then(c=>{ ce.id=c.id; ce.status=c.status;
+        if (a!=='ce-approve') { S.ceBusy=false; S.tr=null; trLoad(true); render(); toast('Saved'); return; }
+        const n=null; askLive('Approve and Assign?', 'Everyone it\'s for gets it now, due in '+c.due_days+' days, and new people as they join.', 'Approve and Assign', ()=>call('apiApproveCourse', c.id).then(r=>{ S.tr=null; S.ceBusy=false; go('training'); toast('Assigned to '+r.assigned+(r.assigned===1?' person':' people')); }).catch(e=>{ S.ceBusy=false; S.ceErr=errText(e); render(); }), ()=>{ S.ceBusy=false; render(); }); })
+      .catch(e=>{ S.ceBusy=false; const h=guardErr(e);
+        if (h) { render(); const pw=h.kind==='password'; return askLive(pw?'Is That a Password?':'Patient Information?', esc(h.reason)+' Everyone assigned this course reads it. Please rephrase it.', 'Edit', ()=>{},   // Dec 1 (compliance review)
+          ()=>{ ce.guardOk=true; const b=document.querySelector('[data-act="'+a+'"]'); if (b) b.click(); }, { hat:true, no:'Save Anyway' }); }
+        S.ceErr=errText(e); render(); const el2=document.getElementById('ce-err'); if (el2) el2.scrollIntoView({ block:'center' }); });
+    return true; }
+  if (a==='tr-sess-new' || a==='tr-sess') { const s=a==='tr-sess' ? (S.tr.sessions||[]).find(x=>x.id===el.dataset.id) : null;
+    S.trs=Object.assign({ course_id:ce.id, date:S.data.today, time:'', place:'', trainer_name:ce.trainer_name, trainer_quals:ce.trainer_quals, att:[] }, s||{}, { att:[] });
+    S.trPeople=null; S.sheet='trsession'; showSheet();
+    if (s) call('apiTrainingRecords').then(r=>{ const by={}; r.filter(t=>t.course_id===ce.id).forEach(t=>{ if (!by[t.email] || t.status!=='complete') by[t.email]={ email:t.email, name:t.name, status:t.status }; }); S.trPeople=Object.values(by); renderSheet(); }).catch(()=>{});
+    return true; }
+  if (a==='tr-sess-save') { const f=S.trs; f.busy=true; f.err=''; renderSheet();
+    call('apiSaveSession', f).then(r=>{ S.tr=r; closeSheet(); render(); toast('Saved'); }).catch(e=>{ f.busy=false; f.err=errText(e); renderSheet(); }); return true; }
+  if (a==='tr-att-save') { const f=S.trs; if (!(f.att||[]).length) { toast('Switch on the people who attended.'); return true; }
+    call('apiSessionAttend', f.id, f.att).then(r=>{ S.tr=r; closeSheet(); render(); toast(r.completed+' training'+(r.completed===1?'':'s')+' finished'); }).catch(e=>toast(errText(e))); return true; }
+  return false;
+}
+document.addEventListener('input', e=>{ const d=e.target.dataset||{};
+  if (d.ce && S.ce) S.ce[d.ce]=e.target.value;
+  if (d.cl!=null && S.ce) S.ce.lessons[Number(d.cl)][d.f]=e.target.value;
+  if (d.cq!=null && S.ce) { const q=S.ce.quiz[Number(d.cq)]; if (d.j!=null) q.choices[Number(d.j)]=e.target.value; else q[d.f]=e.target.value; }
+  if (d.trd && S.trDraft) S.trDraft[d.trd]=e.target.value;
+  if (d.trs && S.trs) S.trs[d.trs]=e.target.value; });
+document.addEventListener('change', e=>{ const d=e.target.dataset||{};
+  if (d.q!=null && S.crs) S.qa[Number(d.q)]=Number(e.target.value);
+  if (d.act==='ce-right' && S.ce) S.ce.quiz[Number(d.i)].answer=Number(d.j);
+  if (d.trs && S.trs) S.trs[d.trs]=e.target.value; });
+
+/* ---------- Forms with a signature trail (Dec 1, Phase 3c) ---------- */
+// Everyone: Forms to Sign and Signed (apiForms), the signing page (apiForm, apiSignForm: the consent box and a typed name; the
+// wording's version and hash go back so what's signed is what was shown) and a PDF copy made here from the stored record.
+// Approvers: write and approve forms (formedit; new wording on a live form = a new version), every signature, CSV.
+function fmLoad(force){ if (S.fmLoading || (S.fm && !force)) return; S.fmLoading=true;
+  call('apiForms').then(r=>{ S.fm=r; S.fmLoading=false; S.fmFailed=false; if (['forms','formedit','formsigs'].indexOf(S.view)>=0) render(); }).catch(()=>{ S.fmLoading=false; S.fmFailed=true; if (S.view==='forms') render(); }); }
+function fmChip(s){ if (s.status==='withdrawn') return '<span class="st-chip">Withdrawn</span>'; const late=s.status!=='signed' && s.due && s.due<S.data.today; return '<span class="st-chip '+(s.status==='signed'?'active':late?'late':'invited')+'">'+(s.status==='signed'?'Signed':late?'Overdue':'To Sign')+'</span>'; }
+function renderForms(m){
+  if (!S.fm) { fmLoad(); m.innerHTML='<div class="settings">'+backLink()+'<h2>Forms</h2>'+(S.fmFailed?loadFail('Forms'):'<div class="skel" style="height:200px"></div>')+'</div>'; return; }
+  const F=S.fm, open=F.mine.filter(s=>s.status==='requested'), done=F.mine.filter(s=>s.status==='signed');   // Dec 1 (review): withdrawn requests aren't to sign
+  const row=s=>'<button type="button" class="set-row" data-act="fm-open" data-id="'+esc(s.form_id)+'" data-sig="'+esc(s.id)+'"><span>'+esc(s.form_title)+'<small>'+(s.status==='signed'?'Signed '+esc(String(s.signed_at).slice(0,16))+(s.form_version>1?' · version '+s.form_version:''):'Please sign by '+esc(fmtDate(s.due)))+'</small></span>'+fmChip(s)+'<span class="chev" aria-hidden="true">›</span></button>';
+  let h='<div class="settings">'+backLink()+'<div class="head-row"><h2>Forms</h2></div><h3 class="set-sec">To Sign</h3>'+(open.length?'<div class="set-card">'+open.map(row).join('')+'</div>':'<div class="set-card set-pad small muted">Nothing to sign right now.</div>')
+    +(done.length?'<h3 class="set-sec">Signed</h3><div class="set-card">'+done.map(row).join('')+'</div>':'');
+  if (F.canManage) h+='<h3 class="set-sec">Forms (Approvers)</h3><button type="button" class="btn primary st-inv" data-act="fm-new">＋ New Form</button>'
+    +(F.forms.length?'<div class="set-card mt-m">'+F.forms.map(f=>'<button type="button" class="set-row" data-act="fm-edit" data-id="'+esc(f.id)+'"><span>'+esc(f.title)+'<small>'+(f.status==='live'?f.signed+' of '+f.requested+' signed'+(f.overdue?' · '+f.overdue+' overdue':'')+' · version '+f.version:f.status==='draft'?'Draft: nobody asked to sign yet':'No longer sent')+'</small></span>'
+      +'<span class="st-chip '+(f.status==='live'?'active':f.status==='draft'?'invited':'')+'">'+({ draft:'Draft', live:'Live', archived:'Archived' }[f.status])+'</span><span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>':'')
+    +'<div class="set-card mt-m"><button type="button" class="set-row" data-act="go" data-view="formsigs" data-back="Forms"><span>All Signatures<small>Who signed what, when and on which device; PDF copies</small></span><span class="chev" aria-hidden="true">›</span></button></div>';
+  m.innerHTML=h+'</div>';
+}
+function openForm(id, sigId){ S.fs=null; S.fsId=id; S.fsSig=sigId||''; S.fsName=''; S.fsOk=false; go('formsign','Forms'); call('apiForm', id).then(r=>{ if (S.fsId!==id) return; S.fs=r; if (S.view==='formsign') render(); }).catch(e=>{ toast(errText(e)); go('forms'); }); }
+function renderFormSign(m){
+  const r=S.fs; if (!r) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Form</h2><div class="skel" style="height:260px"></div></div>'; return; }
+  const f=r.form, sig=(S.fsSig && r.mine.find(s=>s.id===S.fsSig)) || r.mine[0], signed=sig && sig.status==='signed';
+  const text=signed ? sig.body_text : f.body, link=signed ? sig.link : f.link;
+  let h='<div class="settings">'+backLink()+'<div class="head-row"><h2>Form</h2></div><div class="st-hi tr-title">'+esc(signed?sig.form_title:f.title)+'</div>'
+    +'<div class="set-card set-pad fm-body" aria-label="The wording">'+esc(text).replace(/\n/g,'<br>')+'</div>'
+    +(link?'<div class="set-card mt-s"><a class="set-row tm-link" href="'+esc(link)+'" target="_blank" rel="noopener"><span>Read the Document<small>'+esc(link.replace(/^https:\/\//,'').slice(0,60))+'</small></span><span class="tm-act">Open</span></a></div>':'');
+  if (signed) h+='<h3 class="set-sec">Signed</h3><div class="set-card set-pad small fm-trail">'+fmTrail(sig)+'</div><button type="button" class="btn ghost mt-m" data-act="fm-pdf" data-sig="'+esc(sig.id)+'">Download a PDF Copy</button>';
+  else if (sig && f.status==='live') h+='<h3 class="set-sec">Sign</h3><div class="set-card">'+switchRow('fm-consent', !!S.fsOk, 'I agree to sign electronically', 'My typed name below is my signature, the same as signing on paper')+'</div>'
+    +'<div class="form mt-s"><label for="fm-name">Type Your Full Name</label><input type="text" id="fm-name" autocomplete="name" value="'+esc(S.fsName||'')+'" placeholder="First and last name"></div>'
+    +'<div class="err" id="fm-err" role="alert"></div><button type="button" class="btn primary mt-m" data-act="fm-sign"'+(S.fsBusy?' disabled':'')+'>'+(S.fsBusy?'Signing…':'Sign')+'</button>'
+    +'<p class="set-note">Huddle keeps the exact wording above with your signature, the time and this device. You can download a copy afterwards.</p>';
+  m.innerHTML=h+'</div>';
+}
+function fmTrail(s){ return ['Signed by: '+esc(s.typed_name)+' ('+esc(s.email)+')','Job title: '+esc(s.job_title||''),'When: '+esc(s.signed_at),'Device: '+esc(s.device||s.session_device||'unknown'),
+  'Consent: '+esc(s.consent),'Form: '+esc(s.form_title)+', version '+s.form_version,'Wording fingerprint (SHA-256): '+esc(s.body_hash)].join('<br>'); }
+// A small text PDF (Helvetica, US Letter), made here from the stored signature record.
+function pdfOf(blocks){
+  const W=612, H=792, M=54, latin=s=>String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff]/g,'?');
+  const esc2=s=>latin(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const pages=[[]]; let y=H-M;
+  blocks.forEach(b=>{ const size=b.size||10, lh=size*1.35, max=Math.floor((W-2*M)/(size*(b.bold?0.56:0.52)));
+    String(b.text).split('\n').forEach(par=>{ const words=par.split(/\s+/); let line='';
+      const put=t=>{ if (y-lh<M) { pages.push([]); y=H-M; } pages[pages.length-1].push('BT /'+(b.bold?'F2':'F1')+' '+size+' Tf '+M+' '+(y-size).toFixed(1)+' Td ('+esc2(t)+') Tj ET'); y-=lh; };
+      words.forEach(wd=>{ if ((line+' '+wd).trim().length>max && line) { put(line); line=wd; } else line=(line?line+' ':'')+wd; }); put(line); });
+    y-=b.gap||6; });
+  const objs=[], add=o=>{ objs.push(o); return objs.length; };
+  const cat=add(''), pagesId=add(''), f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'), f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=pages.map(p=>{ const c=p.join('\n'), cs=add('<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream'); return add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 '+f1+' 0 R /F2 '+f2+' 0 R >> >> /Contents '+cs+' 0 R >>'); });
+  objs[cat-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>'; objs[pagesId-1]='<< /Type /Pages /Kids ['+kids.map(k=>k+' 0 R').join(' ')+'] /Count '+kids.length+' >>';
+  let out='%PDF-1.4\n'; const off=[];
+  objs.forEach((o,i)=>{ off.push(out.length); out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'; });
+  const x=out.length; out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root '+cat+' 0 R >>\nstartxref\n'+x+'\n%%EOF';
+  const bytes=new Uint8Array(out.length); for (let i=0;i<out.length;i++) bytes[i]=out.charCodeAt(i)&255;
+  return new Blob([bytes], { type:'application/pdf' });
+}
+function fmPdf(s){
+  const blob=pdfOf([{ text:s.form_title, size:16, bold:true, gap:4 }, { text:'Version '+s.form_version+(s.link?' · '+s.link:''), size:9, gap:14 }, { text:s.body_text, size:11, gap:18 },
+    { text:'Electronic signature', size:12, bold:true }, { text:['Signed by: '+s.typed_name+' ('+s.email+')','Job title: '+(s.job_title||''),'When: '+s.signed_at,'Device: '+(s.device||s.session_device||'unknown'),
+      'Consent: '+s.consent,'Wording fingerprint (SHA-256): '+s.body_hash].join('\n'), size:10, gap:14 }, { text:'Copy made by Huddle from the stored signature record. Prescott & Prescott Valley Endodontic Associates.', size:8 }]);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(s.form_title+' - '+s.name).replace(/[^\w .-]+/g,'')+'.pdf'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function renderFormEdit(m){
+  const f=S.fe; if (!f) { go('forms'); return; }
+  const F=S.fm||{ teams:[], offices:[] }, a=f.audience, chips=(k,list,label)=>'<div class="chips tr-chips" role="group" aria-label="'+label+'">'+list.map(([v,l])=>'<button type="button" class="'+(a[k].indexOf(v)>=0?'on':'')+'" data-act="fe-aud" data-k="'+k+'" data-val="'+esc(v)+'">'+esc(l)+'</button>').join('')+'</div>';
+  const live=f.status==='live';
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>'+(f.id?'Edit Form':'New Form')+'</h2></div>'
+    +'<div class="form"><label for="fe-title">Title</label><input type="text" id="fe-title" data-fe="title" value="'+esc(f.title||'')+'" placeholder="Employee Handbook Acknowledgement">'
+    +'<label for="fe-body">Wording People Sign</label><textarea id="fe-body" data-fe="body" rows="10">'+esc(f.body||'')+'</textarea>'
+    +'<label for="fe-link">Link (Optional)</label><input type="text" id="fe-link" data-fe="link" value="'+esc(f.link||'')+'" placeholder="https:// the handbook or policy">'
+    +'<label for="fe-due">Days to Sign</label><input type="text" inputmode="numeric" id="fe-due" data-fe="due_days" value="'+esc(String(f.due_days||7))+'"></div>'
+    +'<h3 class="set-sec">Who Signs</h3><div class="form"><label>Roles (none = everyone)</label>'+chips('roles',[['staff','Staff'],['lead','Leads'],['leadership','Leadership']],'Roles')
+    +'<label>Teams (none = all)</label>'+chips('teams',(F.teams||[]).map(x=>[x,x]),'Teams')+'<label>Offices (none = both)</label>'+chips('offices',(F.offices||[]).filter(o=>o!=='Both').map(x=>[x,x]),'Offices')+'</div>'
+    +(live?'<div class="set-card mt-m">'+switchRow('fe-resign', !!f.resign, 'Everyone Signs the New Wording', 'If you change the wording: off keeps signatures that were made, on asks everyone to sign the new version (their earlier signatures are kept)')+'</div>':'')
+    +'<div class="err" id="fe-err" role="alert">'+esc(S.feErr||'')+'</div><div class="tr-acts mt-m"><button type="button" class="btn ghost" data-act="fe-save"'+(S.feBusy?' disabled':'')+'>'+(live?'Save Changes':'Save Draft')+'</button>'
+    +(live?'<button type="button" class="btn ghost danger-btn" data-act="fe-archive">Stop Sending</button>':'<button type="button" class="btn primary" data-act="fe-approve"'+(S.feBusy?' disabled':'')+'>Approve and Send</button>')+'</div>'
+    +'<p class="set-note">'+(live?'Live, version '+(f.version||1)+'. Changing the wording makes version '+((f.version||1)+1)+'.':'Nobody sees a draft. Approve and Send asks everyone it\'s for to sign.')+'</p></div>';
+}
+function renderFormSigs(m){
+  if (!S.fsAll) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Signatures</h2><div class="skel" style="height:220px"></div></div>';
+    call('apiFormSignatures', '').then(r=>{ S.fsAll=r; if (S.view==='formsigs') render(); }).catch(()=>{ if (S.view==='formsigs') m.innerHTML='<div class="settings">'+backLink()+'<h2>Signatures</h2>'+loadFail('Signatures')+'</div>'; }); return; }
+  const L=S.fsAll;
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>Signatures</h2></div><button type="button" class="btn ghost" data-act="fm-csv">Export to a Spreadsheet (CSV)</button>'
+    +(L.length?'<div class="set-card mt-m">'+L.map(s=>'<div class="set-row"><span>'+esc(s.name)+' · '+esc(s.form_title)+'<small>'+(s.status==='signed'?'Signed '+esc(s.signed_at)+' · v'+s.form_version:s.status==='withdrawn'?'Withdrawn (form archived or person left)':'Waiting · due '+esc(s.due))+'</small></span>'+(s.status==='signed'?'<button type="button" class="tm-act" data-act="fm-pdf" data-sig="'+esc(s.id)+'">PDF</button>':fmChip(s))+'</div>').join('')+'</div>':'<div class="empty"><b>No Signatures Yet</b>They appear once a form is approved and sent.</div>')
+    +'<p class="set-note">Signatures are never deleted, and the Google Sheet keeps a copy.</p></div>';
+}
+function formsClick(a, el, v){
+  if (a==='fm-open') { openForm(el.dataset.id, el.dataset.sig); return true; }
+  if (a==='fm-new') { S.fe={ title:'', body:'', link:'', due_days:7, audience:{ roles:[], teams:[], offices:[] } }; S.feErr=''; go('formedit','Forms'); return true; }
+  if (a==='fm-edit') { const f=S.fm.forms.find(x=>x.id===el.dataset.id); S.fe=JSON.parse(JSON.stringify(f)); S.fe.audience=Object.assign({ roles:[], teams:[], offices:[] }, S.fe.audience||{}); S.feErr=''; go('formedit','Forms'); return true; }
+  if (a==='fe-aud') { const l=S.fe.audience[el.dataset.k], i=l.indexOf(v); if (i>=0) l.splice(i,1); else l.push(v); render(); return true; }
+  if (a==='fe-save' || a==='fe-approve') { S.feBusy=true; S.feErr=''; render();
+    call('apiSaveForm', S.fe).then(f=>{ S.fe.id=f.id; S.fe.version=f.version; S.fe.status=f.status;
+      if (a==='fe-save') { S.feBusy=false; S.fm=null; fmLoad(true); render(); toast('Saved'); return; }
+      askLive('Approve and Send?', 'Everyone it\'s for is asked to sign, due in '+f.due_days+' days.', 'Approve and Send', ()=>call('apiApproveForm', f.id).then(r=>{ S.feBusy=false; S.fm=null; go('forms'); toast('Sent to '+r.requested+(r.requested===1?' person':' people')); }).catch(e=>{ S.feBusy=false; S.feErr=errText(e); render(); }), ()=>{ S.feBusy=false; render(); }); })
+      .catch(e=>{ S.feBusy=false; const h=guardErr(e);
+        if (h) { render(); return askLive(h.kind==='password'?'Is That a Password?':'Patient Information?', esc(h.reason)+' Everyone asked to sign reads it. Please rephrase it.', 'Edit', ()=>{},   // Dec 1 (compliance review)
+          ()=>{ S.fe.guardOk=true; const b=document.querySelector('[data-act="'+a+'"]'); if (b) b.click(); }, { hat:true, no:'Save Anyway' }); }
+        S.feErr=errText(e); render(); }); return true; }
+  if (a==='fe-archive') { askLive('Stop Sending This Form?', 'Nobody new is asked to sign it. Signatures already made are kept.', 'Stop Sending', ()=>call('apiApproveForm', S.fe.id, false).then(()=>{ S.fm=null; go('forms'); toast('Not sent any more'); }).catch(e=>toast(errText(e))), null, { danger:true }); return true; }
+  if (a==='fm-sign') { const name=(document.getElementById('fm-name')||{}).value||'', err=document.getElementById('fm-err');
+    if (!S.fsOk) { err.textContent='Switch on "I agree to sign electronically" first.'; return true; }
+    if (!/\S+\s+\S+/.test(name.trim())) { err.textContent='Type your full name, first and last.'; return true; }
+    S.fsName=name; S.fsBusy=true; render(); const f=S.fs.form;
+    call('apiSignForm', f.id, f.version, f.body_hash, name.trim(), true, navigator.userAgent).then(sig=>{ S.fsBusy=false; S.fs.mine=[sig].concat(S.fs.mine.filter(x=>x.id!==sig.id)); S.fsSig=sig.id; S.fm=null; refreshHub(); render(); window.scrollTo(0,0); toast('Signed. You can download a copy.'); })
+      .catch(e=>{ S.fsBusy=false; render(); const el2=document.getElementById('fm-err'); if (el2) el2.textContent=errText(e); if (/changed while/.test(errText(e))) openForm(S.fsId); }); return true; }
+  if (a==='fm-pdf') { const s=((S.fs&&S.fs.mine)||[]).concat(S.fsAll||[]).find(x=>x.id===el.dataset.sig); if (s) fmPdf(s); return true; }
+  if (a==='fm-csv') { const q=x=>csvCell(x), rows=[['Name','Email','Job Title','Form','Version','Status','Requested','Due','Signed At','Typed Name','Consent','Device','Wording SHA-256']];
+    (S.fsAll||[]).forEach(s=>rows.push([s.name,s.email,s.job_title,s.form_title,s.form_version,s.status,s.requested_at,s.due,s.signed_at,s.typed_name,s.consent,s.device||s.session_device,s.body_hash]));
+    const blob=new Blob([rows.map(r=>r.map(q).join(',')).join('\r\n')], { type:'text/csv' }), l=document.createElement('a'); l.href=URL.createObjectURL(blob); l.download='signatures-'+S.data.today+'.csv'; document.body.appendChild(l); l.click(); setTimeout(()=>{ URL.revokeObjectURL(l.href); l.remove(); }, 1000); return true; }
+  return false;
+}
+document.addEventListener('input', e=>{ const d=e.target.dataset||{}; if (d.fe && S.fe) S.fe[d.fe]=e.target.value; if (e.target.id==='fm-name') S.fsName=e.target.value; });
 
 /* ---------- Sign in with email, invitations and password resets (Dec 1) ---------- */
 // The sign-in screen's second door: email + password (staff and leads only; leadership keeps Google). ?invite=<code> and
@@ -11991,7 +12320,7 @@ function makeMock(REAL){
       return o; };
     const visible=who=>{ const p=STF.list.find(x=>x.email===who)||{}; return e=>e.audience==='all' || !(p.access==='staff'||p.access==='lead') || (e.audience.indexOf('office:')===0 ? (p.office===e.audience.slice(7)||p.office==='Both') : p.team===e.audience.slice(5)); };
     T.list=who=>T.events.filter(visible(who)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(e=>out(e,who));
-    T.hub=who=>STF.ring==='off' ? null : { celebrations:T.cel(), events:T.list(who).filter(e=>e.date>=today).slice(0,3), canAddEvents:!(Mock && Mock._asStaff) };
+    T.hub=who=>STF.ring==='off' ? null : { celebrations:T.cel(), events:T.list(who).filter(e=>e.date>=today).slice(0,3), canAddEvents:!(Mock && Mock._asStaff), training:TRN ? TRN.hub() : { open:0, overdue:0 }, forms:FRM ? FRM.hub() : { open:0, overdue:0 } };
     T.profile=who=>Object.assign({ phone:'', cell:'', cell_show:false, birthday:'', start_date:'', celebrate:true }, info[who]||{});
     T.api={
       apiDirectory:()=>STF.list.filter(p=>p.status!=='offboarded').map(p=>{ const x=info[p.email]||{}; return { name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, phone:x.phone||'', cell:(x.cell_show||p.email===who())?(x.cell||''):'', lead:p.access==='lead', leadership:!p.access }; }).sort((a,b)=>a.name.localeCompare(b.name)),
@@ -12004,6 +12333,79 @@ function makeMock(REAL){
       apiDeleteEvent:id=>{ T.events=T.events.filter(x=>x.id!==id); return { ok:true }; },
       apiRsvp:(id,ans)=>{ T.rsvps=T.rsvps.filter(r=>!(r.event_id===id && r.email===who())); if (ans) T.rsvps.push({ event_id:id, email:who(), answer:ans }); return out(T.events.find(x=>x.id===id), who()); }
     };
+    return T;
+  })();
+  // Dec 1 (Phase 3a): sample Training. Hand Hygiene (everyone, yearly, a 3-question quiz), Bloodborne Pathogens (staff, needs a
+  // live session with a made-up trainer), a Fire Safety draft. Records for the sample team; one overdue, one waiting for the session.
+  const TRN=(()=>{
+    const who=()=>Mock && Mock._asStaff ? 'rosa@sample' : me, nm=e=>{ const p=STF.list.find(x=>x.email===e)||people.find(x=>x.email===e); return p ? p.name : e; };
+    const jt=e=>{ const p=STF.list.find(x=>x.email===e); return p && p.title || 'Leadership'; };
+    const C=[{ id:'k1', title:'Hand Hygiene (Sample)', summary:'When and how to clean your hands at work.', status:'live', pass_pct:80, due_days:14, refresh_months:12, audience:{ roles:[], teams:[], offices:[] }, live_required:false, trainer_name:'Erin Pickett', trainer_quals:'Back Office Manager, RDA (sample)',
+        lessons:[{ kind:'text', title:'Why It Matters', body:'Clean hands are the simplest way to stop germs moving between patients, surfaces and you.\n\nWash or rub before and after every patient, before gloves and after taking them off.' }, { kind:'video', title:'Watch: Hand Rub in 20 Seconds', url:'https://example.test/hand-rub', body:'' }, { kind:'doc', title:'Our Hand Hygiene Policy', url:'https://docs.google.com/document/d/sample', body:'' }],
+        quiz:[{ q:'How long should a hand rub take?', choices:['5 seconds','About 20 seconds','2 minutes'], answer:1 }, { q:'Clean your hands before putting on gloves?', choices:['Yes','No'], answer:0 }, { q:'Which is NOT a time to clean your hands?', choices:['After taking off gloves','Before a patient','While typing a note'], answer:2 }] },
+      { id:'k2', title:'Bloodborne Pathogens (Sample)', summary:'OSHA bloodborne pathogens: exposure control, sharps, what to do after an exposure.', status:'live', pass_pct:80, due_days:30, refresh_months:12, audience:{ roles:['staff','lead'], teams:[], offices:[] }, live_required:true, trainer_name:'Pat Trainer (Sample)', trainer_quals:'RDH, OSHA-authorized trainer (sample)',
+        lessons:[{ kind:'text', title:'Our Exposure Control Plan', body:'Where the plan lives, who is covered and how often it is reviewed.' }, { kind:'text', title:'After an Exposure', body:'Wash the area, tell your manager right away, and follow the steps on the poster in the sterilization room.' }],
+        quiz:[{ q:'After a needlestick, what comes first?', choices:['Finish the patient','Wash the area and tell your manager','Wait until the end of the day'], answer:1 }] },
+      { id:'k3', title:'Fire Safety (Sample)', summary:'Exits, extinguishers and the meeting spot.', status:'draft', pass_pct:80, due_days:14, refresh_months:0, audience:{ roles:[], teams:[], offices:[] }, live_required:false, trainer_name:'', trainer_quals:'',
+        lessons:[{ kind:'text', title:'Getting Out', body:'Know two ways out of every room.' }], quiz:[] }];
+    const R=[], add=(c,e,st,o)=>R.push(Object.assign({ id:'t'+R.length, course_id:c.id, course_title:c.title, email:e, name:nm(e), job_title:jt(e), assigned_at:d(-20), due:d(-20+c.due_days), status:st, score:'', attempts:0, completed_at:'', content_summary:'', trainer_name:'', trainer_quals:'', session_id:'', keep_until:'', cycle:1 }, o||{}));
+    const done=(c,e,n,sc)=>add(c,e,'complete',{ completed_at:d(n)+' 10:15', score:sc, attempts:1, content_summary:c.summary+' Lessons: '+c.lessons.map(l=>l.title).join('; ')+'.', trainer_name:c.trainer_name, trainer_quals:c.trainer_quals, keep_until:(Number(d(n).slice(0,4))+6)+d(n).slice(4) });
+    done(C[0],'maria@sample',-12,'100'); done(C[0],'lena@sample',-9,'67'); add(C[0],'tom@sample','assigned',{ due:d(-2) }); add(C[0],'rosa@sample','assigned',{ assigned_at:d(-1), due:d(13) }); add(C[0],E.BC,'assigned',{ assigned_at:d(-1), due:d(13) });
+    add(C[1],'maria@sample','waiting_live',{ score:'100', attempts:1, quiz_passed_at:d(-3)+' 12:00' }); add(C[1],'tom@sample','assigned'); add(C[1],'rosa@sample','assigned',{ assigned_at:d(-1), due:d(29) });
+    const sess=[{ id:'ss1', course_id:'k2', date:d(5), time:'08:00', place:'Prescott break room', trainer_name:'Pat Trainer (Sample)', trainer_quals:'RDH, OSHA-authorized trainer (sample)', attendees:[] }];
+    const mine=()=>R.filter(t=>t.email===who()).map(t=>Object.assign({}, t, { live_required:C.find(c=>c.id===t.course_id).live_required, has_quiz:C.find(c=>c.id===t.course_id).quiz.length>0 }));
+    const admin=()=>!(Mock && Mock._asStaff);
+    const strip=(c,full)=>full ? JSON.parse(JSON.stringify(c)) : Object.assign(JSON.parse(JSON.stringify(c)), { quiz:c.quiz.map(q=>({ q:q.q, choices:q.choices })) });
+    const T={ api:{
+      apiTraining:()=>Object.assign({ mine:mine(), canManage:admin() }, admin() ? { courses:C.map(c=>{ const r=R.filter(t=>t.course_id===c.id); return Object.assign(strip(c,true), { assigned:r.length, done:r.filter(t=>t.status==='complete').length, waiting:r.filter(t=>t.status==='waiting_live').length, overdue:r.filter(t=>t.status!=='complete' && t.due<today).length }); }),
+        sessions:JSON.parse(JSON.stringify(sess)), teams:['Dental Assistants','Care Coordinators','Insurance','Endodontists','Front Office','Back Office','Bookkeeping','Marketing','Leadership','Other'], offices:['Prescott','Prescott Valley','Both','Remote'] } : {}),
+      apiCourse:id=>{ const c=C.find(x=>x.id===id); return { course:strip(c, admin()), mine:mine().find(t=>t.course_id===id)||null }; },
+      apiSubmitQuiz:(id,ans)=>{ const c=C.find(x=>x.id===id), t=R.find(x=>x.course_id===id && x.email===who() && x.status==='assigned'); if (!t) throw new Error('That training isn\'t open for you.');
+        const right=c.quiz.filter((q,i)=>Number(ans[i])===q.answer).length, pct=Math.round(right*100/c.quiz.length), pass=pct>=c.pass_pct; t.attempts++; t.score=String(pct);
+        if (pass) { if (c.live_required) t.status='waiting_live'; else { t.status='complete'; t.completed_at=today+' 12:00'; t.trainer_name=c.trainer_name; } }
+        return { score:pct, right, total:c.quiz.length, passed:pass, pass_pct:c.pass_pct, status:t.status, missed:pass?[]:c.quiz.map((q,i)=>Number(ans[i])===q.answer?-1:i).filter(i=>i>=0) }; },
+      apiCompleteCourse:id=>{ const t=R.find(x=>x.course_id===id && x.email===who() && x.status==='assigned'); t.status='complete'; t.completed_at=today+' 12:00'; return { status:'complete' }; },
+      apiSaveCourse:c=>{ if (!String(c.title||'').trim()) throw new Error('Give the course a title.'); if (!(c.lessons||[]).some(l=>l.title||l.body)) throw new Error('Add at least one lesson.');
+        let cur=c.id && C.find(x=>x.id===c.id); if (cur) Object.assign(cur, JSON.parse(JSON.stringify(c))); else { cur=Object.assign(JSON.parse(JSON.stringify(c)), { id:'k'+Date.now(), status:'draft' }); C.push(cur); } return strip(cur,true); },
+      apiApproveCourse:(id,live)=>{ const c=C.find(x=>x.id===id); c.status=live===false?'archived':'live'; let n=0;
+        if (c.status==='live') STF.list.filter(p=>p.status==='active').forEach(p=>{ if (!R.some(t=>t.course_id===id && t.email===p.email)) { add(c,p.email,'assigned',{ assigned_at:today, due:addDays(today,c.due_days) }); n++; } });
+        return { course:strip(c,true), assigned:n }; },
+      apiDraftCourse:src=>{ if (!String(src.text||'').trim() && !/docs\.google\.com/.test(src.url||'')) throw new Error('Paste the document\'s text, or a Google Doc link.');
+        return { title:'Sharps Safety (Draft)', summary:'Handling and disposing of sharps safely.', lessons:[{ kind:'text', title:'Never Recap by Hand', body:'Use the one-handed scoop, or the recapping device on each tray.' }, { kind:'text', title:'Sharps Containers', body:'Close and replace them when they reach the fill line.' }],
+          quiz:[{ q:'How do you recap a needle?', choices:['With two hands','One-handed scoop or the device','You never need to'], answer:1 }, { q:'When is a sharps container replaced?', choices:['When it reaches the fill line','When it is full to the top','Once a year'], answer:0 }], pass_pct:80, due_days:14, refresh_months:0, audience:{ roles:[], teams:[], offices:[] }, draftedBy:'Alfred' }; },
+      apiSaveSession:x=>{ if (!x.date) throw new Error('Pick the date.'); let cur=x.id && sess.find(y=>y.id===x.id); if (cur) Object.assign(cur, x, { attendees:cur.attendees }); else sess.push(Object.assign({}, x, { id:'ss'+Date.now(), attendees:[] })); return T.api.apiTraining(); },
+      apiSessionAttend:(id,emails)=>{ const s=sess.find(y=>y.id===id); if (s.date>today) throw new Error('Record who attended on or after the session\'s date.'); let n=0;
+        emails.forEach(e=>{ const t=R.find(x=>x.course_id===s.course_id && x.email===e && x.status!=='complete'); if (t) { t.status='complete'; t.completed_at=s.date+' '+(s.time||''); t.trainer_name=s.trainer_name; t.trainer_quals=s.trainer_quals; t.session_id=s.id; n++; } if (s.attendees.indexOf(e)<0) s.attendees.push(e); });
+        return Object.assign(T.api.apiTraining(), { completed:n }); },
+      apiTrainingRecords:()=>JSON.parse(JSON.stringify(R)).sort((a,b)=>String(b.completed_at||b.assigned_at).localeCompare(String(a.completed_at||a.assigned_at)))
+    } };
+    T.hub=()=>{ const o=R.filter(t=>t.email===who() && t.status!=='complete'); return { open:o.length, overdue:o.filter(t=>t.status==='assigned' && t.due<today).length }; };
+    return T;
+  })();
+  // Dec 1 (Phase 3c): sample forms. The handbook acknowledgement is live (Maria and Tom signed; Rosa and Becky are asked), and a
+  // Cell Phone Policy draft.
+  const FRM=(()=>{
+    const who=()=>Mock && Mock._asStaff ? 'rosa@sample' : me, nm=e=>{ const p=STF.list.find(x=>x.email===e)||people.find(x=>x.email===e); return p ? p.name : e; };
+    const body='I acknowledge that I have received, or have been given access to, the Employee Handbook of Prescott & Prescott Valley Endodontic Associates, and that I am responsible for reading it and following its policies. I understand that the practice may change the handbook and its policies at any time, and that I will be told of changes. I understand that the handbook is not a contract of employment. If I have questions about anything in it, I will ask my manager.';
+    const hash='3f1c9a0e5b7d24c68a9e01f2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6';   // a made-up fingerprint (the server computes the real one)
+    const F=[{ id:'handbook-ack', title:'Employee Handbook Acknowledgement', body, link:'https://example.test/handbook-sample', version:1, body_hash:hash, status:'live', audience:{ roles:[], teams:[], offices:[] }, due_days:7 },
+      { id:'f2', title:'Cell Phone Policy (Sample)', body:'I understand that personal phones stay in my locker during patient care, except on breaks.', link:'', version:1, body_hash:hash, status:'draft', audience:{ roles:['staff','lead'], teams:[], offices:[] }, due_days:7 }];
+    const S2=[], ask=(e,o)=>S2.push(Object.assign({ id:'g'+S2.length, form_id:'handbook-ack', form_title:F[0].title, form_version:1, email:e, name:nm(e), job_title:(STF.list.find(x=>x.email===e)||{}).title||'Leadership', requested_at:d(-6), due:d(1), status:'requested' }, o||{}));
+    const signed=(e,n)=>ask(e,{ status:'signed', signed_at:d(n)+' 09:41:07 America/Phoenix', typed_name:nm(e), consent:'I agree to sign electronically', device:'Mozilla/5.0 (iPhone; Sample)', body_hash:hash, body_text:body, link:F[0].link });
+    signed('maria@sample',-5); signed('tom@sample',-4); ask('rosa@sample'); ask(E.BC); ask('lena@sample',{ due:d(-1) });
+    const admin=()=>!(Mock && Mock._asStaff);
+    const T={ api:{
+      apiForms:()=>Object.assign({ mine:S2.filter(s=>s.email===who()).map(s=>Object.assign({}, s)), canManage:admin() }, admin() ? { forms:F.map(f=>{ const r=S2.filter(s=>s.form_id===f.id); return Object.assign({}, f, { requested:r.length, signed:r.filter(s=>s.status==='signed').length, overdue:r.filter(s=>s.status!=='signed' && s.due<today).length }); }),
+        teams:['Dental Assistants','Care Coordinators','Insurance','Endodontists','Front Office','Back Office','Bookkeeping','Marketing','Leadership','Other'], offices:['Prescott','Prescott Valley','Both','Remote'] } : {}),
+      apiForm:id=>({ form:Object.assign({}, F.find(f=>f.id===id)), mine:S2.filter(s=>s.form_id===id && s.email===who()).map(s=>Object.assign({}, s)) }),
+      apiSignForm:(id,v,h,name,consent,ua)=>{ const s=S2.find(x=>x.form_id===id && x.email===who() && x.status==='requested'); if (!s) throw new Error('You\'ve already signed this form.'); const f=F.find(x=>x.id===id);
+        Object.assign(s, { status:'signed', signed_at:today+' '+new Date().toTimeString().slice(0,8)+' America/Phoenix', typed_name:name, consent:'I agree to sign electronically', device:ua, body_hash:f.body_hash, body_text:f.body, link:f.link }); return Object.assign({}, s); },
+      apiSaveForm:f=>{ if (!String(f.title||'').trim()) throw new Error('Give the form a title.'); if (String(f.body||'').trim().length<20) throw new Error('Write the wording people sign.');
+        let cur=f.id && F.find(x=>x.id===f.id); if (cur) { if (cur.status==='live' && f.body!==cur.body) cur.version++; Object.assign(cur, { title:f.title, body:f.body, link:f.link, due_days:Number(f.due_days)||7, audience:f.audience }); } else { cur=Object.assign({}, f, { id:'f'+Date.now(), version:1, status:'draft', body_hash:hash }); F.push(cur); } return Object.assign({}, cur); },
+      apiApproveForm:(id,live)=>{ const f=F.find(x=>x.id===id); f.status=live===false?'archived':'live'; let n=0; if (f.status==='live') STF.list.filter(p=>p.status==='active').forEach(p=>{ if (!S2.some(s=>s.form_id===id && s.email===p.email)) { ask(p.email,{ form_id:id, form_title:f.title, requested_at:today, due:addDays(today,f.due_days) }); n++; } }); return { form:Object.assign({}, f), requested:n }; },
+      apiFormSignatures:()=>S2.map(s=>Object.assign({}, s))
+    } };
+    T.hub=()=>{ const o=S2.filter(s=>s.email===who() && s.status==='requested'); return { open:o.length, overdue:o.filter(s=>s.due<today).length }; };
     return T;
   })();
   return Object.assign({
@@ -12303,7 +12705,7 @@ function makeMock(REAL){
     apiAdminImportOutreach:()=>'"Daily Dr. Outreach Form": 442 entries. Imported 0 (442 already in Huddle). Sample data: nothing was imported.',
     apiAdminProblems:()=>({ log:adminLog.slice(-20).reverse(),
       inbox:[{received_at:d(-3)+' 10:42',otter_id:'aB3xY9',error:'SyntaxError: Unexpected end of JSON input',processed_at:d(-3)+' 10:45'}] })
-  }, STF.api, TM.api);
+  }, STF.api, TM.api, TRN.api, FRM.api);
 }
 function start(){
   if (WEB) { webStart(); return; }
