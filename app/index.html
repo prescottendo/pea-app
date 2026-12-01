@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"ba48865-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"2ab2ef8-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -2388,7 +2388,7 @@ let COACH=[
   { view:'meetings', sel:'#main .mtab', h:'Meetings', b:'<p>Three lists: past <b>Meetings</b>, every <b>Decision</b>, and the <b>Parking Lot</b> of bigger topics. Search looks inside every summary and transcript.</p>' },
   { view:'meetings', sel:'#main .capsule', h:'Start a Meeting', b:'<p>Tap <b>＋ Start Meeting</b> for the weekly tactical (start the Otter recording first). Whoever starts it runs it; everyone else follows along within a second or two, and a yellow bar lets anyone join from any tab. During Discuss the host can let someone else (usually Dr. Smith) run the topics; when a topic\'s time is up, whoever runs topics can add a minute, add five, park it or finish it. The last 10 minutes are kept for Clarity and Closure, and <b>Print a Backup Agenda</b> gives you a paper copy in case the internet goes down.</p>' },
   { view:'meetings', sel:'#mResults .set-row', h:'Read a Meeting', b:'<p>Tap any meeting for its summary: the decisions and your tasks come first, then the full notes.</p>' },
-  { view:'marketing', sel:'#main .ktab', h:'Marketing', b:'<p><b>Referrals</b>: a Watch List of referring doctors who need something (from the Referral Tracker), the month\'s budgets and your deliveries. <b>Social Posts</b> waiting for Becky\'s approval, and <b>To-Dos</b>: the team\'s marketing ideas and tasks. Anyone can add an idea.</p>' },
+  { view:'marketing', sel:'#main .ktab', h:'Marketing', b:'<p><b>Referrals</b>: a Watch List of referring doctors who need something (from the Referral Tracker), the month\'s budgets and your deliveries. <b>Social Posts</b> waiting for Becky\'s approval, and <b>To-Dos</b>: the team\'s marketing ideas and tasks. Anyone can add an idea. Tap a doctor or office to <b>Log a Touch</b>: a lunch, call or visit, in three taps.</p>' },
   { view:'home', sel:'.alf-fab', h:'Alfred', b:'<p>The hat is <b>Alfred</b>, your assistant. Ask about meetings and tasks, have him make a small change, or tell him about a problem or an idea. Tap the microphone to talk instead of typing. In a meeting, say "Alfred, please…" and he does it: a to-do for everyone, an emailed draft, a bug report. Drag him anywhere.</p>' },
   { view:'home', sel:'#main .ptitle .mebtn, #me .mebtn', h:'Your Account', b:'<p>Your initials open <b>Notifications</b>, Appearance, Recently Deleted, this tour and Sign Out.</p>' }
 ];
@@ -3113,6 +3113,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  touch:'sampleMkt touches: Granite Dental (a lunch with a follow-up task, a case follow-up), Pine Ridge, Sundog, Thumb Butte, Willow Creek; Mingus View has none. Open an office or doctor for Log a Touch and the Timeline',
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   autolisten:'practice meeting: Start plays the practice conversation at once; the mic pill under the header shows Listening / Paused (tap to pause and resume)',
   moverest:'practice meeting › Accountability: sample people have undated items (Move the Rest, red count on Next)',
@@ -3143,7 +3144,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='ktab' && v==='week' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -3366,7 +3367,7 @@ function refOfficeSheet(){
   const L=R.last, ytd=refYtd(r), pytd=(r.p||[]).slice(0, L+1).reduce((a,b)=>a+b,0), t=refTierName(r.t), w=(R.watch||[]).find(x=>x.i===S.refI);
   const hi=Math.max(1, ...r.m, ...(r.p||[])), bars=MON_SHORT.map((mo,i)=>'<div class="rb"><div class="rb-col"><i class="p" style="height:'+((r.p||[])[i]||0)/hi*100+'%"></i><i class="m'+(i>L?' fut':'')+'" style="height:'+(i>L?0:r.m[i]/hi*100)+'%"></i></div><small>'+mo[0]+'</small></div>').join('');
   const notes=S.mkt.sheet && S.mkt.sheet.notes && S.mkt.sheet.notes[refLastName(r.d)];
-  const gifts=refGifts(r);
+  const gifts=refGifts(r), dts=doctorTouches(r).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   return '<div class="grab"></div><div class="sheet-head">'+(S.refBack ? '<button type="button" class="btn ghost sm" data-act="ref-all-back">‹ All Offices</button>' : '')+'<h3>'+esc(r.d)+'</h3><button type="button" class="btn ghost sm" data-act="close-sheet">Done</button></div>'
     +'<div class="ref-head">'+refTierTag(r.t)+(t ? '<span>'+esc(t.name)+(t.goal?' · '+esc(t.goal):'')+'</span>' : '')+'</div>'
     +'<p class="ref-sub">'+(r.o ? '<button type="button" class="linkbtn" data-act="off-open" data-name="'+esc(r.o)+'">'+esc(r.o)+' ›</button>' : '')+(r.o && r.l ? ' · ' : '')+esc(r.l||'')+(r.s?'<br>Staff: '+esc(r.s):'')+'</p>'
@@ -3375,7 +3376,10 @@ function refOfficeSheet(){
     +'<div class="card ref-bars" aria-label="Cases by month: '+R.year+' in navy, '+(R.year-1)+' behind it">'+bars+'<p class="ref-key"><i class="m"></i>'+R.year+' <i class="p"></i>'+(R.year-1)+'</p></div>'
     +(notes ? '<h3 class="set-sec">Doctor Notes</h3><div class="set-card set-pad ref-notes"><ul>'+notes.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>' : '')
     +'<h3 class="set-sec">Gifts</h3><div class="set-card mrows">'+(gifts.length ? gifts.slice(0,8).map(dlRow).join('') : '<p class="none">No gifts logged yet.</p>')+'</div>'
-    +'<button type="button" class="btn primary mt-l" data-act="ref-plan" style="width:100%">＋ Plan a Delivery</button>';
+    // Dec 1 (Brayden): the Doctor Outreach Log
+    +'<h3 class="set-sec">Touches'+(dts.length?' · '+dts.length:'')+'</h3><p class="ref-sub off-touch">'+lastTouchLine(lastTouch(dts, r.o ? legacyVisits(touchKey(r.o)) : []))+'</p>'
+    +'<div class="set-card mrows">'+(dts.length ? dts.slice(0,6).map(touchRow).join('') : '<p class="none">No touches logged yet.</p>')+'</div>'
+    +'<div class="off-acts mt-l"><button type="button" class="btn primary" data-act="ref-plan">＋ Plan a Delivery</button><button type="button" class="btn ghost" data-act="tc-new-doc">Log a Touch</button></div>';
 }
 function refAllSheet(){
   if (!(S.mkt && S.mkt.referrals)) return '';
@@ -3476,19 +3480,23 @@ function renderOffice(m){
   const seen={}, gifts=[]; docs.forEach(([r])=>refGifts(r).forEach(g=>{ if (!seen[g.id]) { seen[g.id]=1; gifts.push(g); } }));
   (S.mkt.deliveries||[]).filter(d=>String(d.office||'').trim().toLowerCase()===key && !seen[d.id]).forEach(d=>{ seen[d.id]=1; gifts.push(d); });
   gifts.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  // Dec 1 (Brayden): one Timeline of gifts, visits and touches, and how long since a doctor there was last touched.
+  const tList=officeTouches(key, docs.map(([r])=>r.d)), lt=lastTouch(tList, legacyVisits(key));
+  const tl=gifts.map(g=>({ date:g.date||'', html:dlRow(g) })).concat(tList.map(x=>({ date:x.date||'', html:touchRow(x) }))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const off=(S.mkt.offices||[]).find(x=>String(x.name||'').trim().toLowerCase()===key);
-  const visit=off ? (off.next ? 'Next visit booked '+esc(fmtDate(off.next)) : off.last ? 'Last visit '+esc(fmtDate(off.last))+' · '+off.days_since+' days ago'+(off.due?' · <b class="due-now">due for a visit</b>':'') : 'Never visited') : 'No visits logged yet';
+  const visit=off ? (off.next ? 'Next delivery booked '+esc(fmtDate(off.next)) : off.last ? 'Last delivery '+esc(fmtDate(off.last))+' · '+off.days_since+' days ago'+(off.due?' · <b class="due-now">due for a visit</b>':'') : 'No deliveries yet') : 'No deliveries logged yet';
   m.innerHTML=backLink()+'<h2>'+esc(name)+'</h2>'
     +'<div class="ref-head">'+(o && o.t ? refTierTag(o.t) : '')+(o ? offPaceTag(o.pace) : '')+'</div>'
+    +'<p class="ref-sub off-touch">'+lastTouchLine(lt)+'</p>'
     +(o ? '<div class="card ref-stats"><div><b>'+o.ytd+'</b><small>'+R.year+' so far</small></div><div><b>'+o.pytd+'</b><small>Same months '+(R.year-1)+'</small></div><div><b>'+(o.pace==null?'—':o.pace+'%')+'</b><small>of usual pace</small></div></div>'
         +'<p class="set-note">Pace: the last 3 months against the 12 before them. Under '+PACE_FLAG+'% counts as slipping.</p>' : '<p class="none">No referrals from this office in the tracker.</p>')
     +(docs.length ? '<h3 class="set-sec">Doctors · '+docs.length+'</h3><div class="set-card mrows">'+docs.sort((a,b)=>refYtd(b[0])-refYtd(a[0])).map(docRow).join('')+'</div>' : '')
     +'<h3 class="set-sec">Office</h3><div class="set-card set-pad off-info">'
       +(info && (info.contact||info.address||info.notes) ? [info.contact?'<div>'+esc(info.contact)+'</div>':'', info.address?'<div>'+esc(info.address)+'</div>':'', info.notes?'<div class="small">'+esc(info.notes)+'</div>':''].join('') : '<div class="small">No contact saved. Add it in the Offices tab of the Marketing sheet.</div>')
       +'<div class="small mt-s">'+visit+'</div></div>'
-    +'<h3 class="set-sec">Gifts'+(gifts.length?' · '+gifts.length:'')+'</h3><div class="set-card mrows">'+(gifts.length ? gifts.slice(0, S.offAllGifts?99:8).map(dlRow).join('')
-      +(gifts.length>8 && !S.offAllGifts ? '<button type="button" class="set-row more-row" data-act="off-all-gifts"><span>Show All '+gifts.length+'</span><span class="chev" aria-hidden="true">›</span></button>' : '') : '<p class="none">No gifts logged yet.</p>')+'</div>'
-    +'<div class="off-acts mt-l"><button type="button" class="btn primary" data-act="off-plan">＋ Plan a Delivery</button><button type="button" class="btn ghost" data-act="off-visit">Log a Visit</button></div>';
+    +'<h3 class="set-sec">Timeline'+(tl.length?' · '+tl.length:'')+'</h3><div class="set-card mrows">'+(tl.length ? tl.slice(0, S.offAllGifts?999:10).map(x=>x.html).join('')
+      +(tl.length>10 && !S.offAllGifts ? '<button type="button" class="set-row more-row" data-act="off-all-gifts"><span>Show All '+tl.length+'</span><span class="chev" aria-hidden="true">›</span></button>' : '') : '<p class="none">No gifts, visits or touches logged yet.</p>')+'</div>'
+    +'<div class="off-acts mt-l"><button type="button" class="btn primary" data-act="off-plan">＋ Plan a Delivery</button><button type="button" class="btn ghost" data-act="tc-new" data-office="'+esc(name)+'">Log a Touch</button></div>';
 }
 // Nov 30 (Brayden's pick A): every doctor or office against its own usual pace (paceOf), furthest behind first; the mark
 // on each bar is 85%. Bars run 0 to 150% (anything faster fills the bar). Tap a row for the doctor or the office profile.
@@ -3958,8 +3966,9 @@ function mkClick(a, el, v){
   if (a==='slip-all') { S.slipAll=true; render(); return true; }
   if (a==='off-open') { const n=el.dataset.name; if (S.sheet) closeSheet(true); S.offAllGifts=false; offOpen(n); return true; }
   if (a==='off-all-gifts') { S.offAllGifts=true; render(); return true; }
-  if (a==='off-plan' || a==='off-visit') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me;
-    mkOpen('delivery', a==='off-plan' ? { office:S.offName, date:'', gift:'', who:who, cost:'', status:'Planned', notes:'' } : { office:S.offName, date:S.data.today, gift:'Visit', who:S.data.me, cost:'', status:'Delivered', notes:'' }, true); return true; }
+  if (a==='off-plan') { const who=(mkMembers().find(p=>p.marketing)||{}).email||S.data.me;
+    mkOpen('delivery', { office:S.offName, date:'', gift:'', who:who, cost:'', status:'Planned', notes:'' }, true); return true; }
+  if (a==='off-visit') { tcNew(S.offName, [], { kind:'Office Visit' }); return true; }   // Dec 1: Log a Visit became Log a Touch
   if (a==='ref-plan') { const r=S.mkt.referrals.rows[S.refI]; closeSheet(true); mkOpen('delivery', { office:r.o||r.d, date:'', gift:'', who:(mkMembers().find(p=>p.marketing)||{}).email||'', cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='dl-new') { mkOpen('delivery', { office:el.dataset.office||'', date:'', gift:'', who:(mkMembers().find(p=>p.marketing)||{}).email||'', cost:'', status:'Planned', notes:'' }, true); return true; }
   if (a==='dl-open') { const d=(S.mkt.deliveries||[]).find(x=>x.id===el.dataset.id); if (d) mkOpen('delivery', d); return true; }
@@ -3989,6 +3998,119 @@ function mkClick(a, el, v){
     else { if (S.mktFrom==='sample') { done({ id:'sample-task' }); toast('This is sample data, so no real task was made.'); S.mkFromIdea=null; return true; }
       newTask(); S.edit.task.area='marketing'; S.edit.task.title=idea.text; S.edit.task.details=idea.details||''; S.edit.fromIdea=done; renderSheet(); }
     return true; }
+  return false;
+}
+
+// ===== Doctor Outreach Log (Dec 1, Brayden) =====
+// Log a Touch (sheet 'touch', S.tc) on a doctor's panel or an office profile: which doctors (or the whole office), what kind,
+// when, by (Dr. Smith unless someone else is picked), with (other leaders), a short note about the relationship (never a
+// patient; touchProblem is the same check as the server's touchNoteProblem_) and an optional follow-up that becomes a Marketing
+// task (Becky's unless someone else is picked). S.mkt.touches comes from apiMarketing. An office's Timeline mixes its gifts,
+// visits and touches; "Last doctor touch" counts touches and the visits logged before Dec 1 (deliveries with gift "Visit").
+const TOUCH_KINDS=['Lunch','Call','Text or Email','Office Visit','Study Club','CE Event','Society or Social','Case Follow-Up'];
+function touchProblem(text){
+  const t=String(text||'');
+  if (/\b(dob|d\.o\.b|date of birth|birth ?date|born on)\b/i.test(t)) return 'a birth date';
+  if (/\b(chart|mrn|acct|account|ssn)\s*(#|no\.?|number)/i.test(t)) return 'a chart or account number';
+  if (/\b\d{1,3}\s*(yo|y\/o|y\.o\.|yrs? old|years? old|year-old)\b/i.test(t)) return 'an age';
+  if (/(^|\s)#\s?\d{1,2}\b|\btooth\s*(#|no\.?|number)?\s*\d{1,2}\b|\b(upper|lower)\s+(left|right)\s+(molar|premolar|bicuspid|incisor|canine)/i.test(t)) return 'a tooth';
+  if (/\b(Mr|Mrs|Ms|Miss)\.?\s+[A-Z][a-z]+/.test(t) || /\b(patient|pt)\s+(named\s+)?(?!Dr\b)[A-Z][a-z]{2,}/.test(t) || /\b([Cc]ase|[Rr]eferral)\s+(for|of)\s+(?!Dr\b|The\b)[A-Z][a-z]{2,}/.test(t)) return 'a patient\'s name';
+  const clinical=/\b(pain|swelling|swollen|abscess\w*|fractur\w*|infect\w*|necro\w*|pulpitis|lesion\w*|symptom\w*|diagnos\w*|dx|biopsy|sinus tract|resorption|perforat\w*|retreat\w*|rct|apico\w*|extract\w*|antibiotic\w*|medication\w*|allerg\w*|x-?rays?|radiograph\w*|cbct)\b/i;
+  if (/\b(patient|patient's|pt|pts)\b/i.test(t) && clinical.test(t)) return 'a patient\'s health details';
+  if (/\b(he|she|his|her)\b/i.test(t) && /\b(pain|swelling|swollen|abscess\w*|fractur\w*|infect\w*|necro\w*|pulpitis|lesion\w*|symptom\w*|diagnos\w*|biopsy|sinus tract|resorption)\b/i.test(t)) return 'a patient\'s health details';
+  return '';
+}
+function touchKey(s){ return String(s||'').replace(/\s+/g,' ').trim().toLowerCase(); }
+function touchDocs(x){ return String((x&&x.doctors)||'').split(';').map(s=>s.trim()).filter(Boolean); }
+function drName(d){ const l=refLastName(d); return l ? 'Dr. '+l.replace(/(^|[-'])[a-z]/g,c=>c.toUpperCase()) : String(d||''); }
+function touchWho(x){ const d=touchDocs(x).map(drName); return d.length ? d.join(' and ') : 'Whole office'; }
+function touchList(){ return (S.mkt && S.mkt.touches)||[]; }
+// An office's touches: logged to the office by name, or naming one of its doctors.
+function officeTouches(key, docs){ const ds=(docs||[]).map(touchKey); return touchList().filter(x=>touchKey(x.office)===key || touchDocs(x).some(d=>ds.indexOf(touchKey(d))>=0)); }
+// A doctor's touches: naming them, or the whole office (no doctors picked) at their office.
+function doctorTouches(r){ const k=touchKey(r.d), o=touchKey(r.o); return touchList().filter(x=>touchDocs(x).some(d=>touchKey(d)===k) || (!touchDocs(x).length && o && touchKey(x.office)===o)); }
+function legacyVisits(key){ return ((S.mkt && S.mkt.deliveries)||[]).filter(d=>d.status==='Delivered' && d.date && String(d.gift||'').trim().toLowerCase()==='visit' && touchKey(d.office)===key); }
+function lastTouch(list, visits){
+  return list.map(x=>({ date:x.date, kind:x.kind, by:x.by })).concat((visits||[]).map(d=>({ date:d.date, kind:'Office Visit', by:d.who })))
+    .filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date))[0] || null;
+}
+function agoText(date){ const n=daysBetween(date, S.data.today); return n<=0 ? 'today' : n===1 ? 'yesterday' : n+' days ago'; }
+function lastTouchLine(L){ return L ? 'Last doctor touch: <b>'+agoText(L.date)+'</b> · '+esc(L.kind)+(L.by?' · '+esc(firstName(L.by)):'') : 'No doctor touch logged yet'; }
+function touchRow(x){
+  const w=[x.by].concat(String(x['with']||'').split(',')).map(s=>String(s||'').trim()).filter(Boolean).map(firstName);
+  return '<button type="button" class="set-row mk-row" data-act="tc-open" data-id="'+esc(x.id)+'">'+mkDate(x.date)
+    +'<span class="mk-main">'+esc(x.kind)+' · '+esc(touchWho(x))+'<small>'+[w.length?esc(w.join(', ')):'', x.note?esc(x.note):'', x.follow_up?'Follow up '+esc(fmtDate(x.follow_up)):''].filter(Boolean).join(' · ')+'</small></span>'
+    +mkTag('b','Touch')+'<span class="chev" aria-hidden="true">›</span></button>';
+}
+function touchPut(row){ const L=S.mkt.touches||(S.mkt.touches=[]), i=L.findIndex(x=>x.id===row.id); if (i>=0) L[i]=row; else L.push(row); }
+function touchDrop(id){ S.mkt.touches=touchList().filter(x=>x.id!==id); }
+function drSmithEmail(){ return (S.mkt && S.mkt.drSmith) || ((S.data.people||[]).find(p=>String(p.name).indexOf('Dr.')===0)||{}).email || S.data.me; }
+// The office's doctors in the Referral Tracker (names as the tracker writes them).
+function officeDoctors(office){ const R=S.mkt && S.mkt.referrals, k=touchKey(office); return R && R.rows && k ? R.rows.filter(r=>touchKey(r.o)===k).map(r=>r.d) : []; }
+function tcOpen(item, isNew, back){ S.tc={ item:Object.assign({}, item), isNew:!!isNew, back:back||'' }; if (S.sheet) { S.sheet='touch'; renderSheet(); } else { S.sheet='touch'; showSheet(); } }
+function tcNew(office, docs, extra, back){
+  const all=officeDoctors(office), pick=docs && docs.length ? docs : (all.length===1 ? all : []);
+  tcOpen(Object.assign({ office:office||'', doctors:pick.join('; '), kind:'', date:S.data.today, by:drSmithEmail(), 'with':'', note:'', follow_up:'', follow_who:'', source:'tap' }, extra||{}), true, back);
+}
+function touchHint(note){ const n=String(note||''), p=touchProblem(n); return p ? '<b class="od">This looks like it has '+esc(p)+'. Describe the relationship, never a patient.</b>' : (200-n.length)+' characters left · never a patient\'s name or case'; }
+function touchSheet(){
+  const E=S.tc, x=E.item, docs=officeDoctors(x.office), on=touchDocs(x).map(touchKey), today=S.data.today, yest=addDays(today,-1);
+  touchDocs(x).forEach(d=>{ if (!docs.some(z=>touchKey(z)===touchKey(d))) docs.push(d); });   // a doctor no longer in the tracker
+  const chip=(act, val, label, sel)=>'<button type="button" class="'+(sel?'on':'')+'" data-act="'+act+'" data-val="'+esc(val)+'" aria-pressed="'+!!sel+'">'+esc(label)+'</button>';
+  const leaders=S.data.people||[], withL=String(x['with']||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const fu=[['','None'],[addDays(today,7),'1 Week'],[addDays(today,14),'2 Weeks'],[addDays(today,30),'1 Month']];
+  const src={ connecteam:'Brought over from Connecteam\'s outreach form.', voice:'Logged by talking to Alfred.', meeting:'Heard by Alfred in a meeting.' }[x.source]||'';
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="'+(E.back?'tc-back':'close-sheet')+'">Cancel</button><h3>'+(E.isNew?'Log a Touch':'Touch')+'</h3><button type="button" class="btn primary sm" data-act="tc-save">'+(E.isNew?'Done':'Save')+'</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><p class="tc-where"><b>'+esc(x.office||touchWho(x))+'</b></p>'
+    +(docs.length ? '<label>Who</label><div class="chips" role="group" aria-label="Doctors">'+(docs.length>1?chip('tc-docs-all','','Whole Office',!on.length):'')+docs.map(d=>chip('tc-doc', d, drName(d), on.indexOf(touchKey(d))>=0)).join('')+'</div>' : '')
+    +'<label>What</label><div class="chips" role="group" aria-label="Kind of touch">'+TOUCH_KINDS.map(k=>chip('tc-kind', k, k, x.kind===k)).join('')+'</div>'
+    +'<label for="tc-date">When</label><div class="chips" role="group">'+chip('tc-date', today, 'Today', x.date===today)+chip('tc-date', yest, 'Yesterday', x.date===yest)+'</div>'
+    +'<input type="date" id="tc-date" class="mt-s" max="'+today+'" value="'+esc(x.date||'')+'">'
+    +'<label>By</label><div class="chips" role="group">'+leaders.map(p=>chip('tc-by', p.email, firstName(p.email), x.by===p.email)).join('')+'</div>'
+    +'<label>With</label><div class="chips" role="group">'+leaders.filter(p=>p.email!==x.by).map(p=>chip('tc-with', p.email, firstName(p.email), withL.indexOf(p.email)>=0)).join('')+'</div>'
+    +'<label for="tc-note">Note</label><textarea id="tc-note" data-input="tc-note" rows="2" maxlength="200" placeholder="About the relationship: what you talked about, what they asked for">'+esc(x.note||'')+'</textarea>'
+    +'<p class="small muted mt-s" id="tc-hint">'+touchHint(x.note)+'</p>'
+    +'<label>Follow Up</label><div class="chips" role="group">'+fu.map(([v,l])=>chip('tc-fu', v, l, (x.follow_up||'')===v)).join('')+(x.follow_up && !fu.some(f=>f[0]===x.follow_up)?chip('tc-fu', x.follow_up, fmtDate(x.follow_up), true):'')+'</div>'
+    +(x.follow_up && !x.task_id ? '<label>Task For</label><div class="chips" role="group">'+mkMembers().map(p=>chip('tc-fwho', p.email, firstName(p.email), (x.follow_who||mkApprover())===p.email)).join('')+'</div>' : '')
+    +(x.task_id ? '<p class="small muted mt-s">Follow-up task made for '+esc(firstName(x.follow_who)||'the team')+'. Changing the date moves it.</p>' : '')
+    +'</div>'+(src ? '<p class="small muted mt-s">'+src+'</p>' : '')
+    +(E.isNew ? '' : '<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="tc-del"><span>Delete Touch</span></button></div>');
+}
+function tcRead(){ const x=S.tc.item, n=document.getElementById('tc-note'), d=document.getElementById('tc-date'); if (n) x.note=n.value; if (d && d.value) x.date=d.value; return x; }
+function tcAfter(E){ if (E.back && S.sheet==='touch') { S.sheet=E.back; renderSheet(); } else if (S.tc===E) closeSheet(); S.tc=null; render(); }
+async function tcSave(el){
+  const E=S.tc; if (!E) return; const x=tcRead();
+  if (!x.kind) return mkErr('Pick what kind of touch it was.');
+  if (!x.date) return mkErr('Pick the date first.');
+  const p=touchProblem(x.note); if (p) return mkErr('The note looks like it has '+p+'. Describe the relationship instead, never a patient.');
+  const body={ doctors:touchDocs(x), office:x.office, kind:x.kind, date:x.date, by:x.by, 'with':x['with']||'', note:String(x.note||'').trim(), follow_up:x.follow_up||'', follow_who:x.follow_up ? (x.follow_who||mkApprover()) : (x.follow_who||'') };
+  if (E.isNew) { body.cid=E.cid||(E.cid=newCid()); body.source=x.source||'tap'; } else body.id=x.id;
+  const r=await saving(el, 'Saving…', ()=>mkCall('apiSaveTouch', body)); if (!r || !r.touch) return;
+  touchPut(r.touch); if (r.task && S.mktFrom!=='sample') replaceTask(r.task);
+  tcAfter(E); haptic();
+  if (E.isNew) toast('Touch logged'+(r.task?' · follow-up task for '+firstName(r.task.owners):''), ()=>mkCall('apiDeleteTouch', r.touch.id).then(()=>{
+      touchDrop(r.touch.id); if (r.task && S.mktFrom!=='sample') { const i=S.data.tasks.findIndex(t=>t.id===r.task.id); if (i>=0) S.data.tasks.splice(i,1); call('apiDeleteTask', r.task.id).catch(()=>{}); }
+      render(); if (S.sheet==='refoffice') renderSheet(); toast('Removed'); }).catch(e=>toast('Couldn\'t undo. '+errText(e))), { label:'Undo' });
+  else toast('Saved');
+}
+function touchClick(a, el, v){
+  if (a==='tc-new') { tcNew(el.dataset.office||S.offName||'', [], v ? { kind:v } : null); return true; }
+  if (a==='tc-new-doc') { const r=S.mkt.referrals.rows[S.refI]; if (r) tcNew(r.o||r.d, [r.d], null, 'refoffice'); return true; }
+  if (a==='tc-open') { const x=touchList().find(t=>t.id===el.dataset.id); if (x) tcOpen(x, false, S.sheet==='refoffice' ? 'refoffice' : ''); return true; }
+  if (a==='tc-back') { const b=S.tc && S.tc.back; S.tc=null; if (b) { S.sheet=b; renderSheet(); } else closeSheet(); return true; }
+  if (!S.tc) return false;
+  const x=S.tc.item;
+  if (a==='tc-kind') { tcRead(); x.kind=x.kind===v ? '' : v; renderSheet(); return true; }
+  if (a==='tc-doc') { tcRead(); const L=touchDocs(x), i=L.findIndex(d=>touchKey(d)===touchKey(v)); if (i>=0) L.splice(i,1); else L.push(v); x.doctors=L.join('; '); renderSheet(); return true; }
+  if (a==='tc-docs-all') { tcRead(); x.doctors=''; renderSheet(); return true; }
+  if (a==='tc-date') { tcRead(); x.date=v; renderSheet(); return true; }
+  if (a==='tc-by') { tcRead(); x.by=v; x['with']=String(x['with']||'').split(',').map(s=>s.trim()).filter(e=>e && e!==v).join(', '); renderSheet(); return true; }
+  if (a==='tc-with') { tcRead(); const L=String(x['with']||'').split(',').map(s=>s.trim()).filter(Boolean), i=L.indexOf(v); if (i>=0) L.splice(i,1); else L.push(v); x['with']=L.join(', '); renderSheet(); return true; }
+  if (a==='tc-fu') { tcRead(); x.follow_up=v; renderSheet(); return true; }
+  if (a==='tc-fwho') { tcRead(); x.follow_who=v; renderSheet(); return true; }
+  if (a==='tc-save') { tcSave(el); return true; }
+  if (a==='tc-del') { const E=S.tc, id=x.id; saving(el, 'Deleting…', ()=>mkCall('apiDeleteTouch', id)).then(r=>{ if (!r) return; touchDrop(id); tcAfter(E);
+      toast('Touch deleted', ()=>mkCall('apiRestoreMarketing', 'touch', id).then(row=>{ if (row && row.id) touchPut(row); render(); if (S.sheet==='refoffice') renderSheet(); toast('Restored'); }).catch(e=>toast('Couldn\'t restore. '+errText(e))), { label:'Undo' }); }); return true; }
   return false;
 }
 
@@ -4046,8 +4168,20 @@ function sampleMkt(){
       { id:'st5', title:'Drop thank-you cards at Sundog Dental', details:'Cards are in the front office drawer.', due:d(4), owners:'', status:'Not Done', size:'Quick' },
       { id:'st6', title:'Call Willow Creek to confirm the delivery time', due:d(2), owners:'', status:'Not Done', size:'Quick' },
       { id:'st7', title:'Draft the January referral newsletter', details:'One page: new scheduling line, holiday hours, a case of the month.', due:d(12), owners:'', status:'Not Done', size:'Medium' },
-      { id:'st8', title:'Reorganize the marketing supply closet', due:'', owners:'', status:'Not Done', size:'Big' }
+      { id:'st8', title:'Reorganize the marketing supply closet', due:'', owners:'', status:'Not Done', size:'Big' },
+      // Dec 1 (Doctor Outreach Log): the follow-up task a logged lunch made
+      { id:'st9', title:'Follow up with Granite Dental', details:'Lunch on '+fmtDate(d(-12))+' (Dr. Smith): Karen asked for more referral pads.', due:d(2), owners:becky, status:'Not Done', size:'Quick' }
     ],
+    // Dec 1 (Doctor Outreach Log): made-up touches with the sample referral doctors. Mingus View (Dr. Nguyen) has none.
+    drSmith:drs,
+    touches:[
+      { id:'tt1', date:d(-3), doctors:'Alvarez, Maria', office:'Granite Dental', kind:'Case Follow-Up', by:drs, note:'Thanked her for the quick call back. She liked the new referral pads.', source:'tap' },
+      { id:'tt2', date:d(-12), doctors:'', office:'Granite Dental', kind:'Lunch', by:drs, 'with':jared, note:'Lunch for the whole team. Karen asked for more referral pads.', source:'voice', follow_up:d(2), follow_who:becky, task_id:'st9' },
+      { id:'tt3', date:d(-41), doctors:'Patel, Nina', office:'Pine Ridge Smiles', kind:'Study Club', by:drs, note:'Sat together at study club. A new associate starts in January.', source:'tap' },
+      { id:'tt4', date:d(-20), doctors:'Hughes, Ann', office:'Sundog Dental', kind:'Society or Social', by:drs, note:'Chatted at the dental society dinner.', source:'meeting' },
+      { id:'tt5', date:d(-128), doctors:'Chen, David', office:'Thumb Butte Family Dental', kind:'Call', by:drs, note:'Quick check-in call. All good on their end.', source:'connecteam' },
+      { id:'tt6', date:d(-205), doctors:'Brooks, Sam', office:'Willow Creek Dentistry', kind:'CE Event', by:drs, 'with':becky, note:'Came to our CE night on cracked teeth.', source:'connecteam' }
+    ].map(x=>Object.assign({ 'with':'', follow_up:'', follow_who:'', task_id:'', created_at:at(-1), created_by:becky, updated_at:at(-1), updated_by:becky }, x)),
     // Nov 30 (slipping alerts): made-up offices and numbers, with the message Alfred drafts
     slips:[
       { key:'thumb butte family dental', name:'Thumb Butte Family Dental', recent:7, usual:21, pace:33, last_gift:'',
@@ -4086,7 +4220,21 @@ function MkLocal(store){
   return {
     apiSlipDismiss(me, key){ (store.slips||[]).forEach(x=>{ if (x.key===key) x.dismissed=true; }); return { ok:true }; },
     apiMarketing(me){ const deliveries=store.deliveries.filter(live);
-      return { deliveries:deliveries, posts:store.posts.filter(live), ideas:store.ideas.filter(live), offices:mkOffices(deliveries, []), approver:ap(), me:me, slips:(store.slips||[]).filter(x=>!x.dismissed), referrals:store.referrals||null, sheet:store.sheet||null, ramp:store.ramp||null, rampHist:store.rampHist||null }; },
+      return { deliveries:deliveries, posts:store.posts.filter(live), ideas:store.ideas.filter(live), offices:mkOffices(deliveries, []), approver:ap(), me:me, slips:(store.slips||[]).filter(x=>!x.dismissed), referrals:store.referrals||null, sheet:store.sheet||null, ramp:store.ramp||null, rampHist:store.rampHist||null,
+        touches:(store.touches||[]).filter(live), drSmith:store.drSmith||'' }; },
+    // Dec 1 (Doctor Outreach Log): same rules as apiSaveTouch, simplified; a follow-up date adds a sample Marketing task.
+    apiSaveTouch(me, t){ const cur=t.id?findIn('touches', t.id):null; if (t.id && !cur) throw new Error('That touch isn\'t there any more.');
+      const out=cur ? Object.assign({}, cur) : { id:id('t'), created_at:now(), created_by:me, source:t.source||'tap', task_id:'', date:S.data.today, by:store.drSmith||me };
+      ['date','office','kind','by','note','follow_up','follow_who'].forEach(k=>{ if (t[k]!=null) out[k]=String(t[k]).trim(); });
+      if (t.doctors!=null) out.doctors=[].concat(t.doctors).join('; '); if (t['with']!=null) out['with']=[].concat(t['with']).join(', ');
+      if (!out.office && !out.doctors) throw new Error('Pick the doctor or office first.');
+      if (TOUCH_KINDS.indexOf(out.kind)<0) throw new Error('Pick what kind of touch it was.');
+      const p=touchProblem(out.note); if (p) throw new Error('The note looks like it has '+p+'. Describe the relationship instead, never a patient.');
+      let task=null; if (out.follow_up && !out.task_id) { task={ id:id('st'), title:'Follow up with '+(touchDocs(out).length ? touchWho(out)+' · ' : '')+out.office, details:out.kind+(out.note?': '+out.note:''), due:out.follow_up, owners:out.follow_who||ap(), status:'Not Done', priority:'Medium', size:'Quick', area:'marketing', source:'Outreach Log', meeting_id:'', private:'', created_by:me, updated_at:now() };
+        (store.tasks=store.tasks||[]).push(task); out.task_id=task.id; }
+      out.updated_at=now(); out.updated_by=me; store.touches=store.touches||[];
+      if (cur) Object.assign(cur, out); else store.touches.push(out); return { touch:cur||out, task:task }; },
+    apiDeleteTouch(me, x){ const r=findIn('touches', x); if (r) { r.deleted_at=now(); r.deleted_by=me; } return { ok:true }; },
     apiSaveDelivery(me, d){ const cur=d.id?findIn('deliveries', d.id):null; if (d.id && !cur) throw new Error('That delivery isn\'t there any more.');
       const out=cur||{ id:id('d'), created_at:now(), created_by:me }; if (!cur) store.deliveries.push(out);
       ['office','date','gift','who','notes','status','doctor'].forEach(k=>{ if (d[k]!=null) out[k]=String(d[k]); });
@@ -4117,7 +4265,7 @@ function MkLocal(store){
       const l=String(r[mk]||'').split(',').filter(Boolean), i=l.indexOf(me); if (i>=0) l.splice(i,1); else l.push(me); r[mk]=l.join(',');
       r[ok]=String(r[ok]||'').split(',').filter(e=>e && e!==me).join(','); return r; },
     apiDeleteIdea(me, x){ const r=findIn('ideas', x); if (r) { r.deleted_at=now(); r.deleted_by=me; } return { ok:true }; },
-    apiRestoreMarketing(me, kind, x){ const k={ delivery:'deliveries', post:'posts', idea:'ideas' }[kind]; const r=(store[k]||[]).find(z=>z.id===x); if (r) { r.deleted_at=''; r.deleted_by=''; } return r||{ ok:true }; }
+    apiRestoreMarketing(me, kind, x){ const k={ delivery:'deliveries', post:'posts', idea:'ideas', touch:'touches' }[kind]; const r=(store[k]||[]).find(z=>z.id===x); if (r) { r.deleted_at=''; r.deleted_by=''; } return r||{ ok:true }; }
   };
 }
 
@@ -4627,6 +4775,7 @@ function renderSheetBody(){
   if (S.sheet==='sortfilter') { el.innerHTML=sortFilterSheet(); return; }
   if (S.sheet==='mk' && S.mk) { el.innerHTML=mkSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refoffice') { el.innerHTML=refOfficeSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='touch' && S.tc) { el.innerHTML=touchSheet(); el.scrollTop=top; return; }
   if (S.sheet==='refall') { el.innerHTML=refAllSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repdrill') { el.innerHTML=repDrillSheet(); el.scrollTop=top; return; }
   if (S.sheet==='repfilter') { el.innerHTML=repFilterSheet(); el.scrollTop=top; return; }
@@ -8026,7 +8175,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -8448,6 +8597,7 @@ document.addEventListener('input', e=>{
   if (k==='mq') { S.mq=e.target.value; searchMeetings(); return; }
   if (k==='tq') { S.tq=e.target.value; renderTopicResults(); return; }
   if (k==='kq') { S.kq=e.target.value; renderMkResults(); return; }
+  if (k==='tc-note') { if (S.tc) S.tc.item.note=e.target.value; const h=document.getElementById('tc-hint'); if (h) h.innerHTML=touchHint(e.target.value); return; }
   if (k==='refq') { S.refQ=e.target.value; const b=document.getElementById('refList'); if (b) b.innerHTML=refAllList(); return; }
   if (k==='title' && /\n/.test(e.target.value)) e.target.value=e.target.value.replace(/\n/g,' ');
   if (k==='tp-title' || k==='tp-ctx' || k==='tp-out') { if (S.topicEdit) { S.topicEdit[{ 'tp-title':'topic', 'tp-ctx':'context', 'tp-out':'outcome' }[k]]=e.target.value; queueTopic(800); } return; }
@@ -9200,6 +9350,7 @@ function makeMock(REAL){
     apiMarketing:()=>MK().apiMarketing(me), apiSaveDelivery:d=>MK().apiSaveDelivery(me,d), apiDeleteDelivery:x=>MK().apiDeleteDelivery(me,x),
     apiSavePost:p=>MK().apiSavePost(me,p), apiDeletePost:x=>MK().apiDeletePost(me,x), apiSaveIdea:i=>MK().apiSaveIdea(me,i), apiLikeIdea:(x,d)=>MK().apiLikeIdea(me,x,d),
     apiDeleteIdea:x=>MK().apiDeleteIdea(me,x), apiRestoreMarketing:(k,x)=>MK().apiRestoreMarketing(me,k,x),
+    apiSaveTouch:t=>MK().apiSaveTouch(me,t), apiDeleteTouch:x=>MK().apiDeleteTouch(me,x),
     apiChats:()=>chats.filter(c=>c.email===me).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,50).map(c=>({ id:c.id, title:c.title, at:c.at, n:c.msgs.filter(m=>m.role==='user').length })),
     apiChatGet:id=>{ const c=chats.find(x=>x.id===id && x.email===me); if (!c) throw new Error('That chat isn\'t there any more.'); return { id:c.id, title:c.title, at:c.at, msgs:c.msgs }; },
     apiChatSave:list=>{ [].concat(list).forEach(c=>{ const o=chats.find(x=>x.id===c.id); const row={ id:c.id, email:me, title:c.title, at:c.at, msgs:c.msgs }; if (o) Object.assign(o,row); else chats.push(row); }); return { ok:true, saved:[].concat(list).length }; },
