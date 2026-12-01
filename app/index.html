@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5abee10-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"7e29237-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -6176,6 +6176,8 @@ async function renderTimeToday(m){
     +(T.extra.length?'<h3 class="set-sec">Clocked In Without a Shift</h3><div class="set-card mrows">'+T.extra.map(x=>'<div class="set-row"><span>'+esc(x.name)+'<small>in '+hhmm(x.in)+(x.out?' · out '+hhmm(x.out):'')+'</small></span></div>').join('')+'</div>':'')
     +'<p class="set-note mt-m">Late means more than '+T.grace+' minutes after the shift starts. Tap a person for their timesheet.</p>';
 }
+const PD_ORDER=['missed','open','pending','sheet','changed','unsubmitted','overlap','noshow','over','long','flag','shortbreak','ot'];
+const PD_LABEL={ missed:'Missed Punches', open:'No Clock-Out', pending:'Change Requests Waiting', sheet:'Timesheets Not Approved', changed:'Changed After Approval', unsubmitted:'Approved Without Their Submission', overlap:'Overlapping Punches', noshow:'Scheduled, No Time', over:'Longer Than Scheduled', long:'Long Shifts', flag:'Flagged Punches', shortbreak:'Short Meal Breaks (Paid)', ot:'Overtime' };
 async function renderPayday(m){
   const head=backLink()+'<div class="head-row"><h2>Payday Review</h2></div>';
   if (!S.payday || (S.paydayPer && S.payday.period.start!==S.paydayPer)) {
@@ -6183,12 +6185,16 @@ async function renderPayday(m){
     try { S.payday=await call('apiPayday', S.paydayPer||''); } catch(e){ if (S.view==='payday') m.innerHTML=head+loadFail('the payday review'); return; }
     if (S.view!=='payday') return;
   }
-  const P=S.payday, per=P.period, ord=['missed','pending','sheet','overlap','noshow','over','long','flag','ot'], label={ missed:'Missed Punches', pending:'Change Requests Waiting', sheet:'Timesheets Not Approved', overlap:'Overlapping Punches', noshow:'Scheduled, No Time', over:'Longer Than Scheduled', long:'Long Shifts', flag:'Flagged Punches', ot:'Overtime' };
-  const groups=ord.map(k=>[k, P.issues.filter(i=>i.kind===k)]).filter(g=>g[1].length);
+  // Dec 1 (payday dry run, gap list B-10): every kind the server sends has a heading. Before, a shift with no clock-out in
+  // today's period (open), hours changed after approval (changed), approval without the person's own submission and short
+  // paid meal breaks were left off, so the card said Not Ready Yet with nothing below it to fix. A person already listed under
+  // Missed Punches isn't listed again under No Clock-Out.
+  const P=S.payday, per=P.period, ord=PD_ORDER, label=PD_LABEL, missed=P.issues.filter(i=>i.kind==='missed').map(i=>i.email);
+  const groups=ord.map(k=>[k, P.issues.filter(i=>i.kind===k && !(k==='open' && missed.indexOf(i.email)>=0))]).filter(g=>g[1].length);
   m.innerHTML=head
     +'<div class="ts-nav"><button type="button" class="iconbtn" data-act="pd-per" data-val="-14" aria-label="Previous pay period">‹</button><b>'+esc(fmtDate(per.start,{month:'short',day:'numeric'}))+' – '+esc(fmtDate(per.end,{month:'short',day:'numeric'}))+'</b><button type="button" class="iconbtn" data-act="pd-per" data-val="14" aria-label="Next pay period">›</button></div>'
     +(!P.people.length ? '<div class="card pd-ready no"><b>No Hours Yet</b><span>Nobody has time in this pay period.</span></div>'
-      : '<div class="card pd-ready '+(P.ready?'ok':'no')+'"><b>'+(P.ready?'Ready for Gusto':'Not Ready Yet')+'</b><span>'+(P.ready?'Every timesheet is approved and nothing is waiting.':'Clear the missed punches, waiting requests and unapproved timesheets below first.')+'</span></div>')
+      : '<div class="card pd-ready '+(P.ready?'ok':'no')+'"><b>'+(P.ready?'Ready for Gusto':'Not Ready Yet')+'</b><span>'+(P.ready?'Every timesheet is approved and nothing is waiting.':'Clear the missed punches, waiting requests, changed hours and unapproved timesheets below first.')+'</span></div>')
     +groups.map(([k,L])=>'<h3 class="set-sec">'+label[k]+' · '+L.length+'</h3><div class="card ts-card">'+L.map(i=>'<p class="pd-issue"><button type="button" class="linkbtn" data-act="tt-open" data-email="'+esc(i.email)+'">'+esc(i.text)+'</button></p>').join('')+'</div>').join('')
     +'<h3 class="set-sec">Hours</h3><div class="set-card mrows">'+P.people.map(r=>'<div class="set-row mk-row"><span class="mk-main">'+esc(r.name)+'<small>'+fmtHours(r.totals.regular)+' regular · '+fmtHours(r.totals.overtime)+' overtime</small></span>'+tsTag(r.status)+'</div>').join('')+'</div>'
     +'<button type="button" class="btn primary mt-l" data-act="pd-gusto">Download for Gusto</button>'
@@ -13971,6 +13977,7 @@ function makeMock(REAL){
       return { date:d, now:mNow(), grace:5, extra:[], rows:L.map((s,i)=>{ const st=+s.start.slice(0,2)*60+ +s.start.slice(3); const late=i===1?12:0; const status=mins<st?'upcoming':i===0?'on-time':i===1?'late':'not-in';
         return { email:s.email, name:nameOf(s.email), shift:{ start:s.start, end:s.end, title:s.title, office:s.office }, status:status, late:late, in:status==='on-time'||status==='late'?d+' '+String(Math.floor((st+late)/60)).padStart(2,'0')+':'+String((st+late)%60).padStart(2,'0')+':00':'', out:'', flags:'' }; }) }; },
     apiPayday:(per)=>{ const t=mockTeam(per||addDays(S.data.today,-14)), issues=[]; t.rows.forEach(r=>{ if (r.totals.overtime) issues.push({ kind:'ot', email:r.email, text:r.name+': '+r.totals.overtime+' h overtime.' }); if (r.status!=='approved') issues.push({ kind:'sheet', email:r.email, text:r.name+'\'s timesheet is '+(r.status==='submitted'?'submitted but not approved':'not submitted')+'.' }); if (r.flags) issues.push({ kind:'flag', email:r.email, text:r.name+' · a punch outside the office.' }); });
+      if (t.rows[0]) issues.push({ kind:'shortbreak', email:t.rows[0].email, text:t.rows[0].name+' took a 15-minute meal break on Thursday; it counts as paid (under 20 minutes).' });
       return { period:t.period, people:t.rows, issues:issues, ready:!issues.some(i=>i.kind==='sheet'), columns:[], rows:[] }; },
     apiGustoCsv:(per)=>{ const t=mockTeam(per); return { filename:'huddle-hours-'+t.period.start+'-to-'+t.period.end+'.csv', ready:false, csv:'Last Name,First Name,Email,Regular Hours,Overtime Hours,Period Start,Period End\n'+t.rows.map(r=>{ const p=r.name.replace(/^Dr\.? /,'').split(' '); return [p.slice(1).join(' '), p[0], r.email, r.totals.regular.toFixed(2), r.totals.overtime.toFixed(2), t.period.start, t.period.end].join(','); }).join('\n')+'\n' }; },
     apiSchedule:(id, wk)=>mockSched(id, wk), apiSaveShift:(x)=>{ const L=MSH(), cur=x.id && L.find(s=>s.id===x.id); const row=Object.assign(cur||{ id:'sh'+(L.length+1)+Date.now()%1000, status:'draft', claims:[] }, { schedule:x.schedule, office:x.office, email:x.email||'', date:x.date, start:x.start, end:x.end, title:x.title||'', note:x.note||'' });
