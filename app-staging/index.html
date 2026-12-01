@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"8d107c4-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"f4d7bdf-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -4585,7 +4585,7 @@ function touchProblem(text){
   if (/\b(chart|mrn|acct|account|ssn)\s*(#|no\.?|number)/i.test(t)) return 'a chart or account number';
   if (/\b\d{1,3}\s*(yo|y\/o|y\.o\.|yrs? old|years? old|year-old)\b/i.test(t)) return 'an age';
   if (/(^|\s)#\s?\d{1,2}\b|\btooth\s*(#|no\.?|number)?\s*\d{1,2}\b|\b(upper|lower)\s+(left|right)\s+(molar|premolar|bicuspid|incisor|canine)/i.test(t)) return 'a tooth';
-  if (/\b(Mr|Mrs|Ms|Miss)\.?\s+[A-Z][a-z]+/.test(t) || /\b(patient|pt)\s+(named\s+)?(?!Dr\b)[A-Z][a-z]{2,}/.test(t) || /\b([Cc]ase|[Rr]eferral)\s+(for|of)\s+(?!Dr\b|The\b)[A-Z][a-z]{2,}/.test(t)) return 'a patient\'s name';
+  if (/\b(Mr|Mrs|Ms|Miss)\.?\s+[A-Z][a-z]+/.test(t) || /\b([Pp]atient|[Pp]ts?)\.?\s+(named\s+)?(?!Dr\b)[A-Z][a-z]{2,}/.test(t) || /\b([Pp]atient|[Pp]ts?)\.?\s+(named\s+)?[A-Z]\.?\s?[A-Z]\b/.test(t) || /\b([Cc]ase|[Rr]eferral)\s+(for|of)\s+(?!Dr\b|The\b)[A-Z][a-z]{2,}/.test(t)) return 'a patient\'s name';
   const clinical=/\b(pain|swelling|swollen|abscess\w*|fractur\w*|infect\w*|necro\w*|pulpitis|lesion\w*|symptom\w*|diagnos\w*|dx|biopsy|sinus tract|resorption|perforat\w*|retreat\w*|rct|apico\w*|extract\w*|antibiotic\w*|medication\w*|allerg\w*|x-?rays?|radiograph\w*|cbct)\b/i;
   if (/\b(patient|patient's|pt|pts)\b/i.test(t) && clinical.test(t)) return 'a patient\'s health details';
   if (/\b(he|she|his|her)\b/i.test(t) && /\b(pain|swelling|swollen|abscess\w*|fractur\w*|infect\w*|necro\w*|pulpitis|lesion\w*|symptom\w*|diagnos\w*|biopsy|sinus tract|resorption)\b/i.test(t)) return 'a patient\'s health details';

@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"8d107c4-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"f4d7bdf-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -4576,7 +4576,7 @@ function touchProblem(text){
   if (/\b(chart|mrn|acct|account|ssn)\s*(#|no\.?|number)/i.test(t)) return 'a chart or account number';
   if (/\b\d{1,3}\s*(yo|y\/o|y\.o\.|yrs? old|years? old|year-old)\b/i.test(t)) return 'an age';
   if (/(^|\s)#\s?\d{1,2}\b|\btooth\s*(#|no\.?|number)?\s*\d{1,2}\b|\b(upper|lower)\s+(left|right)\s+(molar|premolar|bicuspid|incisor|canine)/i.test(t)) return 'a tooth';
-  if (/\b(Mr|Mrs|Ms|Miss)\.?\s+[A-Z][a-z]+/.test(t) || /\b(patient|pt)\s+(named\s+)?(?!Dr\b)[A-Z][a-z]{2,}/.test(t) || /\b([Cc]ase|[Rr]eferral)\s+(for|of)\s+(?!Dr\b|The\b)[A-Z][a-z]{2,}/.test(t)) return 'a patient\'s name';
+  if (/\b(Mr|Mrs|Ms|Miss)\.?\s+[A-Z][a-z]+/.test(t) || /\b([Pp]atient|[Pp]ts?)\.?\s+(named\s+)?(?!Dr\b)[A-Z][a-z]{2,}/.test(t) || /\b([Pp]atient|[Pp]ts?)\.?\s+(named\s+)?[A-Z]\.?\s?[A-Z]\b/.test(t) || /\b([Cc]ase|[Rr]eferral)\s+(for|of)\s+(?!Dr\b|The\b)[A-Z][a-z]{2,}/.test(t)) return 'a patient\'s name';
   const clinical=/\b(pain|swelling|swollen|abscess\w*|fractur\w*|infect\w*|necro\w*|pulpitis|lesion\w*|symptom\w*|diagnos\w*|dx|biopsy|sinus tract|resorption|perforat\w*|retreat\w*|rct|apico\w*|extract\w*|antibiotic\w*|medication\w*|allerg\w*|x-?rays?|radiograph\w*|cbct)\b/i;
   if (/\b(patient|patient's|pt|pts)\b/i.test(t) && clinical.test(t)) return 'a patient\'s health details';
   if (/\b(he|she|his|her)\b/i.test(t) && /\b(pain|swelling|swollen|abscess\w*|fractur\w*|infect\w*|necro\w*|pulpitis|lesion\w*|symptom\w*|diagnos\w*|biopsy|sinus tract|resorption)\b/i.test(t)) return 'a patient\'s health details';
