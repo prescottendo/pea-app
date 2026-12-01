@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"7cefd68-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"61dd7ee-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -43,13 +43,13 @@
       if (!apple) return 1;
       var p = document.createElement('span'); p.style.font = '-apple-system-body'; p.style.position = 'absolute'; p.style.visibility = 'hidden'; p.textContent = 'A';
       document.documentElement.appendChild(p); var px = parseFloat(getComputedStyle(p).fontSize); p.remove();
-      return px ? Math.min(1.6, Math.max(.85, Math.round(px / 17 * 100) / 100)) : 1;
+      return px ? Math.min(2, Math.max(.85, Math.round(px / 17 * 100) / 100)) : 1;   // Critique 5 stage 3: up to 2x (iPhone's accessibility sizes)
     } catch (e) { return 1; }
   }
   function ltApplyText() {
     var v = 'auto'; try { v = localStorage.getItem('lt-text') || 'auto'; } catch (e) {}
-    var n = Number(v), ts = v !== 'auto' && n >= .8 && n <= 1.5 ? n : ltAutoSize();
-    document.documentElement.style.setProperty('--ts', ts); document.documentElement.classList.toggle('ts-big', ts >= 1.12);
+    var n = Number(v), ts = v !== 'auto' && n >= .8 && n <= 2 ? n : ltAutoSize();
+    document.documentElement.style.setProperty('--ts', ts); document.documentElement.classList.toggle('ts-big', ts >= 1.12); document.documentElement.classList.toggle('ts-xl', ts >= 1.3);
     return ts;
   }
   ltApplyText();
@@ -828,12 +828,12 @@
   /* Nov 17 (option C): one navy block for the Rally Cry, Strategic Anchors and Defining Objectives, split by gold rules. */
   /* Nov 18 (Brayden's pick D, "Cream Card"; Design Picks/Rally Cry Background Options): a warm light card with navy text and a
      gold edge, so it sits with the other cards instead of a heavy navy block. Colors are variables so dark mode swaps them. */
-  .strat-block { --sb-bg:#FBF7EC; --sb-ink:#0A345A; --sb-sub:#5F5F5F; --sb-key:#9A7B2E; --sb-rule:#E3D6B4; --sb-edge:#C6A85C; --sb-edit:#0A345A;
+  .strat-block { --sb-num:#7A5F1E; --sb-bg:#FBF7EC; --sb-ink:#0A345A; --sb-sub:#5F5F5F; --sb-key:#7A5F1E;   /* Critique 5 stage 3: gold text at 4.5:1 or better */ --sb-rule:#E3D6B4; --sb-edge:#C6A85C; --sb-edit:#0A345A;
     --sb-g:#2E7D4F; --sb-y:#8A6418; --sb-yd:#D4A017; --sb-r:#B3261E; --sb-none:#8A8A8A;
     background:var(--sb-bg); color:var(--sb-ink); border:1px solid var(--sb-rule); box-shadow:inset 4px 0 0 var(--sb-edge); border-radius:14px; padding:0 18px 0 22px; margin:20px 0 8px; }
-  :root[data-theme="dark"] .strat-block { --sb-bg:#1A2533; --sb-ink:#E6E6E6; --sb-sub:#A3A3A3; --sb-key:#C6A85C; --sb-rule:#3A4656; --sb-edit:#E6D7AE;
+  :root[data-theme="dark"] .strat-block { --sb-num:#C6A85C; --sb-bg:#1A2533; --sb-ink:#E6E6E6; --sb-sub:#A3A3A3; --sb-key:#C6A85C; --sb-rule:#3A4656; --sb-edit:#E6D7AE;
     --sb-g:#6FCF97; --sb-y:#F1DB8A; --sb-yd:#E8C547; --sb-r:#F08A80; --sb-none:#9AA3AD; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .strat-block { --sb-bg:#1A2533; --sb-ink:#E6E6E6; --sb-sub:#A3A3A3; --sb-key:#C6A85C; --sb-rule:#3A4656; --sb-edit:#E6D7AE;
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .strat-block { --sb-num:#C6A85C; --sb-bg:#1A2533; --sb-ink:#E6E6E6; --sb-sub:#A3A3A3; --sb-key:#C6A85C; --sb-rule:#3A4656; --sb-edit:#E6D7AE;
     --sb-g:#6FCF97; --sb-y:#F1DB8A; --sb-yd:#E8C547; --sb-r:#F08A80; --sb-none:#9AA3AD; } }
   .sb-sec { padding:16px 0; border-top:1px solid var(--sb-rule); } .sb-sec:first-child { border-top:none; padding-top:18px; }
   .sb-k { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:var(--fs-cap); font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--sb-key); margin-bottom:9px; }
@@ -842,7 +842,7 @@
   .sb-cry { margin:0; font-family:var(--serif); font-weight:600; font-size:calc(var(--fs-title) * 1.12); line-height:1.16; color:var(--sb-ink); }
   .sb-an, .sb-ob { list-style:none; margin:0; padding:0; }
   .sb-an li { display:flex; gap:12px; align-items:baseline; padding:5px 0; font-weight:500; line-height:1.3; }
-  .sb-an i { font-style:normal; font-family:var(--serif); font-weight:600; color:var(--sb-edge); width:22px; flex:none; font-size:1.1em; }
+  .sb-an i { font-style:normal; font-family:var(--serif); font-weight:600; color:var(--sb-num); width:22px; flex:none; font-size:1.1em; }
   .sb-ob li { padding:7px 0; }
   .sb-tx { display:block; font-weight:500; line-height:1.3; }
   .sb-st { display:inline-flex; align-items:center; gap:6px; margin-top:5px; font-size:var(--fs-cap); color:var(--sb-sub); background:none; border:none; padding:0; }
@@ -851,6 +851,7 @@
   .sb-st.green i { background:var(--sb-g); border-color:var(--sb-g); } .sb-st.green span { color:var(--sb-g); }
   .sb-st.yellow i { background:var(--sb-yd); border-color:var(--sb-yd); } .sb-st.yellow span { color:var(--sb-y); font-weight:600; }
   .sb-st.red i { background:var(--sb-r); border-color:var(--sb-r); } .sb-st.red span { color:var(--sb-r); font-weight:600; }
+  .sb-st.none span { color:var(--sb-num); font-weight:600; }
   /* Nov 17: the live agenda (meeting screen) */
   .ag-board { padding:14px 14px 10px; }
   .ag-top { display:flex; align-items:center; gap:8px; } .ag-top h3 { margin:0; } .ag-top .muted { flex:1; font-size:var(--fs-cap); }
@@ -904,7 +905,7 @@
   .strat-block + .set-sec { margin-top:20px; }
   .home-row { display:grid; grid-template-columns:1fr auto auto; gap:10px; align-items:center; }
   .hcount { min-width:28px; height:24px; padding:0 8px; border-radius:999px; display:inline-grid; place-items:center; font-weight:600; font-size:var(--fs-sub); background:var(--line-soft); color:var(--ink); }
-  .hcount.late { background:var(--p-high, #D64545); color:#fff; } .hcount.gold { background:var(--gold); color:#142640; }
+  .hcount.late { background:#B83232; color:#fff; } .hcount.gold { background:var(--gold); color:#142640; }
   .act-row { display:grid; grid-template-columns:32px 1fr auto; gap:10px; align-items:start; text-align:left; }
   .act-ico { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:15px; background:var(--line-soft); color:var(--heading); }
   .act-mention { background:var(--gold); color:#142640; } .act-done { background:#3E9B5B; color:#fff; } .act-assigned { background:var(--primary); color:#fff; }
@@ -951,6 +952,7 @@
   .timer-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:4px 0 8px; }
   .timer-row .bigtimer { margin:0; }
   .step-card.compact { padding:12px 16px; }
+  .step-title:focus:not(:focus-visible) { outline:none; }
   .step-card.compact .step-title { font-size:var(--fs-title); margin:4px 0 4px; }
   .step-line { display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-weight:600; color:var(--heading); font-variant-numeric:tabular-nums; }
   .up-next { margin-top:8px; }
@@ -1230,9 +1232,10 @@
   .chat-list .chat-row.busy { opacity:.6; }
   .chat-del { position:absolute; right:0; top:0; bottom:0; width:88px; border:none; background:var(--red); color:var(--card); font-weight:600; font-size:var(--fs-sub); }
   .chat-swipe.open .chat-row { transform:translateX(-88px); }
-  .chat-x { display:none; width:28px; height:28px; border-radius:50%; place-items:center; color:var(--muted); flex:none; }
-  .chat-x svg { width:16px; height:16px; }
-  @media (hover:hover) { .chat-row:hover .chat-x { display:grid; } .chat-x:hover { color:var(--red); background:var(--red-soft); } }
+  .chat-list .chat-row { padding-right:56px; }
+  .chat-x { position:absolute; right:6px; top:50%; margin-top:-22px; z-index:2; display:grid; width:44px; height:44px; border:none; background:none; border-radius:50%; place-items:center; color:var(--muted); }
+  .chat-x svg { width:16px; height:16px; } .chat-swipe.open .chat-x { display:none; }
+  @media (hover:hover) { .chat-x:hover { color:var(--red); background:var(--red-soft); } }
   .alf-reqs + .alf-reqs { margin-top:-4px; }
   .alf-reqs { align-self:stretch; display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); background:var(--card); color:var(--heading);
     border-radius:12px; padding:10px 14px; min-height:44px; font-size:var(--fs-sub); font-weight:600; }
@@ -1396,6 +1399,7 @@
   .shot-line { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   /* AP-3: the iPhone's own switch (<input type="checkbox" switch>, iOS 17.4+); other browsers get the same look drawn here. */
   input.sw { flex:none; margin:0; width:50px; height:30px; accent-color:var(--header); cursor:pointer; }
+  label.set-row:has(input.sw) { min-height:44px; }   /* the whole row toggles the switch: a 44pt target */
   html.no-switch input.sw { -webkit-appearance:none; appearance:none; border-radius:999px; background:var(--line); position:relative; transition:background .2s; }
   html.no-switch input.sw::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
   html.no-switch input.sw:checked { background:var(--header); }
@@ -1410,8 +1414,9 @@
   .welcome li svg { flex:none; width:28px; height:28px; color:var(--heading); }
   .welcome li b { display:block; color:var(--heading); }
   /* AC-1: small controls keep their look but get an invisible tap area at least 44pt each way. */
-  :where(.mentions button, .quick-dates button, .seg button, .chipbtn, .back, .linkbtn, .chips button, .alf-head button, .person, .btn.sm, .tv-exit) { position:relative; }
-  :where(.mentions button, .quick-dates button, .seg button, .chipbtn, .back, .linkbtn, .chips button, .alf-head button, .person, .btn.sm, .tv-exit)::after {
+    /* Critique 5 stage 3: capsules (＋ New Task…), Undo in a toast, Alfred's send and header buttons, Leave and the mic pill get 44pt too. */
+:where(.mentions button, .quick-dates button, .seg button, .chipbtn, .back, .linkbtn, .chips button, .alf-head button, .person, .btn.sm, .tv-exit, .capsule, .toast button, .alf-tools button, button.send, .alf-head a, .mic-pill) { position:relative; }
+  :where(.mentions button, .quick-dates button, .seg button, .chipbtn, .back, .linkbtn, .chips button, .alf-head button, .person, .btn.sm, .tv-exit, .capsule, .toast button, .alf-tools button, button.send, .alf-head a, .mic-pill)::after {
     content:""; position:absolute; top:min(0px, calc(50% - 22px)); bottom:min(0px, calc(50% - 22px)); left:min(0px, calc(50% - 22px)); right:min(0px, calc(50% - 22px)); }
   /* BUG-7: iPhones zoom into any field smaller than 16px, so fields never go below 16px, whatever the text size. */
   input, select, textarea { font-size:max(16px, 1em) !important; }
@@ -1718,9 +1723,8 @@
     background:var(--bubble); color:var(--bubble-ink); border:1px solid var(--bubble-line); font-size:var(--fs-cap); font-weight:600; line-height:1;
     display:grid; place-items:center; font-variant-numeric:tabular-nums; }
   /* Overdue: the same red as the High priority dot, with a thin white ring. */
-  .fbadge.late { background:var(--p-high); color:#FFFFFF; border:1.5px solid #FFFFFF; }
-  [data-theme=dark] .fbadge.late { background:#E25555; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .fbadge.late { background:#E25555; } }
+  .fbadge.late, [data-theme=dark] .fbadge.late { background:#B83232; color:#FFFFFF; border:1.5px solid #FFFFFF; }   /* Critique 5 stage 3: 4.5:1 with white */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .fbadge.late { background:#B83232; } }
   .face-name { font-size:var(--fs-cap); color:var(--muted); line-height:1.15; text-align:center; }
   .face.on .face-name { color:var(--heading); font-weight:600; }
   .face-sel { font-size:var(--fs-sub); color:var(--muted); margin:-4px 4px 16px; }
@@ -1751,6 +1755,14 @@
 
   /* Meetings | Decisions | Strat. Topics: three equal tabs. */
   .seg.mtab > button { flex:1 1 0; min-width:0; padding-left:6px; padding-right:6px; }
+  /* Critique 5 stage 3 (Dec 1, Brayden): big text never cuts words off. From 1.12x the switches and the meeting's bottom bar
+     wrap their words; from 1.3x the switches become a two-column grid and the bottom bar stacks (Next gets its own row). */
+  .ts-big .mtab button, .ts-big .live-ctl .ctl-row > .btn { white-space:normal; overflow:visible; text-overflow:clip; line-height:1.15; }
+  .ts-xl .seg.mtab { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .ts-xl .live-ctl .ctl-row, .ts-xl .live-ctl .ctl-row.has-hat { grid-template-columns:1fr 1fr; }
+  .ts-xl .live-ctl .ctl-row > .btn.primary { grid-column:1 / -1; }
+  .ts-xl .live-ctl .ctl-row.one { grid-template-columns:1fr; }
+  .ts-big .live-head .lh-mid { white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2; }
 
   /* Overdue dates: the same gray text, in italics (red stays for High priority). */
   .due.late, .meta .due.late { color:var(--muted); font-weight:400; font-style:italic; }
@@ -1954,7 +1966,7 @@
   <section class="alf-panel" id="alfPanel" role="dialog" aria-modal="true" aria-label="Alfred chat" tabindex="-1">
     <div class="alf-head"><span class="alf-grab" aria-hidden="true"></span><span class="t"><b>Alfred</b></span><span class="hat"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="8" y="6.7" width="16" height="14.6" rx="1"/><rect x="8" y="15.9" width="16" height="3" class="hat-band"/><path d="M5 19.7Q16 21.7 27 19.7L27 21.68Q16 26.92 5 21.68Z"/></svg></span>
       <span class="alf-tools"><button type="button" class="alf-clock" data-act="alf-history" aria-label="Past Chats and Your Requests" title="Past Chats and Your Requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.8v4.7h4.7"/><path d="M12 7.5v4.7l3.2 1.9"/></svg></button><button type="button" class="alf-new" data-act="alf-new" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13"/><path d="M17.6 3.6a1.9 1.9 0 0 1 2.8 2.8L12 14.8l-3.6.8.8-3.6z"/></svg></button></span><button type="button" class="alf-x" data-act="alf-close" aria-label="Close Alfred">Close</button></div>
-    <div class="alf-msgs" id="alfMsgs" aria-live="polite"></div>
+    <div class="alf-msgs" id="alfMsgs"></div>
     <div class="alf-foot">
       <div class="alf-tools"><span class="note" id="alfNote"></span></div>
       <div class="alf-input cbox"><button type="button" class="alf-pickbtn" data-act="alf-pick" aria-label="Point at something on the screen" title="Point at something on the screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.9-2.5L4.3 15.2a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg></button><textarea id="alfInput" rows="1" placeholder="Ask Alfred…" aria-label="Message Alfred"></textarea><span class="rec-hint" aria-hidden="true">Recording… press <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg> to stop</span><button type="button" class="alf-pickbtn alf-mic" id="alfMic" data-act="alf-mic" aria-label="Record a message" title="Record a message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span class="mic-t" aria-hidden="true"></span></button><button type="button" class="send" data-act="alf-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
@@ -1979,7 +1991,9 @@ const MARKS = { Low:'<i class="pdot p-low" aria-hidden="true"></i>', Medium:'<i 
 // sign-in), the old Google address (google.script.run) and the sample-data preview in a plain browser (Mock).
 const WEB = window.HUDDLE_WEB && window.HUDDLE_WEB.api ? window.HUDDLE_WEB : null;
 const MOCK = !WEB && !(window.google && google.script && google.script.run);
-const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Critique 5 stage 3: follows the setting live (turning Reduce Motion on or off applies without reopening the app).
+let REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+try { const mq=matchMedia('(prefers-reduced-motion: reduce)'), f=e=>{ REDUCED=e.matches; }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); } catch(e){}
 // Batch 3 (Nov 11): one set of motion values for the script, the same as the CSS tokens (--ease-ios, --ease-out,
 // --ease-in, --d-nav, --spring). The spring uses linear() where the browser has it, else a cubic with a little overshoot.
 const EASE = { ios:'cubic-bezier(.32,.72,0,1)', out:'cubic-bezier(.2,.8,.2,1)', in:'cubic-bezier(.4,0,1,1)',
@@ -2251,8 +2265,9 @@ function restorePrefs(saved){
   try { ltApplyText(); } catch(e){}
 }
 // LB-10 / AP-8: a size applies as soon as it's tapped. Match iPhone (auto) is the default; the head script does the work.
-const TEXT_SIZES = [['auto','Match iPhone','Follows the text size set on your iPhone'],['0.9','Small'],['1','Default'],['1.12','Large'],['1.25','Extra Large']];
-function textMode(){ const v=pref('lt-text','auto'), n=Number(v); return v!=='auto' && n>=.8 && n<=1.5 ? String(n) : 'auto'; }
+// Critique 5 stage 3 (Dec 1, Brayden): back in Account, with two bigger sizes (up to 2x).
+const TEXT_SIZES = [['auto','Match iPhone','Follows the text size set on your iPhone'],['0.9','Small'],['1','Default'],['1.12','Large'],['1.25','Extra Large'],['1.5','Huge'],['2','Largest']];
+function textMode(){ const v=pref('lt-text','auto'), n=Number(v); return v!=='auto' && n>=.8 && n<=2 ? String(n) : 'auto'; }
 function textSize(){ return Number(getComputedStyle(document.documentElement).getPropertyValue('--ts'))||1; }
 function setTextSize(v){ setPref('lt-text', String(v)); ltApplyText(); }
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && textMode()==='auto') ltApplyText(); });   // the iPhone's size may have changed
@@ -3027,7 +3042,7 @@ function focusCard(f, opts){
   const sec=(label, body, extra)=>'<div class="sb-sec"><div class="sb-k"><span>'+label+'</span>'+(extra||'')+'</div>'+body+'</div>';
   const obList=list=>'<ul class="sb-ob">'+list.map(x=>{ const v=st[x]||'', t=OBJ_TAG[v];
     const line='<i class="'+(v||'none')+'" aria-hidden="true"></i><span>'+(t || (ap ? 'Set Status' : ''))+'</span>';
-    return '<li><span class="sb-tx">'+esc(x)+'</span>'+(ap ? '<button type="button" class="sb-st '+(v||'none')+'" data-act="obj-status" data-text="'+esc(x)+'" aria-label="Status: '+(t||'none')+'. Tap to change">'+line+'</button>'
+    return '<li><span class="sb-tx">'+esc(x)+'</span>'+(ap ? '<button type="button" class="sb-st '+(v||'none')+'" data-act="obj-status" data-text="'+esc(x)+'" aria-label="'+esc(x)+': '+(t||'no status yet')+'. Tap to change">'+line+'</button>'
       : t ? '<span class="sb-st '+v+'">'+line+'</span>' : '')+'</li>'; }).join('')+'</ul>';
   // Nov 23 (Brayden): every section shows, empty ones with "Nothing here yet".
   const none='<p class="sb-none">Nothing here yet</p>';
@@ -3152,7 +3167,11 @@ function scorecardHtml(list, month, opts){
     else if (x.viz==='percentile') viz=scPct(v, x.goal!=null && x.goal!=='' ? Number(x.goal) : null);
     const pill=x.viz==='enps' && !x.empty ? '<span class="t-pill '+st+'">'+enpsBand(v)[2]+'</span>' : chip(x);
     const foot=[x.viz==='percentile' && x.goal!=null && v<x.goal ? fmtNum(x.goal-v,'')+' points under goal' : goalTxt, x.foot||''].filter(Boolean).join('<br>');
-    const tap=(opts.edit?' data-act="sc-goal" data-name="'+esc(x.name)+'" role="button" tabindex="0" aria-label="'+esc(x.name)+': set its goal"':'');
+    // Critique 5 stage 3 (Dec 1, Brayden): each tile reads as one sentence: name, value, change, goal and how it's doing.
+    const stWord={ on:'on track', near:'close to goal', off:'off track' }[st]||'';
+    const say=[esc(x.name)+': '+(x.empty?'nothing here yet':esc(fmtNum(v, x.unit))), prev!=null && !x.empty ? (v>prev?'up ':v<prev?'down ':'no change')+(v!==prev?esc(fmtNum(Math.abs(Math.round((v-prev)*10)/10),''))+' from last month':'') : '',
+      goalTxt ? 'goal '+(x.better==='down'?'at most ':'')+esc(fmtNum(x.goal, x.unit)) : 'no goal set yet', stWord].filter(Boolean).join(', ');
+    const tap=(opts.edit?' data-act="sc-goal" data-name="'+esc(x.name)+'" role="button" tabindex="0" aria-label="'+say+'. Tap to set its goal"':' role="group" aria-label="'+say+'"');
     const cls=st+(x.empty?' empty':'');
     if (x.viz==='percentile') return '<div class="card sc-tile wide '+cls+'"'+tap+'><div><div class="t-name">'+esc(x.name)+' '+pill+'</div><div class="t-num">'+fmtNum(v, x.unit)+'<small>'+esc(small)+'</small></div><div class="t-foot">'+foot+'</div></div><div class="t-wide-viz">'+viz+'</div></div>';
     return '<div class="card sc-tile '+cls+'"'+tap+'><div class="t-name">'+esc(x.name)+' '+pill+'</div><div class="t-num">'+fmtNum(v, x.unit)+'<small>'+esc(small)+'</small></div><div class="t-viz-box">'+viz+'</div><div class="t-foot">'+foot+'</div></div>';
@@ -3193,6 +3212,7 @@ const SAMPLE_COVERS={
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   postapprove:'sampleMkt: two posts wait for Becky (the sample person is the marketing approver): Approve on each row, read-only view when opened',
   reviewready:'Mock Review: two flagged cards (one Owner Unclear with owner chips) and two that look fine (Approve 2 Ready)',
+  textsize:'Account › Text Size works the same in sample mode (this device only)',
   sampledata:'the switch itself: Account › Show Sample Data turns on the whole Mock (Marketing for Ashley); the tour\'s last step and the empty Tasks / Meetings lists offer it too',
   autolisten:'practice meeting: Start plays the practice conversation at once; the mic pill under the header shows Listening / Paused (tap to pause and resume)',
   moverest:'practice meeting › Accountability: sample people have undated items (Move the Rest, red count on Next)',
@@ -3223,7 +3243,7 @@ const SAMPLE_COVERS={
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
 const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='wk-day' || a==='wk-move' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -3886,7 +3906,7 @@ function mkPickMatches(q){
 function mkPickHtml(){ const el=document.getElementById('mk-office'), list=mkPickMatches(el && el.value);
   return list.length ? list.map((x,i)=>'<button type="button" class="set-row" data-act="mk-pick-doc" data-i="'+i+'"><span>'+esc(x.label)+'<small>'+esc(x.sub)+'</small></span></button>').join('') : ''; }
 function platIcons(p){ const on=String(p||'').split(',').map(s=>s.trim()); const got=PLATS.filter(x=>on.indexOf(x[0])>=0);
-  return '<span class="plats" aria-label="'+esc(got.map(x=>x[0]).join(', ')||'No place picked')+'">'+(got.length?got.map(x=>'<i class="plat '+x[1]+'">'+x[2]+'</i>').join(''):'<i class="plat none">?</i>')+'</span>'; }
+  return '<span class="plats" role="img" aria-label="'+esc(got.map(x=>x[0]).join(', ')||'No place picked')+'">'+(got.length?got.map(x=>'<i class="plat '+x[1]+'">'+x[2]+'</i>').join(''):'<i class="plat none">?</i>')+'</span>'; }
 function postRow(p){
   const when=p.post_on ? fmtDate(p.post_on) : (p.stage==='Posted' && p.posted_at ? fmtDate(String(p.posted_at).slice(0,10)) : 'No date');
   const main=platIcons(p.platforms)
@@ -3937,7 +3957,7 @@ function mkWeekHtml(){
   const count=d=>{ const x=items(d); return x.dl.length+x.po.length+x.tk.length; };
   const strip='<div class="wk-nav"><button type="button" class="linkbtn" data-act="wk-move" data-val="-1" aria-label="Previous week">‹</button>'
     +'<div class="wk-strip" role="group" aria-label="Days">'+[0,1,2,3,4,5,6].map(i=>{ const d=addDays(mon,i), n=count(d);
-      return '<button type="button" class="wk-day'+(d===day?' on':'')+(d===today?' today':'')+'" data-act="wk-day" data-val="'+d+'" aria-pressed="'+(d===day)+'"><small>'+fmtDate(d,{weekday:'short'})+'</small><b>'+Number(d.slice(8))+'</b>'+(n?'<i class="dot" aria-label="'+n+' planned"></i>':'<i></i>')+'</button>'; }).join('')+'</div>'
+      return '<button type="button" class="wk-day'+(d===day?' on':'')+(d===today?' today':'')+'" data-act="wk-day" data-val="'+d+'" aria-pressed="'+(d===day)+'"><small>'+fmtDate(d,{weekday:'short'})+'</small><b>'+Number(d.slice(8))+'</b>'+(n?'<i class="dot" role="img" aria-label="'+n+' planned"></i>':'<i></i>')+'</button>'; }).join('')+'</div>'
     +'<button type="button" class="linkbtn" data-act="wk-move" data-val="1" aria-label="Next week">›</button></div>';
   const x=items(day), bell=day>=today ? '<small class="wk-bell">🔔 4:00pm '+esc(fmtDate(addDays(day,-1),{weekday:'short'}))+' · 7:30am</small>' : '';
   const rows=[].concat(
@@ -4565,6 +4585,7 @@ function renderMore(m){
     // Nov 16 (Brayden): Appearance came back (Automatic, Light, Dark); saved on this device.
     +'<h3 class="set-sec">Appearance</h3><div class="set-card set-pad"><div class="seg" role="group" aria-label="Appearance">'
     +['auto','light','dark'].map(v=>'<button type="button" class="'+(theme()===v?'on':'')+'" data-act="theme-set" data-val="'+v+'"><span class="th-ico">'+THEME_ICON[v]+'</span> '+THEME_NAME[v]+'</button>').join('')+'</div></div>'
+    +'<h3 class="set-sec">Text Size</h3><div class="set-card" role="radiogroup" aria-label="Text size">'+TEXT_SIZES.map(([v,l,d])=>'<button type="button" class="set-row" role="radio" aria-checked="'+(textMode()===v)+'" data-act="text-size" data-val="'+v+'"><span'+(v!=='auto'?' style="font-size:calc(var(--fs-body) / var(--ts, 1) * '+v+')"':'')+'>'+l+(d?'<small>'+d+'</small>':'')+'</span><span class="chk" aria-hidden="true">✓</span></button>').join('')+'</div>'
     +'<h3 class="set-sec">General</h3><div class="menu more-menu">'   // Nov 17 (Brayden): the group's name
     +gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':'')
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
@@ -4757,7 +4778,7 @@ function meetingName(t){ const mt=t.meeting_id && S.data.meetings && S.data.meet
 // AP-2: one gray line under the title: "Due Thu, Nov 13 · !! · In Progress · From Weekly Tactical".
 function metaLine(t){
   const bits=[dueText(t)];
-  if (MARKS[t.priority] && S.view!=='review') bits.push('<span class="pm" title="'+esc(t.priority)+' priority" aria-label="'+esc(t.priority)+' priority">'+MARKS[t.priority]+'</span>');
+  if (MARKS[t.priority] && S.view!=='review') bits.push('<span class="pm" role="img" title="'+esc(t.priority)+' priority" aria-label="'+esc(t.priority)+' priority">'+MARKS[t.priority]+'</span>');
   if (t.status==='In Progress') bits.push('<span class="tag prog">In Progress</span>');
   if (t.status==='Blocked') bits.push('<span class="tag blk">Blocked</span>');
   if (t.status==='Needs Review') bits.push('<span>For '+esc(listNames(owners(t).map(firstName))||'no one yet')+'</span>');
@@ -4775,7 +4796,7 @@ function sourceLink(t){
   return '<div class="small muted">From '+(mt && docUrl(mt.summary_url) ? '<a class="doc linkbtn" href="'+esc(docUrl(mt.summary_url))+'" target="_blank">'+esc(text)+'</a>' : esc(text))+'</div>';
 }
 // The title is the row's button for VoiceOver and the keyboard (the whole row still opens on a tap).
-function cardTitle(t, dot){ return '<div class="title" role="button" tabindex="0">'+(dot?'<i class="chg-dot" aria-label="Changed since you last looked"></i>':'')+(isPriv(t)?LOCK:'')+esc(t.title)+'</div>'; }
+function cardTitle(t, dot){ return '<div class="title" role="button" tabindex="0">'+(dot?'<i class="chg-dot" role="img" aria-label="Changed since you last looked"></i>':'')+(isPriv(t)?LOCK:'')+esc(t.title)+'</div>'; }
 function waitName(w){ w=String(w||''); return w.indexOf('@')>0 ? firstName(w) : w; }
 // NF-3 (Nov 12): a small gold dot on Team Tasks for a task someone else changed since you last looked at Team Tasks (or opened it).
 function stampNow(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()); }
@@ -4814,7 +4835,7 @@ function dateLine(t){
   if (t.status==='Done') return '<span class="due plain">Done'+(t.completed_at?' '+esc(short(t.completed_at)):'')+'</span>';
   if (!t.due) return '';
   const rel=t.due===S.data.today?'Today':t.due===addDays(S.data.today,1)?'Tomorrow':t.due===addDays(S.data.today,-1)?'Yesterday':'';   // Critique 4 (#31)
-  if (isLate(t)) return '<span class="due late" aria-label="Overdue, was due '+esc(short(t.due))+'">'+esc(rel||short(t.due))+'</span>';
+  if (isLate(t)) return '<span class="due late"><span class="sr-only">Overdue, </span>'+esc(rel||short(t.due))+'</span>';   // Critique 5 stage 3: read aloud, not just colored
   return '<span class="due">'+esc(rel || (isThisWeek(t) ? fmtDate(t.due,{weekday:'short'}) : short(t.due)))+'</span>';
 }
 // Owners' initials stacked top to bottom: the first owner on top, each one below tucked slightly under the one above.
@@ -4918,7 +4939,8 @@ function renderReview(m){
           return '<button type="button" class="'+(on?'on':'')+'" data-act="rv-owner" data-id="'+t.id+'" data-email="'+esc(p.email)+'" aria-pressed="'+on+'">'+esc(firstName(p.email))+'</button>'; }).join('')+'</div>' : '')
       +((r ? String(t.details||'').replace(/\s*\[[^\]]*\]\s*$/,'') : t.details)?'<div class="small muted">'+esc(r ? String(t.details||'').replace(/\s*\[[^\]]*\]\s*$/,'') : t.details)+'</div>':'')   // #11: the reason once
       +(when?'<div class="small muted">Alfred approves it '+esc(when)+' if nobody does first.</div>':'')
-      +(ok && r?'<div class="acts"><button type="button" class="btn approve sm" data-act="approve" data-id="'+t.id+'">Approve</button><button type="button" class="btn ghost sm" data-act="reject" data-id="'+t.id+'">Reject</button></div>':'')
+      // Critique 5 stage 3: every card has the buttons (swiping still works), so nothing is swipe-only
+      +(ok?'<div class="acts"><button type="button" class="btn approve sm" data-act="approve" data-id="'+t.id+'">Approve</button><button type="button" class="btn ghost sm" data-act="reject" data-id="'+t.id+'">Reject</button></div>':'')
       +'</article>'; };
   // #21 (Nov 16): one line; cards that look fine are approved with a swipe right (left rejects); buttons only where a look is needed.
   // Critique 4 (#12): the swipe hint shows on the first two visits only.
@@ -6055,7 +6077,7 @@ function rowGroups(groups, rowFn){
 }
 function byMonth(items, dateOf){ const groups=[]; items.forEach(it=>{ const k=String(dateOf(it)||'').slice(0,7); let g=groups[groups.length-1]; if (!g || g.k!==k) groups.push(g={ k:k, label:monthLabel(k), items:[] }); g.items.push(it); }); return groups; }
 function meetingsSeg(){ const tab=S.mtab||'meetings', big=document.documentElement.classList.contains('ts-big') && window.innerWidth<430;
-  return '<div class="seg mtab" role="group" aria-label="Show">'+[['meetings','Meetings'],['decisions','Decisions'],['topics',big?'Parking':'Parking Lot']].map(([k,l])=>'<button type="button" class="'+(tab===k?'on':'')+'" data-act="mtab" data-val="'+k+'" aria-pressed="'+(tab===k)+'">'+l+'</button>').join('')+'</div>'; }
+  return '<div class="seg mtab" role="group" aria-label="Show">'+[['meetings','Meetings'],['decisions','Decisions'],['topics','Parking Lot']].map(([k,l])=>'<button type="button" class="'+(tab===k?'on':'')+'" data-act="mtab" data-val="'+k+'" aria-pressed="'+(tab===k)+'">'+l+'</button>').join('')+'</div>'; }
 async function renderDecisions(m){
   const head=mHead();
   if (!S.decisions) {
@@ -6845,7 +6867,7 @@ function renderLive(m){
   const pace=paceTag(st);
   // Critique 5 stage 2 (Dec 1): one header line, "Step 4 of 8" and the pace tag (no running clock, no second "Step N of 8").
   let html=liveHead('Step '+(st.i+1)+' of '+st.steps.length+'<span class="tag pace '+pace.cls+'" id="lvPace">'+pace.txt+'</span>', st)
-    +'<div class="card step-card live-slide'+(compact?' compact':'')+'">'+(st.pausedAt?'<div class="sec paused">Paused</div>':'')+'<div class="step-title">'+esc(step.title)+'</div>'
+    +'<div class="card step-card live-slide'+(compact?' compact':'')+'">'+(st.pausedAt?'<div class="sec paused">Paused</div>':'')+'<div class="step-title" tabindex="-1">'+esc(step.title)+'</div>'
     // Critique 4 (#6): the step's instruction sits in this card, and there is one step clock ("1:53 left in step").
     +(step.kind==='note'?howTo('<p class="step-note">'+esc(step.note)+'</p>'):'')
     +(compact?'<div class="step-line"><span><span id="lvStep" data-line="1">'+fmtClock(stepLeft(st)).replace('+','')+(stepLeft(st)<0?' over':' left')+'</span> in step'+(next?' · Up next: '+esc(next.title):'')+'</span>'+plus+'</div>'
@@ -6866,8 +6888,24 @@ function renderLive(m){
   html += agSuggestions(st)+agChanges(st);   // Critique 5: appended below, never inserted above something you might be tapping
   m.innerHTML=html; liveTick();
   if (pref('lt-tour-mtg','')!=='1' && S.mtgTourAt!==st.id) { S.mtgTourAt=st.id; setTimeout(maybeMtgTour, 1200); }   // Critique 5 stage 3
+  liveAnnounce(st);
 }
 
+// Critique 5 stage 3 (Dec 1, Brayden): when the step changes (this phone's Next/Back or another phone's), focus moves to the
+// step's title and VoiceOver hears "Step 4 of 8: Accountability Report" once, through a polite live region.
+function srSay(text){
+  let el=document.getElementById('srLive');
+  if (!el) { el=document.createElement('div'); el.id='srLive'; el.className='sr-only'; el.setAttribute('aria-live','polite'); el.setAttribute('role','status'); document.body.appendChild(el); }
+  el.textContent=''; setTimeout(()=>{ el.textContent=text; }, 60);
+}
+function liveAnnounce(st){
+  const key=st.id+':'+st.i+':'+st.phase; if (S.a11yStep===key) return;
+  const first=!S.a11yStep || S.a11yStep.split(':')[0]!==st.id; S.a11yStep=key;
+  if (first || S.sheet || S.coach!=null) return;   // not on opening the meeting, nor over a panel or the tour
+  const t=document.querySelector('#main .step-title');
+  if (t) { try { t.focus({ preventScroll:true }); } catch(e){} }
+  srSay('Step '+(st.i+1)+' of '+st.steps.length+': '+st.steps[st.i].title);
+}
 // TV mode (MD-9): the timer, whose turn it is on per-person steps, and the reading on the Motive and Six Questions steps.
 function tvHtml(st, step, next){
   let mid='';
@@ -8121,8 +8159,10 @@ function renderAlfred(){
       +(list.length?'<div class="set-card chat-list">'+list.map(x=>{ const n=x.n!=null ? x.n : (x.msgs||[]).filter(m=>m.role==='user').length;
           return '<div class="chat-swipe"><button type="button" class="chat-del" data-act="alf-chat-del" data-id="'+esc(x.id)+'" tabindex="-1">Delete</button>'
             +'<button type="button" class="set-row chat-row" data-act="alf-past" data-id="'+esc(x.id)+'"><span>'+esc(x.title)+'<small>'+esc(fmtDate(String(x.at).slice(0,10)))+' · '+n+' question'+(n===1?'':'s')+'</small></span>'
-            +'<span class="chat-x" role="button" data-act="alf-chat-del" data-id="'+esc(x.id)+'" aria-label="Delete this chat" title="Delete">'+ICON.x+'</span><span class="chev" aria-hidden="true">›</span></button></div>'; }).join('')+'</div>'
-        +'<p class="small muted mt-m">Saved to your account: your last 50 chats, on every device. Swipe one left to delete it.</p>' : '<p class="none">No past chats yet.</p>');
+            +'<span class="chev" aria-hidden="true">›</span></button>'
+            // Critique 5 stage 3: a real Delete button on every row (swiping left still works)
+            +'<button type="button" class="chat-x" data-act="alf-chat-del" data-id="'+esc(x.id)+'" aria-label="Delete chat: '+esc(x.title)+'" title="Delete">'+ICON.x+'</button></div>'; }).join('')+'</div>'
+        +'<p class="small muted mt-m">Saved to your account: your last 50 chats, on every device. Tap × (or swipe left) to delete one.</p>' : '<p class="none">No past chats yet.</p>');
     return;
   }
   if (!A.msgs.length) html+='<div class="alf-hello" data-k="hello"><b>Good '+partOfDay()+', '+esc(firstName(S.data.me))+'</b>Ask about meetings and tasks, or tell me about a problem. I can see the screen you\'re on.'
@@ -8300,6 +8340,8 @@ async function sendAlfred(text, retryIndex){
   } catch(e) { clearInterval(poll); if ((A.epoch||0)!==epoch) return; msg.failed=true; msg.error='Could not reach Alfred: '+errText(e); }   // bug #16: a closed chat's failure leaves the new chat alone
   clearInterval(poll);
   A.sending=false; A.progress=''; A.scrollDown=true; renderAlfred();
+  // Critique 5 stage 3: VoiceOver hears only the newest reply (the log itself is no longer a live region, which re-read it all)
+  { const last=A.msgs[A.msgs.length-1]; if (last && last.role==='assistant' && last.text) srSay('Alfred: '+String(last.text).replace(/[*#_`>]/g,'').slice(0,600)); else if (msg.failed) srSay(msg.error||'Alfred couldn\'t answer.'); }
 }
 async function submitDraft(d){
   if (d.state==='sending') return;
