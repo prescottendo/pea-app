@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"ad83fe0-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"d872244-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -695,6 +695,33 @@
   .t-pct b span { position:absolute; bottom:calc(100% + 3px); left:50%; transform:translateX(-50%); font-size:10.5px; font-weight:600; color:var(--heading); white-space:nowrap; }
   /* Nov 17: Marketing */
   body.mk-only nav.bottom, body.mk-only #navTop { display:none !important; }
+  /* Dec 1: the staff app (no tabs), Team Settings › People, Admin Tools › Staff App */
+  body.staff-only nav.bottom, body.staff-only #navTop { display:none !important; }
+  .form input[type=email], .form input[type=password], .form select { width:100%; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--field); font-size:var(--fs-body); color:var(--ink); }
+  .form select { -webkit-appearance:none; appearance:none; min-height:44px; padding-right:36px; background-repeat:no-repeat; background-position:right 12px center; background-size:12px 8px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238A94A6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .st-me { display:flex; gap:16px; align-items:center; } .st-me .small { margin-top:2px; }
+  .st-hi { font-family:var(--serif); font-size:var(--fs-title); font-weight:600; color:var(--heading); line-height:1.2; margin-bottom:4px; }
+  .st-preview { background:var(--card); border:1px dashed var(--gold); border-radius:12px; padding:12px 16px; margin:0 0 16px; font-size:var(--fs-sub); color:var(--ink); }
+  .st-chip { display:inline-block; flex:0 0 auto; border-radius:999px; padding:2px 8px; font-size:var(--fs-cap); font-weight:600; line-height:1.5; border:1px solid var(--line); color:var(--muted); background:var(--field); }
+  .st-chip.active { color:var(--green); border-color:var(--green); } .st-chip.invited { color:var(--heading); border-color:var(--gold); background:rgba(198,168,92,.14); }
+  .st-chip.offboarded { color:var(--muted); } .st-chip.lead { color:var(--heading); }
+  .st-prow .avatar { flex:0 0 auto; } .st-prow > span:nth-child(2) { flex:1; min-width:0; }
+  .st-inv { width:100%; margin:4px 0 0; }
+  .st-facts { display:grid; gap:8px; justify-items:start; margin:0 0 16px; }
+  .st-soon { cursor:default; } .st-audit { cursor:default; font-weight:500; }
+  /* Dec 1 (Phase 1): Directory, Celebrations, Events */
+  .tm-search { width:100%; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--field); font-size:var(--fs-body); color:var(--ink); margin:0 0 16px; -webkit-appearance:none; appearance:none; }
+  a.tm-link { text-decoration:none; color:var(--ink); } a.tm-link > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .tm-act { flex:0 0 auto; border:1px solid var(--line); border-radius:999px; padding:6px 14px; font-size:var(--fs-sub); font-weight:600; color:var(--link); background:var(--field); }
+  .tm-date { flex:0 0 40px !important; display:grid; justify-items:center; line-height:1.1; color:var(--heading); } .tm-date b { font-size:var(--fs-title); } .tm-date small { margin:0 !important; text-transform:uppercase; font-size:var(--fs-cap) !important; }
+  .set-row.tm-celrow { cursor:default; } .tm-celrow .avatar { flex:0 0 auto; }
+  .tm-soon { padding:0 16px 12px; line-height:1.5; }
+  .tm-two { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .tm-two label { margin-top:16px; }
+  .form input[type=time] { width:100%; min-height:44px; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--field); font-size:var(--fs-body); color:var(--ink); -webkit-appearance:none; appearance:none; }
+  .tm-bday { display:grid; grid-template-columns:2fr 1fr; gap:12px; }
+  .tm-notes { white-space:pre-wrap; font-size:var(--fs-sub); line-height:1.5; margin-bottom:16px; }
+  .tm-past summary { cursor:pointer; list-style:none; } .tm-past summary::-webkit-details-marker { display:none; }
   .mk-row { display:flex !important; align-items:center; gap:12px; text-align:left; }
   .set-row.mk-row > span.mk-date, .set-row.mk-row > span.plats { flex:0 0 auto; } .set-row.mk-row > .mk-main { flex:1 1 auto; min-width:0; }
   /* Critique 5 stage 2: a waiting post's row carries a real Approve button (approver only); approver reads it before approving. */
@@ -2015,6 +2042,15 @@
   .live-fail span { flex:1 1 160px; }
   .si-stage { display:grid; gap:8px; width:280px; max-width:100%; }
   .si-stage small { font-weight:400; opacity:.75; }
+  /* Dec 1: Sign In with Email, invitations and password resets */
+  .si-form { display:grid; gap:8px; width:280px; max-width:100%; text-align:left; margin-top:8px; }
+  .si-form label { font-size:var(--fs-cap); letter-spacing:.06em; text-transform:uppercase; color:var(--header-muted); font-weight:600; margin-top:4px; }
+  .si-form input { width:100%; border:1px solid rgba(255,255,255,.35); border-radius:12px; padding:12px; background:rgba(255,255,255,.08); color:var(--header-ink); font-size:var(--fs-body); }
+  .si-form input:focus { outline:2px solid var(--gold); outline-offset:1px; }
+  .si-form .si-note { margin:4px 0 0; text-align:left; } .si-form .si-btn { display:block; }
+  .si-wide { width:100%; margin-top:8px; }
+  .si-link { background:none; border:none; color:var(--header-ink); text-decoration:underline; font-size:var(--fs-sub); padding:12px; min-height:44px; justify-self:center; }
+  .si-a { color:var(--header-ink); }
   .ask-acts { display:grid; grid-template-columns:repeat(auto-fit, minmax(0,1fr)); gap:10px; }   /* Critique 5: the notification offer's buttons, full width and spaced */
   .ask-acts .btn { width:100%; min-height:44px; }
   /* Kinder Reduce Motion (MO-14): nothing slides, scales or springs, but changes still fade in 150-200ms, and the
@@ -2172,7 +2208,8 @@ function call(fn, ...args){
   if (MOCK || S.sample) return new Promise((ok,fail)=>setTimeout(()=>{ try { if (S.mockOffline) throw new Error('NetworkError: Connection failure due to HTTP 0'); ok(JSON.parse(JSON.stringify(Mock[fn](...JSON.parse(JSON.stringify(args)))))); } catch(e){ fail(e); } }, 120));
   return new Promise((ok,fail)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{ if (typeof clientError==='function') clientError(e && e.message || e, fn); fail(e); })[fn](...args));
 }
-function person(email){ return S.data.people.find(p=>p.email===email) || (S.data.members||[]).find(p=>p.email===email) || (email==='ashley@sample' ? { name:'Ashley (Sample)', email:email } : undefined); }
+function person(email){ return S.data.people.find(p=>p.email===email) || (S.data.members||[]).find(p=>p.email===email) || (S.ppl && (S.ppl.people||[]).find(p=>p.email===email)) || (S.dir && S.dir.find(p=>p.email===email))
+  || (S.data.hub && S.data.hub.celebrations && S.data.hub.celebrations.today.concat(S.data.hub.celebrations.soon).find(p=>p.email===email)) || (email==='ashley@sample' ? { name:'Ashley (Sample)', email:email } : undefined); }
 function nameOf(email){ const p=person(email); return p ? p.name : email; }
 function firstName(email){ const n=nameOf(email); return n.indexOf('Dr.')===0 ? n : n.split(' ')[0]; }
 function initials(email){ const n=nameOf(email); if (n.indexOf('Dr.')===0) return 'CS'; const p=n.split(' '); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
@@ -2447,6 +2484,7 @@ async function load(){
   try { S.data = await call('apiBootstrap'); }
   catch(e){ if (S.stale) { toast('Showing your saved list. '+errText(e)); startLoops(); return; } bootFailed(e); return; }
   S.stale=false; restorePrefs(S.data.prefs); saveBoot();
+  if (staffOnly() && STAFF_VIEWS.indexOf(S.view)<0) S.view='staffhome';   // Dec 1: the staff app opens on its Staff Home
   if (sampleOn() && !MOCK && !S.sample) {   // Show Sample Data: from here on everything comes from the stand-in
     const real=S.data; Mock=makeMock({ people:real.people, me:real.me }); S.sample=true;
     try { S.data=await call('apiBootstrap'); } catch(e){ S.sample=false; S.data=real; }
@@ -2455,6 +2493,9 @@ async function load(){
   try { if (S.data.appUrl && S.data.appUrl!=='#') localStorage.setItem('lt-app-url', S.data.appUrl); } catch(e){}
   S.lastSync = Date.now();
   if (!load.painted) await paintBoot(); else render();
+  if (S.startEvent && teamOn()) { const id=S.startEvent; S.startEvent=null; openEvent(id); }   // Dec 1 (Phase 1)
+  // Dec 1: the staff app has no lists, meetings or Alfred to keep fresh. Coming back to it checks the sign-in still holds.
+  if (staffOnly()) { if (!load.started) { load.started=true; document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && staffOnly()) call('apiBootstrap').then(d=>{ S.data=d; render(); }).catch(()=>{}); }); } return; }
   if (S.startMeeting) { const id=S.startMeeting; S.startMeeting=null; openMeeting(id); }
   if (S.startReport) { S.startReport=false; openReport(); }
   if (S.startTask) { const id=S.startTask; S.startTask=null; if (find(id)) openTask(id); else toast('That task isn\'t available any more.'); }
@@ -2506,7 +2547,8 @@ function startParam(){
       ok(allowed.indexOf(v)>=0?v:''); };
     setTimeout(()=>ok(''), 1500);
     // The web address reads its own address too, then tidies it away so a later reload doesn't jump back.
-    try { if (MOCK || WEB) { const q=new URLSearchParams(location.search); pick(q.get('view'), q.get('meeting'), q.get('task'), q.get('suggest'), q.get('update'), q.get('room')); if (WEB && location.search) history.replaceState(null, '', location.pathname); }
+    try { if (MOCK || WEB) { const q=new URLSearchParams(location.search); if (/^[\w-]{1,40}$/.test(q.get('event')||'')) S.startEvent=q.get('event');   // Dec 1: an event reminder's link
+        pick(q.get('view'), q.get('meeting'), q.get('task'), q.get('suggest'), q.get('update'), q.get('room')); if (WEB && location.search) history.replaceState(null, '', location.pathname); }
       else google.script.url.getLocation(l=>pick(l && l.parameter && l.parameter.view, l && l.parameter && l.parameter.meeting, null, null, l && l.parameter && l.parameter.update, l && l.parameter && l.parameter.room)); } catch(e){ ok(''); }
   });
 }
@@ -2877,7 +2919,7 @@ function morph(fn, kind){
   catch (err) { S.vt=null; fn(); }
 }
 // Where a screen sits, left to right, so a tab change knows which way to slide.
-const NAV_ORDER={ home:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4 };
+const NAV_ORDER={ home:-1, staffhome:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4, password:4, people:4, audit:4, directory:4, events:4, myprofile:4 };
 const BOTTOM_TABS={ home:1, mine:1, team:1, meetings:1, marketing:1 };
 const TAB_VIEWS={ home:'Huddle', mine:'Tasks', team:'Tasks', meetings:'Meetings', marketing:'Marketing', review:'Review' };
 // Your initials (header on computers, title row on phones) open your page; a gold dot means meeting tasks wait in Review.
@@ -2897,6 +2939,7 @@ function navKind(el){
 function go(v, back){
   if (v==='topics') { v='meetings'; S.mtab='topics'; back=null; }
   if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule','timetoday','payday'].indexOf(v)<0) { v='marketing'; back=null; }   // Nov 17: Ashley sees only Marketing
+  if (staffOnly() && STAFF_VIEWS.indexOf(v)<0) { v='staffhome'; back=null; }   // Dec 1: the staff app
   if (S.tv && v!=='live') { S.tv=false; document.body.classList.remove('tv'); }
   // Each visit to a screen starts with no filters, so a person or priority picked on Team Tasks doesn't follow you around (BUG-12).
   if (v!==S.view) { S.q=''; S.status='open'; S.priority=''; S.meeting=''; S.sort='due'; S.person=''; S.searchOpen=false; S.mSearch=false;
@@ -3086,6 +3129,7 @@ function renderPage(){
   [...document.body.classList].forEach(c=>{ if (c.indexOf('v-')===0) document.body.classList.remove(c); });
   document.body.classList.add('v-'+S.view);
   document.body.classList.toggle('mk-only', mkOnly());
+  document.body.classList.toggle('staff-only', staffOnly());
   setNavH();
   if (window.HUDDLE_WEB) webTint();
   if (S.view!=='live') { renderLiveCtl(); S.liveShown=null; }
@@ -3095,8 +3139,16 @@ function renderPage(){
   const after=r=>{ decorateTitle(); setBadge(); updateSynced(); return r; };
   const done=r=>r && typeof r.then==='function' ? r.then(after) : after(r);
   if (S.view==='home') return done(renderHome(m));
+  if (staffOnly() && STAFF_VIEWS.indexOf(S.view)<0) S.view='staffhome';
   if (S.view==='mileage') return done(renderMileage(m));   // Dec 1: Mileage Report
   if (S.view==='more') return done(renderMore(m));
+  if (S.view==='staffhome') return done(renderStaffHome(m));   // Dec 1: the staff app (and leadership's preview)
+  if (S.view==='password') return done(renderPassword(m));
+  if (S.view==='people') return done(renderPeople(m));
+  if (S.view==='audit') return done(renderAudit(m));
+  if (S.view==='directory') return done(renderDirectory(m));   // Dec 1 (Phase 1): Team
+  if (S.view==='events') return done(renderEvents(m));
+  if (S.view==='myprofile') return done(renderMyProfile(m));
   if (S.view==='teamset') return done(renderTeamSettings(m));
   if (S.view==='repeats') return done(renderRepeats(m));   // Dec 1: Repeating Tasks & Checklists
   if (S.view==='checks') return done(renderChecks(m));   // Dec 1: Compliance Logs
@@ -3337,6 +3389,7 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  teamhub:'Mock TM: Maria\'s birthday today, Tom\'s 3-year anniversary in 2 days, 4 events with RSVPs, phones on the Directory; Huddle tab › Team and the Staff Home (?as=staff); staging seeds the same (stagingTeamSeed_)',
   chat:'Mock chatRooms / chatMsgsM: All Team and Leadership channels with messages, a Holiday Party Planning group, a direct message from Dr. Smith; send, mute, report and quiet hours work in memory (Account › Chat, For You › Chat Messages)',
   recognize:'Mock ups u6 (People Smart for Erin) and u7 (Alfred’s work-anniversary post); 🏅 Recognize on Updates; Team Settings › Work Anniversaries lists sample start dates',
   announce:'Mock ups u5: a draft from a meeting decision under Updates › Drafts › Announcements from Meetings; Tell the Team on any sample decision makes another',
@@ -3350,6 +3403,7 @@ const SAMPLE_COVERS={
   ctimport:'Mock apiAdminCheckOutreach / apiAdminImportOutreach answer with a made-up report (Admin Tools); the imported touches are the sampleMkt touches marked connecteam',
   touchvoice:'Mock alfred(): "I had lunch with Dr. Patel, follow up in two weeks" returns a Doctor Touch card; the last line of the practice meeting becomes a Doctor Touch in Heard by Alfred',
   touch:'sampleMkt touches: Granite Dental (a lunch with a follow-up task, a case follow-up), Pine Ridge, Sundog, Thumb Butte, Willow Creek; Mingus View has none. Open an office or doctor for Log a Touch and the Timeline',
+  invite:'Mock STF: Maria, Tom (Lead), Lena and Sam active, Rosa invited, Owen offboarded; Team Settings › People, Admin Tools › Staff App (pilot: Maria, Tom) and Audit Log; ?as=staff shows the Staff Home; staging seeds the same (STAGING_STAFF_)',
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
   postapprove:'sampleMkt: two posts wait for Becky (the sample person is the marketing approver): Approve on each row, read-only view when opened',
   reviewready:'Mock Review: two flagged cards (one Owner Unclear with owner chips) and two that look fine (Approve 2 Ready)',
@@ -3394,7 +3448,7 @@ const SAMPLE_COVERS={
   pulse:'Huddle tab: the Monthly Pulse card (sample: this month unanswered); Team Settings › Monthly Pulse Results shows made-up months',
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
-const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
+const TIP_ACTS={ 'st-invite':'invite', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
   'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'pd-open':'payday', 'pd-gusto':'payday', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
@@ -3427,7 +3481,8 @@ function renderHome(m){
     +updHomeCard()   // Dec 1: Updates
     +nextTacticalCard()
     +pulseCard()   // Dec 1: monthly eNPS (until you've answered)
-    +focusCard();
+    +focusCard()
+    +homeTeamHtml();   // Dec 1 (Phase 1): Celebrating Today, Coming Up, Directory / Contacts / Events (once the Staff App isn't Off)
 }
 
 function renderHomeSample(m){
@@ -5636,17 +5691,21 @@ function renderMore(m){
     +['auto','light','dark'].map(v=>'<button type="button" class="'+(theme()===v?'on':'')+'" data-act="theme-set" data-val="'+v+'"><span class="th-ico">'+THEME_ICON[v]+'</span> '+THEME_NAME[v]+'</button>').join('')+'</div></div>'
     +'<h3 class="set-sec">Text Size</h3><div class="set-card" role="radiogroup" aria-label="Text size">'+TEXT_SIZES.map(([v,l,d])=>'<button type="button" class="set-row" role="radio" aria-checked="'+(textMode()===v)+'" data-act="text-size" data-val="'+v+'"><span'+(v!=='auto'?' style="font-size:calc(var(--fs-body) / var(--ts, 1) * '+v+')"':'')+'>'+l+(d?'<small>'+d+'</small>':'')+'</span><span class="chk" aria-hidden="true">✓</span></button>').join('')+'</div>'
     +'<h3 class="set-sec">General</h3><div class="menu more-menu">'   // Nov 17 (Brayden): the group's name
-    +gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':'')
+    +(staffOnly() && pushState()==='none' ? '' : gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':''))
     +(typeof staffOnly==='function' && staffOnly() && !(typeof STAFF_VIEWS!=='undefined' && STAFF_VIEWS.indexOf('mileage')>=0) ? '' : row('data-act="mi-go"',ICON.car,'Mileage'))   // Dec 1: Mileage Report (Marketing-only people too; mi-go skips go()'s Marketing-only list; staff once the staff app lists 'mileage')
+    +(teamOn() ? gr('myprofile',ICON.tools,'My Profile','<span class="small muted">Phone, birthday</span>') : '')   // Dec 1 (Phase 1)
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
-    +(mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
-    +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
-    +(timeOnHere() ? gr('schedule', ICON.tour, 'Schedule')+row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets')+gr('timeset', GEAR, 'Time Clock Settings')+row('data-act="kiosk-setup"', ICON.tools, 'Time Clock Kiosk') : '') : '')+'</div>'
-    +'<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
+    +(staffOnly() ? gr('password',LOCK.replace('class="lock" ',''),'Password', '<span class="small muted">'+(S.data.hasPassword?'Change':'Set')+'</span>')   // Dec 1: the staff app's Account (no leadership guide, tour or tools)
+      : (mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
+      +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
+      +(timeOnHere() ? gr('schedule', ICON.tour, 'Schedule')+row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets')+gr('timeset', GEAR, 'Time Clock Settings')+row('data-act="kiosk-setup"', ICON.tools, 'Time Clock Kiosk') : '') : '')
+      +(!mkOnly() && S.data.staffApp && S.data.staffApp.ring!=='off' ? gr('staffhome',ICON.home,'Preview the Staff App') : ''))+'</div>'
+    +(teamOn() && !staffOnly() ? '<h3 class="set-sec">Team</h3><div class="menu more-menu">'+gr('directory',ICON.team||ICON.tools,'Directory')+gr('events',ICON.meetings||ICON.tools,'Events')+'</div>' : '')
+    +(staffOnly() ? '' : '<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
       +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
     +'<h3 class="set-sec">Building and Equipment</h3><div class="menu more-menu">'+row('data-act="is-new"',ICON.issue,'Report an Issue')+(mkOnly() ? '' : gr('contacts',ICON.phone,'Important Contacts'))+'</div>'   // Dec 1
-    +'<div class="set-card mt-s">'+switchRow('sample', sampleOn(), 'Show Sample Data', mkOnly() ? 'Made-up offices, deliveries, posts and to-dos across Marketing so you can try everything. Only on this device; nothing is saved.' : 'Made-up tasks, meetings, Marketing and numbers across the whole app so you can try everything. Only on this device; nothing is saved.')+'</div>'
+    +'<div class="set-card mt-s">'+switchRow('sample', sampleOn(), 'Show Sample Data', mkOnly() ? 'Made-up offices, deliveries, posts and to-dos across Marketing so you can try everything. Only on this device; nothing is saved.' : 'Made-up tasks, meetings, Marketing and numbers across the whole app so you can try everything. Only on this device; nothing is saved.')+'</div>')
     +(S.data.isApprover && !mkOnly() ? '<h3 class="set-sec">For Approvers</h3><div class="menu more-menu">'
       +gr('review',ICON.review,'Review', rc?'<span class="count" data-num="more-review">'+rc+'</span>':'')
       +gr('teamset',GEAR,'Team Settings')
@@ -6478,6 +6537,10 @@ function renderSheetBody(){
     return;
   }
   if (S.sheet==='mtgagenda') { el.innerHTML=meetingAgendaSheet(); return; }
+  if (S.sheet==='stinvite') { el.innerHTML=stInviteSheet(); el.scrollTop=top; return; }   // Dec 1: Team Settings › People
+  if (S.sheet==='stperson') { el.innerHTML=stPersonSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='tmperson') { el.innerHTML=dirPersonSheet(); return; }   // Dec 1 (Phase 1): Team
+  if (S.sheet==='tmevent') { el.innerHTML=eventSheet(); el.scrollTop=top; return; }
   if (S.sheet==='scgoal') {
     const x=scGoalItem(); if (!x) { closeSheet(true); return; }
     const hint={ 'Completed Cases':'Cases a month', 'Turnover Rate':'Percent a month; lower is better', 'eNPS':'−100 to 100; 30–50 is strong', 'Team Judgment':'1 to 5', 'Profitability':'Percentile, 0 to 100' }[x.name]||'';
@@ -6673,7 +6736,7 @@ async function restoreTopic(id, el){
 // NN-3: at most one morning email a day. The report and Your Week replace that day's reminder; nothing goes out on the
 // tactical day or the day before. Day names follow Team Settings (dayName).
 // #3 (Nov 16): one switch per kind of news. Each goes to your phone when Huddle notifications are on, otherwise by email.
-const NOTIFY_OPTS = [['chat','Chat Messages'],['updates','Updates'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['tips','Weekly Tips from Alfred']];
+const NOTIFY_OPTS = [['chat','Chat Messages'],['updates','Updates'],['events','Event Reminders'],['assigned','New Tasks'],['mentions','Mentions'],['meeting','Meeting Started'],['waiting','Waiting on You'],['reminders','Overdue Tasks'],['marketing','Marketing'],['tips','Weekly Tips from Alfred']];
 const EMAIL_OPTS = [
   ['digest','Monday “Your Week”','Your week at a glance and the Accountability Report before the tactical'],
   ['summary','Meeting Summaries','The full summary after each meeting (it\'s also posted in Connecteam)']
@@ -6704,7 +6767,8 @@ function teamSettingsHtml(){
   }
   const t=S.team, tog=(key,on,off,label,desc)=>switchRow('team-toggle', t[key]===on, label, desc, 'data-key="'+key+'" data-on="'+on+'" data-off="'+off+'"');
   const tac=tmpl('tactical'), tacMin=tac.steps.reduce((n,x)=>n+(Number(x.mins)||0),0);
-  return '<h3 class="set-sec">Meeting Agenda</h3><div class="set-card"><button type="button" class="set-row" data-act="mtg-agenda"><span>Weekly Tactical<small>'+tac.steps.length+' steps · '+tacMin+' min'+(tac.custom?' · changed from the standard':'')+'</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
+  return '<h3 class="set-sec">People</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="people" data-back="Team Settings"><span>People<small>Invite the team, edit details, offboard</small></span><span class="chev" aria-hidden="true">›</span></button></div>'   // Dec 1
+    +'<h3 class="set-sec">Meeting Agenda</h3><div class="set-card"><button type="button" class="set-row" data-act="mtg-agenda"><span>Weekly Tactical<small>'+tac.steps.length+' steps · '+tacMin+' min'+(tac.custom?' · changed from the standard':'')+'</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<p class="set-note">In a meeting, say "Alfred, make Accountability five minutes" and the host can apply it. Edit by hand here.</p>'
     +'<h3 class="set-sec">Repeating Tasks</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="repeats" data-back="Team Settings"><span>Repeating Tasks &amp; Checklists<small>Monthly updates, quarterly reviews, onboarding and welcome checklists</small></span><span class="chev" aria-hidden="true">›</span></button>'
     +'<button type="button" class="set-row" data-act="go" data-view="anniv" data-back="Team Settings"><span>Work Anniversaries<small>Start dates, so anniversaries post to Updates on the day</small></span><span class="chev" aria-hidden="true">›</span></button>'
@@ -6775,7 +6839,8 @@ function orphanTasksHtml(){
 }
 function adminToolsHtml(){
   const A=S.admin=S.admin||{out:{}};
-  return '<div class="set-card"><button type="button" class="set-row" data-act="go" data-view="requests" data-back="Admin Tools"><span>Change Requests<small>Everyone\'s feature requests and bug reports</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
+  return staffAppHtml()+'<h3 class="set-sec">Tools</h3>'   // Dec 1: Staff App, People and Audit Log
+    +'<div class="set-card"><button type="button" class="set-row" data-act="go" data-view="requests" data-back="Admin Tools"><span>Change Requests<small>Everyone\'s feature requests and bug reports</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<div class="set-card mt-l">'+ADMIN_TOOLS.filter(t=>t[5]!=='demo' || A.demo).map(([k,fn,l,d,b])=>{
     const arm=A.armed===k, o=A.out[k];
     return '<div class="set-row admin-row"><span>'+l+'<small>'+d+'</small>'+(k==='cfconnect'?'<input type="password" id="cfSecret" class="cf-secret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the password" value="'+esc(A.cfs||'')+'">':'')+'</span>'
@@ -6825,6 +6890,9 @@ function renderTeamSettings(m){
 }
 function renderSettings(m){
   const em=S.data.emails||{}, st=pushState(), dev=isIPhone() ? 'iPhone' : isPhone() ? 'Phone' : 'Computer';
+  if (staffOnly()) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'+pushSettingsHtml()
+    +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'+switchRow('email-toggle', em.events!==false, 'Event Reminders', 'Before events you can go to (by email until your phone\'s notifications are on)', 'data-kind="events"')+'</div>'
+    +'<p class="set-note">More kinds come with Team Updates.</p></div>'; return; }   // Dec 1
   let allow='';
   if (st==='install') allow='<div class="set-card set-pad"><p class="small">On an iPhone, notifications work in the Huddle app on your Home Screen, not in a Safari tab. In Safari, tap Share, then Add to Home Screen, and open Huddle from there.</p></div>';
   else if (st==='denied') allow='<div class="set-card set-pad"><p class="small">Notifications are off for Huddle in your phone\'s Settings. Open Settings, then Notifications, then Huddle, and turn on Allow Notifications.</p></div>';
@@ -6832,7 +6900,7 @@ function renderSettings(m){
   m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'
     +allow
     +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'
-    +NOTIFY_OPTS.filter(([k])=>!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report').map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
+    +NOTIFY_OPTS.filter(([k])=>(k!=='events' || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
     +'</div><p class="set-note">'+(st==='on' ? 'Sent to this '+(dev==='iPhone'?dev:dev.toLowerCase())+'.' : 'Sent by email until you allow notifications on your phone.')+' From 6pm to 7am and on weekends they wait, and come together at 7am. Meeting Started is only a phone notification and is never held.</p>'
     +'<h3 class="set-sec">Emails</h3><div class="set-card">'
     +EMAIL_OPTS.filter(([k])=>k!=='suggestions' || S.data.isRequestApprover).map(([k,l,d])=>switchRow('email-toggle', em[k]!==false, l, d, 'data-kind="'+k+'"')).join('')
@@ -7662,6 +7730,11 @@ renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (!helpRow
   if (!m.querySelector('[data-view="help"]')) { if (lib) lib.insertAdjacentHTML('afterend', btn); else { const g=[...m.querySelectorAll('h3.set-sec')].find(h=>/^General$/i.test(h.textContent.trim())), menu=g && g.nextElementSibling; if (menu) menu.insertAdjacentHTML('beforeend', btn); } }
   return r; })(renderMore);
 TIP_ACTS['help-from-ask']='helpdesk'; TIP_ACTS['help-new']='helpdesk';
+// Dec 1: Alfred's chat cites Library files as #doc-<id>; tapping one closes the chat and opens the file.
+actClick=(base=>function(e, el){ if (S.data && el.dataset.act==='alf-doc') { const id=el.dataset.id; closeAlfred().then(()=>{ S.libDocId=id; S.libTab=0; go('libdoc', 'Library'); }); return; } return base(e, el); })(actClick);
+// Help desk notices have their own switch in Account › Notifications.
+if (!NOTIFY_OPTS.some(o=>o[0]==='helpdesk')) NOTIFY_OPTS.push(['helpdesk','Help Requests']);
+if (typeof NOTIFY_DESC==='object') NOTIFY_DESC.helpdesk='New requests for you, and replies to yours';
 document.head.insertAdjacentHTML('beforeend', '<style>.help-new{width:100%}.help-subj{margin:0 0 4px;font-size:var(--fs-title)}.help-det{white-space:pre-wrap;line-height:1.45}.help-ups{display:flex;flex-direction:column;gap:8px}'
   +'.help-up{padding:8px 12px;border-radius:12px;background:var(--field);line-height:1.4}.help-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.help-acts .btn{flex:1}</style>');
 // Sample data: requests kept in memory.
@@ -9816,6 +9889,7 @@ function alfMd(text){
     const u=url.replace(/&amp;/g,'&');
     let mt=/^#task-([\w-]+)$/.exec(u); if (mt) return '<button type="button" class="alf-link" data-act="alf-task" data-id="'+esc(mt[1])+'">'+label+'</button>';
     mt=/^#meeting-([\w-]+)$/.exec(u); if (mt) return '<button type="button" class="alf-link" data-act="alf-meeting" data-id="'+esc(mt[1])+'">'+label+'</button>';
+    mt=/^#doc-([\w-]+)$/.exec(u); if (mt) return '<button type="button" class="alf-link" data-act="alf-doc" data-id="'+esc(mt[1])+'">'+label+'</button>';   // Dec 1: a Library file
     if (/^https:\/\//.test(u)) return '<a href="'+esc(u)+'" target="_blank" rel="noopener"'+(FAKE()?' data-mock="1"':'')+'>'+label+'</a>';
     return label;
   });
@@ -10244,7 +10318,7 @@ function softAct(fn, box, fadeContent, tapped){
 }
 function actClick(e, el){
   const a=el.dataset.act, id=el.dataset.id, v=el.dataset.val;
-  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || updClick(a, el, v) || recClick(a, el, v) || chatClick(a, el, v))) return;
+  if (S.data && (mkClick(a, el, v) || repClick(a, el, v) || touchClick(a, el, v) || reachClick(a, el) || repeatClick(a, el, v) || checksClick(a, el, v) || credClick(a, el, v) || updClick(a, el, v) || recClick(a, el, v) || chatClick(a, el, v) || staffClick(a, el, v) || teamClick(a, el, v))) return;
   if (S.data && agClick(a, el, v)) return;
   breadcrumb(el);
   if (a==='boot-retry') { document.getElementById('main').innerHTML='<div class="list"><div class="skel" style="height:92px"></div><div class="skel" style="height:92px"></div></div>'; load(); return; }
@@ -10304,7 +10378,7 @@ function actClick(e, el){
     t.owners=l.join(', '); render(); saveTaskEdit({ id:t.id, owners:t.owners }); }
   else if (a==='undo') { const f=S.undo; S.undo=null; S.toastAfter=null; clearTimeout(toast.t); document.getElementById('toast').classList.remove('show'); if (f) f(); }
   else if (a==='new-for') newTask(el.dataset.email);
-  else if (a==='account' || a==='me-open') { if (S.view!=='more') go('more', TAB_VIEWS[S.view] || (S.back ? null : 'Back') || 'Back'); }
+  else if (a==='account' || a==='me-open') { if (S.view!=='more') go('more', TAB_VIEWS[S.view] || (S.view==='staffhome' && staffOnly() ? 'Huddle' : null) || (S.back ? null : 'Back') || 'Back'); }
   else if (a==='sm-set') { const t=find(S.smId), v=el.dataset.val; closeSheet(); if (t && t.status!==v) mineOrConfirm(t, v, ()=>{ haptic(); setStatus(t.id, v, v==='Done'?{ quiet:true }:undefined); }); }
   else if (a==='admin-demo') { S.admin.demo=true; render(); }
   else if (a==='task-delete') { if (S.confirmDel) deleteTask(); else armDelete(); }
@@ -10732,6 +10806,8 @@ document.addEventListener('input', e=>{
 // Settings switches are real checkboxes (AP-3), so they report a change instead of a tap.
 function switchChanged(a, el){
   breadcrumb(el);
+  if (a==='st-pilot') { stPilotSwitch(el); return; }
+  if (a==='mp-show' || a==='mp-cel') { S.mp=S.mp||Object.assign({}, S.data.myProfile||{}); S.mp[a==='mp-show'?'cell_show':'celebrate']=el.checked; return; }   // Dec 1: My Profile
   if (a==='task-area') { if (S.edit) { S.edit.task.area=el.checked ? 'marketing' : ''; if (S.edit.isNew) renderSheet(); else queueSave(0); } return; }
   if (a==='sample') { sampleSwitch(el.checked); return; }
   if (a==='up-ack' || a==='up-pin') { if (S.upE) { upRead(); if (a==='up-ack') S.upE.item.ack=el.checked?'yes':''; else S.upE.item.pinned=el.checked?'yes':''; } return; }   // Dec 1: Updates
@@ -10845,6 +10921,7 @@ function webForget(keys){ keys.forEach(k=>{ try { localStorage.removeItem(k); } 
 // everything else after 60, and count as a dropped connection (the outbox retries those).
 const WEB_WAIT={ apiLiveGet:10000 };
 function webPost(body){
+  if (MOCK) return mockDoor(body);   // Dec 1: the preview's sign-in screens
   // Nov 23: the test copy marks its calls, so the Cloudflare server can refuse the real app's until the switch (a phone still
   // holding the rehearsal's copy of the page would otherwise save into the test database).
   if (WEB && WEB.tryout) body=Object.assign({ tryout:1 }, body);
@@ -10891,15 +10968,16 @@ function webSignIn(msg, reloadAfter){
   }
   el=document.createElement('div'); el.id='signin'; el.className='signin'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','si-h');
   el.innerHTML='<div class="si-box"><img class="si-icon" src="icon-192.png" alt="" width="88" height="88"><h1 id="si-h">Huddle</h1>'
-    +'<p class="si-sub">Tasks, meetings and marketing for our team</p>'
+    +'<p class="si-sub">The team app for Prescott &amp; Prescott Valley Endodontic Associates</p>'
     +'<div class="si-btn" id="siBtn"><span class="si-wait">Loading Google sign-in…</span></div>'
-    +'<p class="si-note">Sign in with your @prescottendo.com Google account.</p>'
+    +'<p class="si-note">Leadership: your @prescottendo.com Google account. Team: the Google account or email your invitation went to.</p>'
+    +'<div id="siAlt"></div>'   // Dec 1: Sign In with Email (staff and leads)
     +'<p class="si-err" id="siErr" role="alert"></p></div>';
   document.body.appendChild(el);
   el.dataset.reload = reloadAfter ? '1' : '';
   document.body.classList.add('signing-in'); webTint();
   document.getElementById('siErr').textContent = msg || '';
-  webRenderButton();
+  webRenderButton(); webEmailBox('');
 }
 function webLoadGis(){
   if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
@@ -10912,20 +10990,26 @@ function webLoadGis(){
 }
 function webRenderButton(){
   const box=document.getElementById('siBtn'); if (!box) return;
-  if (WEB.staging) { webStagingPick(box); return; }   // Dec 1: the staging copy signs in as a made-up person
+  if (WEB && WEB.staging) { webStagingPick(box); return; }   // Dec 1: the staging copy signs in as a made-up person
+  webGoogleButton(box);
+}
+// Dec 1: no hd (hosted domain) hint, so personal Google accounts can be picked too: invited staff often use a Gmail. The
+// server still requires @prescottendo.com for leadership (webLogin_).
+function webGoogleButton(box){
+  if (MOCK) { box.innerHTML='<button type="button" class="si-retry" id="siMockG">Sign In with Google (preview)</button>'; document.getElementById('siMockG').onclick=()=>webSignedInWith({ login:'preview' }); return; }
   webLoadGis().then(()=>{
-    google.accounts.id.initialize({ client_id:WEB.clientId, callback:webGotCredential, ux_mode:'popup', context:'signin', hd:'prescottendo.com', auto_select:false, itp_support:true });
+    google.accounts.id.initialize({ client_id:WEB.clientId, callback:webGotCredential, ux_mode:'popup', context:'signin', auto_select:false, itp_support:true });
     box.innerHTML='';
     google.accounts.id.renderButton(box, { type:'standard', theme:'outline', size:'large', shape:'pill', text:'signin_with', logo_alignment:'left', width:280 });
   }).catch(()=>{
     box.innerHTML='<button type="button" class="si-retry" id="siRetry">Try Again</button>';
     document.getElementById('siErr').textContent='Can\'t reach Google right now. Check your connection, then try again.';
-    document.getElementById('siRetry').onclick=()=>{ document.getElementById('siErr').textContent=''; box.innerHTML='<span class="si-wait">Loading Google sign-in…</span>'; webRenderButton(); };
+    document.getElementById('siRetry').onclick=()=>{ document.getElementById('siErr').textContent=''; box.innerHTML='<span class="si-wait">Loading Google sign-in…</span>'; webGoogleButton(box); };
   });
 }
 // Dec 1: staging only. The staging server has no real people, so sign-in is a list of the sample people to pick from.
 function webStagingPick(box){
-  const note=document.querySelector('#signin .si-note'); if (note) note.textContent='Staging copy: sample people and made-up data only. Nothing here reaches the real Huddle.';
+  const note=document.querySelector('#signin .si-note'); if (note) note.textContent='Staging copy: sample people and made-up data only. Nothing here reaches the real Huddle. Someone you invite here signs in with email below.';
   box.innerHTML='<span class="si-wait">Loading sample people…</span>';
   webPost({ stagingPeople:1 }).then(r=>{
     if (!r || !r.ok) throw new Error((r && r.error) || 'The staging server didn\'t answer.');
@@ -10961,7 +11045,7 @@ function webSignedInWith(req){
 // Account › Sign Out: ends this device's session on the server, then forgets it here.
 function webSignOut(){
   const n=(S.outbox||[]).length;
-  askLive('Sign Out?', n ? n+' change'+(n===1?' hasn\'t':'s haven\'t')+' been sent yet and will be lost. Sign out anyway?' : 'You\'ll sign in with Google again next time.', 'Sign Out', ()=>{
+  askLive('Sign Out?', n ? n+' change'+(n===1?' hasn\'t':'s haven\'t')+' been sent yet and will be lost. Sign out anyway?' : staffOnly() ? 'You\'ll sign in again next time.' : 'You\'ll sign in with Google again next time.', 'Sign Out', ()=>{
     const done=()=>{ webForget([WEB_KEYS.token, WEB_KEYS.me, 'lt-outbox'].concat(WEB_PERSONAL)); try { google.accounts.id.disableAutoSelect(); } catch(e){}
       try { navigator.clearAppBadge().catch(()=>{}); } catch(e){} location.reload(); };
     // Critique 4 (Sec #1): this device's notifications stop too (the server removes its notification address).
@@ -11004,6 +11088,481 @@ function webServiceWorker(){
     document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) reg.update().catch(()=>{}); });
   }).catch(()=>{});
 }
+/* ---------- Staff app (Dec 1, Brayden: the staff foundation) ---------- */
+// People › access staff / lead sign in to the staff app: no tabs, a Staff Home and Account (Password, Notifications, Sign Out).
+// The server refuses every other call (STAFF_ROUTES in Code.gs). Leadership manages people in Team Settings › People, switches the
+// staff app on in rings in Admin Tools › Staff App, and can preview the Staff Home from Account while it isn't Off.
+function staffOnly(){ return !!(S.data && S.data.access==='staff'); }
+const STAFF_VIEWS=['staffhome','more','settings','password','directory','events','myprofile'];
+const STAFF_SOON=[['Team Updates','News and announcements from the practice, in one place'],['Who\'s Out','From the Gusto calendar, so you know who\'s in'],
+  ['Schedule and Time Clock','Your shifts, and clocking in and out'],['Forms and Training','Sign forms and keep your training records'],['Team Chat','Messages with your team and your office']];
+const STAFF_RING_OPTS=[['off','Off','Nobody outside leadership can sign in to the staff app.'],['leadership','Leadership Preview','Only leadership: Account › Preview the Staff App shows what the team will see.'],
+  ['pilot','Pilot','Only the people picked below (start with the Front Office and Back Office Managers).'],['all','Everyone','Everyone you invite can sign in.']];
+function stChip(st){ const l={ invited:'Invited', active:'Active', offboarded:'Offboarded', 'not invited':'Not Invited' }[st]||''; return l ? '<span class="st-chip '+esc(String(st).replace(/\s+/g,'-'))+'">'+l+'</span>' : ''; }
+function stPeople(){ return (S.ppl && S.ppl.people) || []; }
+function stPerson(email){ return stPeople().find(p=>p.email===email); }
+function stLoadPeople(force){
+  if (S.pplLoading || (S.ppl && !force)) return;
+  S.pplLoading=true;
+  call('apiTeamPeople').then(r=>{ S.ppl=r; S.pplLoading=false; S.pplFailed=false; if (['people','admin','audit'].indexOf(S.view)>=0) render(); if (S.sheet==='stperson' || S.sheet==='stinvite') renderSheet(); })
+    .catch(()=>{ S.pplLoading=false; S.pplFailed=true; if (S.view==='people') render(); });
+}
+// The Staff Home: who you are, who your manager is, and what's coming. Leadership sees their own card in the preview.
+function renderStaffHome(m){
+  const p=S.data.profile||{}, preview=!staffOnly(), name=p.name||nameOf(S.data.me), first=name.indexOf('Dr.')===0 ? name : name.split(' ')[0];
+  const where=[p.team, p.office].filter(Boolean).join(' · ');
+  m.innerHTML='<div class="settings">'+(preview?backLink():'')+'<div class="head-row"><h2>'+(preview?'Staff Home':'Huddle')+'</h2></div>'
+    +(preview?'<div class="st-preview" role="note">Preview: this is the Staff Home the team sees, with your own details.</div>':'')
+    +'<div class="set-card set-pad st-me">'+avatar(S.data.me,56)+'<div><div class="st-hi">Good '+partOfDay()+', '+esc(first)+'</div>'
+    +'<div class="small">'+esc(p.title||'')+(p.lead?' <span class="st-chip lead">Lead</span>':'')+'</div>'
+    +(where?'<div class="small muted">'+esc(where)+'</div>':'')+(p.manager?'<div class="small muted">Your manager: '+esc(p.manager)+'</div>':'')+'</div></div>'
+    +(teamOn() ? teamHubHtml(preview ? 'Staff Home' : 'Huddle') : '')   // Dec 1 (Phase 1)
+    +'<h3 class="set-sec">Coming to Huddle</h3><div class="set-card">'
+    +STAFF_SOON.map(([t,d])=>'<div class="set-row st-soon"><span>'+esc(t)+'<small>'+esc(d)+'</small></span><span class="small muted">Soon</span></div>').join('')+'</div>'
+    +'<p class="set-note">These arrive over the next few weeks. Until then, keep using Connecteam for schedules and time. Questions? Ask your manager.</p></div>';
+}
+// Account › Password (staff and leads): set one (if you signed in with Google) or change it.
+function renderPassword(m){
+  const has=!!S.data.hasPassword, P=S.pw=S.pw||{};
+  m.innerHTML='<div class="settings">'+backLink()+'<h2>Password</h2>'
+    +'<p class="set-note">'+(has?'Change the password you use with Sign In with Email. Your other phones and computers are signed out.':'You signed in with Google. Set a password too if you\'d like to sign in with your email instead.')+'</p>'
+    +'<form class="form" id="pwForm" novalidate><input type="text" autocomplete="username" value="'+esc(S.data.me)+'" hidden readonly>'
+    +(has?'<label for="pw-cur">Current Password</label><input type="password" id="pw-cur" autocomplete="current-password">':'')
+    +'<label for="pw-new">New Password</label><input type="password" id="pw-new" autocomplete="new-password">'
+    +'<label for="pw-new2">New Password Again</label><input type="password" id="pw-new2" autocomplete="new-password">'
+    +'<p class="set-note">At least 10 characters. A short phrase is easiest, like three words you\'ll remember.</p>'
+    +'<div class="err" id="pw-err" role="alert"></div>'
+    +'<button type="submit" class="btn primary mt-m"'+(P.busy?' disabled':'')+'>'+(P.busy?'Saving…':'Save Password')+'</button></form></div>';
+  document.getElementById('pwForm').onsubmit=e=>{ e.preventDefault(); stSavePassword(); };
+}
+function stSavePassword(){
+  const v=id=>{ const el=document.getElementById(id); return el ? el.value : ''; }, err=document.getElementById('pw-err');
+  const cur=v('pw-cur'), a=v('pw-new'), b=v('pw-new2');
+  if (a.length<10) { err.textContent='Use at least 10 characters.'; return; }
+  if (a!==b) { err.textContent='The two new passwords don\'t match.'; return; }
+  S.pw={ busy:true }; render();
+  call('apiSetMyPassword', cur, a).then(r=>{ S.pw={}; S.data.hasPassword=true; go('more'); toast('Password saved.'+(r && r.signedOut ? ' Your other devices are signed out.' : '')); })
+    .catch(e=>{ S.pw={}; render(); const el=document.getElementById('pw-err'); if (el) el.textContent=errText(e); });
+}
+// Team Settings › People (approvers): everyone, grouped, with status chips. Tap a person for their panel.
+function renderPeople(m){
+  if (!S.ppl) {
+    stLoadPeople();
+    m.innerHTML='<div class="settings">'+backLink()+'<h2>People</h2>'+(S.pplFailed?loadFail('People'):'<div class="skel" style="height:220px"></div>')+'</div>'; return;
+  }
+  const all=stPeople(), byName=(a,b)=>(a.status==='offboarded')-(b.status==='offboarded') || String(a.name).localeCompare(String(b.name));
+  const row=p=>'<button type="button" class="set-row st-prow" data-act="st-person" data-email="'+esc(p.email)+'">'+avatar(p.email,32)
+    +'<span>'+esc(p.name)+'<small>'+esc([p.title||p.team, p.office].filter(Boolean).join(' · ')||p.email)+'</small></span>'+stChip(p.status)+'<span class="chev" aria-hidden="true">›</span></button>';
+  const grp=(label,list,note)=>list.length ? '<h3 class="set-sec">'+label+' ('+list.filter(p=>p.status!=='offboarded').length+')</h3><div class="set-card">'+list.sort(byName).map(row).join('')+'</div>'+(note?'<p class="set-note">'+note+'</p>':'') : '';
+  const ring=(S.ppl.rings||{}).ring||'off', rl=(STAFF_RING_OPTS.find(o=>o[0]===ring)||STAFF_RING_OPTS[0])[1];
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>People</h2></div>'
+    +'<button type="button" class="btn primary st-inv" data-act="st-invite">＋ Invite Someone</button>'
+    +'<p class="set-note">Staff App: <b>'+esc(rl)+'</b>. Change it in Admin Tools › Staff App.</p>'
+    +grp('Staff', all.filter(p=>p.access==='staff'||p.access==='lead'), 'An invitation is a link by email, good for 7 days. They sign in with Google (if that email is a Google account) or set a password.')
+    +grp('Leadership', all.filter(p=>!p.access), 'Leadership and Marketing are changed on the People tab of the Google Sheet.')
+    +grp('Marketing', all.filter(p=>p.access==='marketing'))+'</div>';
+}
+// The invitation and person panels share one form (S.stf).
+const ST_FIELDS=[['name','Name','text','First and last name'],['email','Email','email','The email the invitation goes to'],['title','Title','text','Dental Assistant']];
+function stForm(f, opts){
+  const P=S.ppl||{}, sel=(k,label,list)=>'<label for="stf-'+k+'">'+label+'</label><select id="stf-'+k+'" data-stf="'+k+'"><option value="">'+(k==='manager'?'No manager':'Pick one')+'</option>'
+    +list.map(([v,l])=>'<option value="'+esc(v)+'"'+(f[k]===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';
+  const managers=stPeople().filter(p=>p.status!=='offboarded' && p.email!==f.email && (!p.access || p.access==='lead')).map(p=>[p.email,p.name]);
+  return '<div class="form">'+ST_FIELDS.filter(([k])=>k!=='email' || opts.email).map(([k,l,t,ph])=>'<label for="stf-'+k+'">'+l+'</label><input type="'+t+'" id="stf-'+k+'" data-stf="'+k+'" value="'+esc(f[k]||'')+'" placeholder="'+esc(ph)+'"'
+      +(t==='email'?' autocapitalize="off" spellcheck="false" inputmode="email" autocomplete="off"':'')+(k==='name'?' autocomplete="off"':'')+'>').join('')
+    +sel('team','Team',(P.teams||[]).map(x=>[x,x]))+sel('office','Office',(P.offices||[]).map(x=>[x,x]))+sel('manager','Manager',managers)
+    +stExtraFields(f)
+    +'<label>Role</label>'+segRow('st-role', f.access||'staff', [['staff','Staff'],['lead','Lead']])
+    +'<p class="set-note">Leads can also add Events.</p></div>';
+}
+// Dec 1 (Phase 1): work phone (Directory) and start date (work anniversaries on Celebrations). Birthdays are each person's
+// own (Account › My Profile).
+function stExtraFields(f){
+  return '<label for="stf-phone">Work Phone or Extension</label><input type="text" id="stf-phone" data-stf="phone" inputmode="tel" value="'+esc(f.phone||'')+'" placeholder="928-555-0100 x12">'
+    +'<label for="stf-start">Start Date</label><input type="date" id="stf-start" data-stf="start_date" value="'+esc(f.start_date||'')+'">';
+}
+function stInviteSheet(){
+  const f=S.stf||{};
+  if (f.sent) return '<div class="grab"></div><div class="sheet-head"><span></span><h3>Invitation Sent</h3><button type="button" class="btn primary sm" data-act="close-sheet">Done</button></div>'
+    +'<p class="small">'+(f.sent.emailed ? 'We emailed '+esc(f.name)+' at '+esc(f.email)+'. The link works for 7 days.' : 'This staging copy sends no email. Copy the link and open it to try the invitation.')+'</p>'
+    +(f.sent.link ? stLinkBox(f.sent.link) : '<p class="set-note">Need to text them the link instead? Open them in People and tap Copy Invitation Link.</p>');   // Dec 1 (security review)
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>Invite Someone</h3><button type="button" class="btn primary sm" data-act="st-invite-send"'+(f.busy?' disabled':'')+'>'+(f.busy?'Sending…':'Send')+'</button></div>'
+    +'<div class="err" id="f-err" role="alert">'+esc(f.err||'')+'</div>'+stForm(f, { email:true })
+    +'<p class="set-note">They get an email with a link to join. Only approvers can invite.</p>';
+}
+function stLinkBox(link){
+  return '<div class="form mt-m"><label for="st-link">Invitation Link</label><input type="text" id="st-link" readonly value="'+esc(link)+'">'
+    +'<button type="button" class="btn ghost mt-m" data-act="st-copy">Copy Link</button></div><p class="set-note">Anyone with the link can join as this person, so send it only to them. It works once.</p>';
+}
+function stPersonSheet(){
+  const p=stPerson(S.pe && S.pe.email); if (!p) return '<div class="grab"></div><div class="sheet-head"><span></span><h3>Person</h3><button type="button" class="btn primary sm" data-act="close-sheet">Done</button></div><div class="skel" style="height:200px"></div>';
+  const f=S.stf||{}, staff=p.access==='staff'||p.access==='lead', off=p.status==='offboarded';
+  const edit=!off;
+  const facts=[p.status==='invited' ? 'Invited '+esc(fmtDate(String(p.invited_at).slice(0,10)))+(p.invite_expires?' · link open until '+esc(fmtDate(String(p.invite_expires).slice(0,10))):' · the link has expired') : '',
+    p.status==='active' && staff ? (p.password ? 'Signs in with a password (or Google)' : 'Signs in with Google') : '',
+    off ? 'Offboarded '+esc(fmtDate(String(p.offboarded_at).slice(0,10))) : '', esc(p.email)].filter(Boolean);
+  let h='<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">'+(edit?'Cancel':'Close')+'</button><h3>'+esc(p.name)+'</h3>'
+    +(edit?'<button type="button" class="btn primary sm" data-act="st-person-save"'+(f.busy?' disabled':'')+'>'+(f.busy?'Saving…':'Save')+'</button>':'<span></span>')+'</div>'
+    +'<div class="st-facts">'+stChip(p.status)+(p.access==='lead'?' <span class="st-chip lead">Lead</span>':'')+'<div class="small muted">'+facts.join('<br>')+'</div></div>'
+    +'<div class="err" id="f-err" role="alert">'+esc(f.err||'')+'</div>';
+  if (staff && !off) h+=stForm(f, { email:false });
+  else if (!staff) h+='<div class="set-card set-pad"><p class="small">'+esc(p.title||'')+'</p><p class="small muted">'+(p.access==='marketing'?'Marketing':'Leadership')+' names and roles are changed on the People tab of the Google Sheet.</p></div>'
+    +'<div class="form mt-m">'+stExtraFields(f)+'</div>';
+  if (f.link) h+=stLinkBox(f.link);
+  const acts=[];
+  if (staff && p.status==='not invited') acts.push('<button type="button" class="set-row" data-act="st-resend"><span>Send Invitation<small>An email with their link to join Huddle</small></span></button>');   // Dec 1: added without an invitation (import)
+  if (staff && p.status==='invited') acts.push('<button type="button" class="set-row" data-act="st-resend"><span>Send the Invitation Again<small>A new email and link; earlier links stop working</small></span></button>',
+    '<button type="button" class="set-row" data-act="st-copy-new"><span>Copy Invitation Link<small>Makes a new link to text them yourself; earlier links stop working. The Audit Log records it as yours</small></span></button>');
+  if (off && staff) acts.push('<button type="button" class="set-row" data-act="st-reinvite"><span>Invite Again<small>Brings them back with a new invitation</small></span></button>');
+  if (!off && (staff || p.access==='marketing') && p.email!==S.data.me && (S.ppl.approvers||[]).indexOf(p.email)<0)
+    acts.push('<button type="button" class="set-row del-row" data-act="st-offboard"><span>Offboard<small>Signs them out everywhere right away</small></span></button>');
+  if (acts.length) h+='<div class="set-card mt-l">'+acts.join('')+'</div>';
+  return h;
+}
+function stOpenPerson(email){ const p=stPerson(email); if (!p) return; S.pe={ email:email }; S.stf={ name:p.name, title:p.title, team:p.team, office:p.office, manager:p.manager, access:p.access, phone:p.phone, start_date:p.start_date }; S.sheet='stperson'; showSheet(); }
+function stOpenInvite(pre){ if (!S.ppl) { stLoadPeople(); toast('One moment: loading the team list.'); return; } S.stf=Object.assign({ access:'staff' }, pre||{}); S.sheet='stinvite'; showSheet(); setTimeout(()=>{ const i=document.getElementById('stf-name'); if (i && !isPhone()) i.focus(); }, 300); }
+function stFail(e){ if (!S.stf) return; S.stf.busy=false; S.stf.err=errText(e); renderSheet(); }
+function stCopy(text){
+  (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject()).then(()=>toast('Link copied. Paste it into a text to them.'))
+    .catch(()=>{ const i=document.getElementById('st-link'); if (i) { i.focus(); i.select(); } toast('Couldn\'t copy. The link is selected: copy it from the box.'); });
+}
+// Admin Tools › Staff App and Audit Log.
+function staffAppHtml(){
+  if (!S.ppl) { stLoadPeople(); return '<h3 class="set-sec">Staff App</h3><div class="skel" style="height:120px"></div>'; }
+  const r=S.ppl.rings||{ ring:'off', pilot:[] }, cur=S.stRing||r.ring, staff=stPeople().filter(p=>(p.access==='staff'||p.access==='lead') && p.status!=='offboarded');
+  return '<h3 class="set-sec">Staff App</h3><div class="set-card" role="radiogroup" aria-label="Staff App">'
+    +STAFF_RING_OPTS.map(([k,l,d])=>'<button type="button" class="set-row" role="radio" aria-checked="'+(cur===k)+'" data-act="st-ring" data-val="'+k+'"'+(S.stBusy?' disabled':'')+'><span>'+l+'<small>'+d+'</small></span><span class="chk" aria-hidden="true">✓</span></button>').join('')+'</div>'
+    +(cur==='pilot' ? '<h3 class="set-sec">Pilot Group</h3><div class="set-card">'+(staff.length ? staff.map(p=>switchRow('st-pilot', r.pilot.indexOf(p.email)>=0, esc(p.name), esc([p.title, p.office].filter(Boolean).join(' · ')), 'data-email="'+esc(p.email)+'"'+(S.stBusy?' disabled':''))).join('')
+        : '<div class="set-pad small">Invite someone first (Team Settings › People).</div>')+'</div>'
+      +(r.ring!=='pilot' ? '<p class="set-note">Pick at least one person; the pilot starts when you do.</p>' : '') : '')
+    +'<div class="set-card mt-l"><button type="button" class="set-row" data-act="go" data-view="people" data-back="Admin Tools"><span>People<small>Invite, edit and offboard</small></span><span class="chev" aria-hidden="true">›</span></button>'
+    +'<button type="button" class="set-row" data-act="go" data-view="audit" data-back="Admin Tools"><span>Audit Log<small>Invitations, sign-ins, password changes, offboarding and switches</small></span><span class="chev" aria-hidden="true">›</span></button></div>';
+}
+function stSetRing(ring, pilot){
+  S.stBusy=true; render();
+  call('apiSetStaffApp', ring, pilot).then(r=>{ S.stBusy=false; S.stRing=null; if (S.ppl) S.ppl.rings=r; S.data.staffApp=r; S.audit=null; render();
+      toast('Staff App: '+(STAFF_RING_OPTS.find(o=>o[0]===r.ring)||[])[1]+(r.ring==='pilot' ? ' ('+r.pilot.length+')' : '')); })
+    .catch(e=>{ S.stBusy=false; render(); toast('Couldn\'t change it. '+errText(e)); });
+}
+const AUDIT_WORDS={ 'invitation link copied':'Copied an invitation link', 'invited':'Invited', 'invited again (returning)':'Invited again', 'invitation sent again':'Sent the invitation again', 'invitation accepted (password set)':'Joined (set a password)',
+  'signed in (google)':'Signed in with Google', 'signed in (password)':'Signed in with a password', 'paused after 5 wrong passwords':'Paused after 5 wrong passwords', 'password reset requested':'Asked for a password reset',
+  'password reset':'Reset their password', 'password set':'Set a password', 'password changed':'Changed their password', 'details changed':'Details changed', 'offboarded':'Offboarded', 'staff app switched':'Staff App switched' };
+function renderAudit(m){
+  if (!S.ppl) stLoadPeople();
+  if (!S.audit) {
+    m.innerHTML='<div class="settings">'+backLink()+'<h2>Audit Log</h2><div class="skel" style="height:220px"></div></div>';
+    if (!S.auditLoading) { S.auditLoading=true; call('apiAuditLog').then(r=>{ S.audit=r||[]; S.auditLoading=false; if (S.view==='audit') render(); })
+      .catch(e=>{ S.auditLoading=false; if (S.view==='audit') m.innerHTML='<div class="settings">'+backLink()+'<h2>Audit Log</h2>'+loadFail('the Audit Log')+'</div>'; }); }
+    return;
+  }
+  const who=e=>{ const p=stPerson(e); return p ? p.name : e==='system' ? 'Huddle' : nameOf(e); };
+  const ringName=v=>(STAFF_RING_OPTS.find(o=>o[0]===v)||[])[1]||v;
+  m.innerHTML='<div class="settings">'+backLink()+'<h2>Audit Log</h2>'
+    +(S.audit.length ? '<div class="set-card">'+S.audit.map(x=>{ const self=x.by===x.target, act=AUDIT_WORDS[x.action]||x.action;
+        const what=x.action==='staff app switched' ? act+': '+ringName(x.target) : act+(x.target && !self ? ': '+who(x.target) : '');
+        return '<div class="set-row st-audit"><span>'+esc(what)+'<small>'+esc(fmtDate(String(x.at).slice(0,10)))+' '+esc(String(x.at).slice(11,16))+' · '+esc(who(x.by))+(x.details?' · '+esc(x.details):'')+'</small></span></div>'; }).join('')+'</div>'
+      : '<div class="empty"><b>Nothing Yet</b>Invitations, sign-ins and offboarding show here.</div>')
+    +'<p class="set-note">The last 200 account changes, newest first. Kept in the AuditLog tab.</p></div>';
+}
+function staffClick(a, el, v){
+  if (a==='st-person') { stOpenPerson(el.dataset.email); return true; }
+  if (a==='st-invite') { stOpenInvite(); return true; }
+  if (a==='st-role') { if (S.stf) { S.stf.access=v; renderSheet(); } return true; }
+  if (a==='st-copy') { const i=document.getElementById('st-link'); if (i) stCopy(i.value); return true; }
+  if (a==='st-invite-send') {
+    const f=S.stf; if (!f || f.busy) return true;
+    if (!String(f.name||'').trim()) { f.err='Add a name.'; renderSheet(); return true; }
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(f.email||'').trim())) { f.err='That email doesn\'t look right.'; renderSheet(); return true; }
+    f.busy=true; f.err=''; renderSheet();
+    call('apiInvitePerson', { name:f.name, email:String(f.email).trim(), title:f.title||'', team:f.team||'', office:f.office||'', manager:f.manager||'', access:f.access||'staff', phone:f.phone||'', start_date:f.start_date||'' })
+      .then(r=>{ f.busy=false; f.sent={ link:r.link, emailed:r.emailed!==false }; S.ppl.people=r.people; S.audit=null; renderSheet(); if (S.view==='people') render(); }).catch(stFail);
+    return true;
+  }
+  if (a==='st-person-save') {
+    const f=S.stf; if (!f || f.busy) return true; f.busy=true; f.err=''; renderSheet();
+    const pp=stPerson(S.pe.email), isStaff=pp && (pp.access==='staff'||pp.access==='lead');
+    call('apiSavePersonInfo', S.pe.email, Object.assign({ phone:f.phone||'', start_date:f.start_date||'' }, isStaff ? { name:f.name, title:f.title||'', team:f.team||'', office:f.office||'', manager:f.manager||'', access:f.access||'staff' } : {}))
+      .then(r=>{ S.ppl.people=r.people; S.audit=null; closeSheet(); toast('Saved'); }).catch(stFail);
+    return true;
+  }
+  if (a==='st-resend' || a==='st-copy-new') {
+    const p=stPerson(S.pe && S.pe.email); if (!p) return true;
+    // Dec 1: a copied link is made on purpose and recorded as yours
+    const got=call('apiResendInvite', p.email, a==='st-copy-new').then(r=>{ S.ppl.people=r.people||S.ppl.people; S.audit=null; S.stf.link=r.link; renderSheet(); return r; });
+    if (a==='st-copy-new' && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {   // keeps the tap's permission to copy while the link is made
+      navigator.clipboard.write([new ClipboardItem({ 'text/plain':got.then(r=>new Blob([r.link], { type:'text/plain' })) })])
+        .then(()=>toast('New link copied. Earlier links stop working.')).catch(()=>got.then(()=>toast('Here\'s the new link. Tap Copy Link.')).catch(()=>{}));
+    }
+    got.then(r=>{ if (a==='st-resend') toast(r.emailed===false ? 'Staging sends no email: copy the link below.' : 'Sent again to '+p.email+'.'); else if (!window.ClipboardItem) toast('Here\'s the new link. Tap Copy Link.'); }).catch(e=>toast('Couldn\'t do that. '+errText(e)));
+    return true;
+  }
+  if (a==='st-reinvite') { const p=stPerson(S.pe && S.pe.email); closeSheet(true); setTimeout(()=>stOpenInvite({ name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, manager:p.manager, access:p.access }), 300); return true; }
+  if (a==='st-offboard') {
+    const p=stPerson(S.pe && S.pe.email); if (!p) return true; const first=String(p.name).split(' ')[0];
+    askLive('Offboard '+first+'?', esc(first)+' is signed out on every phone and computer right away, and their password, notifications and open links are removed. You can invite them again later.', 'Offboard', ()=>{
+      call('apiOffboardPerson', p.email).then(r=>{ S.ppl.people=r.people; S.audit=null; S.pe=null; if (S.ppl.rings) S.ppl.rings.pilot=(S.ppl.rings.pilot||[]).filter(e=>e!==p.email); render(); toast(first+' was offboarded and signed out everywhere.'); })
+        .catch(e=>toast('Couldn\'t offboard. '+errText(e)));
+    }, null, { danger:true });
+    return true;
+  }
+  if (a==='st-ring') {
+    const r=(S.ppl && S.ppl.rings)||{ ring:'off', pilot:[] }; if (v===r.ring && !S.stRing) return true;
+    if (v==='pilot') { if (r.pilot.length) stSetRing('pilot', r.pilot); else { S.stRing='pilot'; render(); } return true; }
+    S.stRing=null;
+    if (v==='all') askLive('Open the Staff App to Everyone?', 'Everyone you\'ve invited can sign in to the staff app.', 'Open to Everyone', ()=>stSetRing('all', r.pilot));
+    else if (r.ring==='pilot' || r.ring==='all') askLive(v==='off'?'Turn Off the Staff App?':'Leadership Only?', 'Team members are signed out of the staff app the next time they use it, until you open it again.', v==='off'?'Turn Off':'Leadership Only', ()=>stSetRing(v, r.pilot), null, { danger:true });
+    else stSetRing(v, r.pilot);
+    return true;
+  }
+  return false;
+}
+function stPilotSwitch(el){
+  const r=(S.ppl && S.ppl.rings)||{ pilot:[] }, e=el.dataset.email, list=r.pilot.filter(x=>x!==e).concat(el.checked ? [e] : []);
+  if (!list.length) { el.checked=true; toast('Keep at least one person in the pilot, or pick Leadership Preview or Off.'); return; }
+  stSetRing('pilot', list);
+}
+document.addEventListener('input', e=>{ const k=e.target.dataset && e.target.dataset.stf; if (k && S.stf) S.stf[k]=e.target.value; });
+document.addEventListener('change', e=>{ const k=e.target.dataset && e.target.dataset.stf; if (k && S.stf) S.stf[k]=e.target.value; });
+
+/* ---------- Team: Directory, My Profile, Celebrations, Events (Dec 1, Phase 1) ---------- */
+// Open once the Staff App isn't Off (S.data.hub is null while it is). Staff reach them from the Staff Home; leadership from the
+// Huddle tab's Team section and Account. Lists load on their pages (apiDirectory, apiEvents). Important Contacts come from
+// Report an Issue (#223) in a follow-up.
+function teamOn(){ return !!(S.data && S.data.hub); }
+function tmText(hhmm){ if (!hhmm) return ''; const h=Number(hhmm.slice(0,2)), m=hhmm.slice(3); return (h%12||12)+(m==='00'?'':':'+m)+(h<12?'am':'pm'); }
+function evWhen(e, long){ const d=fmtDate(e.date, long ? { weekday:'long', month:'long', day:'numeric' } : undefined);
+  return d+(e.time ? ' · '+tmText(e.time)+(e.end_time ? '–'+tmText(e.end_time) : '') : ' · All day'); }
+function evAudience(a){ a=String(a||'all'); return a==='all' ? 'Everyone' : a.indexOf('office:')===0 ? a.slice(7)+' office' : a.indexOf('team:')===0 ? a.slice(5) : a; }
+function celLine(c){ return c.kind==='birthday' ? '🎂 '+esc(c.first)+'\'s Birthday' : '🎉 '+esc(c.first)+': '+c.years+' Year'+(c.years===1?'':'s')+' at the Practice'; }
+// tel: wants digits; an extension ("x12") becomes a pause and the digits.
+function telHref(v){ const s=String(v||''), m=/^(.*?)(?:\s*(?:x|ext\.?|extension)\s*(\d+))?$/i.exec(s), main=(m[1]||'').replace(/[^\d+]/g,''); return main ? 'tel:'+main+(m[2]?','+m[2]:'') : ''; }
+function smsHref(v){ const d=String(v||'').replace(/\s*(x|ext).*$/i,'').replace(/[^\d+]/g,''); return d ? 'sms:'+d : ''; }
+function linkRow(href, label, value, act){ return href ? '<a class="set-row tm-link" href="'+esc(href)+'"'+(/^https?:/.test(href)?' target="_blank" rel="noopener"':'')+'><span>'+esc(label)+'<small>'+esc(value)+'</small></span><span class="tm-act">'+act+'</span></a>'
+  : value ? '<div class="set-row tm-celrow"><span>'+esc(label)+'<small>'+esc(value)+'</small></span></div>' : ''; }   // an extension alone can't be dialed: shown as text
+// The Staff Home's and Huddle tab's pieces.
+function celebrateCard(h){
+  const c=(h && h.celebrations)||{ today:[], soon:[] };
+  return '<div class="set-card tm-cel">'+(c.today.length ? c.today.map(x=>'<div class="set-row tm-celrow">'+avatar(x.email,32)+'<span>'+celLine(x)+'</span></div>').join('')
+      : '<div class="set-row tm-celrow"><span class="muted">Nobody today</span></div>')
+    +(c.soon.length ? '<div class="tm-soon small muted">Coming up: '+c.soon.slice(0,4).map(x=>esc(x.first)+(x.kind==='birthday'?' 🎂 ':' 🎉 ')+esc(short(x.date))).join(' · ')+'</div>' : '')+'</div>';
+}
+function eventRows(list, back){
+  return list.map(e=>'<button type="button" class="set-row" data-act="tm-event" data-id="'+esc(e.id)+'"><span class="tm-date"><b>'+esc(fmtDate(e.date,{day:'numeric'}))+'</b><small>'+esc(fmtDate(e.date,{month:'short'}))+'</small></span>'
+    +'<span>'+esc(e.title)+'<small>'+esc((e.time?tmText(e.time):'All day')+(e.place?' · '+e.place:''))+'</small></span>'+(e.mine?'<span class="st-chip '+(e.mine==='yes'?'active':'')+'">'+({ yes:'Going', maybe:'Maybe', no:'Not Going' }[e.mine])+'</span>':'')+'<span class="chev" aria-hidden="true">›</span></button>').join('');
+}
+function teamRows(back){
+  const go=(v,l,d)=>'<button type="button" class="set-row" data-act="go" data-view="'+v+'" data-back="'+back+'"><span>'+l+'<small>'+d+'</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  return go('directory','Directory','Everyone on Huddle: call, text or email')+go('events','Events','What\'s coming up, with RSVP');
+}
+function teamHubHtml(back){
+  const h=S.data.hub||{}, ev=h.events||[];
+  return '<h3 class="set-sec">Celebrating Today</h3>'+celebrateCard(h)
+    +'<h3 class="set-sec">Coming Up</h3><div class="set-card">'+(ev.length ? eventRows(ev, back) : '<div class="set-row"><span class="muted">No events planned yet</span></div>')+'</div>'
+    +'<h3 class="set-sec">Team</h3><div class="set-card">'+teamRows(back)+'</div>';
+}
+// Huddle tab (leadership): the Team section, last (after the Rally Cry).
+function homeTeamHtml(){ return teamOn() ? '<div class="tm-home">'+teamHubHtml('Huddle')+'</div>' : ''; }
+// Directory
+function renderDirectory(m){
+  if (!S.dir) {
+    m.innerHTML='<div class="settings">'+backLink()+'<h2>Directory</h2>'+(S.dirFailed?loadFail('the Directory'):'<div class="skel" style="height:260px"></div>')+'</div>';
+    if (!S.dirLoading) { S.dirLoading=true; call('apiDirectory').then(r=>{ S.dir=r; S.dirLoading=false; S.dirFailed=false; if (S.view==='directory') render(); }).catch(()=>{ S.dirLoading=false; S.dirFailed=true; if (S.view==='directory') render(); }); }
+    return;
+  }
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>Directory</h2></div>'
+    +'<input type="search" id="dirQ" class="tm-search" placeholder="Search names, titles, teams, offices" value="'+esc(S.dirQ||'')+'" autocomplete="off" aria-label="Search the directory">'
+    +'<div id="dirList">'+dirListHtml()+'</div><p class="set-note">A personal cell shows only if its owner turned it on (your initials › My Profile).</p></div>';
+}
+function dirListHtml(){
+  const q=String(S.dirQ||'').trim().toLowerCase(), list=(S.dir||[]).filter(p=>!q || [p.name,p.title,p.team,p.office].join(' ').toLowerCase().indexOf(q)>=0);
+  if (!list.length) return '<div class="empty"><b>No Matches</b>Try a first name, a team or an office.</div>';
+  return '<div class="set-card">'+list.map(p=>'<button type="button" class="set-row st-prow" data-act="tm-person" data-email="'+esc(p.email)+'">'+avatar(p.email,32)
+    +'<span>'+esc(p.name)+'<small>'+esc([p.title||p.team, p.office].filter(Boolean).join(' · '))+'</small></span>'
+    +(p.phone?'<span class="small muted">'+esc(p.phone)+'</span>':'')+'<span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>';
+}
+function dirPersonSheet(){
+  const p=(S.dir||[]).find(x=>x.email===S.dirSel); if (!p) return '';
+  return '<div class="grab"></div><div class="sheet-head"><span></span><h3>'+esc(p.name)+'</h3><button type="button" class="btn primary sm" data-act="close-sheet">Done</button></div>'
+    +'<div class="st-facts">'+avatar(p.email,56)+'<div class="small">'+esc(p.title||'')+(p.lead?' <span class="st-chip lead">Lead</span>':'')+'</div><div class="small muted">'+esc([p.team, p.office].filter(Boolean).join(' · '))+'</div></div>'
+    +'<div class="set-card">'+linkRow(telHref(p.phone),'Work Phone',p.phone,'Call')
+    +(p.cell ? linkRow(telHref(p.cell),'Cell',p.cell,'Call')+linkRow(smsHref(p.cell),'Text',p.cell,'Text') : '')
+    +linkRow('mailto:'+p.email,'Email',p.email,'Email')+'</div>'
+    +(p.phone||p.cell ? '' : '<p class="set-note">No phone number yet.</p>');
+}
+// My Profile (Account): your own phone, personal cell, birthday and Celebrations.
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function renderMyProfile(m){
+  const P=S.mp||(S.mp=Object.assign({}, S.data.myProfile||{})), b=String(P.birthday||''), bm=b.slice(0,2), bd=b.slice(3,5);
+  m.innerHTML='<div class="settings">'+backLink()+'<h2>My Profile</h2>'
+    +'<div class="form"><label for="mp-phone">Work Phone or Extension</label><input type="text" id="mp-phone" data-mp="phone" inputmode="tel" value="'+esc(P.phone||'')+'" placeholder="928-555-0100 x12">'
+    +'<label for="mp-cell">Personal Cell</label><input type="text" id="mp-cell" data-mp="cell" inputmode="tel" value="'+esc(P.cell||'')+'" placeholder="Optional"></div>'
+    +'<div class="set-card mt-m">'+switchRow('mp-show', !!P.cell_show, 'Show My Cell in the Directory', 'Off: only you see it')+'</div>'
+    +'<h3 class="set-sec">Birthday</h3><div class="form"><div class="tm-bday"><select id="mp-bm" data-mp="bm" aria-label="Birthday month"><option value="">Month</option>'+MONTHS.map((n,i)=>'<option value="'+('0'+(i+1)).slice(-2)+'"'+(bm===('0'+(i+1)).slice(-2)?' selected':'')+'>'+n+'</option>').join('')+'</select>'
+    +'<select id="mp-bd" data-mp="bd" aria-label="Birthday day"><option value="">Day</option>'+Array.from({length:31},(_,i)=>{ const v=('0'+(i+1)).slice(-2); return '<option value="'+v+'"'+(bd===v?' selected':'')+'>'+(i+1)+'</option>'; }).join('')+'</select></div>'
+    +'<p class="set-note">Month and day only; Huddle never asks for the year.</p></div>'
+    +'<div class="set-card mt-m">'+switchRow('mp-cel', P.celebrate!==false, 'Celebrate Me', 'Your birthday and work anniversary show on Celebrating Today. Off: never shown')+'</div>'
+    +'<div class="err" id="mp-err" role="alert"></div><button type="button" class="btn primary mt-m" data-act="mp-save"'+(S.mpBusy?' disabled':'')+'>'+(S.mpBusy?'Saving…':'Save')+'</button></div>';
+}
+// Events
+function renderEvents(m){
+  if (!S.evs) {
+    m.innerHTML='<div class="settings">'+backLink()+'<h2>Events</h2>'+(S.evFailed?loadFail('Events'):'<div class="skel" style="height:220px"></div>')+'</div>';
+    if (!S.evLoading) { S.evLoading=true; call('apiEvents').then(r=>{ S.evs=r; S.evLoading=false; S.evFailed=false; if (S.view==='events') render(); if (S.sheet==='tmevent') renderSheet(); }).catch(()=>{ S.evLoading=false; S.evFailed=true; if (S.view==='events') render(); }); }
+    return;
+  }
+  const E=S.evs, today=S.data.today, up=E.events.filter(e=>e.date>=today), past=E.events.filter(e=>e.date<today).reverse(), months={};
+  up.forEach(e=>{ const k=e.date.slice(0,7); (months[k]=months[k]||[]).push(e); });
+  m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>Events</h2></div>'
+    +(E.canAdd?'<button type="button" class="btn primary st-inv" data-act="tm-ev-new">＋ Add an Event</button>':'')
+    +(up.length ? Object.keys(months).map(k=>'<h3 class="set-sec">'+esc(fmtDate(k+'-01',{month:'long', year:'numeric'}))+'</h3><div class="set-card">'+eventRows(months[k],'Events')+'</div>').join('')
+      : '<div class="empty"><b>Nothing Planned Yet</b>'+(E.canAdd?'Add a lunch, a training or a party.':'Events your managers add show here.')+'</div>')
+    +(past.length?'<details class="tm-past"><summary class="set-sec">Past 30 Days ('+past.length+')</summary><div class="set-card">'+eventRows(past,'Events')+'</div></details>':'')+'</div>';
+}
+function findEvent(id){ return ((S.evs && S.evs.events)||[]).concat((S.data.hub && S.data.hub.events)||[]).find(e=>e.id===id); }
+// Add to Calendar: an .ics file made on the phone. Arizona is UTC-7 all year (no daylight saving), so times convert exactly.
+function icsHref(e){
+  const z=n=>('0'+n).slice(-2), utc=(d,t)=>{ const [y,mo,da]=d.split('-').map(Number), [h,mi]=t.split(':').map(Number), x=new Date(Date.UTC(y,mo-1,da,h+7,mi));
+    return x.getUTCFullYear()+z(x.getUTCMonth()+1)+z(x.getUTCDate())+'T'+z(x.getUTCHours())+z(x.getUTCMinutes())+'00Z'; };
+  const tx=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const endT=e.end_time || (e.time ? z((Number(e.time.slice(0,2))+1)%24)+e.time.slice(2) : '');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Huddle//Events//EN','BEGIN:VEVENT','UID:'+e.id+'@huddle','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z']
+    .concat(e.time ? ['DTSTART:'+utc(e.date,e.time),'DTEND:'+(e.end_time||Number(e.time.slice(0,2))<23 ? utc(e.date,endT) : utc(addDays(e.date,1),endT))]
+      : ['DTSTART;VALUE=DATE:'+e.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+addDays(e.date,1).replace(/-/g,'')])
+    .concat(['SUMMARY:'+tx(e.title)], e.place?['LOCATION:'+tx(e.place)]:[], e.description?['DESCRIPTION:'+tx(e.description)]:[], ['END:VEVENT','END:VCALENDAR']);
+  return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(L.join('\r\n'));
+}
+function eventSheet(){
+  const f=S.evf, E=S.evs||{ teams:[], offices:[] };
+  if (f) {
+    const aud=[['all','Everyone']].concat((E.offices||[]).filter(o=>o!=='Remote' && o!=='Both').map(o=>['office:'+o, o+' office'])).concat((E.teams||[]).map(t=>['team:'+t, t]));
+    return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Cancel</button><h3>'+(f.id?'Edit Event':'Add an Event')+'</h3><button type="button" class="btn primary sm" data-act="tm-ev-save"'+(f.busy?' disabled':'')+'>'+(f.busy?'Saving…':'Save')+'</button></div>'
+      +'<div class="err" id="f-err" role="alert">'+esc(f.err||'')+'</div><div class="form">'
+      +'<label for="evf-title">Title</label><input type="text" id="evf-title" data-evf="title" value="'+esc(f.title||'')+'" placeholder="Team Lunch">'
+      +'<label for="evf-date">Date</label><input type="date" id="evf-date" data-evf="date" value="'+esc(f.date||'')+'">'
+      +'<div class="tm-two"><div><label for="evf-time">Starts</label><input type="time" id="evf-time" data-evf="time" value="'+esc(f.time||'')+'"></div><div><label for="evf-end">Ends</label><input type="time" id="evf-end" data-evf="end_time" value="'+esc(f.end_time||'')+'"></div></div>'
+      +'<p class="set-note">Leave Starts empty for an all-day event.</p>'
+      +'<label for="evf-place">Place</label><input type="text" id="evf-place" data-evf="place" value="'+esc(f.place||'')+'" placeholder="Prescott break room">'
+      +'<label for="evf-desc">Details</label><textarea id="evf-desc" data-evf="description" rows="3" placeholder="What to bring, who it\'s for">'+esc(f.description||'')+'</textarea>'
+      +'<label for="evf-aud">Who It\'s For</label><select id="evf-aud" data-evf="audience">'+aud.map(([v,l])=>'<option value="'+esc(v)+'"'+((f.audience||'all')===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>'
+      +'<label for="evf-rem">Reminder</label><select id="evf-rem" data-evf="remind">'+[['','None'],['day','The Day Before'],['hour','An Hour Before'],['both','The Day Before and an Hour Before']].map(([v,l])=>'<option value="'+v+'"'+((f.remind||'')===v?' selected':'')+'>'+l+'</option>').join('')+'</select>'
+      +'<p class="set-note">Reminders go to everyone it\'s for, except people who answered No.</p></div>'
+      +(f.id?'<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="tm-ev-del"><span>Remove Event</span></button></div>':'');
+  }
+  const e=findEvent(S.evSel); if (!e) return '<div class="grab"></div><div class="sheet-head"><span></span><h3>Event</h3><button type="button" class="btn primary sm" data-act="close-sheet">Done</button></div><div class="skel" style="height:160px"></div>';
+  const c=e.counts||{ yes:[], maybe:[], no:[] };
+  return '<div class="grab"></div><div class="sheet-head">'+(e.canEdit?'<button type="button" class="btn ghost sm" data-act="tm-ev-edit">Edit</button>':'<span></span>')+'<h3>'+esc(e.title)+'</h3><button type="button" class="btn primary sm" data-act="close-sheet">Done</button></div>'
+    +'<div class="st-facts"><div><b>'+esc(evWhen(e,true))+'</b></div>'+(e.place?'<div class="small">'+esc(e.place)+'</div>':'')+'<div class="small muted">For '+esc(evAudience(e.audience))+' · Added by '+esc(e.by||'')+'</div></div>'
+    +(e.description?'<div class="set-card set-pad tm-notes">'+esc(e.description)+'</div>':'')
+    +'<h3 class="set-sec">Are You Going?</h3>'+segRow('tm-rsvp', e.mine||'', [['yes','Yes'],['maybe','Maybe'],['no','No']])
+    +'<p class="set-note">'+['yes','maybe','no'].map(k=>c[k].length ? ({ yes:'Going', maybe:'Maybe', no:'Not going' }[k])+': '+esc(c[k].join(', ')) : '').filter(Boolean).join('<br>')+'</p>'
+    +'<div class="set-card mt-m"><a class="set-row tm-link" href="'+icsHref(e)+'" download="'+esc(e.title.replace(/[^\w ]+/g,'').trim()||'event')+'.ics"><span>Add to My Calendar<small>Downloads a calendar file your phone opens</small></span><span class="tm-act">Add</span></a></div>';
+}
+function openEvent(id){ S.evSel=id; S.evf=null; S.sheet='tmevent'; showSheet(); if (!S.evs) call('apiEvents').then(r=>{ S.evs=r; if (S.sheet==='tmevent') renderSheet(); }).catch(()=>{}); }
+function refreshHub(){ call('apiBootstrap').then(d=>{ if (S.data && d && d.me===S.data.me) { S.data.hub=d.hub; if (['home','staffhome'].indexOf(S.view)>=0) render(); } }).catch(()=>{}); }
+function tmFail(obj, e){ obj.busy=false; obj.err=errText(e); renderSheet(); }
+function teamClick(a, el, v){
+  if (a==='tm-person') { S.dirSel=el.dataset.email; S.sheet='tmperson'; showSheet(); return true; }
+  if (a==='tm-event') { openEvent(el.dataset.id); return true; }
+  if (a==='tm-ev-new') { S.evf={ date:S.data.today, audience:'all', remind:'day' }; S.sheet='tmevent'; showSheet(); return true; }
+  if (a==='tm-ev-edit') { const e=findEvent(S.evSel); S.evf=Object.assign({}, e); renderSheet(); return true; }
+  if (a==='tm-ev-save') { const f=S.evf; if (!f || f.busy) return true; f.busy=true; f.err=''; renderSheet();
+    call('apiSaveEvent', f).then(e=>{ const list=S.evs ? S.evs.events : []; const i=list.findIndex(x=>x.id===e.id); if (i>=0) list[i]=e; else list.push(e); list.sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+      S.evf=null; S.evSel=e.id; renderSheet(); render(); refreshHub(); toast('Saved'); }).catch(e=>tmFail(f, e)); return true; }
+  if (a==='tm-ev-del') { const f=S.evf; askLive('Remove This Event?', 'It comes off Events for everyone, and no more reminders go out.', 'Remove', ()=>call('apiDeleteEvent', f.id).then(()=>{ if (S.evs) S.evs.events=S.evs.events.filter(x=>x.id!==f.id); S.evf=null; render(); refreshHub(); toast('Removed'); }).catch(e=>toast('Couldn\'t remove it. '+errText(e))), null, { danger:true }); return true; }
+  if (a==='tm-rsvp') { const e=findEvent(S.evSel); if (!e) return true; const ans=e.mine===v ? '' : v, old=e.mine; e.mine=ans; renderSheet();
+    call('apiRsvp', e.id, ans).then(r=>{ [S.evs && S.evs.events, S.data.hub && S.data.hub.events].forEach(l=>{ if (!l) return; const i=l.findIndex(x=>x.id===r.id); if (i>=0) l[i]=r; }); renderSheet(); render(); })
+      .catch(err=>{ e.mine=old; renderSheet(); toast('Couldn\'t save. '+errText(err)); }); return true; }
+  if (a==='mp-save') { const P=S.mp||{}, bm=P.bm!=null?P.bm:String(P.birthday||'').slice(0,2), bd=P.bd!=null?P.bd:String(P.birthday||'').slice(3,5), err=document.getElementById('mp-err');
+    if (!!bm!==!!bd) { err.textContent='Pick both a month and a day, or neither.'; return true; }
+    S.mpBusy=true; render();
+    call('apiSaveMyProfile', { phone:P.phone||'', cell:P.cell||'', cell_show:!!P.cell_show, celebrate:P.celebrate!==false, birthday:bm?bm+'-'+bd:'' })
+      .then(r=>{ S.mpBusy=false; S.data.myProfile=r; S.mp=null; S.dir=null; go('more'); toast('Saved'); refreshHub(); })
+      .catch(e=>{ S.mpBusy=false; render(); const el2=document.getElementById('mp-err'); if (el2) el2.textContent=errText(e); }); return true; }
+  return false;
+}
+document.addEventListener('input', e=>{ const d=e.target.dataset||{};
+  if (e.target.id==='dirQ') { S.dirQ=e.target.value; const l=document.getElementById('dirList'); if (l) l.innerHTML=dirListHtml(); return; }
+  if (d.ctf && S.ctf) S.ctf[d.ctf]=e.target.value; if (d.evf && S.evf) S.evf[d.evf]=e.target.value; if (d.mp && S.mp) S.mp[d.mp]=e.target.value; });
+document.addEventListener('change', e=>{ const d=e.target.dataset||{}; if (d.ctf && S.ctf) S.ctf[d.ctf]=e.target.value; if (d.evf && S.evf) S.evf[d.evf]=e.target.value; if (d.mp && S.mp) S.mp[d.mp]=e.target.value; });
+
+/* ---------- Sign in with email, invitations and password resets (Dec 1) ---------- */
+// The sign-in screen's second door: email + password (staff and leads only; leadership keeps Google). ?invite=<code> and
+// ?reset=<code> open their own pages; the code is taken out of the address bar at once and kept only for this tab.
+function webEmailBox(mode){
+  const box=document.getElementById('siAlt'); if (!box) return;
+  const err=document.getElementById('siErr'); if (err) err.textContent='';
+  if (mode==='login') {
+    box.innerHTML='<form class="si-form" id="siForm" novalidate><label for="siEmail">Email</label><input type="email" id="siEmail" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email">'
+      +'<label for="siPw">Password</label><input type="password" id="siPw" autocomplete="current-password">'
+      +'<button type="submit" class="si-retry si-wide">Sign In</button><button type="button" class="si-link" id="siForgot">Forgot Password?</button></form>';
+    document.getElementById('siForm').onsubmit=e=>{ e.preventDefault(); const em=document.getElementById('siEmail').value.trim(), pw=document.getElementById('siPw').value;
+      if (!em || !pw) { document.getElementById('siErr').textContent='Type your email and password.'; return; }
+      webSignedInWith({ door:'login', email:em, password:pw, ua:navigator.userAgent }); };
+    document.getElementById('siForgot').onclick=()=>webEmailBox('forgot');
+    setTimeout(()=>{ const i=document.getElementById('siEmail'); if (i) i.focus(); }, 50);
+  } else if (mode==='forgot') {
+    box.innerHTML='<form class="si-form" id="siForm" novalidate><p class="si-note">Type the email your invitation went to. We\'ll send a link to set a new password.</p>'
+      +'<label for="siEmail">Email</label><input type="email" id="siEmail" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email">'
+      +'<button type="submit" class="si-retry si-wide">Email Me a Link</button><button type="button" class="si-link" id="siBackIn">Back to Sign In</button><p class="si-note" id="siMsg" role="status"></p></form>';
+    document.getElementById('siBackIn').onclick=()=>webEmailBox('login');
+    document.getElementById('siForm').onsubmit=e=>{ e.preventDefault(); const em=document.getElementById('siEmail').value.trim(), msg=document.getElementById('siMsg');
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { document.getElementById('siErr').textContent='That email doesn\'t look right.'; return; }
+      msg.textContent='Sending…';
+      webPost({ door:'forgot', email:em }).then(r=>{ if (!r || !r.ok) throw new Error((r && r.error) || 'That didn\'t work. Try again.');
+        msg.innerHTML=esc(r.message)+(r.link ? '<br><a class="si-a" href="'+esc(r.link)+'">Open the reset link (staging)</a>' : ''); })
+        .catch(e=>{ msg.textContent=''; document.getElementById('siErr').textContent=errText(e); }); };
+  } else box.innerHTML='<button type="button" class="si-link" id="siEmailBtn">Sign In with Email</button>';
+  if (!mode) document.getElementById('siEmailBtn').onclick=()=>webEmailBox('login');
+}
+function webDoorShell(inner){
+  let el=document.getElementById('signin'); if (el) el.remove();
+  el=document.createElement('div'); el.id='signin'; el.className='signin'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','si-h');
+  el.innerHTML='<div class="si-box"><img class="si-icon" src="icon-192.png" alt="" width="88" height="88">'+inner+'<p class="si-err" id="siErr" role="alert"></p></div>';
+  document.body.appendChild(el); document.body.classList.add('signing-in'); webTint();
+  return el;
+}
+function webDoorPage(kind, code){
+  try { sessionStorage.setItem('lt-door', JSON.stringify({ kind, code })); } catch(e){}
+  const pwFields='<form class="si-form" id="siForm" novalidate><input type="text" autocomplete="username" id="siUser" hidden readonly>'
+    +'<label for="siPw">'+(kind==='reset'?'New Password':'Password')+'</label><input type="password" id="siPw" autocomplete="new-password">'
+    +'<label for="siPw2">Password Again</label><input type="password" id="siPw2" autocomplete="new-password">'
+    +'<p class="si-note">At least 10 characters. A short phrase is easiest, like three words you\'ll remember.</p>'
+    +'<div id="siBtn" class="si-btn"><button type="submit" class="si-retry si-wide">'+(kind==='reset'?'Save and Sign In':'Join Huddle')+'</button></div></form>';
+  const toSignIn='<button type="button" class="si-link" id="siToSignIn">Go to Sign In</button>';
+  const wire=()=>{ const b=document.getElementById('siToSignIn'); if (b) b.onclick=()=>{ try { sessionStorage.removeItem('lt-door'); } catch(e){} const el=document.getElementById('signin'); if (el) el.remove(); webSignIn('', false); };
+    const f=document.getElementById('siForm'); if (!f) return;
+    f.onsubmit=e=>{ e.preventDefault(); const a=document.getElementById('siPw').value, b2=document.getElementById('siPw2').value, err=document.getElementById('siErr');
+      if (a.length<10) { err.textContent='Use at least 10 characters.'; return; }
+      if (a!==b2) { err.textContent='The two passwords don\'t match.'; return; }
+      try { sessionStorage.removeItem('lt-door'); } catch(e2){}
+      webSignedInWith({ door:kind==='reset'?'reset':'accept', code, password:a, ua:navigator.userAgent }); }; };
+  if (kind==='reset') { webDoorShell('<h1 id="si-h">Set a New Password</h1><p class="si-sub">For your Huddle account. Your other phones and computers will be signed out.</p>'+pwFields+toSignIn); wire(); return; }
+  webDoorShell('<h1 id="si-h">Welcome</h1><p class="si-sub">Checking your invitation…</p>');
+  webPost({ door:'invite', code }).then(r=>{
+    if (!r || !r.ok) { webDoorShell('<h1 id="si-h">This Link Has Expired</h1><p class="si-sub">'+esc((r && r.error) || 'Ask your manager to send a new invitation.')+'</p>'+toSignIn); wire(); return; }
+    const id=document.getElementById('siUser');
+    if (!r.open) { webDoorShell('<h1 id="si-h">Welcome, '+esc(r.first||r.name)+'</h1><p class="si-sub">Huddle for the team isn\'t open yet. Keep this email: the link works once it opens (or ask your manager for a new one).</p>'+toSignIn); wire(); return; }
+    const staging=WEB && WEB.staging;
+    webDoorShell('<h1 id="si-h">Welcome, '+esc(r.first||r.name)+'</h1><p class="si-sub">Join Huddle, the team app for Prescott &amp; Prescott Valley Endodontic Associates.</p>'
+      +(staging ? '' : '<div class="si-btn" id="siG"><span class="si-wait">Loading Google sign-in…</span></div><p class="si-note">If '+esc(r.email)+' is a Google account, sign in with Google. Or set a password:</p>')
+      +pwFields.replace('id="siUser" hidden readonly', 'id="siUser" hidden readonly value="'+esc(r.email)+'"'));
+    wire();
+    if (!staging) webGoogleButton(document.getElementById('siG'));
+  }).catch(e=>{ webDoorShell('<h1 id="si-h">Welcome</h1><p class="si-sub">'+esc(errText(e))+'</p><button type="button" class="si-retry" id="siAgain">Try Again</button>'); document.getElementById('siAgain').onclick=()=>webDoorPage(kind, code); });
+}
+// Preview only (no server): the sign-in doors answer from here, so ?signin, ?invite=demo and ?reset=demo can be tried.
+function mockDoor(body){
+  const no=e=>({ ok:false, auth:true, error:e }), pwBad=p=>String(p||'').length<10 ? 'Use at least 10 characters.' : '';
+  const asStaff=()=>{ Mock._asStaff=true; return { ok:true, token:'0'.repeat(96), me:'rosa@sample' }; };
+  const r=body.login ? { ok:true, token:'0'.repeat(96), me:'brayden@sample' }
+    : body.door==='invite' ? (body.code==='demo' ? { ok:true, name:'Rosa Diaz', first:'Rosa', email:'rosa@sample', open:true } : no('That invitation has expired or was already used. Ask your manager to send a new one.'))
+    : body.door==='accept' || body.door==='reset' ? (pwBad(body.password) ? { ok:false, error:pwBad(body.password) } : asStaff())
+    : body.door==='login' ? (String(body.password||'').length>=10 ? asStaff() : no('That email or password isn\'t right.'))
+    : body.door==='forgot' ? { ok:true, message:'If that email is on Huddle, a reset link is on its way. It works for 30 minutes.', link:location.pathname+'?reset=demo' }
+    : { ok:false, error:'Bad request.' };
+  return new Promise(ok=>setTimeout(()=>ok(JSON.parse(JSON.stringify(r))), 300));
+}
+
 /* ---------- Push notifications (Nov 12) ---------- */
 // Web address only. Settings › Notifications turns them on for this device: the phone asks permission, Firebase's pinned
 // scripts (gstatic, loaded only then) sign this device up for a push address ("token") using sw.js, and the server keeps it
@@ -11117,6 +11676,10 @@ function webStart(){
   if (window.top!==window.self) { document.body.innerHTML='<p style="font-family:Arial;padding:24px">Open Huddle in its own tab.</p>'; return; }   // never inside someone else's frame
   webServiceWorker();
   if (kioskKey()) { kioskStart(); return; }   // Phase 4: this device is the front-desk time clock
+  // Dec 1: an invitation or password-reset link. The code leaves the address bar at once (this tab keeps it until it's used).
+  const q=new URLSearchParams(location.search), inv=q.get('invite'), rst=q.get('reset');
+  if (inv || rst) { history.replaceState(null, '', location.pathname); webDoorPage(inv ? 'invite' : 'reset', String(inv || rst)); return; }
+  try { const d=JSON.parse(sessionStorage.getItem('lt-door')||'null'); if (d && d.code) { webDoorPage(d.kind, d.code); return; } } catch(e){}
   if (!webToken()) { webSignIn('', false); return; }
   load();
 }
@@ -11357,8 +11920,94 @@ function makeMock(REAL){
     if (/private|only me/.test(q)) return { reply:'When you add a task, turn on **Only Me** before tapping Add Task. The task gets a lock, shows only in your My Tasks, and stays out of Team Tasks, reports and meetings. I can see your own Only Me tasks when you ask me, never anyone else\'s. You can also turn it on later for a task you added yourself by hand.', drafts:[] };
     return { reply:'In the preview I only know a few canned answers. Try asking what\'s overdue, what was decided at the last tactical, how to make a task private, or tell me something isn\'t working.', drafts:[] };
   };
-  return {
-    apiBootstrap:()=>({timeClock:true,timeManager:true,scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),
+  // Dec 1 (staff foundation): sample teammates for Team Settings › People, Admin Tools › Staff App, the Audit Log and the
+  // staff app itself (?as=staff in the preview). Made-up names. Maria and Tom are in the pilot; Rosa is invited; Owen left.
+  const STF=(()=>{
+    const TEAMS=['Dental Assistants','Care Coordinators','Insurance','Endodontists','Front Office','Back Office','Bookkeeping','Marketing','Leadership','Other'], OFFICES=['Prescott','Prescott Valley','Both','Remote'];
+    const st=(name,email,title,access,team,office,manager,status,pw)=>({ name, email, title, access, team, office, manager, status, invited_at:d(status==='invited'?-1:-20)+' 09:00',
+      invite_expires:status==='invited'?d(6)+' 09:00':'', offboarded_at:status==='offboarded'?d(-3)+' 16:00':'', password:!!pw });
+    const list=people.filter(p=>p.email!==E.ES).map(p=>({ name:p.name, email:p.email, title:'', access:'', team:'Leadership', office:'Both', manager:'', status:'active', invited_at:'', invite_expires:'', offboarded_at:'', password:false }))
+      .concat([{ name:'Ashley (Sample)', email:'ashley@sample', title:'Marketing Coordinator', access:'marketing', team:'Marketing', office:'Both', manager:'', status:'active', invited_at:'', invite_expires:'', offboarded_at:'', password:false },
+        st('Maria Lopez','maria@sample','Dental Assistant','staff','Dental Assistants','Prescott',E.EP,'active',true),
+        st('Tom Reyes','tom@sample','Lead Dental Assistant','lead','Dental Assistants','Prescott Valley',E.EP,'active',false),
+        st('Lena Park','lena@sample','Care Coordinator','staff','Care Coordinators','Prescott',E.BC,'active',true),
+        st('Sam Ortiz','sam@sample','Insurance Coordinator','staff','Insurance','Both',E.BC,'active',false),
+        st('Rosa Diaz','rosa@sample','Dental Assistant','staff','Dental Assistants','Prescott Valley',E.EP,'invited',false),
+        st('Owen Hart','owen@sample','Care Coordinator','staff','Care Coordinators','Prescott',E.BC,'offboarded',false)]);
+    const O={ ring:'pilot', pilot:['maria@sample','tom@sample'], list, audit:[] };
+    const log=(action,target,details,by)=>O.audit.unshift({ at:today+' '+String(new Date().getHours()).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'), by:by||me, action, target, details:details||'' });
+    [[-20,'invited','maria@sample','Staff, Dental Assistant'],[-19,'invitation accepted (password set)','maria@sample','','maria@sample'],[-18,'staff app switched','pilot','maria@sample, tom@sample'],
+     [-3,'offboarded','owen@sample','signed out of 2 devices; password, notifications and links removed'],[-1,'invited','rosa@sample','Staff, Dental Assistant'],[0,'signed in (google)','tom@sample','','tom@sample']]
+      .forEach(([n,a,t,x,by])=>O.audit.unshift({ at:d(n)+' 08:'+String(10+O.audit.length*7).slice(-2), by:by||E.BS, action:a, target:t, details:x||'' }));
+    const nm=e=>{ const p=list.find(x=>x.email===e); return p ? p.name : ''; };
+    const out=()=>list.map(p=>Object.assign({}, p, { managerName:nm(p.manager) }));
+    const link=()=>location.href.split(/[?#]/)[0]+'?invite=demo';
+    const find=e=>{ const p=list.find(x=>x.email===String(e||'').toLowerCase()); if (!p) throw new Error('That person isn\'t on Huddle.'); return p; };
+    const clean=(p,i)=>{ ['name','title','team','office','manager','phone','start_date'].forEach(k=>{ if (i[k]!=null) p[k]=String(i[k]).trim(); }); if (i.access) p.access=i.access==='lead'?'lead':'staff'; if (!p.name) throw new Error('Add a name.'); };
+    O.api={
+      apiTeamPeople:()=>({ teams:TEAMS, offices:OFFICES, rings:{ ring:O.ring, pilot:O.pilot.slice() }, approvers:[me], people:out() }),
+      apiInvitePerson:i=>{ const email=String(i.email||'').trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) throw new Error('That email doesn\'t look right.');
+        let p=list.find(x=>x.email===email); if (p && p.status!=='offboarded') throw new Error(p.name+' is already on Huddle.');
+        if (!p) { p={ email, access:'staff', title:'', team:'', office:'', manager:'' }; list.push(p); }
+        clean(p, i); Object.assign(p, { status:'invited', invited_at:today+' 12:00', invite_expires:d(7)+' 12:00', offboarded_at:'', password:false });
+        log('invited', email, [p.access==='lead'?'Lead':'Staff', p.title].filter(Boolean).join(', ')); return { ok:true, link:'', emailed:true, people:out() }; },
+      apiResendInvite:(e,copy)=>{ const p=find(e); p.invite_expires=d(7)+' 12:00'; if (p.status==='not invited') p.status='invited'; log(copy?'invitation link copied':'invitation sent again', p.email, copy?'to send by hand; earlier links stop working':'earlier links stop working'); return { ok:true, link:copy?link():'', emailed:!copy, people:out() }; },
+      apiSavePersonInfo:(e,ch)=>{ const p=find(e); ch=ch||{}; if ((!p.access || p.access==='marketing') && (ch.name || ch.access || ch.team!=null || ch.title!=null)) throw new Error('Leadership names and roles are changed on the People tab.'); clean(p, ch); log('details changed', p.email, 'Title, team, office or manager'); return { ok:true, people:out() }; },
+      apiOffboardPerson:e=>{ const p=find(e); if (p.email===me) throw new Error('You can\'t offboard yourself.'); Object.assign(p, { status:'offboarded', offboarded_at:today+' 12:00', password:false, invite_expires:'' });
+        O.pilot=O.pilot.filter(x=>x!==p.email); log('offboarded', p.email, 'signed out of 1 device; password, notifications and links removed'); return { ok:true, people:out() }; },
+      apiSetStaffApp:(ring,pilot)=>{ const l=[].concat(pilot||[]).filter(e=>list.some(p=>p.email===e && (p.access==='staff'||p.access==='lead')));
+        if (ring==='pilot' && !l.length) throw new Error('Pick at least one person for the pilot.'); O.ring=ring; O.pilot=l; log('staff app switched', ring, ring==='pilot'?l.join(', '):''); return { ring:O.ring, pilot:O.pilot.slice() }; },
+      apiAuditLog:()=>O.audit.slice(0,200),
+      apiSetMyPassword:(cur,next)=>{ if (String(next||'').length<10) throw new Error('Use at least 10 characters.'); return { ok:true, signedOut:1 }; }
+    };
+    // The staff app's start-up data, as a sample teammate (Rosa) sees it.
+    O.boot=()=>{ const p=list.find(x=>x.email==='rosa@sample'); return { me:p.email, access:'staff', today, defaultDue:today, appUrl:'#', appName:'Huddle', people:[{ name:p.name, email:p.email }], members:[{ name:p.name, email:p.email }],
+      isApprover:false, isRequestApprover:false, tasks:[], meetings:{}, statuses:[], priorities:[], emails:{}, alfred:{ on:false, ready:false }, focus:null, scorecard:null, tip:null, templates:null, prefs:{},
+      profile:{ name:p.name, title:p.title, team:p.team, office:p.office, lead:false, manager:nm(p.manager) }, hasPassword:false }; };
+    return O;
+  })();
+  // Dec 1 (Phase 1): sample Directory details, Celebrations (Maria's birthday is today; Tom's 3-year work
+  // anniversary is in 2 days) and Events with RSVPs, so Staff Home, the Huddle tab's Team section and their pages all show.
+  const TM=(()=>{
+    const info={ 'maria@sample':{ phone:'x21', birthday:d(0).slice(5) }, 'tom@sample':{ phone:'x22', cell:'928-555-0142', cell_show:true, start_date:(Number(d(2).slice(0,4))-3)+d(2).slice(4) },
+      'lena@sample':{ phone:'x31', birthday:d(4).slice(5) }, 'sam@sample':{ phone:'x32', cell:'928-555-0177' }, 'rosa@sample':{ phone:'x23' } };
+    people.forEach((p,i)=>{ info[p.email]=Object.assign({ phone:'928-555-01'+(10+i*10)+' x1'+i }, info[p.email]||{}); });
+    const T={ events:[], rsvps:[], mine:{} }, who=()=>Mock && Mock._asStaff ? 'rosa@sample' : me;   // ?as=staff answers as Rosa
+    [['Team Lunch (Sample)',2,'12:00','13:00','Prescott break room','Pizza on the practice. Tell Rosa about any allergies.','office:Prescott','day'],
+     ['CPR Refresher (Sample)',9,'08:00','10:00','Prescott Valley office','Everyone clinical, please. Wear comfortable clothes.','all','day'],
+     ['Holiday Party (Sample)',18,'18:00','21:00','Made-Up Grill, Prescott','Bring a guest. RSVP so we can book the room.','all','both'],
+     ['Safety Training (Sample)',-6,'','','Online','','all','']]
+      .forEach((e,i)=>T.events.push({ id:'e'+i, title:e[0], date:d(e[1]), time:e[2], end_time:e[3], place:e[4], description:e[5], audience:e[6], remind:e[7], created_by:E.BS }));
+    T.rsvps.push({ event_id:'e2', email:'maria@sample', answer:'yes' }, { event_id:'e2', email:'tom@sample', answer:'maybe' }, { event_id:'e1', email:'lena@sample', answer:'yes' });
+    const nm=e=>{ const p=STF.list.find(x=>x.email===e)||people.find(x=>x.email===e); return p ? p.name : e; };
+    const out=(e,who)=>{ const c={ yes:[], maybe:[], no:[] }; T.rsvps.filter(r=>r.event_id===e.id).forEach(r=>c[r.answer].push(nm(r.email))); const m=T.rsvps.find(r=>r.event_id===e.id && r.email===who);
+      return Object.assign({}, e, { by:nm(e.created_by), counts:c, mine:m?m.answer:'', canEdit:e.created_by===who || who===me && !(Mock && Mock._asStaff) }); };
+    const first=n=>String(n).indexOf('Dr.')===0 ? n : String(n).split(' ')[0];
+    T.cel=()=>{ const o={ today:[], soon:[] };
+      STF.list.filter(p=>p.status!=='offboarded').forEach(p=>{ const x=info[p.email]||{}; if (x.celebrate===false) return;
+        for (let i=0;i<8;i++) { const day=d(i), tgt=i?o.soon:o.today;
+          if (x.birthday===day.slice(5)) tgt.push({ email:p.email, name:p.name, first:first(p.name), kind:'birthday', years:0, date:day });
+          if (x.start_date && x.start_date.slice(5)===day.slice(5) && Number(x.start_date.slice(0,4))<Number(day.slice(0,4))) tgt.push({ email:p.email, name:p.name, first:first(p.name), kind:'anniversary', years:Number(day.slice(0,4))-Number(x.start_date.slice(0,4)), date:day }); } });
+      return o; };
+    const visible=who=>{ const p=STF.list.find(x=>x.email===who)||{}; return e=>e.audience==='all' || !(p.access==='staff'||p.access==='lead') || (e.audience.indexOf('office:')===0 ? (p.office===e.audience.slice(7)||p.office==='Both') : p.team===e.audience.slice(5)); };
+    T.list=who=>T.events.filter(visible(who)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(e=>out(e,who));
+    T.hub=who=>STF.ring==='off' ? null : { celebrations:T.cel(), events:T.list(who).filter(e=>e.date>=today).slice(0,3), canAddEvents:!(Mock && Mock._asStaff) };
+    T.profile=who=>Object.assign({ phone:'', cell:'', cell_show:false, birthday:'', start_date:'', celebrate:true }, info[who]||{});
+    T.api={
+      apiDirectory:()=>STF.list.filter(p=>p.status!=='offboarded').map(p=>{ const x=info[p.email]||{}; return { name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, phone:x.phone||'', cell:(x.cell_show||p.email===who())?(x.cell||''):'', lead:p.access==='lead', leadership:!p.access }; }).sort((a,b)=>a.name.localeCompare(b.name)),
+      apiSaveMyProfile:ch=>{ const x=info[who()]=info[who()]||{}; if (ch.phone!=null && !/^[0-9+().\-\sxext]*$/i.test(ch.phone)) throw new Error('A phone number can have digits, spaces, - ( ) + and an extension (x12).');
+        Object.assign(x, { phone:ch.phone, cell:ch.cell, cell_show:!!ch.cell_show, birthday:ch.birthday||'', celebrate:ch.celebrate!==false }); return T.profile(who()); },
+      apiEvents:()=>({ events:T.list(who()).filter(e=>e.date>=d(-30)), canAdd:!(Mock && Mock._asStaff), teams:['Dental Assistants','Care Coordinators','Insurance','Endodontists','Front Office','Back Office','Bookkeeping','Marketing','Leadership','Other'], offices:['Prescott','Prescott Valley','Both','Remote'] }),
+      apiSaveEvent:e=>{ if (!String(e.title||'').trim()) throw new Error('Give the event a title.'); if (!e.date) throw new Error('Pick a date.'); if (e.end_time && (!e.time || e.end_time<=e.time)) throw new Error('The end time comes after the start.');
+        let cur=e.id && T.events.find(x=>x.id===e.id); const rec={ title:e.title, date:e.date, time:e.time||'', end_time:e.end_time||'', place:e.place||'', description:e.description||'', audience:e.audience||'all', remind:e.remind||'' };
+        if (cur) Object.assign(cur, rec); else { cur=Object.assign({ id:'e'+Date.now(), created_by:who() }, rec); T.events.push(cur); } return out(cur, who()); },
+      apiDeleteEvent:id=>{ T.events=T.events.filter(x=>x.id!==id); return { ok:true }; },
+      apiRsvp:(id,ans)=>{ T.rsvps=T.rsvps.filter(r=>!(r.event_id===id && r.email===who())); if (ans) T.rsvps.push({ event_id:id, email:who(), answer:ans }); return out(T.events.find(x=>x.id===id), who()); }
+    };
+    return T;
+  })();
+  return Object.assign({
+    apiBootstrap:()=>Mock._asStaff ? Object.assign(STF.boot(), { hub:TM.hub('rosa@sample'), myProfile:TM.profile('rosa@sample'), emails:{ events:true } }) : ({timeClock:true,timeManager:true,scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),staffApp:{ ring:STF.ring, pilot:STF.pilot.slice() },hub:TM.hub(me),myProfile:TM.profile(me),profile:{ name:((people.find(p=>p.email===me)||{}).name||''), title:'Operations', team:'Leadership', office:'Both', lead:false, manager:'' },
       chatUnread:2,   // Dec 1
       updatesUnread:ups.filter(u=>u.status==='published' && u.author!==me && !(u.reads[me]||{}).seen_at).length,   // Dec 1
       credsSoon:creds.filter(c=>c.expires && credOut(c).days<=60).length,   // Dec 1
@@ -11654,9 +12303,17 @@ function makeMock(REAL){
     apiAdminImportOutreach:()=>'"Daily Dr. Outreach Form": 442 entries. Imported 0 (442 already in Huddle). Sample data: nothing was imported.',
     apiAdminProblems:()=>({ log:adminLog.slice(-20).reverse(),
       inbox:[{received_at:d(-3)+' 10:42',otter_id:'aB3xY9',error:'SyntaxError: Unexpected end of JSON input',processed_at:d(-3)+' 10:45'}] })
-  };
+  }, STF.api, TM.api);
 }
-function start(){ if (WEB) webStart(); else load(); }
+function start(){
+  if (WEB) { webStart(); return; }
+  // Dec 1, preview only: ?as=staff opens the staff app as a sample teammate; ?signin, ?invite=demo and ?reset=demo show those screens.
+  if (MOCK) { const q=new URLSearchParams(location.search);
+    if (q.get('as')==='staff' && Mock) Mock._asStaff=true;
+    if (q.has('invite') || q.has('reset')) { webDoorPage(q.has('invite') ? 'invite' : 'reset', String(q.get('invite') || q.get('reset'))); return; }
+    if (q.has('signin')) { webSignIn('', false); return; } }
+  load();
+}
 
 </script>
 <script>
