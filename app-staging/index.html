@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"c94c8cf-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1915991-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -447,6 +447,10 @@
   .quick-dates { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
   .quick-dates button { border:1px solid var(--line); background:var(--field); border-radius:999px; padding:8px 12px; font-size:var(--fs-sub); color:var(--heading); font-weight:600; }
   .quick-dates button.on { background:var(--primary); border-color:var(--primary); color:var(--primary-ink); }
+  @media (max-width:699px), (pointer:coarse) { textarea { resize:none; } }   /* Critique 5 stage 2: no resize grips on phones */
+  .quick-dates .qd-x { margin-left:6px; font-weight:400; opacity:.85; }
+  .quick-dates .qd-other { position:relative; display:inline-flex; align-items:center; border:1px solid var(--line); background:var(--field); border-radius:999px; padding:8px 12px; font-size:var(--fs-sub); color:var(--heading); font-weight:600; margin:0; text-transform:none; letter-spacing:0; }
+  .quick-dates .qd-other input { position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; min-height:0; }
   .head-row { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
   /* #35: panel headers use plain words like iOS: Cancel on the left, Done or Add on the right in bold, no border. */
   .sheet-head .btn.sm { border:none !important; background:none !important; box-shadow:none !important; color:var(--link); font-size:17px; padding:10px 4px; min-height:44px; }
@@ -531,7 +535,9 @@
   .start-row { width:100%; margin-bottom:12px; }
   /* Phones: a little more room between a page's title, the line under it and the controls below. */
   @media (max-width:699px) {
-    main { padding-top:24px; padding-bottom:calc(170px + var(--nav-under)); }
+    /* Critique 5 stage 2 (Dec 1, Brayden): the end of every list stays ~72pt (the hat's zone) plus 16 above the tab bar at any
+       text size, so Alfred's hat never covers the last row's tags, owners or times. */
+    main { padding-top:24px; padding-bottom:max(calc(170px + var(--nav-under)), calc(var(--nav-h, 0px) + 88px)); }
     h2 { margin:0 0 16px; }
     .head-row h2 { margin-bottom:16px; }
     .lead, .head-sub { margin:-8px 0 24px; }
@@ -688,6 +694,12 @@
   body.mk-only nav.bottom, body.mk-only #navTop { display:none !important; }
   .mk-row { display:flex !important; align-items:center; gap:12px; text-align:left; }
   .set-row.mk-row > span.mk-date, .set-row.mk-row > span.plats { flex:0 0 auto; } .set-row.mk-row > .mk-main { flex:1 1 auto; min-width:0; }
+  /* Critique 5 stage 2: a waiting post's row carries a real Approve button (approver only); approver reads it before approving. */
+  .mk-row-ap { display:flex; align-items:center; gap:8px; border-top:1px solid var(--line-soft); padding-right:12px; }
+  .mk-row-ap:first-child { border-top:none; } .mk-row-ap > .set-row { border-top:none; flex:1; min-width:0; padding-right:4px; }
+  .mk-row-ap > .btn.ok-btn { flex:none; width:auto; min-height:40px; margin:0; padding:0 14px; position:static; }
+  .ro-post .ro-f + .ro-f { margin-top:12px; } .ro-post .ro-l { display:block; font-size:var(--fs-cap); font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:4px; }
+  .ro-post .ro-cap { margin:0; white-space:pre-wrap; line-height:1.45; }
   .mk-main { flex:1; min-width:0; font-weight:600; color:var(--ink); line-height:1.3; } .mk-main small { display:block; font-weight:400; color:var(--muted); font-size:var(--fs-cap); margin-top:2px; }
   .mk-date { width:38px; text-align:center; flex:none; } .mk-date b { display:block; font-family:var(--serif); font-size:20px; color:var(--heading); line-height:1; } .mk-date small { font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--muted); }
   /* Nov 17: Marketing Reports */
@@ -1399,6 +1411,8 @@
   /* ---------- Batch 4: review by exception, decisions, topics, one-on-ones, Alfred's confirm cards ---------- */
   .rv.unsure { border-color:var(--gold); }
   .rv-why { font-size:var(--fs-sub); line-height:1.35; color:var(--gold-ink); }
+  .rv-own { margin-top:8px; }
+  .team-report { margin:0 0 12px; }
   .rv-why b { font-weight:600; }
   .mtab { display:flex; width:100%; margin:0 0 16px; }
   /* Nov 17 (Brayden): Tasks (Personal | Team) and Meetings share the same switch in the same place, so "＋ New Task" on
@@ -1744,6 +1758,8 @@
   .ostack .avatar + .avatar, .task .side .ostack .avatar + .avatar { margin-top:2px; margin-left:0; }   /* no sideways shift from the older side-by-side rule */
   .ostack .avatar:nth-child(1) { z-index:3; } .ostack .avatar:nth-child(2) { z-index:2; } .ostack .avatar:nth-child(3) { z-index:1; }
   .due.late { font-style:italic; }
+  /* Critique 5 stage 2 (Dec 1, Brayden): overdue dates on task rows are red again. */
+  .row-date .due.late, .meta .due.late { color:var(--red); font-style:normal; font-weight:600; }
 
   /* Dividers start three quarters of the way from the priority bar's right edge (11pt) to the status box's left edge, and stop 16pt from the right. */
   article.task.row-a + article.task.row-a::after { left:calc((11px + 3 * (14px + (44px - 22px * var(--ts)) / 2)) / 4); right:16px; }
@@ -2393,7 +2409,7 @@ let COACH=[
   { view:'mine', sel:'#main .capsule', h:'Add a Task', b:'<p>Tap <b>＋ New Task</b>: a title, who owns it and a date. Choose <b>Only Me</b> to keep it to yourself.</p>' },
   { view:'mine', sel:'#main .ptitle .sort-ico, #main .sort-ico', h:'Search and Sort', b:'<p>The magnifier searches your tasks. The sort icon sorts by due date or priority, shows only Blocked tasks, or shows finished ones.</p>' },
   { view:'team', sel:'#main .people', h:'Team', b:'<p>The switch at the top flips between your <b>Personal</b> tasks and the whole <b>Team</b>. On Team, tap a person to see just theirs; a red number means they have overdue tasks.</p>' },
-  { view:'team', sel:'#main .ptitle .sort-ico, #main .sort-ico, .print-btn', h:'Report & One-on-Ones', b:'<p>The <b>Accountability Report</b> and each leader\'s <b>One-on-Ones</b> are the first choice in this menu (on a computer, the printer).</p>' },
+  { view:'team', sel:'#main .team-report', h:'Report & One-on-Ones', b:'<p>The <b>Accountability Report</b> and each leader\'s <b>One-on-Ones</b> are the first row on Team: tap it to read or print them.</p>' },
   { view:'meetings', sel:'#main .mtab', h:'Meetings', b:'<p>Three lists: past <b>Meetings</b>, every <b>Decision</b>, and the <b>Parking Lot</b> of bigger topics. Search looks inside every summary and transcript.</p>' },
   { view:'meetings', sel:'#main .capsule', h:'Start a Meeting', b:'<p>Tap <b>＋ Start Meeting</b> for the weekly tactical (start the Otter recording first). Whoever starts it runs it; everyone else follows along within a second or two, and a yellow bar lets anyone join from any tab. During Discuss the host can let someone else (usually Dr. Smith) run the topics; when a topic\'s time is up, whoever runs topics can add a minute, add five, park it or finish it. The last 10 minutes are kept for Clarity and Closure, and <b>Print a Backup Agenda</b> gives you a paper copy in case the internet goes down.</p>' },
   { view:'meetings', sel:'#mResults .set-row', h:'Read a Meeting', b:'<p>Tap any meeting for its summary: the decisions and your tasks come first, then the full notes.</p>' },
@@ -2619,11 +2635,12 @@ function syncedAt(){
 // never move from tab to tab. It's kept as the last thing in #main on the tabs that refresh on their own.
 // Nov 17 (Brayden): on every page now except the live meeting (it updates every few seconds and has its own
 // "Reconnecting…" pill). Pages without a list of their own (Account, Review, Recently Deleted…) show the app's last refresh.
-const SYNC_SKIP={ live:1 };
+const SYNC_SKIP={ live:1 }, SYNC_TABS={ home:1, mine:1, team:1, meetings:1, marketing:1 };
 function updateSynced(){
   const m=document.getElementById('main'); if (!m) return;
   let el=document.getElementById('synced');
-  if (SYNC_SKIP[S.view] || S.tv) { if (el) el.remove(); return; }
+  // Critique 5 stage 2 (Dec 1, Brayden): "Updated …" only on the four tabs' lists (Huddle, Tasks, Meetings, Marketing); the sample note stays everywhere.
+  if (SYNC_SKIP[S.view] || S.tv || (!S.sample && !SYNC_TABS[S.view])) { if (el) el.remove(); return; }
   if (!el || el.parentNode!==m || el.nextElementSibling) { if (el) el.remove(); m.insertAdjacentHTML('beforeend', '<p class="synced foot-sync" id="synced" role="status"></p>'); el=document.getElementById('synced'); }
   if (S.sample) { if (!el.querySelector('[data-act="sample-off"]')) el.innerHTML='Sample data · nothing is saved · <button type="button" class="linkbtn" data-act="sample-off">Turn Off</button>'; return; }
   const at=syncedAt(); if (!at) { el.textContent=''; return; }
@@ -3125,6 +3142,8 @@ const SAMPLE_COVERS={
   touchvoice:'Mock alfred(): "I had lunch with Dr. Patel, follow up in two weeks" returns a Doctor Touch card; the last line of the practice meeting becomes a Doctor Touch in Heard by Alfred',
   touch:'sampleMkt touches: Granite Dental (a lunch with a follow-up task, a case follow-up), Pine Ridge, Sundog, Thumb Butte, Willow Creek; Mingus View has none. Open an office or doctor for Log a Touch and the Timeline',
   meetchange:'practice meeting: the PRACTICE lines ask Alfred to make Clarity and Closure 12 minutes (Apply Now) and add a Wins step after Pray (Next Meeting only); the Mock keeps agendas and the change log (Team Settings › Meeting Agenda)',
+  postapprove:'sampleMkt: two posts wait for Becky (the sample person is the marketing approver): Approve on each row, read-only view when opened',
+  reviewready:'Mock Review: two flagged cards (one Owner Unclear with owner chips) and two that look fine (Approve 2 Ready)',
   autolisten:'practice meeting: Start plays the practice conversation at once; the mic pill under the header shows Listening / Paused (tap to pause and resume)',
   moverest:'practice meeting › Accountability: sample people have undated items (Move the Rest, red count on Next)',
   pickup:'sampleMkt tasks st5–st8 and the Mock\'s Marketing tasks (MKT): no owner, sized Quick/Medium/Big',
@@ -3153,8 +3172,8 @@ const SAMPLE_COVERS={
   review:'Mock tasks in Needs Review',
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
-const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report',
-  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
+const TIP_ACTS={ 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
+  'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
   const f=TIP_ACTS[a] || (a==='ktab' && v==='week' ? 'week' : a==='mtab' && v==='decisions' ? 'decisions' : a==='mtab' && v==='topics' ? 'parking'
@@ -3778,9 +3797,14 @@ function platIcons(p){ const on=String(p||'').split(',').map(s=>s.trim()); const
   return '<span class="plats" aria-label="'+esc(got.map(x=>x[0]).join(', ')||'No place picked')+'">'+(got.length?got.map(x=>'<i class="plat '+x[1]+'">'+x[2]+'</i>').join(''):'<i class="plat none">?</i>')+'</span>'; }
 function postRow(p){
   const when=p.post_on ? fmtDate(p.post_on) : (p.stage==='Posted' && p.posted_at ? fmtDate(String(p.posted_at).slice(0,10)) : 'No date');
-  return '<button type="button" class="set-row mk-row" data-act="post-open" data-id="'+esc(p.id)+'">'+platIcons(p.platforms)
-    +'<span class="mk-main">'+esc(p.title)+'<small>'+[esc(when), p.writer?esc(firstName(p.writer)):''].filter(Boolean).join(' · ')+(p.review_note && p.stage==='Drafted'?' · <span class="od">Sent back</span>':'')+'</small></span>'
-    +mkTag(POST_TAG[p.stage]||'n', p.stage==='Needs Approval' ? (mkIsApprover()?'Approve':'Waiting') : p.stage)+'<span class="chev" aria-hidden="true">›</span></button>';
+  const main=platIcons(p.platforms)
+    +'<span class="mk-main">'+esc(p.title)+'<small>'+[esc(when), p.writer?esc(firstName(p.writer)):''].filter(Boolean).join(' · ')+(p.review_note && p.stage==='Drafted'?' · <span class="od">Sent back</span>':'')+'</small></span>';
+  // Critique 5 stage 2 (Dec 1, Brayden): a post waiting for the approver gets a real Approve button on its row (her eyes only).
+  if (p.stage==='Needs Approval' && mkIsApprover())
+    return '<div class="mk-row-ap"><button type="button" class="set-row mk-row" data-act="post-open" data-id="'+esc(p.id)+'">'+main+'</button>'
+      +'<button type="button" class="btn ok-btn sm" data-act="post-approve" data-id="'+esc(p.id)+'" aria-label="Approve '+esc(p.title)+'">Approve</button></div>';
+  return '<button type="button" class="set-row mk-row" data-act="post-open" data-id="'+esc(p.id)+'">'+main
+    +mkTag(POST_TAG[p.stage]||'n', p.stage==='Needs Approval' ? 'Waiting' : p.stage)+'<span class="chev" aria-hidden="true">›</span></button>';
 }
 function mkPostsHtml(){
   const list=(S.mkt.posts||[]).filter(p=>mkHit(p.title, p.caption, p.platforms, p.writer?nameOf(p.writer):''));
@@ -3896,6 +3920,18 @@ function mkSheet(){
         : '<p class="small muted">Waiting for '+esc(apName)+'\'s approval. Changing the words or picture after approval sends it back to '+esc(apName)+'.</p>';
       if (st==='Approved') acts='<button type="button" class="btn ok-btn" data-act="mk-stage" data-val="Posted">Mark Posted</button>'+(isAp?'<button type="button" class="linkbtn mt-s" data-act="mk-sendback">Send Back</button>':'');
     }
+    // Critique 5 stage 2 (Dec 1, Brayden): the approver opens a waiting post to read it, with Approve and Send Back at the top
+    // (Edit switches to the usual form).
+    if (!E.isNew && isAp && st==='Needs Approval' && !E.editing) {
+      const pl=PLATS.filter(q=>on.indexOf(q[0])>=0).map(q=>q[0]).join(', ');
+      const ro=(l,v)=>v ? '<div class="ro-f"><span class="ro-l">'+l+'</span><div>'+v+'</div></div>' : '';
+      return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Close</button><h3>Post</h3><button type="button" class="btn ghost sm" data-act="mk-edit">Edit</button></div><div class="err" id="f-err" role="alert"></div>'
+        +'<div class="mk-acts"><div class="btn-row"><button type="button" class="btn ghost" data-act="mk-sendback">Send Back</button><button type="button" class="btn ok-btn" data-act="mk-stage" data-val="Approved">Approve</button></div></div>'
+        +'<div class="set-card set-pad mt-m ro-post">'+ro('Title', '<b>'+esc(x.title||'')+'</b>')+ro('Caption', '<p class="ro-cap">'+esc(x.caption||'(no caption yet)')+'</p>')
+        +ro('Where', esc(pl||'Not picked yet'))+ro('Post On', esc(x.post_on?fmtDate(x.post_on):'No date'))+ro('Written By', x.writer?esc(nameOf(x.writer)):'')
+        +(x.link && /^https?:\/\//.test(x.link) ? ro('Picture', '<a class="linkbtn" href="'+esc(x.link)+'" target="_blank" rel="noopener">Open the Picture ›</a>') : '')
+        +ro('Notes', x.notes?esc(x.notes):'')+'</div>';
+    }
     return head(E.isNew?'New Post':'Post', E.isNew?'Add':'Save')+(E.isNew?'':steps)
       +(x.review_note && st==='Drafted' ? '<div class="mk-note"><b>'+esc(apName)+' sent this back:</b> '+esc(x.review_note)+'</div>' : '')
       +'<div class="form"><label for="mk-title">Title</label><input type="text" id="mk-title" value="'+esc(x.title||'')+'" placeholder="Meet Dr. Smith, Holiday Hours…">'
@@ -3923,7 +3959,7 @@ function mkSheet(){
 function mkRead(){
   const E=S.mk, x=Object.assign({}, E.item), v=id=>{ const el=document.getElementById(id); return el ? el.value : undefined; };
   if (E.kind==='delivery') { x.office=(v('mk-office')||'').trim(); if (E.item.doctor && x.office!==E.pickedOffice) x.doctor=''; x.date=v('mk-date')||''; x.gift=v('mk-gift')||''; x.cost=v('mk-cost')||''; x.notes=v('mk-notes')||''; }
-  if (E.kind==='post') { x.title=(v('mk-title')||'').trim(); x.caption=v('mk-caption')||''; x.post_on=v('mk-date')||''; x.link=(v('mk-link')||'').trim(); x.notes=v('mk-notes')||''; }
+  if (E.kind==='post' && v('mk-title')!==undefined) { x.title=(v('mk-title')||'').trim(); x.caption=v('mk-caption')||''; x.post_on=v('mk-date')||''; x.link=(v('mk-link')||'').trim(); x.notes=v('mk-notes')||''; }
   if (E.kind==='idea' && v('mk-text')!==undefined) { x.text=(v('mk-text')||'').trim(); x.details=v('mk-details')||''; }
   E.item=x; return x;
 }
@@ -3984,6 +4020,11 @@ function mkClick(a, el, v){
   if (a==='dl-open') { const d=(S.mkt.deliveries||[]).find(x=>x.id===el.dataset.id); if (d) mkOpen('delivery', d); return true; }
   if (a==='post-new') { mkOpen('post', { title:'', caption:'', platforms:'', post_on:'', writer:S.data.me, stage:'Idea', link:'', notes:'' }, true); return true; }
   if (a==='post-open') { const p=(S.mkt.posts||[]).find(x=>x.id===el.dataset.id); if (p) mkOpen('post', p); return true; }
+  if (a==='mk-edit') { if (S.mk) { S.mk.editing=true; renderSheet(); } return true; }
+  if (a==='post-approve') { const id=el.dataset.id;
+    saving(el, 'Approving…', ()=>mkCall('apiSavePost', { id:id, stage:'Approved' })).then(r=>{ if (!r) return; mkPut('post', r); renderMkResults();
+      toast('Approved', ()=>mkCall('apiSavePost', { id:id, stage:'Needs Approval' }).then(b=>{ mkPut('post', b); renderMkResults(); }).catch(e=>toast('Couldn\'t undo. '+errText(e))), { label:'Undo' }); });
+    return true; }
   if (a==='idea-new') { mkOpen('idea', { text:'', details:'' }, true); setTimeout(()=>{ const f=document.getElementById('mk-text'); if (f) f.focus(); }, 320); return true; }
   if (a==='idea-open') { const i=(S.mkt.ideas||[]).find(x=>x.id===el.dataset.id); if (i) mkOpen('idea', i); return true; }
   if (a==='idea-like') { const id=el.dataset.id; mkCall('apiLikeIdea', id, el.dataset.val||'up').then(r=>{ mkPut('idea', r); renderMkResults(); }).catch(e=>toast('Couldn\'t save. '+errText(e))); return true; }
@@ -4342,6 +4383,7 @@ function renderTasks(m){
 
   // #6 (Nov 16): One-on-Ones moved into the Accountability Report screen (the printer), next to the report.
   if (!mine) {
+    html+=teamReportRow();
     // Everyone in one row: initials with a count bubble (open tasks). The bubble is white, or coral when that person has
     // overdue tasks. The person you pick gets a gold ring; tap them again to see everyone.
     const counts=p=>{ const theirs=S.data.tasks.filter(t=>isOpen(t)&&!isPriv(t)&&owners(t).indexOf(p.email)>=0); return { open:theirs.length, late:theirs.filter(isLate).length }; };
@@ -4511,16 +4553,19 @@ function taskRow(t, mode){
   // Row layout 1A: a fixed-height priority bar at the far left, the status box, the title with the date under it (gray, italic
   // when overdue; no line at all when there is no date), and the owners' initials stacked on the right. Everyone shows on every
   // screen (Nov 10: My Tasks too, with your own bubble on top, so it's always clear whose task it is).
-  const all=owners(t), shown=(S.view==='mine' && all.indexOf(S.data.me)>0) ? [S.data.me].concat(all.filter(o=>o!==S.data.me)) : all;
+  // Critique 5 stage 2 (Dec 1, Brayden): Personal rows leave out your own initials (only the people you share it with show);
+  // Team rows also name the owner in the line under the title.
+  const all=owners(t), shown=S.view==='mine' ? all.filter(o=>o!==S.data.me) : all;
   const pr=String(t.priority||'').toLowerCase(), date=dateLine(t);
   const review = t.status==='Needs Review' ? 'For '+esc(ownerText(all)||'no one yet') : '';
-  const line=[blk?'<span>Blocked'+(t.waiting_on?' · Waiting on '+esc(waitName(t.waiting_on)):'')+'</span>':'', date, review].filter(Boolean).join(' · ');
+  const who = S.view==='team' && !review && all.length ? '<span class="who">'+esc(all.length>=(S.data.people||[]).length && all.length>2 ? 'Everyone' : listNames(all.map(firstName)))+'</span>' : '';
+  const line=[who, blk?'<span>Blocked'+(t.waiting_on?' · Waiting on '+esc(waitName(t.waiting_on)):'')+'</span>':'', date, review].filter(Boolean).join(' · ');
   return '<article class="task row-a pr-'+(pr||'none')+(done?' done':'')+'" data-act="task" data-id="'+t.id+'">'
     +'<i class="pbar" aria-hidden="true"></i>'
     +'<button type="button" class="circ box'+(done?' on':prog?' prog':blk?' blk':'')+'" data-act="circle" data-id="'+t.id+'" aria-label="'+(done?'Done. Hold to change: ':prog?'In progress. Mark done, or hold for other statuses: ':blk?'Blocked. Mark done, or hold for other statuses: ':'Mark done, or hold for other statuses: ')+esc(t.title)+(t.priority?', '+esc(t.priority)+' priority':'')+'"'
     +(isPhone()?'':' title="'+(done?'Done (hold to change)':'Mark done (hold for more)')+'"')+'><i>'+ICON.check+'</i></button>'
     +'<div class="body">'+cardTitle(t, S.view==='team' && changedForMe(t))+(line?'<div class="meta row-date">'+line+'</div>':'')+'</div>'
-    +'<span class="side">'+ownerStack(shown)+'</span></article>';
+    +(shown.length ? '<span class="side">'+ownerStack(shown)+'</span>' : '')+'</article>';
 }
 // The date under the title: "Thu" this week, "Nov 20" later, "Done Nov 8" once finished. Overdue dates are gray italics.
 function dateLine(t){
@@ -4626,6 +4671,9 @@ function renderReview(m){
     return '<article class="card rv pr-'+(String(t.priority||'').toLowerCase()||'none')+(r?' unsure':'')+'" data-act="task" data-id="'+t.id+'"><i class="pbar" aria-hidden="true"></i>'   // #24: the same priority bar as rows
       +'<div class="rv-top">'+cardTitle(t)+(r?'<span class="tag gold">'+reasonTag(r)+'</span>':'')+'</div>'+metaLine(t)
       +(r?'<div class="rv-why"><b>Why:</b> '+esc(r)+'</div>':'')
+      // Critique 5 stage 2 (Dec 1, Brayden): Owner Unclear cards get the owner chips right on the card.
+      +(ok && r && reasonTag(r)==='Owner Unclear' ? '<div class="chips rv-own" role="group" aria-label="Owner">'+S.data.people.map(p=>{ const on=owners(t).indexOf(p.email)>=0;
+          return '<button type="button" class="'+(on?'on':'')+'" data-act="rv-owner" data-id="'+t.id+'" data-email="'+esc(p.email)+'" aria-pressed="'+on+'">'+esc(firstName(p.email))+'</button>'; }).join('')+'</div>' : '')
       +((r ? String(t.details||'').replace(/\s*\[[^\]]*\]\s*$/,'') : t.details)?'<div class="small muted">'+esc(r ? String(t.details||'').replace(/\s*\[[^\]]*\]\s*$/,'') : t.details)+'</div>':'')   // #11: the reason once
       +(when?'<div class="small muted">Alfred approves it '+esc(when)+' if nobody does first.</div>':'')
       +(ok && r?'<div class="acts"><button type="button" class="btn approve sm" data-act="approve" data-id="'+t.id+'">Approve</button><button type="button" class="btn ghost sm" data-act="reject" data-id="'+t.id+'">Reject</button></div>':'')
@@ -4635,7 +4683,8 @@ function renderReview(m){
   let hint=0; try { hint=Number(localStorage.getItem('lt-rv-hint')||0)-1; } catch(e){}   // counted in go()
   let html=backLink()+'<h2>Review</h2><p class="lead">'+(all.length ? (unsure.length ? unsure.length+' need'+(unsure.length===1?'s':'')+' a look. ' : '')
       +(ok ? (auto ? 'Alfred approves the rest after 24 hours.' : '') + (sure.length && hint<2 ? ' Swipe right to approve, left to reject.' : '') : 'Brayden or Jared approves them.') : '')+'</p>';
-  if (ok && all.length>1) html+='<div class="acts top"><button type="button" class="btn approve sm" data-act="approve-all">Approve All '+all.length+'</button></div>';
+  // Critique 5 stage 2 (Dec 1, Brayden): the top button approves only the cards that look fine ("Approve 2 Ready"); flagged ones need their own tap.
+  if (ok && sure.length && (sure.length>1 || unsure.length)) html+='<div class="acts top"><button type="button" class="btn approve sm" data-act="approve-all">'+(unsure.length?'Approve '+sure.length+' Ready':'Approve All '+sure.length)+'</button></div>';
   if (!all.length) html+='<div class="empty"><b>Nothing to Review</b>New meeting tasks will show up here.</div>';
   if (unsure.length) html+='<h3 class="sec-h">Needs a Look · '+unsure.length+'</h3><div class="list">'+unsure.map(card).join('')+'</div>';
   if (sure.length) html+='<h3 class="sec-h">'+(unsure.length?'Looks Fine':'From Recent Meetings')+' · '+sure.length+'</h3><div class="list">'+sure.map(card).join('')+'</div>';
@@ -4701,6 +4750,16 @@ function scrollToComments(){
   const sh=document.getElementById('sheet'), c=document.getElementById('f-comments'), head=sh && sh.querySelector('.sheet-head');
   if (sh && c) sh.scrollTop=Math.max(0, c.offsetTop-(head?head.offsetHeight:0)-8);   // instant: a smooth scroll gets cut off by the panel's own animation
   syncSheetTitle();
+}
+// Critique 5 stage 2 (Dec 1, Brayden): New Task's dates are one chip row: Today, Tomorrow, Next Tactical, Other… (the date
+// picker sits invisibly over it). The chosen chip carries × and a tap on it clears the date; a picked date takes Other…'s place.
+function newDates(due){
+  const list=quickDates([['Today',S.data.today], ['Tomorrow',addDays(S.data.today,1)], ['Next Tactical',S.data.defaultDue]]), hit=list.some(([l,v])=>v===due);
+  const chip=([l,v])=>{ const on=due===v; return '<button type="button" class="'+(on?'on':'')+'" data-act="due-quick" data-val="'+(on?'':v)+'"'+(on?' aria-label="'+l+', tap to clear the date"':'')+'>'+l+(l==='Next Tactical'?' · '+esc(short(v)):'')+(on?'<span class="qd-x" aria-hidden="true">×</span>':'')+'</button>'; };
+  const other=due && !hit
+    ? '<button type="button" class="on" data-act="due-quick" data-val="" aria-label="'+esc(fmtDate(due))+', tap to clear the date">'+esc(fmtDate(due))+'<span class="qd-x" aria-hidden="true">×</span></button>'
+    : '<label class="qd-other">Other…<input type="date" data-change="due" value="" aria-label="Pick another date"></label>';
+  return '<div class="quick-dates">'+list.map(chip).join('')+other+'</div>';
 }
 function newTask(owner){
   S.edit={ task:{ title:'', details:'', owners:owner||(S.view==='team'&&S.person?S.person:S.data.me), status:'Not Done', priority:'Medium', due:S.data.defaultDue }, isNew:true };
@@ -4937,7 +4996,7 @@ function renderSheetBody(){
       +'<div class="owners-box mt-m"><label>Owners</label>'+ownerChips+'</div>'
       +'<label>Priority</label>'+seg('priority',['High','Medium','Low'])
       +(t.area==='marketing' ? '<label>Size</label>'+seg('size',['Quick','Medium','Big']) : '')
-      +'<label>Due Date</label>'+dates
+      +'<label>Due Date</label>'+newDates(t.due)
       +(mkOnly() ? '' : '<div class="set-card mt-m">'+switchRow('task-area', t.area==='marketing', 'Marketing', 'Also shows on Marketing › To-Dos')+'</div>')+'</div>';
     el.innerHTML=html; el.scrollTop=top; return;
   }
@@ -4973,6 +5032,8 @@ function renderSheetBody(){
     +'<div class="danger-row"><button type="button" class="linkbtn danger" data-act="task-delete">'+(S.confirmDel?'Tap again to delete':'Delete Task')+'</button></div>';
   el.innerHTML=html; el.scrollTop=top;
 }
+// Critique 5 stage 2 (Dec 1, Brayden): "Report & One-on-Ones ›" is a row at the top of Tasks › Team (it was the first row of Sort & Filter).
+function teamReportRow(){ return '<div class="set-card team-report"><button type="button" class="set-row" data-act="team-report"><span>Report &amp; One-on-Ones</span><span class="chev" aria-hidden="true">›</span></button></div>'; }
 // LB-5: one Sort & Filter menu. Each choice applies and closes it (menu + option = 2 taps).
 function sortFilterSheet(){
   const meetings=[...new Set(S.data.tasks.map(t=>t.source).filter(s=>s&&s!=='manual'))].sort().reverse();
@@ -4980,8 +5041,7 @@ function sortFilterSheet(){
   return '<div class="grab" data-act="close-sheet"></div><div class="sheet-head"><h3>Sort &amp; Filter</h3>'+(activeFilters()?'<button type="button" class="linkbtn" data-act="reset-filters">Reset</button>':'')
     +'<button type="button" class="btn ghost sm" data-act="close-sheet">Done</button></div>'
     // #12 (Nov 16): just Sort (Due Date, Priority), Blocked Only and Show Done. Search covers titles and meetings.
-    // Critique 4 (#3): on Team Tasks the report (and One-on-Ones) is the first row.
-    +(S.view==='team'?'<div class="set-card"><button type="button" class="set-row" data-act="report-from-sf"><span>Report &amp; One-on-Ones</span><span class="chev" aria-hidden="true">›</span></button></div>':'')
+    // Critique 5 stage 2 (Dec 1): the report row moved to the top of Team (teamReportRow).
     +'<h4 class="set-sec">Sort By</h4><div class="set-card" role="menu">'+opt('sort','due','Due Date')+opt('sort','priority','Priority')+'</div>'
     +'<div class="set-card mt-m">'+switchRow('sf-blocked', S.status==='Blocked', 'Blocked Only', '')+switchRow('sf-done', S.status==='', 'Show Done', '')+'</div>';
 }
@@ -8224,7 +8284,7 @@ function actClick(e, el){
     const next='Done';
     mineOrConfirm(t, next, ()=>{ haptic(); setStatus(id, next, { quiet:true }); }); }
   else if (a==='sortfilter') { S.sheet='sortfilter'; showSheet(); }
-  else if (a==='report-from-sf') { closeSheet(true); openReport(); }
+  else if (a==='report-from-sf' || a==='team-report') { if (S.sheet) closeSheet(true); openReport(); }
   else if (a==='sf') { S[el.dataset.key]=v; closeSheet(); }
   else if (a==='search-open') { S.searchOpen=true; render(); const q=document.getElementById('q'); if (q) { q.focus();
     const lab=q.closest('label'); if (lab && lab.animate && !REDUCED) { const h=lab.offsetHeight; lab.animate([{ height:'0px', opacity:0, overflow:'hidden' }, { height:h+'px', opacity:1, overflow:'hidden' }], { duration:250, easing:'cubic-bezier(.2,.8,.2,1)' }); } } }
@@ -8240,7 +8300,11 @@ function actClick(e, el){
   else if (a==='layout') { S.layout=v; setPref('lt-layout', v); render(); }   // LB-4: computers remember the last choice
   else if (a==='reset-filters') { S.status='open'; S.priority=''; S.meeting=''; S.sort='due'; if (S.sheet==='sortfilter') closeSheet(); else render(); }
   else if (a==='owner') { const t=S.edit.task; if (isPriv(t)) { t.private=''; t.owners=''; }
-    const l=owners(t), i=l.indexOf(el.dataset.email); if (i>=0) l.splice(i,1); else l.push(el.dataset.email); t.owners=l.join(', '); renderSheet(); queueSave(0); }
+    const l=owners(t), e=el.dataset.email, i=l.indexOf(e);
+    // Critique 5 stage 2 (Dec 1, Brayden): on a new task where only you are picked, the first tap on someone else replaces you.
+    if (S.edit.isNew && !S.edit.ownTouched && l.length===1 && l[0]===S.data.me && e!==S.data.me) l.splice(0, 1, e);
+    else if (i>=0) l.splice(i,1); else l.push(e);
+    S.edit.ownTouched=true; t.owners=l.join(', '); renderSheet(); queueSave(0); }
   else if (a==='set') { if (!S.edit.isNew) S.edit.open=null; if (el.dataset.field==='status' && !S.edit.isNew) { const t=S.edit.task; mineOrConfirm(t, v, ()=>setStatus(t.id, v)); } else { S.edit.task[el.dataset.field]=v; renderSheet(); queueSave(0); } }
   else if (a==='add-task') addTask(el);
   else if (a==='trow') { S.edit.open = S.edit.open===el.dataset.k ? null : el.dataset.k; S.edit.confirmPriv=false; renderSheet(); }
@@ -8254,7 +8318,12 @@ function actClick(e, el){
   else if (a==='mention') { const b=document.getElementById('f-comment'); b.value=(b.value && !/\s$/.test(b.value) ? b.value+' ' : b.value)+'@'+el.dataset.name+' '; b.focus(); }
   else if (a==='approve') review(id, true, el);
   else if (a==='reject') review(id, false, el);
-  else if (a==='approve-all') review(S.data.tasks.filter(t=>t.status==='Needs Review').map(t=>t.id), true, el);
+  else if (a==='approve-all') review(S.data.tasks.filter(t=>t.status==='Needs Review' && !uncertainOf(t)).map(t=>t.id), true, el);
+  else if (a==='rv-owner') { const t=find(id); if (!t) return; const l=owners(t), e=el.dataset.email, i=l.indexOf(e); S.rvOwn=S.rvOwn||{};
+    if (!S.rvOwn[id] && l.length===1 && i<0) l.splice(0, 1, e);   // Alfred's guess is replaced by the first pick; later taps add or remove
+    else if (i>=0) { if (l.length===1) return; l.splice(i,1); } else l.push(e);
+    S.rvOwn[id]=1;
+    t.owners=l.join(', '); render(); saveTaskEdit({ id:t.id, owners:t.owners }); }
   else if (a==='undo') { const f=S.undo; S.undo=null; S.toastAfter=null; clearTimeout(toast.t); document.getElementById('toast').classList.remove('show'); if (f) f(); }
   else if (a==='new-for') newTask(el.dataset.email);
   else if (a==='account' || a==='me-open') { if (S.view!=='more') go('more', TAB_VIEWS[S.view] || (S.back ? null : 'Back') || 'Back'); }
@@ -8329,7 +8398,7 @@ function actClick(e, el){
   else if (a==='lv-back') liveAct(liveResume);
   else if (a==='lv-leave') { if (Date.now()-(S.liveAt||0)<1000) return;   // a stray tap as the meeting screen appears isn't a Leave
     // Batch 3 (MO-B8): Leave pops back like a back link.
-    const leave=()=>{ go('meetings'); toast('You left the meeting. Tap the yellow bar to rejoin.'); };
+    const leave=()=>{ go('meetings'); toast('You left the meeting. Tap Join at the top to go back.'); };
     if (canMorph()) morph(leave, 'pop'); else { leave(); fadeIn(document.getElementById('main'), 180); } }
   else if (a==='lv-cancel-ask') askLive('Cancel This Meeting?', 'It ends for everyone and isn\'t saved. Action items and task updates made during it stay.', 'Cancel Meeting', ()=>cancelLive(), null, { no:'Keep Going', danger:true });
   else if (a==='lv-wrap-ask') askLive('Skip to the Wrap-Up?', 'You\'re on <b>'+esc(S.live.steps[S.live.i].title)+'</b>. Back on the wrap-up brings you right back here.', 'Wrap Up', ()=>liveAct(liveWrap));
@@ -8667,7 +8736,7 @@ document.addEventListener('change', e=>{
   const k=e.target.dataset && e.target.dataset.change; if (!k) return;
   if (k==='status') setStatus(e.target.dataset.id, e.target.value);
   else if (k==='filter') { S[e.target.dataset.key]=e.target.value; if (S.sheet==='sortfilter') closeSheet(); else render(); }
-  else if (k==='due') { S.edit.task.due=e.target.value; queueSave(0); }
+  else if (k==='due') { S.edit.task.due=e.target.value; if (S.edit.isNew) renderSheet(); queueSave(0); }
   else if (k==='tp-sched') { if (S.topicEdit) { S.topicEdit.scheduled_for=e.target.value; queueTopic(0); } }
   else if (k==='rv-date') { if (e.target.value) reviewSet(e.target.dataset.id, { due:e.target.value }); }
   else if (k==='lv-date') { if (e.target.value) { S.lvDue=e.target.value; renderSheet(); } }
