@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"3d99165-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"b41daf8-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -2396,6 +2396,7 @@ async function saving(el, busyText, work, retry){
 }
 // Friendly "couldn't load" box with a Try Again button (ER-2).
 function loadFail(what){
+  if (document.getElementById('signin')) return '';   // Dec 2: the session ended; the sign-in screen (with the reason) is showing, so no "check your connection" behind it
   return '<div class="empty"><b>Couldn\'t Load '+what+'</b>Check your connection, then try again.'
     +'<div class="empty-acts"><button type="button" class="btn ghost sm" data-act="reload-view">Try Again</button></div></div>';
 }
