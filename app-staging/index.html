@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"0d2196f-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"0fb8197-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3338,11 +3338,6 @@ function loadActivity(force){
   call('apiActivity').then(list=>{ S.activity=list||[]; S.actAt=Date.now(); S.actLoading=false; if (S.view==='home') render(); else { renderNav(); setBadge(); } })
     .catch(()=>{ S.actLoading=false; if (!S.activity) { S.activity=[]; S.actFailed=true; if (S.view==='home') render(); } });
 }
-function agoText(at){
-  const d=new Date(String(at).replace(' ','T')); if (isNaN(d)) return '';
-  const mins=Math.round((Date.now()-d)/60000);
-  return mins<1?'Just now':mins<60?mins+' min ago':mins<1440?Math.round(mins/60)+' hr ago':fmtDate(String(at).slice(0,10),{weekday:'short'});
-}
 // Nov 16 (Brayden): the Rally Cry, Defining Objectives and Strategic Anchors at the top of Home. Approvers can edit them.
 // Nov 17 (Brayden, option C "Navy Strategy Block"; he tried A, the navy banner, first): the Rally Cry, Strategic Anchors
 // and Defining Objectives are always open, in one navy block split by gold rules with gold labels. The Rally Cry in large
@@ -6132,10 +6127,10 @@ function hm12(t){ if (!t) return ''; let h=Number(t.slice(0,2)); const m=t.slice
 async function renderSchedule(m){
   const head=backLink()+'<div class="head-row"><h2>Schedule</h2></div>';
   if (!timeOnHere()) { m.innerHTML=head+'<div class="empty"><b>Schedule Is Off</b>A manager turns on the time clock in Team Settings.</div>'; return; }
-  const want=(S.schedId||'front')+'|'+(S.schedWeek||'');
+  const want=(S.schedId||'')+'|'+(S.schedWeek||'');   // Dec 2: no pick yet = the server opens the schedule with your next shift
   if (!S.sched || S.schedKey!==want) {
     m.innerHTML=head+'<div class="list"><div class="skel" style="height:60px"></div><div class="skel" style="height:220px"></div></div>';
-    try { S.sched=await call('apiSchedule', S.schedId||'front', S.schedWeek||''); S.schedKey=want; } catch(e){ if (S.view==='schedule') m.innerHTML=head+loadFail('the schedule'); return; }
+    try { S.sched=await call('apiSchedule', S.schedId||'', S.schedWeek||''); if (!S.schedId && S.sched && S.sched.schedule) S.schedId=S.sched.schedule.id; S.schedKey=(S.schedId||'')+'|'+(S.schedWeek||''); } catch(e){ if (S.view==='schedule') m.innerHTML=head+loadFail('the schedule'); return; }
     if (S.view!=='schedule') return;
   }
   const D=S.sched, ed=D.canEdit, days=[0,1,2,3,4,5,6].map(i=>addDays(D.week,i));
@@ -11800,7 +11795,7 @@ function renderNfcTags(m){
   const N=S.nfc, jt=N.justTapped;
   m.innerHTML='<div class="settings">'+head
     +'<p class="set-note">Each office\'s Huddle sticker lets people clock in with the iPhone app: they tap <b>Tap the Office Tag</b> on the Time Clock card and hold the phone to it. A tag punch counts as being at that office.</p>'
-    +(jt ? '<div class="set-card set-pad nfc-new"><b>The Tag You Just Tapped</b><p class="small">'+esc(nfcShow(jt.tag))+' · tapped '+esc(hm12(String(jt.at||'').slice(11,16)))+'</p>'
+    +(jt ? '<div class="set-card set-pad nfc-new"><b>The Tag You Just Tapped</b><p class="small">'+esc(nfcShow(jt.tag))+' · tapped '+esc(nfcClock(String(jt.at||'').slice(11,16)))+'</p>'
       +'<button type="button" class="btn primary mt-s" data-act="nfc-add" data-val="'+esc(jt.tag)+'">Add This Tag</button></div>' : '')
     +'<h3 class="set-sec">Tags</h3>'
     +(N.tags.length ? '<div class="set-card">'+N.tags.map(t=>'<button type="button" class="set-row" data-act="nfc-edit" data-val="'+esc(t.tag)+'"><span>'+esc(t.label||t.officeName)
@@ -11809,7 +11804,7 @@ function renderNfcTags(m){
     +'<button type="button" class="btn ghost mt-m" data-act="nfc-add">＋ Type a Tag Number</button>'
     +'<p class="set-note">A tag nobody registered does nothing. Removing a tag stops it working at once; punches already made with it stay in the time log.</p></div>';
 }
-function hm12(hhmm){ const h=Number(String(hhmm).slice(0,2)), mm=String(hhmm).slice(3,5); return isNaN(h) ? '' : (h%12||12)+':'+mm+(h<12?'am':'pm'); }
+function nfcClock(hhmm){ const h=Number(String(hhmm).slice(0,2)), mm=String(hhmm).slice(3,5); return isNaN(h) ? '' : (h%12||12)+':'+mm+(h<12?'am':'pm'); }   // Dec 2: was a second hm12, which replaced the schedule's (7a–5p)
 function nfcShow(tag){ return String(tag||'').replace(/^nfc:/,'').toUpperCase().replace(/(..)(?=.)/g,'$1:'); }   // 04:A1:B2:C3, as phones show it
 function nfcTagSheet(){
   const E=S.nfcEdit||{}, offs=(S.nfc&&S.nfc.offices)||[];
