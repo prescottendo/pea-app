@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"733544e-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"3df418e-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3642,7 +3642,7 @@ NAV_ORDER.pulse=4;
 function pulseLoad(){
   const m=S.data.today.slice(0,7); if ((S.pulse && S.pulse.month===m) || S.pulseLoading) return;
   S.pulseLoading=true;
-  call('apiPulse').then(r=>{ S.pulse=r; S.pulseLoading=false; if (!r.answered && (S.view==='home' || S.view==='marketing')) render(); }).catch(()=>{ S.pulseLoading=false; });
+  call('apiPulse').then(r=>{ S.pulse=r; S.pulseLoading=false; if (!r.answered && (S.view==='home' || S.view==='marketing' || S.view==='staffhome')) render();   /* Dec 1: the Staff Home shows it too (wiring, part 2) */ }).catch(()=>{ S.pulseLoading=false; });
 }
 function pulseCard(){
   pulseLoad(); const p=S.pulse; if (!p || p.answered) return '';
