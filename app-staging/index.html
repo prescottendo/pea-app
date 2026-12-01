@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"283c79b-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"59af2de-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -2634,7 +2634,8 @@ async function renderGuide(m){
   const head=backLink()+'<div class="head-row"><h2>Help &amp; Guide</h2></div>';
   if (!S.guide || S.guide.kind!==guideKind()) {
     m.innerHTML=head+'<div class="list"><div class="skel" style="height:120px"></div><div class="skel" style="height:200px"></div></div>';
-    try { const g=await (MOCK && !WEB ? guideLocal() : call('apiGuide')); S.guide=Object.assign({ mk:mkOnly(), kind:guideKind() }, g); }
+    try { const g=await (MOCK && !WEB ? guideLocal() : call('apiGuide')); if (!newOn() && g && g.sections) g.sections=g.sections.filter(x=>GUIDE_NEW.indexOf(x.id)<0);   // Dec 2: wait for the Staff App switch
+      S.guide=Object.assign({ mk:mkOnly(), kind:guideKind() }, g); }
     catch(e){ if (S.view==='guide') m.innerHTML=head+loadFail('the guide'); return; }
     if (S.view!=='guide') return;
   }
@@ -3038,6 +3039,7 @@ function go(v, back){
   if (v==='topics') { v='meetings'; S.mtab='topics'; back=null; }
   if (mkOnly() && ['marketing','more','settings','reports','report','office','guide','time','timeteam','schedule','timetoday','payday','mileage'].indexOf(v)<0) { v='marketing'; back=null; }   // Dec 1 (post-merge walk): + mileage, so the Mileage tip's Show Me reaches it   // Nov 17: Ashley sees only Marketing
   if (staffOnly() && STAFF_VIEWS.indexOf(v)<0) { v='staffhome'; back=null; }   // Dec 1: the staff app
+  if (!newOn() && NEW_VIEWS.indexOf(v)>=0) { v=mkOnly() ? 'marketing' : 'home'; back=null; }   // Dec 2: waits for the Staff App switch
   if (S.tv && v!=='live') { S.tv=false; document.body.classList.remove('tv'); }
   // Each visit to a screen starts with no filters, so a person or priority picked on Team Tasks doesn't follow you around (BUG-12).
   if (v!==S.view) { S.q=''; S.status='open'; S.priority=''; S.meeting=''; S.sort='due'; S.person=''; S.searchOpen=false; S.mSearch=false;
@@ -3238,6 +3240,7 @@ function renderPage(){
   const m=document.getElementById('main');
   const after=r=>{ decorateTitle(); setBadge(); updateSynced(); return r; };
   const done=r=>r && typeof r.then==='function' ? r.then(after) : after(r);
+  if (!newOn() && NEW_VIEWS.indexOf(S.view)>=0) S.view=mkOnly() ? 'marketing' : 'home';   // Dec 2: waits for the Staff App switch
   if (staffOnly() && STAFF_VIEWS.indexOf(S.view)<0) S.view='staffhome';   // Dec 1 (post-merge walk): before 'home', so staff never draw the leadership Huddle tab
   if (S.view==='home') return done(renderHome(m));
   if (teamClosed() && TEAM_VIEWS[S.view]) return done(renderTeamClosed(m));   // Dec 1 (post-merge walk)
@@ -3607,8 +3610,8 @@ function renderHome(m){
   const rows=row('data-act="go" data-view="mine"','Overdue',late,'late')
     +row('data-act="go-today"','Due Today',today,'')
     +row('data-act="home-waiting"','Waiting on You',waiting.length,'gold')
-    +(typeof S.data.chatUnread==='number' ? row('data-act="chat-go"','Chat Messages',S.data.chatUnread,'gold') : '')   // Dec 1: Chat
-    +(typeof S.data.checksDue==='number' ? row('data-act="go" data-view="checks" data-back="Huddle"','Checks Due',S.data.checksDue,'gold') : '')   // Dec 1: Compliance Logs
+    +(typeof S.data.chatUnread==='number' && newOn() ? row('data-act="chat-go"','Chat Messages',S.data.chatUnread,'gold') : '')   // Dec 1: Chat
+    +(typeof S.data.checksDue==='number' && newOn() ? row('data-act="go" data-view="checks" data-back="Huddle"','Checks Due',S.data.checksDue,'gold') : '')   // Dec 1: Compliance Logs
     +(S.data.isApprover?row('data-act="go" data-view="review" data-back="Huddle"','To Review',rc,'gold'):'');
   m.innerHTML='<div class="head-row home-title"><h2>Huddle</h2></div>'+timeCard()+tipCard()+reachCard('home')   // Dec 1: Dr. Smith's Doctors to Reach. Nov 16 (Brayden): the Home tab's page is titled Huddle
     // Nov 30 (Brayden, Critique 5): Scorecard first, then For You and the meeting card (below Profitability), then the Rally Cry.
@@ -3651,6 +3654,7 @@ function pulseLoad(){
   call('apiPulse').then(r=>{ S.pulse=r; S.pulseLoading=false; if (!r.answered && (S.view==='home' || S.view==='marketing' || S.view==='staffhome')) render(); }).catch(()=>{ S.pulseLoading=false; });
 }
 function pulseCard(){
+  if (!newOn()) return '';   // Dec 2: waits for the Staff App switch
   pulseLoad(); const p=S.pulse; if (!p || p.answered) return '';
   const pick=S.pulsePick;
   return '<h3 class="set-sec">Monthly Pulse</h3><div class="set-card set-pad pulse-card"><p class="pu-q">'+esc(p.question)+'</p>'
@@ -3686,7 +3690,7 @@ TIP_ACTS['pu-send']='pulse';
 renderMarketing=(base=>function(m){ const r=base.apply(this, arguments); Promise.resolve(r).then(()=>{ if (!mkOnly() || S.view!=='marketing') return; const h=pulseCard(); if (!h || m.querySelector('.pulse-card')) return;
   const head=m.querySelector('.head-row'); if (head) head.insertAdjacentHTML('afterend', h); }); return r; })(renderMarketing);
 // Approvers open the results from Team Settings.
-teamSettingsHtml=(base=>function(){ const h=base.apply(this, arguments); return S.team ? h+'<h3 class="set-sec">Monthly Pulse</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="pulse" data-back="Team Settings"><span>Monthly Pulse Results<small>The anonymous eNPS survey, month by month</small></span><span class="chev" aria-hidden="true">›</span></button></div>' : h; })(teamSettingsHtml);
+teamSettingsHtml=(base=>function(){ const h=base.apply(this, arguments); return S.team && newOn() ? h+'<h3 class="set-sec">Monthly Pulse</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="pulse" data-back="Team Settings"><span>Monthly Pulse Results<small>The anonymous eNPS survey, month by month</small></span><span class="chev" aria-hidden="true">›</span></button></div>' : h; })(teamSettingsHtml);
 document.head.insertAdjacentHTML('beforeend', '<style>.pu-q{margin:0 0 12px;font-weight:600;line-height:1.35}.pu-scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}'
   +'.pu-scale button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-weight:600;font-size:var(--fs-sub);padding:0}'
   +'@media (max-width:480px){.pu-scale{grid-template-columns:repeat(6,1fr);gap:6px}}.pu-scale button.on{background:var(--primary);border-color:var(--primary);color:#fff}.pu-ends{display:flex;justify-content:space-between;margin-top:4px}.pu-send{width:100%}'
@@ -4707,6 +4711,7 @@ function touchClick(a, el, v){
 function outDays(o){ const a=new Date(o.from+'T12:00:00'), b=new Date(o.to+'T12:00:00'), wd=x=>x.toLocaleDateString('en-US',{ weekday:'short' });
   return (o.from===o.to ? wd(a) : wd(a)+'–'+wd(b))+(o.more?' and into next week':''); }
 function outCard(where){
+  if (!newOn()) return '';   // Dec 2: Who's Out waits for the Staff App switch
   const L=S.data && S.data.outThisWeek; if (!Array.isArray(L) || (where==='live' && !L.length)) return '';
   return (where==='live'?'':'<h3 class="set-sec">Out This Week</h3>')+'<div class="card out-card'+(where==='live'?' live-out':'')+'">'+(where==='live'?'<div class="sec">Out This Week</div>':'')
     +(L.length ? L.map(o=>'<div class="out-row">'+(o.email?avatar(o.email,28):'<span class="out-av">'+esc(String(o.name).split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase())+'</span>')+'<span><b>'+esc(o.name)+'</b><small>'+esc(outDays(o))+'</small></span></div>').join('')
@@ -5368,7 +5373,7 @@ function updSeenSend(){ if (!S.upd || S.view!=='updates') return; const ids=(S.u
   (S.upd.feed||[]).forEach(u=>{ if (ids.indexOf(u.id)>=0) u.seen=true; }); S.data.updatesUnread=0; call('apiUpdateSeen', ids).catch(()=>{}); }
 // The Huddle tab's card: what's pinned and the newest few, with an unread count.
 function updHomeCard(){
-  if (mkOnly()) return '';
+  if (mkOnly() || !newOn()) return '';   // Dec 2: Updates wait for the Staff App switch
   if (!S.upd) { if (!S.updLoading) { S.updLoading=true; updLoad().then(()=>{ S.updLoading=false; if (S.view==='home') render(); }).catch(()=>{ S.updLoading=false; }); } return ''; }
   const F=S.upd.feed||[], show=F.filter(u=>u.pinned==='yes').concat(F.filter(u=>u.pinned!=='yes')).slice(0,2), n=F.filter(u=>!u.seen && u.author!==S.data.me).length;
   return '<div class="mg-head"><h3 class="set-sec">Updates'+(n?' · '+n+' New':'')+'</h3><button type="button" class="capsule ghost-cap" data-act="go" data-view="updates" data-back="Huddle">See All</button></div>'
@@ -5823,7 +5828,7 @@ function mockTimeChange(by, email, entryId, start, end, why){ const T=MT(email),
 // The Time Clock card (top of the Huddle tab; Marketing for Marketing-only people) and the Time screen (view 'time': this
 // pay period's shifts, breaks and hours). Only when the server's `time_clock` switch is on (S.data.timeClock). A punch asks
 // the browser for the location (8 s at most); "no" still punches, and the server decides (flag or refuse) per office.
-function timeOnHere(){ return !!(S.data && S.data.timeClock); }
+function timeOnHere(){ return !!(S.data && S.data.timeClock) && newOn(); }   // Dec 2: and the Staff App switch
 function timeLoad(force){
   if (!timeOnHere()) return Promise.resolve(null);
   if (S.time && !force && Date.now()-(S.timeAt||0)<60000) return Promise.resolve(S.time);
@@ -6204,12 +6209,12 @@ function renderMore(m){
     +'<h3 class="set-sec">Text Size</h3><div class="set-card" role="radiogroup" aria-label="Text size">'+TEXT_SIZES.map(([v,l,d])=>'<button type="button" class="set-row" role="radio" aria-checked="'+(textMode()===v)+'" data-act="text-size" data-val="'+v+'"><span'+(v!=='auto'?' style="font-size:calc(var(--fs-body) / var(--ts, 1) * '+v+')"':'')+'>'+l+(d?'<small>'+d+'</small>':'')+'</span><span class="chk" aria-hidden="true">✓</span></button>').join('')+'</div>'
     +'<h3 class="set-sec">General</h3><div class="menu more-menu">'   // Nov 17 (Brayden): the group's name
     +(staffOnly() && pushState()==='none' ? '' : gr('settings',ICON.bell,'Notifications', pushState()==='on'?'<span class="small muted">On</span>':''))
-    +(typeof staffOnly==='function' && staffOnly() && !(typeof STAFF_VIEWS!=='undefined' && STAFF_VIEWS.indexOf('mileage')>=0) ? '' : row('data-act="mi-go"',ICON.car,'Mileage'))   // Dec 1: Mileage Report (Marketing-only people too; mi-go skips go()'s Marketing-only list; staff once the staff app lists 'mileage')
+    +(!newOn() || typeof staffOnly==='function' && staffOnly() && !(typeof STAFF_VIEWS!=='undefined' && STAFF_VIEWS.indexOf('mileage')>=0) ? '' : row('data-act="mi-go"',ICON.car,'Mileage'))   // Dec 1: Mileage Report (Marketing-only people too; mi-go skips go()'s Marketing-only list; staff once the staff app lists 'mileage')
     +(teamOn() ? gr('myprofile',ICON.tools,'My Profile','<span class="small muted">Phone, birthday</span>') : '')   // Dec 1 (Phase 1)
     // Critique 5 stage 3: Ashley gets a Welcome Tour row too (her Marketing tour), and everyone a Help & Guide row.
     +(staffOnly() ? gr('password',LOCK.replace('class="lock" ',''),'Password', '<span class="small muted">'+(S.data.hasPassword?'Change':'Set')+'</span>')
         +row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide')+row('data-act="tour-open"',ICON.tour,'Welcome Tour')   // Dec 1: the staff guide and tour   // Dec 1: the staff app's Account (no leadership guide, tour or tools)
-      : (mkOnly() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':'')+gr('hiring',ICON.review,'Hiring', S.data.hiringWaiting?'<span class="count">'+S.data.hiringWaiting+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
+      : (mkOnly() || !newOn() ? '' : gr('chat',ICON.review,'Chat', S.data.chatUnread?'<span class="count">'+S.data.chatUnread+'</span>':'')+gr('checks',ICON.review,'Compliance Logs')+(credOk()?gr('creds',ICON.review,'Credentials', S.data.credsSoon?'<span class="count">'+S.data.credsSoon+'</span>':'')+gr('hiring',ICON.review,'Hiring', S.data.hiringWaiting?'<span class="count">'+S.data.hiringWaiting+'</span>':''):'')+gr('deleted',ICON.deleted,'Recently Deleted'))+(mkOnly() || newOn() ? '' : gr('deleted',ICON.deleted,'Recently Deleted'))+row('data-act="tour-open"',ICON.tour,'Welcome Tour')
       +(GUIDE_URL ? row('data-act="help-open"', ICON.help||ICON.tour, 'Help &amp; Guide') : '')
       +(timeOnHere() ? gr('schedule', ICON.tour, 'Schedule')+row('data-act="ts-mine"', ICON.tour, 'Your Timesheet')+(S.data.timeManager ? gr('timeteam', ICON.review, 'Timesheets')+gr('timeset', GEAR, 'Time Clock Settings')+row('data-act="kiosk-setup"', ICON.tools, 'Time Clock Kiosk') : '') : '')
       +(!mkOnly() && S.data.staffApp && S.data.staffApp.ring!=='off' ? gr('staffhome',ICON.home,'Preview the Staff App') : ''))+'</div>'
@@ -6217,7 +6222,7 @@ function renderMore(m){
     +(staffOnly() ? '' : '<div class="set-card mt-s">'+switchRow('tsound', pref('lt-tsound','on')!=='off', 'Task Sounds', 'A chime when you mark something done, a tap for In Progress, a low thud for Blocked. Only on this phone; silent mode mutes them.')
       // Critique 5 stage 2: the meeting chime's switch moved here from the meeting's ••• menu
       +(mkOnly() ? '' : switchRow('pref-toggle', pref('lt-chime','on')!=='off', 'Meeting Chime', 'The bell when a step or topic runs out of time. It rings only on the host\'s phone (or a TV), even on silent.', 'data-key="lt-chime"'))+'</div>'
-    +'<h3 class="set-sec">Building and Equipment</h3><div class="menu more-menu">'+row('data-act="is-new"',ICON.issue,'Report an Issue')+(mkOnly() ? '' : gr('contacts',ICON.phone,'Important Contacts'))+'</div>'   // Dec 1
+    +(newOn() ? '<h3 class="set-sec">Building and Equipment</h3><div class="menu more-menu">'+row('data-act="is-new"',ICON.issue,'Report an Issue')+(mkOnly() ? '' : gr('contacts',ICON.phone,'Important Contacts'))+'</div>' : '')   // Dec 1
     +'<div class="set-card mt-s">'+switchRow('sample', sampleOn(), 'Show Sample Data', mkOnly() ? 'Made-up offices, deliveries, posts and to-dos across Marketing so you can try everything. Only on this device; nothing is saved.' : 'Made-up tasks, meetings, Marketing and numbers across the whole app so you can try everything. Only on this device; nothing is saved.')+'</div>')
     +(S.data.isApprover && !mkOnly() ? '<h3 class="set-sec">For Approvers</h3><div class="menu more-menu">'
       +gr('review',ICON.review,'Review', rc?'<span class="count" data-num="more-review">'+rc+'</span>':'')
@@ -6706,6 +6711,7 @@ function goalsLoad(force){
     .catch(()=>{ S.goalsBusy=false; S.goalsAt=Date.now(); });
 }
 function goalCard(){
+  if (!newOn()) return '';   // Dec 2: waits for the Staff App switch
   goalsLoad(); const G=S.goals;
   if (!G) return '<h3 class="set-sec">Today\'s Goals</h3><div class="skel" style="height:96px"></div>';
   return '<h3 class="set-sec">Today\'s Goals</h3><div class="set-card goal-card">'+G.offices.map(o=>{
@@ -6738,7 +6744,7 @@ document.addEventListener('change', e=>{ const t=e.target; if (!t || !S.data) re
     call('apiSaveGoalSetup', t.dataset.goalSetup, null, n).then(r=>{ S.goalSetup=r; S.goalsAt=0; toast('Usual goal saved.'); }).catch(err=>toast(String(err && err.message || err))); } });
 TIP_ACTS['gl-step']='goals';
 // Team Settings › Daily Goal Board: who enters each office's numbers, and its usual goal.
-teamSettingsHtml=(base=>function(){ const h=base.apply(this, arguments); if (!S.team) return h;
+teamSettingsHtml=(base=>function(){ const h=base.apply(this, arguments); if (!S.team || !newOn()) return h;
   if (!S.goalSetup) { if (!S.goalSetupBusy) { S.goalSetupBusy=true; call('apiGoalSetup').then(r=>{ S.goalSetup=r; S.goalSetupBusy=false; if (S.view==='teamset') render(); }).catch(()=>{ S.goalSetupBusy=false; }); }
     return h+'<h3 class="set-sec">Daily Goal Board</h3><div class="skel" style="height:96px"></div>'; }
   return h+'<h3 class="set-sec">Daily Goal Board</h3><div class="set-card">'+S.goalSetup.map(x=>'<div class="set-field">'+esc(x.office)+'<small>Who enters treatments done (approvers can too) and the usual daily goal</small>'
@@ -7298,23 +7304,24 @@ function teamSettingsHtml(){
   }
   const t=S.team, tog=(key,on,off,label,desc)=>switchRow('team-toggle', t[key]===on, label, desc, 'data-key="'+key+'" data-on="'+on+'" data-off="'+off+'"');
   const tac=tmpl('tactical'), tacMin=tac.steps.reduce((n,x)=>n+(Number(x.mins)||0),0);
-  return '<h3 class="set-sec">People</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="people" data-back="Team Settings"><span>People<small>Invite the team, edit details, offboard</small></span><span class="chev" aria-hidden="true">›</span></button></div>'   // Dec 1
+  const nw=newOn();   // Dec 2: the staff and Connecteam pieces of Team Settings wait for the Staff App switch
+  return (nw ? '<h3 class="set-sec">People</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="people" data-back="Team Settings"><span>People<small>Invite the team, edit details, offboard</small></span><span class="chev" aria-hidden="true">›</span></button></div>' : '')   // Dec 1
     +'<h3 class="set-sec">Meeting Agenda</h3><div class="set-card"><button type="button" class="set-row" data-act="mtg-agenda"><span>Weekly Tactical<small>'+tac.steps.length+' steps · '+tacMin+' min'+(tac.custom?' · changed from the standard':'')+'</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +'<p class="set-note">In a meeting, say "Alfred, make Accountability five minutes" and the host can apply it. Edit by hand here.</p>'
     +'<h3 class="set-sec">Repeating Tasks</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="repeats" data-back="Team Settings"><span>Repeating Tasks &amp; Checklists<small>Monthly updates, quarterly reviews, onboarding and welcome checklists</small></span><span class="chev" aria-hidden="true">›</span></button>'
-    +'<button type="button" class="set-row" data-act="go" data-view="anniv" data-back="Team Settings"><span>Milestones<small>Promotions, new roles, finished projects and retirements</small></span><span class="chev" aria-hidden="true">›</span></button>'
-    +'<button type="button" class="set-row" data-act="go" data-view="checkset" data-back="Team Settings"><span>Compliance Checks<small>Spore tests, waterlines, AED, eyewash, safety log, opening and closing checklists</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
+    +(!nw ? '</div>' : '<button type="button" class="set-row" data-act="go" data-view="anniv" data-back="Team Settings"><span>Milestones<small>Promotions, new roles, finished projects and retirements</small></span><span class="chev" aria-hidden="true">›</span></button>'
+    +'<button type="button" class="set-row" data-act="go" data-view="checkset" data-back="Team Settings"><span>Compliance Checks<small>Spore tests, waterlines, AED, eyewash, safety log, opening and closing checklists</small></span><span class="chev" aria-hidden="true">›</span></button></div>')
     +'<h3 class="set-sec">Team Settings</h3><div class="set-card">'
     +tog('review_mode','on','off','Review Meeting Tasks','New tasks Alfred finds wait in Review until an approver approves them')
     +tog('auto_approve','on','off','Auto-Approve After 24 Hours','While Review is on: tasks Alfred is sure about are approved by Alfred if nobody acts within a day. Ones it\'s unsure about always wait')
     +tog('status_from_meeting','auto','comment','Meeting Updates Change Status','When someone reports progress in a meeting, Alfred updates the task\'s status (always logged in History)')
     +tog('report_email','on','off','Accountability Report in Monday\'s Email','Monday\'s Your Week also brings Since Last Tactical and the rest of the team\'s items, with a print link')
-    +tog('anniversary_posts','on','off','Anniversary Posts','On each work anniversary Alfred posts a recognition to Updates, from each person\'s start date in their profile')
+    +(nw ? tog('anniversary_posts','on','off','Anniversary Posts','On each work anniversary Alfred posts a recognition to Updates, from each person\'s start date in their profile')
     +'<div class="set-field">Keep Team Chat<small>Older messages are removed each morning. A legal hold keeps everything</small>'+segRow('team-set', t.chat_retention||'1095', [['365','1 Year'],['1095','3 Years'],['2555','7 Years'],['0','Forever']], 'chat_retention')+'</div>'
     +'<div class="set-field">Hiring Records<small>Applicant records are deleted this long after their last activity (never less than a year)</small>'+segRow('team-set', t.hiring_retention||'730', [['365','1 Year'],['730','2 Years'],['1095','3 Years']], 'hiring_retention')+'</div>'
-    +tog('chat_legal_hold','on','off','Chat Legal Hold','Keeps every chat message, whatever the setting above, until it\'s turned off')
+    +tog('chat_legal_hold','on','off','Chat Legal Hold','Keeps every chat message, whatever the setting above, until it\'s turned off') : '')
     +tog('alfred_chat','on','off','Alfred Chat','The hat button on every screen for questions and change requests. Off hides it for everyone')
-    +tog('time_clock','on','off','Time Clock','The Time Clock card and timesheets for everyone (Phase 4, replacing Connecteam\'s clock). Leave off until the switch-over')
+    +(nw ? tog('time_clock','on','off','Time Clock','The Time Clock card and timesheets for everyone (Phase 4, replacing Connecteam\'s clock). Leave off until the switch-over') : '')
     +'<div class="set-field">Tactical Day<small>Used for default due dates ("Next Tactical")</small>'+segRow('team-set', t.tactical_weekday, WEEKDAYS, 'tactical_weekday')+'</div>'
     +'<div class="set-field">Doctor Touch Window<small>Tier 1 and 2 offices with no doctor touch in this many days come up in Doctors to Reach and the Doctor Touches report</small>'+segRow('team-set', t.touch_days||'90', [['30','30'],['60','60'],['90','90'],['120','120'],['180','180']], 'touch_days')+'</div>'
     +'</div><p class="set-note">These change things for the whole team. Only approvers see this section.</p>'
@@ -7387,7 +7394,7 @@ function adminToolsHtml(){
     +'<button type="button" class="set-row" data-act="go" data-view="backups" data-back="Admin Tools"><span>Backups and Export<small>Daily backups, Export Everything to Drive, restore</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +staffAppHtml()+'<h3 class="set-sec">Tools</h3>'   // Dec 1: Staff App, People and Audit Log
     +'<div class="set-card"><button type="button" class="set-row" data-act="go" data-view="requests" data-back="Admin Tools"><span>Change Requests<small>Everyone\'s feature requests and bug reports</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
-    +'<div class="set-card mt-l">'+ADMIN_TOOLS.filter(t=>t[5]!=='demo' || A.demo).map(([k,fn,l,d,b])=>{
+    +'<div class="set-card mt-l">'+ADMIN_TOOLS.filter(t=>(t[5]!=='demo' || A.demo) && (newOn() || ['chatexport','gusto'].indexOf(t[0])<0)).map(([k,fn,l,d,b])=>{
     const arm=A.armed===k, o=A.out[k];
     return '<div class="set-row admin-row"><span>'+l+'<small>'+d+'</small>'+(k==='gusto'?'<input type="password" id="gustoUrl" class="cf-secret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://… (iCal link)" value="'+esc(A.gu||'')+'">':'')+(k==='ctcontacts-check'?'<textarea id="ctContacts" class="cf-secret" rows="4" placeholder="Name, Company, Phone, Email (one per line)">'+esc(A.ctc||'')+'</textarea>':'')+(k==='cfconnect'?'<input type="password" id="cfSecret" class="cf-secret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the password" value="'+esc(A.cfs||'')+'">':'')+'</span>'
       +'<button type="button" class="btn sm '+(arm?'danger-btn':'ghost')+'" data-act="admin" data-key="'+k+'"'+(A.busy?' disabled':'')+'>'+(A.busy===k?'Working…':arm?(k==='signout-all'?'Tap again to sign out':k==='cfon'||k==='cfoff'?'Tap again to switch':k==='ctimport'||k==='ctstaff-import'||k==='ctcontacts-import'?'Tap again to import':k==='ctarchive-start'?'Tap again to start':'Tap again to remove'):b)+'</button></div>'
@@ -7453,7 +7460,7 @@ function renderSettings(m){
   m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'
     +allow
     +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'
-    +NOTIFY_OPTS.filter(([k])=>(k!=='hiring' || credOk()) && ((k!=='events' && k!=='training' && k!=='nudges') || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
+    +NOTIFY_OPTS.filter(([k])=>(newOn() || ['chat','updates','events','nudges','training','hiring','helpdesk'].indexOf(k)<0) && (k!=='hiring' || credOk()) && ((k!=='events' && k!=='training' && k!=='nudges') || teamOn()) && (!mkOnly() || k==='marketing' || k==='assigned' || k==='mentions' || k==='referral_report')).map(([k,l])=>switchRow('email-toggle', em[k]!==false, l, NOTIFY_DESC[k]||'', 'data-kind="'+k+'"')).join('')
     +'</div><p class="set-note">'+(st==='on' ? 'Sent to this '+(dev==='iPhone'?dev:dev.toLowerCase())+'.' : 'Sent by email until you allow notifications on your phone.')+' From 6pm to 7am and on weekends they wait, and come together at 7am. Meeting Started is only a phone notification and is never held.</p>'
     +'<h3 class="set-sec">Emails</h3><div class="set-card">'
     +EMAIL_OPTS.filter(([k])=>k!=='suggestions' || S.data.isRequestApprover).map(([k,l,d])=>switchRow('email-toggle', em[k]!==false, l, d, 'data-kind="'+k+'"')).join('')
@@ -8124,7 +8131,7 @@ actClick=(base=>function(e, el){ if (S.data && libClick(el.dataset.act, el, el.d
 renderSheetBody=(base=>function(){ if (S.sheet==='libedit' && S.libEdit) { const el=document.getElementById('sheet'), top=el.scrollTop; el.innerHTML=libEditSheet(); el.scrollTop=top; return; } return base(); })(renderSheetBody);
 // Staff see the Library row only once the staff app lists the 'library' view (before that the row led back to Staff Home).
 function staffLacks(view){ return typeof staffOnly==='function' && staffOnly() && !(typeof STAFF_VIEWS!=='undefined' && STAFF_VIEWS.indexOf(view)>=0); }
-renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (mkOnly() || staffLacks('library')) return r;
+renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (mkOnly() || staffLacks('library') || !newOn()) return r;
   const g=[...m.querySelectorAll('h3.set-sec')].find(h=>/^General$/i.test(h.textContent.trim())), menu=g && g.nextElementSibling;
   if (menu && !m.querySelector('[data-view="library"]')) menu.insertAdjacentHTML('afterend', '<h3 class="set-sec">Library</h3><div class="menu more-menu"><button type="button" data-act="go" data-view="library" data-back="Account"><span class="menu-ico">'+ICON.library+'</span><span class="grow">Library</span><span class="chev" aria-hidden="true">›</span></button></div>');
   return r; })(renderMore);
@@ -8276,7 +8283,7 @@ renderSheetBody=(base=>function(){ const el=document.getElementById('sheet'), to
   return base(); })(renderSheetBody);
 // Account: Help Requests sits with the Library (a count of open ones assigned to you). Not for Marketing-only people (their
 // screens are Marketing's), and for staff only once the staff app lists the 'help' view (until then the row led nowhere).
-function helpRowShown(){ if (mkOnly()) return false; if (typeof staffOnly==='function' && staffOnly()) return typeof STAFF_VIEWS!=='undefined' && STAFF_VIEWS.indexOf('help')>=0; return true; }
+function helpRowShown(){ if (mkOnly() || !newOn()) return false; if (typeof staffOnly==='function' && staffOnly()) return typeof STAFF_VIEWS!=='undefined' && STAFF_VIEWS.indexOf('help')>=0; return true; }
 renderMore=(base=>function(m){ const r=base.apply(this, arguments); if (!helpRowShown()) return r; helpLoad();
   const n=S.help ? S.help.assigned.filter(x=>x.status!=='Resolved').length : 0, lib=m.querySelector('[data-view="library"]');
   const btn='<button type="button" data-act="go" data-view="help" data-back="Account"><span class="menu-ico">'+ICON.help2+'</span><span class="grow">Help Requests</span>'+(n?'<span class="count" data-num="more-help">'+n+'</span>':'')+'<span class="chev" aria-hidden="true">›</span></button>';
@@ -11738,7 +11745,7 @@ function nfcClick(a, el, v){
 actClick=(base=>function(e, el){ if (S.data && nfcClick(el.dataset.act, el, el.dataset.val)) return; return base(e, el); })(actClick);
 renderSheetBody=(base=>function(){ if (S.sheet==='nfctag' && S.nfcEdit) { const el=document.getElementById('sheet'), top=el.scrollTop; el.innerHTML=nfcTagSheet(); el.scrollTop=top; return; } return base(); })(renderSheetBody);
 // The Admin Tools row (above Tools), with how many tags are set up.
-adminToolsHtml=(base=>function(){ const h=base.apply(this, arguments), n=S.nfc ? S.nfc.tags.length : null;
+adminToolsHtml=(base=>function(){ const h=base.apply(this, arguments), n=S.nfc ? S.nfc.tags.length : null; if (!newOn()) return h;   // Dec 2: Office Tags wait for the Staff App switch
   if (!S.nfc) nfcLoad();
   const row='<h3 class="set-sec">iPhone App</h3><div class="set-card"><button type="button" class="set-row" data-act="go" data-view="nfctags" data-back="Admin Tools"><span>Office Tags<small>'
     +(n==null ? 'Which office each Huddle sticker is at' : n ? n+' tag'+(n===1?'':'s')+' set up'+(S.nfc.justTapped?' · one just tapped, waiting to be added':'') : 'None yet: tap a sticker with the iPhone app to add it')+'</small></span><span class="chev" aria-hidden="true">›</span></button></div>';
@@ -12112,7 +12119,15 @@ document.addEventListener('change', e=>{ const k=e.target.dataset && e.target.da
 // Open once the Staff App isn't Off (S.data.hub is null while it is). Staff reach them from the Staff Home; leadership from the
 // Huddle tab's Team section and Account. Lists load on their pages (apiDirectory, apiEvents). Important Contacts come from
 // Report an Issue (#223) in a follow-up.
-function teamOn(){ return !!(S.data && S.data.hub); }
+function teamOn(){ return !!(S.data && S.data.hub) && newOn(); }
+// Dec 2 (Brayden's rule: leadership sees no change until a switch is turned on). With the Staff App switch Off the server sends
+// newOn: false, and leadership (Ashley too) sees the Huddle they had before the staff and Connecteam work: none of these cards,
+// rows, settings or screens. Leadership Preview or higher turns them all on. The server's twin is newOn_() in Code.gs.
+function newOn(){ return !(S.data && S.data.newOn===false); }
+const GUIDE_NEW=['updates','chat','whos-out','pulse','library','help','issues','mileage','time-clock','compliance','hiring','credentials','team','training','forms','onboarding','automations','staff-work','iphone'];   // the guide's sections for them (Code.gs GUIDE_NEW_)
+const NEW_VIEWS=['anniv','automations','chat','checks','checkset','contacts','course','courseedit','creds','directory','events','formedit','forms','formsign','formsigs',
+  'help','hiring','journeyedit','journeys','libdoc','library','mileage','myprofile','nfctags','payday','pulse','room','schedule','time','timeset','timeteam','timetoday',
+  'training','trrecords','updates'];
 // Dec 1 (post-merge walk): while Admin Tools › Staff App is Off the server refuses these pages, so they say why (and where to
 // turn it on) instead of "Couldn't Load … Check your connection". The ring is read from S.data.staffApp, which the switch updates.
 const TEAM_VIEWS={ directory:'Directory', events:'Events', training:'Training', course:'Training', courseedit:'Training', trrecords:'Training Records',
@@ -13384,7 +13399,7 @@ function makeMock(REAL){
     } };
   })();
   return Object.assign({
-    apiBootstrap:()=>Mock._asStaff ? Object.assign(STF.boot(), { hub:TM.hub('rosa@sample'), myProfile:TM.profile('rosa@sample'), emails:{ events:true } }) : ({timeClock:true,timeManager:true,scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),staffApp:{ ring:STF.ring, pilot:STF.pilot.slice() },hub:TM.hub(me),myProfile:TM.profile(me),profile:{ name:((people.find(p=>p.email===me)||{}).name||''), title:'Operations', team:'Leadership', office:'Both', lead:false, manager:'' },
+    apiBootstrap:()=>Mock._asStaff ? Object.assign(STF.boot(), { hub:TM.hub('rosa@sample'), myProfile:TM.profile('rosa@sample'), emails:{ events:true } }) : ({newOn:!(REAL && REAL.newOn===false) && STF.ring!=='off',timeClock:true,timeManager:true,scorecard:Mock._sc,focus:{ rally:'Raise Customer XP to an Unreasonable Level', objectives:['Raise Fees','Establish Scorecard','Decide on Insurance','Automate and Catch Up Bookkeeping','Finish Rebranding','Schedule Triage Training','Begin the Marketing Hiring Process'], operating:['Scheduling','HR','Operations','IT Systems','Marketing','Finance','Quality'], status:{}, anchors:['We row as one','We create fanatically loyal dental offices','We create unreasonable customer experiences'] },me:me,isApprover:true,people:people.filter(p=>p.email!==E.ES),tasks:tasks,today:today,defaultDue:d(((4-new Date().getDay()+7)%7)||7),appUrl:'#',meetings:mt,lastTactical:d(-5),emails:{summary:false,assigned:true,mentions:true,reminders:true,digest:true,report:true},reminderDays:2,tacticalWeekday:'4',reportWeekday:team.report_email==='on'?team.report_weekday:'',motiveNext:'A',alfred:{on:team.alfred_chat==='on',ready:true},isRequestApprover:true,templates:MTPL(),staffApp:{ ring:STF.ring, pilot:STF.pilot.slice() },hub:TM.hub(me),myProfile:TM.profile(me),profile:{ name:((people.find(p=>p.email===me)||{}).name||''), title:'Operations', team:'Leadership', office:'Both', lead:false, manager:'' },
       chatUnread:2,   // Dec 1
       outThisWeek:(()=>{ const wd=(new Date(today+'T12:00:00').getDay()+6)%7, mon=d(-wd); return [{ name:'Sam Rivera', email:'', from:addDays(mon,1), to:addDays(mon,2), more:false }, { name:'Erin Pickett', email:E.EP, from:addDays(mon,4), to:addDays(mon,6), more:true }]; })(),   // Dec 1: Who's Out (made-up)
       updatesUnread:ups.filter(u=>u.status==='published' && u.author!==me && !(u.reads[me]||{}).seen_at).length,   // Dec 1
