@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"880e47c-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"0e8f020-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3534,6 +3534,7 @@ const SAMPLE_COVERS={
   st_clock:'Mock STF.boot timeClock on: the Time Clock card on the sample Staff Home (?as=staff)',
   st_read:'Mock ups: a pinned policy post that needs I\u2019ve Read This, seen by staff in Updates (?as=staff)',
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
+  schedmore:'Mock schedule: a shift\'s Repeat Every Week adds drafts in memory; Print shows the week on one page',
   timerules:'Mock Time Clock Settings › Rules (auto clock-out, not-clocked-in reminder) saves in memory; a teammate\'s timesheet has Clock In Now / Clock Out Now; Payday has Download Everyone\'s Timesheets',
   chatmanage:'Mock chat: search at the top; Forward in the message menu; Group (rename, add, leave) in Holiday Party Planning; Channel › Announcement Channel for approvers (in memory)',
   chatpin:'Mock chat: tap a message to react or Pin to the Top (in memory); pins show above the conversation',
@@ -5755,7 +5756,7 @@ function attShowHtml(list, cls){
       ? '<a class="att-photo" href="'+esc(attUrl(f.url))+'" target="_blank" rel="noopener"><img src="'+esc(attUrl(f.url))+'" alt="'+esc(f.name||'Photo')+'" loading="lazy"'+(f.w&&f.h?' width="'+f.w+'" height="'+f.h+'"':'')+'></a>'
       : '<a class="att-file" href="'+esc(attUrl(f.url))+'" target="_blank" rel="noopener">📎 '+esc(f.name||'File')+' <small>'+attSize(f.size)+'</small></a>').join('')+'</div>';
 }
-document.head.insertAdjacentHTML('beforeend', '<style>.att-area{margin-top:8px}.att-items{display:flex;flex-wrap:wrap;gap:8px}.att-items:empty{display:none}'
+document.head.insertAdjacentHTML('beforeend', '<style>.sh-out{display:block;font-weight:400;color:var(--muted);font-size:var(--fs-cap)}.att-area{margin-top:8px}.att-items{display:flex;flex-wrap:wrap;gap:8px}.att-items:empty{display:none}'
   +'.att-item{display:flex;align-items:center;gap:8px;max-width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.att-item.bad{border-color:var(--p-high)}'
   +'.att-item img{width:44px;height:44px;object-fit:cover;border-radius:8px}.att-ico{font-size:var(--fs-title)}.att-name{display:flex;flex-direction:column;min-width:0;font-size:var(--fs-sub);font-weight:600;overflow-wrap:anywhere}'
   +'.att-name small{font-weight:400;color:var(--muted)}.att-x{border:0;background:none;color:var(--muted);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}.att-add{display:inline-block;margin:8px 0 4px}'
@@ -6327,12 +6328,13 @@ async function renderSchedule(m){
     return '<'+(act?'button type="button" data-act="'+act+'" data-id="'+esc(s.id)+'"':'div')+' class="sh-row'+(s.email===S.data.me?' mine':'')+'"><span class="sh-t">'+hm12(s.start)+'–'+hm12(s.end)+'</span><span class="sh-m">'+esc(s.title||'Shift')+'<small>'+who
       +(!s.email && (s.claims||[]).length ? ' · '+(ed ? s.claims.length+' want it' : mineC ? 'you asked for it' : '') : '')+(!s.email && !ed && !mineC ? ' · Tap to claim' : '')+(s.note?' · '+esc(s.note):'')+'</small></span>'+tag+'</'+(act?'button':'div')+'>'; };
   const dayHtml=d=>{ const L=D.shifts.filter(s=>s.date===d); const byRow=D.schedule.rows.map(r=>[r, L.filter(s=>s.office===r)]).filter(x=>x[1].length);
-    return '<div class="sh-day'+(d===D.today?' today':'')+'"><div class="sh-dh"><b>'+esc(fmtDate(d))+'</b>'+(ed?'<button type="button" class="capsule ghost-cap" data-act="sh-new" data-val="'+d+'" aria-label="Add a shift on '+esc(fmtDate(d))+'">＋</button>':'')+'</div>'
+    const outs=(D.out||[]).filter(o=>o.from<=d && d<=o.to);   // Dec 2 (parity sweep): out in Gusto
+    return '<div class="sh-day'+(d===D.today?' today':'')+'"><div class="sh-dh"><b>'+esc(fmtDate(d))+'</b>'+(outs.length?'<small class="sh-out">Out: '+esc(listNames(outs.map(o=>o.name.split(' ')[0])))+'</small>':'')+(ed?'<button type="button" class="capsule ghost-cap" data-act="sh-new" data-val="'+d+'" aria-label="Add a shift on '+esc(fmtDate(d))+'">＋</button>':'')+'</div>'
       +(byRow.length ? byRow.map(([r,ss])=>'<div class="sh-office">'+esc(r)+'</div>'+ss.sort((a,b)=>a.start.localeCompare(b.start)).map(shiftRow).join('')).join('') : '<p class="none">No shifts.</p>')+'</div>'; };
   m.innerHTML=head
     +'<div class="mtab-band"><div class="seg mtab sched-seg" role="group" aria-label="Schedule">'+D.schedules.map(s=>'<button type="button" class="'+(s.id===D.schedule.id?'on':'')+'" data-act="sh-sched" data-val="'+s.id+'">'+esc(s.name)+'</button>').join('')+'</div></div>'
     +'<div class="ts-nav"><button type="button" class="iconbtn" data-act="sh-week" data-val="-7" aria-label="Previous week">‹</button><b>Week of '+esc(fmtDate(D.week,{month:'short',day:'numeric'}))+'</b><button type="button" class="iconbtn" data-act="sh-week" data-val="7" aria-label="Next week">›</button></div>'
-    +(ed?'<div class="sh-acts"><button type="button" class="btn ghost sm" data-act="sh-copy">Copy Last Week</button><button type="button" class="btn primary sm" data-act="sh-publish"'+(D.drafts?'':' disabled')+'>Publish'+(D.drafts?' ('+D.drafts+')':'')+'</button></div>':'')
+    +(ed?'<div class="sh-acts"><button type="button" class="btn ghost sm" data-act="sh-print">Print</button><button type="button" class="btn ghost sm" data-act="sh-copy">Copy Last Week</button><button type="button" class="btn primary sm" data-act="sh-publish"'+(D.drafts?'':' disabled')+'>Publish'+(D.drafts?' ('+D.drafts+')':'')+'</button></div>':'')
     +(ed && D.warnings.length?'<div class="card sh-warn">'+D.warnings.map(w=>'<p>'+esc(w.text)+'</p>').join('')+'</div>':'')
     +'<div class="sh-week">'+days.map(dayHtml).join('')+'</div>'
     +((D.totals||[]).length?'<h3 class="set-sec">Hours This Week</h3><div class="set-card">'+D.totals.map(t=>'<div class="set-row"><span>'+esc(t.name)+'</span><span class="sh-tot'+(t.hours>48?' over':'')+'">'+fmtHours(t.hours)+'</span></div>').join('')+'</div><p class="set-note">All schedules together'+(ed?', drafts included':'')+'.</p>':'')
@@ -6349,8 +6351,27 @@ function shiftSheet(){
     +'<label for="sh-date">Day</label><input type="date" id="sh-date" value="'+esc(E.date)+'">'
     +'<div class="two-col"><div><label for="sh-start">Start</label><input type="time" id="sh-start" value="'+esc(E.start||'')+'"></div><div><label for="sh-end">End</label><input type="time" id="sh-end" value="'+esc(E.end||'')+'"></div></div>'
     +'<label for="sh-title">Title</label><input type="text" id="sh-title" maxlength="60" value="'+esc(E.title||'')+'" placeholder="Opening CC">'
-    +'<label for="sh-note">Note</label><input type="text" id="sh-note" maxlength="200" value="'+esc(E.note||'')+'"></div>'
+    +'<label for="sh-note">Note</label><input type="text" id="sh-note" maxlength="200" value="'+esc(E.note||'')+'">'
+    +'<label>Repeat Every Week</label><div class="chips" role="group">'+[[0,'Don\'t Repeat'],[2,'2 More Weeks'],[4,'4 More Weeks'],[8,'8 More Weeks'],[12,'12 More Weeks']].map(([n,l])=>'<button type="button" class="'+((E.repeat||0)===n?'on':'')+'" data-act="sh-rep" data-val="'+n+'">'+l+'</button>').join('')+'</div>'
+    +'<p class="small muted mt-s">Repeats are added as drafts: Publish them with the rest.</p></div>'   // Dec 2 (parity sweep)
     +(E.id?'<div class="set-card mt-l"><button type="button" class="set-row del-row" data-act="sh-del"><span>Delete Shift</span></button></div>':'');
+}
+// Dec 2 (parity sweep): the week on paper, to post at each office
+function schedPrintHtml(){
+  const D=S.sched, days=[0,1,2,3,4,5,6].map(i=>addDays(D.week,i)), pub=D.shifts.filter(s=>!D.canEdit || s.status!=='draft');
+  return '<h1 style="font-family:Georgia;font-size:22px;margin:0 0 4px">'+esc(D.schedule.name)+' Schedule</h1><p style="margin:0 0 12px">Week of '+esc(fmtDate(D.week,{month:'long',day:'numeric',year:'numeric'}))+'</p>'
+    +'<table style="width:100%;border-collapse:collapse;font-size:12px"><tr>'+days.map(d=>'<th style="border:1px solid #999;padding:4px;text-align:left;background:#f1ece0">'+esc(fmtDate(d))+'</th>').join('')+'</tr><tr>'
+    +days.map(d=>'<td style="border:1px solid #999;padding:4px;vertical-align:top">'+D.schedule.rows.map(r=>{ const L=pub.filter(s=>s.date===d && s.office===r).sort((a,b)=>a.start.localeCompare(b.start)); return L.length ? '<b>'+esc(r)+'</b><br>'+L.map(s=>esc((s.name||'Open').split(' ')[0])+' '+hm12(s.start)+'–'+hm12(s.end)+(s.title?' <i>'+esc(s.title)+'</i>':'')).join('<br>')+'<br>' : ''; }).join('')
+      +((D.out||[]).filter(o=>o.from<=d && d<=o.to).length ? '<span style="color:#666">Out: '+esc(listNames((D.out||[]).filter(o=>o.from<=d && d<=o.to).map(o=>o.name.split(' ')[0])))+'</span>' : '')+'</td>').join('')+'</tr></table>'
+    +(D.canEdit && D.drafts ? '<p style="color:#a00">'+D.drafts+' draft shift'+(D.drafts===1?' isn\'t':'s aren\'t')+' published yet and aren\'t on this page.</p>' : '');
+}
+function schedPrint(){
+  closeReport();
+  const el=document.createElement('div'); el.id='report'; el.className='report-screen';
+  el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Print the Schedule');
+  el.innerHTML='<div class="rp-bar"><button type="button" class="btn ghost sm" data-act="report-close">Close</button><b>Schedule</b><button type="button" class="btn primary sm" data-act="report-print">Print</button></div><div class="rp-paper">'+schedPrintHtml()+'</div>';
+  document.body.appendChild(el); document.body.classList.add('printing-report');
+  motion(el, [{ transform:'translateY(100%)' }, { transform:'none' }], { duration:420, easing:EASE.ios });
 }
 function shRead(){ const E=S.shEdit, v=id=>(document.getElementById(id)||{}).value; if (v('sh-date')!==undefined) { E.date=v('sh-date'); E.start=v('sh-start'); E.end=v('sh-end'); E.title=v('sh-title'); E.note=v('sh-note'); } return E; }
 
@@ -11334,6 +11355,8 @@ function actClick(e, el){
   else if (a==='sh-open') { const x=S.sched.shifts.find(y=>y.id===id); if (x) { S.shEdit=Object.assign({}, x); S.sheet='shift'; showSheet(); } }
   else if (a==='sh-tpl') { const t=S.sched.templates[Number(el.dataset.i)]; shRead(); Object.assign(S.shEdit, { title:t.title, start:t.start, end:t.end }); renderSheet(); }
   else if (a==='sh-who') { shRead(); S.shEdit.email=el.dataset.email; renderSheet(); }
+  else if (a==='sh-rep') { shRead(); S.shEdit.repeat=Number(v)||0; S.shEdit.repeatWeeks=S.shEdit.repeat; renderSheet(); }   // Dec 2 (parity sweep)
+  else if (a==='sh-print') schedPrint();
   else if (a==='sh-office') { shRead(); S.shEdit.office=v; renderSheet(); }
   else if (a==='sh-save') { const E=shRead(); saving(el, 'Saving…', ()=>call('apiSaveShift', E)).then(r=>{ if (!r) return; S.sched=r; closeSheet(); render(); }); }
   else if (a==='sh-del') saving(el, 'Deleting…', ()=>call('apiDeleteShift', S.shEdit.id)).then(r=>{ if (!r) return; S.sched=r; closeSheet(); toast('Shift deleted'); render(); });
