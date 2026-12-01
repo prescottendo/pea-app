@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"5f2f53c-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"620679a-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3509,6 +3509,8 @@ function tipShow(t){
 // fails if a TIPS_ id in Code.gs is missing, so a new feature can't ship without sample data. "none: why" only when it
 // can't be faked (it sends real email or invites).
 const SAMPLE_COVERS={
+  translate:'Mock apiTranslate: Account › Notifications › Language › Español, then the sample Updates show "(Español) …" with Translated · Show Original',
+  st_translate:'Mock apiTranslate: the same on the sample Staff Home (?as=staff): Notifications › Language, then Updates',
   nfctags:'Mock NFCT: Admin Tools › Office Tags has the Prescott front desk tag set up and a Prescott Valley sticker "just tapped" waiting with Add This Tag; typing a serial, editing and removing work',
   automations:'Mock AUT: the ready-made five (New Hire and Credentials on, Anniversary on, One-on-Ones off, Timesheet waiting for the clock) and Becky\'s 30-Day Check-In waiting for approval; Ask Alfred adds one (a pay request is explained)',
   journeys:'Mock JRN: Rosa\'s Welcome to the Team plan (starts in 2 days; steps for her, Erin and an approver; the handbook and Hand Hygiene steps link to Forms and Training), Owen\'s leaving checklist half done; ?as=staff shows Rosa\'s first 90 days; staging starts Rosa\'s journey',
@@ -5378,14 +5380,14 @@ function updCard(u, compact){
   return '<article class="card up-card'+(u.pinned==='yes'?' pinned':'')+(!u.seen && u.author!==S.data.me && u.status==='published'?' unseen':'')+'" data-up="'+esc(u.id)+'">'
     +'<div class="up-head">'+(u.kind==='recognition'?'<span class="up-av rec">🏅</span>':avatar(u.author,36))+'<div><b>'+esc(pub)+'</b><small>'+esc(u.status==='published'?updWhen(u.published_at):u.status==='scheduled'?'Scheduled for '+updWhen(u.publish_at):'Draft · '+updWhen(u.updated_at))+' · To '+esc(u.to)+'</small></div>'
     +(u.pinned==='yes'?mkTag('b','Pinned'):'')+(u.author===S.data.me||S.upd.canEditAll?'<button type="button" class="linkbtn up-more" data-act="up-edit" data-id="'+esc(u.id)+'">Edit</button>':'')+'</div>'
-    +badge+(u.title && !(u.kind==='recognition' && u.badge && u.title.indexOf(u.badge+' · ')===0)?'<h3 class="up-title">'+esc(u.title)+'</h3>':'')+(u.body?'<div class="up-body'+(compact?' clamp':'')+'">'+linkify(u.body)+'</div>':'')+(compact?'':imgs+files)+ack+(u.poll && !compact ? pollBox(u.poll) : '')
+    +badge+(u.title && !(u.kind==='recognition' && u.badge && u.title.indexOf(u.badge+' · ')===0)?'<h3 class="up-title">'+esc(trU(u,'title'))+'</h3>':'')+(u.body?'<div class="up-body'+(compact?' clamp':'')+'">'+linkify(trU(u,'body'))+'</div>':'')+trToggle('u:'+u.id)+(compact?'':imgs+files)+ack+(u.poll && !compact ? pollBox(u.poll) : '')
     +(u.status==='published' && !compact ? '<div class="up-acts"><button type="button" class="up-act'+(u.liked?' on':'')+'" data-act="up-like" data-id="'+esc(u.id)+'" aria-pressed="'+!!u.liked+'">'+(u.liked?'♥':'♡')+' '+(u.likes.length||'')+'</button>'
       +(u.reacts||[]).map(r=>'<button type="button" class="up-act'+(r.mine?' on':'')+'" data-act="up-react" data-id="'+esc(u.id)+'" data-val="'+esc(r.emoji)+'" aria-pressed="'+!!r.mine+'" title="'+esc(listNames(r.who||[]))+'">'+r.emoji+' '+r.n+'</button>').join('')   // Dec 2 (parity sweep)
       +(S.upReactOpen===u.id ? UP_REACTS.map(e=>'<button type="button" class="up-act" data-act="up-react" data-id="'+esc(u.id)+'" data-val="'+e+'">'+e+'</button>').join('') : '<button type="button" class="up-act" data-act="up-react-pick" data-id="'+esc(u.id)+'" aria-label="Add a reaction">☺︎＋</button>')
       +(u.comments_off && !cm.length ? '' : '<button type="button" class="up-act" data-act="up-cm" data-id="'+esc(u.id)+'">💬 '+(cm.length||'')+'</button>')
       +(lead?'<button type="button" class="up-act up-seen" data-act="up-stats" data-id="'+esc(u.id)+'">'+(u.ack==='yes'?'Read by '+u.stats.acked:'Seen by '+u.stats.seen)+' of '+u.stats.audience+' ›</button>':'')+'</div>' : '')
     +(open && !compact ? '<div class="up-cms">'+cm.map(c=>'<div class="comment"><span class="who">'+esc(nameOf(c.author))+'</span><span class="small muted">'+esc(updWhen(c.created_at))+'</span>'
-        +(c.author===S.data.me?'<button type="button" class="linkbtn danger sm-x" data-act="up-cm-del" data-id="'+esc(c.id)+'" data-up="'+esc(u.id)+'">Delete</button>':'')+'<div>'+linkify(c.text)+'</div></div>').join('')
+        +(c.author===S.data.me?'<button type="button" class="linkbtn danger sm-x" data-act="up-cm-del" data-id="'+esc(c.id)+'" data-up="'+esc(u.id)+'">Delete</button>':'')+'<div>'+linkify(trC(c))+'</div>'+trToggle('c:'+c.id, true)+'</div>').join('')
       +(u.comments_off ? '<p class="small muted">Comments are off for this update.</p>' : '<div class="cbox"><textarea id="upc-'+esc(u.id)+'" rows="1" placeholder="Add a comment"></textarea><button type="button" class="send" data-act="up-cm-send" data-id="'+esc(u.id)+'" aria-label="Post comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>')+'</div>' : '')
     +(compact?'':'')+'</article>';
 }
@@ -5416,6 +5418,7 @@ function renderUpdates(m){
   m.innerHTML=head+(L.length ? (tab==='drafts' ? drafts() : L.map(u=>updCard(u)).join('')) : '<div class="empty"><b>'+(tab==='drafts'?'No Drafts':'No Updates Yet')+'</b>'+(tab==='drafts'?'Drafts, scheduled updates and announcements Alfred drafted from meetings wait here.':(updCanPost()?'Post news, policies and celebrations for the team. They replace the Connecteam feed.':'News from the practice shows here: policies to confirm, celebrations and reminders.'))+'</div>');
   if (S.upGo) { const el=document.querySelector('[data-up="'+(window.CSS&&CSS.escape?CSS.escape(S.upGo):S.upGo)+'"]'); S.upGo=null; if (el) el.scrollIntoView({ block:'start' }); }
   if (tab==='feed') setTimeout(updSeenSend, 1200);
+  trAsk(L);   // Dec 2: automatic translation (when a language other than English is picked)
 }
 function upNew(extra){ attList('up').length=0; ((extra && extra.images)||[]).concat((extra && extra.files)||[]).filter(f=>f && f.fid).forEach(f=>attList('up').push(Object.assign({}, f)));   // Dec 2
   S.upE={ hadPoll:!!(extra && extra.poll), item:Object.assign({ title:'', body:'', images:[], files:[], audience:{ all:true }, publisher:'', pinned:'', ack:'', status:'draft', publish_at:'' }, extra||{}), isNew:!(extra && extra.id), when:'now' }; S.sheet='upedit'; showSheet(); }
@@ -11953,6 +11956,43 @@ if (NATIVE) {
   };
   setTimeout(()=>nativePost({ type:'hook', signedIn: WEB ? !!webToken() : true }), 0);
 }
+/* ---------- Automatic translation (Dec 2, Brayden: "Yes, auto") ----------
+   Account › Notifications › Language (app_prefs "lang"; English = off). Updates and their comments show translated by the server
+   (apiTranslate, cached per text and language), with Show Original / Show Translation per item. The page draws the original
+   first and asks for what's on screen in the background, so nothing waits on the translation. Waits for the Staff App switch
+   for leadership (newOn); staff have it once their app is open. */
+const TR_LANGS=[['en','English'],['es','Español'],['vi','Tiếng Việt'],['tl','Tagalog'],['zh','中文'],['pt','Português']];
+function trLang(){ const l=((S.data&&S.data.prefs)||{}).lang||'en'; return (staffOnly() || newOn()) && !mkOnly() && TR_LANGS.some(x=>x[0]===l) ? l : 'en'; }
+function trGet(k){ S.tr=S.tr||{}; return S.tr[k]; }
+function trShown(k){ const t=trGet(k); return !!(t && !t.same && !(S.trOrig||{})[k]); }
+function trU(u, f){ const k='u:'+u.id; return trShown(k) && trGet(k)[f] ? trGet(k)[f] : u[f]; }
+function trC(c){ const k='c:'+c.id; return trShown(k) && trGet(k).text ? trGet(k).text : c.text; }
+function trToggle(k, small){ const t=trGet(k); if (!t || t.same || trLang()==='en') return '';
+  const orig=!!(S.trOrig||{})[k]; return '<button type="button" class="linkbtn tr-tog'+(small?' sm-x':'')+'" data-act="tr-tog" data-val="'+esc(k)+'">'+(orig?'Show Translation':'Translated · Show Original')+'</button>'; }
+function trAsk(list){
+  if (trLang()==='en' || S.trBusy || S.trCapped) return; S.tr=S.tr||{};
+  const items=[]; (list||[]).forEach(u=>{ if (!S.tr['u:'+u.id]) items.push({ k:'u', id:u.id }); (u.comments||[]).forEach(c=>{ if (!S.tr['c:'+c.id]) items.push({ k:'c', id:c.id }); }); });
+  if (!items.length) return;
+  S.trBusy=true;
+  call('apiTranslate', items.slice(0,40)).then(r=>{ S.trBusy=false; Object.assign(S.tr, (r&&r.out)||{}); if (r&&r.capped) S.trCapped=true;
+      items.slice(0,40).forEach(x=>{ const k=x.k+':'+x.id; if (!S.tr[k]) S.tr[k]={ same:true }; });   // nothing came back (capped or failed): don't ask again this visit
+      if (S.view==='updates') render(); })
+    .catch(()=>{ S.trBusy=false; });
+}
+function trLangHtml(){
+  if (mkOnly() || !(staffOnly() || newOn())) return '';
+  const cur=((S.data&&S.data.prefs)||{}).lang||'en';
+  return '<h3 class="set-sec">Language</h3><div class="set-card set-pad tr-lang"><p class="small muted">Updates, comments and chat show in this language, translated automatically. Show Original is one tap away.</p>'
+    +'<div class="chips mt-s" role="group" aria-label="Language">'+TR_LANGS.map(([k,l])=>'<button type="button" class="'+(cur===k?'on':'')+'" data-act="tr-lang" data-val="'+k+'" aria-pressed="'+(cur===k)+'">'+esc(l)+'</button>').join('')+'</div></div>';
+}
+renderSettings=(base=>function(m){ const r=base.apply(this, arguments); const h=trLangHtml(); if (h) { const t=m.querySelector('h2'); if (t) t.insertAdjacentHTML('afterend', h); } return r; })(renderSettings);
+actClick=(base=>function(e, el){
+  if (S.data && el.dataset.act==='tr-lang') { const v=el.dataset.val; call('apiSetMyPrefs', { lang:v }).then(p=>{ S.data.prefs=Object.assign({}, S.data.prefs, p||{}, { lang:v }); S.tr={}; S.trOrig={}; S.trCapped=false; render();
+      toast(v==='en' ? 'Updates and chat show as written.' : 'Updates and chat now show in '+(TR_LANGS.find(x=>x[0]===v)||[])[1]+'.'); }).catch(err=>toast('Couldn\'t change it. '+errText(err))); return; }
+  if (S.data && el.dataset.act==='tr-tog') { S.trOrig=S.trOrig||{}; const k=el.dataset.val; S.trOrig[k]=!S.trOrig[k]; render(); return; }
+  return base(e, el); })(actClick);
+TIP_ACTS['tr-lang']='translate';
+document.head.insertAdjacentHTML('beforeend','<style>.tr-tog{display:block;margin-top:6px;font-size:var(--fs-sub);color:var(--muted)}</style>');
 // Dec 1: Admin Tools › Office Tags (approvers): which office each Huddle sticker is at, for the iPhone app's tag punch. A
 // browser can't read a tag, so: tap the sticker with the iPhone app (Time Clock card › Tap the Office Tag); an unregistered
 // tag waits here for 15 minutes as "The Tag You Just Tapped". A serial can also be typed. Saved in Settings nfc_tags.
@@ -12421,7 +12461,7 @@ function teamOn(){ return !!(S.data && S.data.hub) && newOn(); }
 // newOn: false, and leadership (Ashley too) sees the Huddle they had before the staff and Connecteam work: none of these cards,
 // rows, settings or screens. Leadership Preview or higher turns them all on. The server's twin is newOn_() in Code.gs.
 function newOn(){ return !(S.data && S.data.newOn===false); }
-const GUIDE_NEW=['team','training','forms','polls','onboarding','automations','updates','chat','time-clock','iphone','compliance','mileage','pulse','issues','library','help','whos-out','hiring','credentials','staff-work'];   // the guide's sections for them (Code.gs GUIDE_NEW_)
+const GUIDE_NEW=['team','training','forms','polls','onboarding','automations','updates','chat','time-clock','iphone','compliance','mileage','pulse','issues','library','help','whos-out','hiring','credentials','staff-work','translate'];   // the guide's sections for them (Code.gs GUIDE_NEW_)
 // Dec 2: the server's STAFF_FEATURES_ registry is the list; the bootstrap sends it (S.data.wait) while the switch is Off. These two
 // are the preview's copy (sample data has no server); test "registry:" keeps them equal to it.
 const NEW_VIEWS=['directory','events','myprofile','training','course','courseedit','trrecords','forms','formsign','formedit','formsigs','formfill','formanswers','polls','polledit',
@@ -14089,6 +14129,9 @@ function makeMock(REAL){
       if (x.status==='published' && u.status!=='published') u.published_at=today+' '+new Date().toTimeString().slice(0,5); u.status=x.status||u.status; return upOut(u); },
     apiDeleteUpdate:id=>{ const u=ups.find(z=>z.id===id); if (u) u.deleted_at=today; return { ok:true }; },
     apiRestoreUpdate:id=>{ const u=ups.find(z=>z.id===id); if (u) u.deleted_at=''; return { ok:true }; },
+    // Dec 2: automatic translation, made up (the real one is Claude on the server): "(Español) " in front of each title and body
+    apiTranslate:items=>({ lang:'es', out:Object.fromEntries((items||[]).map(x=>{ const u=x.k==='u' && ups.find(z=>z.id===x.id);
+      return x.k==='u' ? ['u:'+x.id, { title:u&&u.title?'(Español) '+u.title:'', body:u&&u.body?'(Español) '+u.body:'', same:!u }] : ['c:'+x.id, { same:true }]; })) }),
     apiUpdateSeen:ids=>{ [].concat(ids).forEach(id=>{ const u=ups.find(z=>z.id===id); if (u) { u.reads[me]=u.reads[me]||{ seen_at:today+' 12:00', ack_at:'' }; } }); return { ok:true }; },
     apiUpdateAck:id=>{ const u=ups.find(z=>z.id===id); u.reads[me]={ seen_at:today+' 12:00', ack_at:today+' 12:00' }; return { ack_at:today+' 12:00' }; },
     apiUpdateReact:(id,e)=>{ const u=ups.find(z=>z.id===id), R=u.reactsRaw=u.reactsRaw||{}, L=(R[e]||[]).filter(x=>x!==me); if (L.length===(R[e]||[]).length) L.push(me); if (L.length) R[e]=L; else delete R[e];
