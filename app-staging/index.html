@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"c2fdb5c-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"8d107c4-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -2625,7 +2625,7 @@ const STAFF_TOUR=[
 function guideKind(){ return staffOnly() ? 'staff' : mkOnly() ? 'mk' : 'lead'; }   // Dec 1: staff get docs/staff-guide.html
 function guideLocal(){   // the preview (stand-in server): read the file next door and cut it up the same way
   if (staffOnly()) return fetch('../../docs/staff-guide.html').then(r=>r.text()).then(t=>{ const out=[], re=/<section id="([a-z-]+)">([\s\S]*?)<\/section>/g; let m; while ((m=re.exec(t))) out.push({ id:m[1], html:m[2] }); return { sections:out, partial:false, staff:true }; });
-  return fetch('../../docs/team-how-to.html').then(r=>r.text()).then(t=>{ const out=[], re=/<section id="([a-z-]+)">([\s\S]*?)<\/section>/g, mk=['set-up','marketing','time-clock','notifications','account']; let m;
+  return fetch('../../docs/team-how-to.html').then(r=>r.text()).then(t=>{ const out=[], re=/<section id="([a-z-]+)">([\s\S]*?)<\/section>/g, mk=['set-up','marketing','time-clock','mileage','issues','pulse','notifications','account']; let m;
     while ((m=re.exec(t))) if (!mkOnly() || mk.indexOf(m[1])>=0) out.push({ id:m[1], html:m[2].replace(/<script[\s\S]*?<\/script>/gi,'') }); return { sections:out, partial:mkOnly() }; });
 }
 async function renderGuide(m){
