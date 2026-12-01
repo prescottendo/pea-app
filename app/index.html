@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"7903c64-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"59c67fa-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -2574,7 +2574,7 @@ function startParam(){
       if (upd) { S.upGo=String(upd); S.upTab='feed'; v='updates'; }   // Dec 1: an Updates notification
       if (v==='chat' && room) { S.roomId=String(room); S.room=null; v='room'; }   // Dec 1: a chat notification
       if (v==='live') { S.startLive=true; v='meetings'; }   // a "meeting started" notification
-      const allowed=['mine','team','meetings','topics','marketing','settings','requests','deleted','updates','checks','creds','chat','hiring'].concat(S.data.isApprover?['review','admin']:[], S.data.hub?['training','forms','journeys']:[]);
+      const allowed=['mine','team','meetings','topics','marketing','settings','requests','deleted','updates','checks','creds','chat','hiring','help','library'].concat(S.data.isApprover?['review','admin']:[], S.data.hub?['training','forms','journeys']:[]);
       if (mtg && S.data.meetings && S.data.meetings[mtg]) { S.startMeeting=String(mtg); v='meetings'; }
       if (v==='report') { S.startReport=true; v='team'; }   // the report email's link (?view=report) on the web address
       ok(allowed.indexOf(v)>=0?v:''); };
@@ -2610,7 +2610,7 @@ function staffTourSoon(n){ const ready=S.view==='staffhome' && !S.sheet && S.coa
 const STAFF_TOUR=[
   { view:'staffhome', sel:'#main .st-me', h:'Welcome to Huddle', b:'<p>Your home: your details, your manager and what\'s happening at the practice.</p>' },
   { view:'staffhome', sel:'#main .time-card', h:'The Time Clock', b:'<p><b>Clock In</b>, breaks and <b>Clock Out</b> here. <b>Your Timesheet</b> is one tap away; submit it at the end of each pay period.</p>' },
-  { view:'staffhome', sel:'#main [data-view="updates"]', h:'Updates and Chat', b:'<p>Practice news in <b>Updates</b> (tap <b>I\'ve Read This</b> on policy posts) and messages in <b>Chat</b>. Never put patient information in Huddle.</p>' },
+  { view:'staffhome', sel:'#main [data-view="updates"]', h:'Your Work', b:'<p>Practice news in <b>Updates</b> (tap <b>I\'ve Read This</b> on policy posts), messages in <b>Chat</b>, and the <b>Library</b>, where Alfred answers questions from the handbook (if he doesn\'t know, tap <b>Ask a Person</b>). Never put patient information in Huddle.</p>' },
   { view:'staffhome', sel:'#main .tm-cel', h:'Celebrations and Events', b:'<p>Who\'s celebrating today, and what\'s coming up. Tap an event to say if you\'re going.</p>' },
   { view:'staffhome', sel:'#main [data-view="directory"]', h:'Directory', b:'<p>Everyone\'s title, office and phone, with tap to call, text or email.</p>' },
   { view:'staffhome', sel:'.mebtn', h:'Your Account', b:'<p>Your initials: <b>Notifications</b>, your <b>Password</b>, <b>My Profile</b> and <b>Help &amp; Guide</b>, which explains everything in a few short sections.</p>' }
@@ -3509,6 +3509,7 @@ const SAMPLE_COVERS={
   st_mileage:'Mock: six made-up trips in Account › Mileage (also on the sample Staff Home\'s Account, ?as=staff)',
   st_library:'Mock: three made-up Library files and Ask Alfred answers in the preview (Account › Library, ?as=staff)',
   st_issue:'Mock: Report an Issue (nothing is sent) and four made-up vendors in Important Contacts (?as=staff)',
+  st_help:'Mock apiHelpRequests: Rosa\'s sample request, and Ask a Person from a sample question (?as=staff)',
   teamhub:'Mock TM: Maria\'s birthday today, Tom\'s 3-year anniversary in 2 days, 4 events with RSVPs, phones on the Directory; Huddle tab › Team and the Staff Home (?as=staff); staging seeds the same (stagingTeamSeed_)',
   whosout:'Mock outThisWeek: Sam Rivera (two days) and Erin (Friday into next week) on the Huddle tab\u2019s Out This Week and the practice Weekly Tactical\u2019s first step; Admin Tools › Gusto Calendar Feed answers with a sample status',
   ctmigrate:'Admin Tools › Check Connecteam Staff / Vendor Contacts / Archive and the three Undo buttons answer with made-up reports in the preview (nothing is read from Connecteam)',
@@ -7354,8 +7355,9 @@ function renderSettings(m){
   if (staffOnly()) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Notifications</h2>'+pushSettingsHtml()
     +'<h3 class="set-sec">Notify Me About</h3><div class="set-card">'+switchRow('email-toggle', em.events!==false, 'Event Reminders', 'Before events you can go to (by email until your phone\'s notifications are on)', 'data-kind="events"')
     +switchRow('email-toggle', em.training!==false, 'Training, Forms and Onboarding', 'New courses, forms to sign and your onboarding steps', 'data-kind="training"')
-    +switchRow('email-toggle', em.nudges!==false, 'Reminders from Automations', 'Reminders your managers set up', 'data-kind="nudges"')+'</div>'
-    +'<p class="set-note">More kinds come with Team Updates.</p></div>'; return; }   // Dec 1
+    +switchRow('email-toggle', em.nudges!==false, 'Reminders from Automations', 'Reminders your managers set up', 'data-kind="nudges"')
+    +switchRow('email-toggle', em.helpdesk!==false, 'Help Requests', 'Replies to your requests', 'data-kind="helpdesk"')+'</div>'
+    +'</div>'; return; }   // Dec 1
   let allow='';
   if (st==='install') allow='<div class="set-card set-pad"><p class="small">On an iPhone, notifications work in the Huddle app on your Home Screen, not in a Safari tab. In Safari, tap Share, then Add to Home Screen, and open Huddle from there.</p></div>';
   else if (st==='denied') allow='<div class="set-card set-pad"><p class="small">Notifications are off for Huddle in your phone\'s Settings. Open Settings, then Notifications, then Huddle, and turn on Allow Notifications.</p></div>';
@@ -8222,6 +8224,24 @@ makeMock=(base=>function(REAL){
     apiHelpRequests:list,
     apiHelpNew:f=>{ init(); if (String(f.subject||'').trim().length<3) throw new Error('Say what you need help with.'); const x={ id:'hx'+(++n), created_at:B.apiBootstrap().today+' 12:00', requester:me, category:f.category, subject:f.subject, details:f.details||'', office:f.office||'', kind:f.kind||'', assignee:me, status:'Open', private:f.category==='hr'||f.category==='payroll', updates:[], updated_at:B.apiBootstrap().today+' 12:00', vendor:null }; reqs.unshift(x); return out(x); },
     apiHelpUpdate:(id,f)=>{ init(); const x=reqs.find(r=>r.id===id); x.updates.push({ at:B.apiBootstrap().today+' 12:30', by:me, text:f.text||'', status:f.status||'' }); if (f.status) x.status=f.status; return out(x); }
+  });
+})(makeMock);
+
+// Dec 1 (staff wiring): the staff preview (?as=staff) reads the Library as Rosa (a dental assistant in Prescott Valley): no
+// adding files, no Open in Google, only what her office and team may see. Help Requests shows only her own, without the
+// status controls (those are for whoever works on a request), routed the way the server does: HR and payroll to Jared,
+// everything else to Brayden.
+makeMock=(base=>function(REAL){
+  const B=base(REAL), lib=B.apiLibrary, doc=B.apiLibraryDoc, help=B.apiHelpRequests, hnew=B.apiHelpNew, hup=B.apiHelpUpdate, st=()=>!!(Mock && Mock._asStaff);
+  const route=x=>{ const [e,n]=x.category==='hr' || x.category==='payroll' ? ['jared@sample','Jared Smith'] : ['brayden@sample','Brayden Smith'];
+    return Object.assign({}, x, { assignee:e, assignee_name:n, canWork:false, mine:true, updates:(x.updates||[]).map(u=>u.status ? Object.assign({}, u, { by:e }) : u) }); };
+  const mayRead=v=>v==='everyone' || v==='office:Prescott Valley' || v==='team:Dental Assistants';
+  return Object.assign(B, {
+    apiLibrary:()=>{ const r=lib(); return st() ? Object.assign({}, r, { canEdit:false, picker:null, items:r.items.filter(x=>mayRead(x.visibility)).map(x=>Object.assign({}, x, { google:'' })) }) : r; },
+    apiLibraryDoc:id=>{ const r=doc(id); if (!st()) return r; if (!mayRead(r.item.visibility)) throw new Error('That file isn\'t in the library, or isn\'t shared with you.'); return Object.assign({}, r, { item:Object.assign({}, r.item, { google:'' }) }); },
+    apiHelpRequests:()=>{ const r=help(); return st() ? Object.assign({}, r, { assigned:[], others:[], mine:[].concat(r.assigned, r.mine).filter(x=>x.requester===S.data.me).map(route) }) : r; },
+    apiHelpNew:f=>st() ? route(hnew(f)) : hnew(f),
+    apiHelpUpdate:(id,f)=>st() ? route(hup(id,f)) : hup(id,f)
   });
 })(makeMock);
 
@@ -11690,14 +11710,17 @@ function renderStaffHome(m){
     +(teamOn() ? teamHubHtml(preview ? 'Staff Home' : 'Huddle') : '')   // Dec 1 (Phase 1)
     +'<h3 class="set-sec">Coming to Huddle</h3><div class="set-card">'
     +STAFF_SOON.map(([t,d])=>'<div class="set-row st-soon"><span>'+esc(t)+'<small>'+esc(d)+'</small></span><span class="small muted">Soon</span></div>').join('')+'</div>'
-    +'<p class="set-note">These arrive over the next few weeks. Until then, keep using Connecteam for schedules and time. Questions? Ask your manager.</p></div>';
+    +'<p class="set-note">These arrive over the next few weeks. Questions? Ask your manager.</p></div>';
 }
 // Dec 1 (wiring): the other lanes' team features on the Staff Home. The Time Clock card when the time clock is on, then Updates
 // (with the unread count), Chat, the Schedule and your timesheet. Their screens are the same ones leadership uses.
 function staffWorkHtml(){
   const go=(v,l,d,n)=>'<button type="button" class="set-row" data-act="go" data-view="'+v+'" data-back="Huddle"><span>'+l+(n?' <span class="count">'+n+'</span>':'')+'<small>'+d+'</small></span><span class="chev" aria-hidden="true">›</span></button>';
   return timeCard()+'<h3 class="set-sec">Your Work</h3><div class="set-card">'+go('updates','Updates','News from the practice',S.data.updatesUnread)+go('chat','Chat','Your team, your office and direct messages',S.data.chatUnread)
-    +(timeOnHere() ? go('schedule','Schedule','Your shifts and open shifts to pick up')+'<button type="button" class="set-row" data-act="ts-mine"><span>Your Timesheet<small>Hours, breaks and submitting for payday</small></span><span class="chev" aria-hidden="true">›</span></button>' : '')+'</div>';
+    +(timeOnHere() ? go('schedule','Schedule','Your shifts and open shifts to pick up')+'<button type="button" class="set-row" data-act="ts-mine"><span>Your Timesheet<small>Hours, breaks and submitting for payday</small></span><span class="chev" aria-hidden="true">›</span></button>' : '')
+    // Dec 1 (staff wiring): the Library with Ask Alfred at its top, and Help Requests (Ask a Person)
+    +go('library','Library and Ask Alfred','The handbook, procedures and how-tos; ask Alfred a question')
+    +go('help','Help Requests','Ask a person when Alfred doesn\'t know')+'</div>';
 }
 // Account › Password (staff and leads): set one (if you signed in with Google) or change it.
 function renderPassword(m){
