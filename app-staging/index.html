@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"954a572-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"40197b1-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3539,6 +3539,8 @@ const SAMPLE_COVERS={
   formtypes:'Mock Forms: a new fill-in form offers Number, Date, Yes / No and Photo questions (in memory)',
   upvideo:'Mock Updates composer: ＋ Add a Library Video lists the Library\'s videos (the sample has none, so it says how to add one)',
   trcert:'Mock Training: a finished course has View Certificate (print view)',
+  trades:'Mock MTR: turn on Shift Trades in Time Clock › Rules; a sample coworker offer to take, then approve, in memory',
+  st_trades:'Mock MTR: with Shift Trades on, your own sample shifts say Tap to trade (?as=staff)',
   unavail:'Mock MUN: Can\'t Work a Day? asks and the manager approves in memory (the sample starts with none)',
   st_unavail:'Mock MUN: Can\'t Work a Day? on the sample Schedule (?as=staff)',
   schedmore:'Mock schedule: a shift\'s Repeat Every Week adds drafts in memory; Print shows the week on one page',
@@ -6139,6 +6141,7 @@ function mockTime(per, email){ email=email||S.data.me; const T=MT(email), today=
     email:email, name:nameOf(email), todayShifts:MSH().filter(s=>s.email===email && s.date===today && s.status!=='draft'), sheet:MSHEETS[email+'|'+start]||{ status:'open' }, requests:MREQS.filter(r=>r.email===email && r.date>=start && r.date<=end), manager:true }; }
 const MEM={};   // Dec 2: sample emergency contacts (this device only)
 const MUN=[];   // Dec 2: sample unavailability requests
+const MTR=[];   // Dec 2: sample shift trades (in memory)
 const MADM={ offices:[{ id:'PRC', name:'Prescott', lat:34.5400, lng:-112.4685, radius:150, mode:'flag' }, { id:'PV', name:'Prescott Valley', lat:34.6100, lng:-112.3157, radius:150, mode:'flag' }], managers:null, people:{}, kiosks:[{ id:'k1', name:'Prescott front desk', office:'PRC', created_by:'', created_at:'2026-11-30 08:00:00', last_used_at:'' }] };
 function mockAdm(){ const ppl=S.data.people; if (!MADM.managers) MADM.managers=[ppl[ppl.length-1].email, S.data.me]; MADM.kiosks.forEach(k=>{ if (!k.created_by) k.created_by=S.data.me; });
   return { offices:MADM.offices, managers:MADM.managers, otWeekly:40, anchor:'2026-11-29', autoOutHours:MADM.autoOutHours||0, remindLate:MADM.remindLate||0, people:ppl.map(p=>{ const x=MADM.people[p.email]||{}; return { email:p.email, name:p.name, exempt:x.exempt!=null?x.exempt:/^Dr\./.test(p.name), geo_exempt:!!x.geo_exempt, office:'', hasCode:x.code!=null?!!x.code:p.email!==S.data.me, gusto_name:x.gusto_name||'' }; }), kiosks:MADM.kiosks }; }
@@ -6166,7 +6169,13 @@ function mockSched(id, wk){ id=id||'front'; const w=mondayOf((wk||S.data.today).
   const st=!!(Mock && Mock._asStaff), seen=st ? L.filter(s=>s.status==='published') : L;
   return { on:true, schedules:Object.keys(defs).map(k=>({ id:k, name:defs[k][0] })), schedule:{ id:id, name:defs[id][0], rows:defs[id][1] }, week:w, today:S.data.today, canEdit:!st, templates:T.map(t=>({ title:t[0], start:t[1], end:t[2] })),
     people:st ? [] : S.data.people.map(p=>({ email:p.email, name:p.name })), shifts:seen.map(s=>Object.assign({}, s, { hours:hrs(s), name:s.email?nameOf(s.email):'' })), drafts:st ? 0 : L.filter(s=>s.status!=='published').length, warnings:st ? [] : warn,
-    totals:Object.keys(by).map(e=>({ email:st ? '' : e, name:nameOf(e), hours:Math.round(by[e]*100)/100 })).sort((a,b)=>b.hours-a.hours) }; }
+    totals:Object.keys(by).map(e=>({ email:st ? '' : e, name:nameOf(e), hours:Math.round(by[e]*100)/100 })).sort((a,b)=>b.hours-a.hours),
+    trades:MADM.trades ? { busy:MTR.filter(t=>['open','asked','waiting'].indexOf(t.status)>=0 && t.from_email===S.data.me).map(t=>t.shift.id), waiting:mockTrades().offers.length+mockTrades().toDecide.length } : null }; }   // Dec 2
+// Dec 2: sample shift trades: one coworker's offer to take; your own go straight to "waiting on a manager" so the approve step shows.
+function mockTrades(){ const st=!!(Mock && Mock._asStaff), me=S.data.me, L=MSH().filter(s=>s.status==='published' && s.email && s.email!==me && s.date>=S.data.today);
+  if (!MTR.length && L.length) MTR.push({ id:'mt0', kind:'offer', status:'open', from_email:L[0].email, from:nameOf(L[0].email), to:'', shift:L[0], note:'Sample offer' });
+  const o=t=>Object.assign({}, t, { mine:t.from_email===me });
+  return { on:true, manager:!st, mine:MTR.filter(t=>t.from_email===me).map(o), asked:[], offers:MTR.filter(t=>t.status==='open' && t.from_email!==me).map(o), toDecide:st ? [] : MTR.filter(t=>t.status==='waiting' && t.from_email!==me).map(o) }; }
 function mockTeam(per){ const p=mockTime(per).period, rows=S.data.people.map(x=>{ const t=mockTime(p.start, x.email);
     return { email:x.email, name:x.name, status:t.sheet.status, approved_by:t.sheet.approved_by||'', totals:{ regular:t.totals.regular, overtime:t.totals.overtime, total:t.totals.total }, flags:t.entries.filter(e=>e.flags).length, open:!!t.open, pending:MREQS.filter(r=>r.email===x.email && r.status==='pending').length, exempt:false }; }).filter(r=>r.totals.total>0 || r.status!=='open');
   return { period:p, rows:rows, requests:MREQS.filter(r=>r.status==='pending').map(r=>Object.assign({ name:nameOf(r.email) }, r)), me:S.data.me }; }
@@ -6392,6 +6401,7 @@ async function renderTimeSet(m){
     +'<button type="button" class="btn primary mt-s" data-act="ofc-save">Save Offices</button><p class="set-note">Checked only at the moment someone clocks in or out. Without a location an office isn\'t checked. Clocking out is never blocked.</p>'
     +'<h3 class="set-sec">Rules</h3><div class="card set-pad"><div class="two-col"><div><label for="tr-auto">Auto Clock-Out After (Hours)</label><input type="number" id="tr-auto" class="box" min="0" max="16" value="'+(A.autoOutHours||'')+'" placeholder="Off"></div>'
       +'<div><label for="tr-late">Remind if Not Clocked In (Minutes)</label><input type="number" id="tr-late" class="box" min="0" max="120" value="'+(A.remindLate||'')+'" placeholder="Off"></div></div>'
+      +'<label class="set-row mt-s"><span>Shift Trades<small>Staff may offer, swap or drop their own published shifts. A time manager approves each one.</small></span><input type="checkbox" switch role="switch" class="sw" id="tr-trades"'+(A.trades?' checked':'')+'></label>'   // Dec 2 (Brayden)
       +'<button type="button" class="btn primary mt-s" data-act="tr-save">Save Rules</button><p class="small muted mt-s">Auto clock-out ends a shift still open after that many hours (4 to 16), flags it for you and tells them. The reminder goes to someone not clocked in that many minutes after their shift starts (5 to 120). Leave blank for off.</p></div>'   // Dec 2 (parity sweep)
     +'<h3 class="set-sec">Time Managers</h3><div class="chips" role="group">'+A.people.map(p=>'<button type="button" class="'+(A.managers.indexOf(p.email)>=0?'on':'')+'" data-act="tm-mgr" data-email="'+esc(p.email)+'">'+esc(firstName(p.email))+'</button>').join('')+'</div><p class="set-note">They approve timesheets and change requests (never their own) and run kiosks.</p>'
     +'<h3 class="set-sec">People</h3><div class="set-card">'+A.people.map(p=>'<div class="set-row tp-row"><span>'+esc(p.name)+'<small>'+(p.exempt?'Exempt (no overtime)':'Overtime after '+A.otWeekly+' h')+' · '+(p.geo_exempt?'No geofence':'Geofence')+' · '+(p.hasCode?'Kiosk code set':'No kiosk code')+(p.gusto_name?' · Gusto: '+esc(p.gusto_name):'')+'</small></span>'
@@ -6466,9 +6476,10 @@ async function renderSchedule(m){
   const D=S.sched, ed=D.canEdit, days=[0,1,2,3,4,5,6].map(i=>addDays(D.week,i));
   const shiftRow=s=>{ const who=s.email ? esc(s.name ? (s.name.indexOf('Dr.')===0 ? s.name : s.name.split(' ')[0]) : firstName(s.email)) : '<b class="open-sh">Open Shift</b>', mineC=(s.claims||[]).indexOf(S.data.me)>=0;
     const tag=ed && s.status==='draft' ? mkTag('a','Draft') : ed && s.status==='changed' ? mkTag('a','Changed') : '';
-    const act=ed ? 'sh-open' : (!s.email ? 'sh-claim' : '');
+    const busyT=D.trades && (D.trades.busy||[]).indexOf(s.id)>=0, canT=!ed && D.trades && s.email===S.data.me && s.status==='published' && s.date>=D.today && !busyT;   // Dec 2 (Brayden): shift trades
+    const act=ed ? 'sh-open' : (!s.email ? 'sh-claim' : canT ? 'sx-shift' : '');
     return '<'+(act?'button type="button" data-act="'+act+'" data-id="'+esc(s.id)+'"':'div')+' class="sh-row'+(s.email===S.data.me?' mine':'')+'"><span class="sh-t">'+hm12(s.start)+'–'+hm12(s.end)+'</span><span class="sh-m">'+esc(s.title||'Shift')+'<small>'+who
-      +(!s.email && (s.claims||[]).length ? ' · '+(ed ? s.claims.length+' want it' : mineC ? 'you asked for it' : '') : '')+(!s.email && !ed && !mineC ? ' · Tap to claim' : '')+(s.note?' · '+esc(s.note):'')+'</small></span>'+tag+'</'+(act?'button':'div')+'>'; };
+      +(!s.email && (s.claims||[]).length ? ' · '+(ed ? s.claims.length+' want it' : mineC ? 'you asked for it' : '') : '')+(!s.email && !ed && !mineC ? ' · Tap to claim' : '')+(canT ? ' · Tap to trade' : '')+(busyT ? ' · trade waiting' : '')+(s.note?' · '+esc(s.note):'')+'</small></span>'+tag+'</'+(act?'button':'div')+'>'; };
   const dayHtml=d=>{ const L=D.shifts.filter(s=>s.date===d); const byRow=D.schedule.rows.map(r=>[r, L.filter(s=>s.office===r)]).filter(x=>x[1].length);
     const outs=(D.out||[]).filter(o=>o.from<=d && d<=o.to);   // Dec 2 (parity sweep): out in Gusto
     const cant=(D.unavail||[]).filter(u=>u.from<=d && d<=u.to);   // Dec 2 (Brayden): approved unavailability
@@ -6479,7 +6490,8 @@ async function renderSchedule(m){
     +'<div class="ts-nav"><button type="button" class="iconbtn" data-act="sh-week" data-val="-7" aria-label="Previous week">‹</button><b>Week of '+esc(fmtDate(D.week,{month:'short',day:'numeric'}))+'</b><button type="button" class="iconbtn" data-act="sh-week" data-val="7" aria-label="Next week">›</button></div>'
     +(ed?'<div class="sh-acts"><button type="button" class="btn ghost sm" data-act="sh-print">Print</button><button type="button" class="btn ghost sm" data-act="sh-copy">Copy Last Week</button><button type="button" class="btn primary sm" data-act="sh-publish"'+(D.drafts?'':' disabled')+'>Publish'+(D.drafts?' ('+D.drafts+')':'')+'</button></div>':'')
     +(ed && D.warnings.length?'<div class="card sh-warn">'+D.warnings.map(w=>'<p>'+esc(w.text)+'</p>').join('')+'</div>':'')
-    +'<div class="sh-acts"><button type="button" class="btn ghost sm" data-act="un-open">Can\'t Work a Day?</button>'+(ed && D.unavailPending?'<button type="button" class="btn primary sm" data-act="un-open">Requests ('+D.unavailPending+')</button>':'')+'</div>'   // Dec 2 (Brayden)
+    +'<div class="sh-acts"><button type="button" class="btn ghost sm" data-act="un-open">Can\'t Work a Day?</button>'+(ed && D.unavailPending?'<button type="button" class="btn primary sm" data-act="un-open">Requests ('+D.unavailPending+')</button>':'')
+      +(D.trades?'<button type="button" class="btn '+(D.trades.waiting?'primary':'ghost')+' sm" data-act="sx-list">Shift Trades'+(D.trades.waiting?' ('+D.trades.waiting+')':'')+'</button>':'')+'</div>'   // Dec 2 (Brayden)
     +'<div class="sh-week">'+days.map(dayHtml).join('')+'</div>'
     +((D.totals||[]).length?'<h3 class="set-sec">Hours This Week</h3><div class="set-card">'+D.totals.map(t=>'<div class="set-row"><span>'+esc(t.name)+'</span><span class="sh-tot'+(t.hours>48?' over':'')+'">'+fmtHours(t.hours)+'</span></div>').join('')+'</div><p class="set-note">All schedules together'+(ed?', drafts included':'')+'.</p>':'')
     +(ed?'<p class="set-note mt-m">Drafts and changes stay hidden until you Publish; then each person gets one notification. Open shifts go to everyone to claim.</p>':'');
@@ -6531,6 +6543,34 @@ function unSheet(){
     +(R && R.mine.length ? '<h3 class="set-sec">Mine</h3><div class="set-card">'+R.mine.map(u=>'<div class="set-row"><span>'+esc(fmtDate(u.date_from))+(u.date_to!==u.date_from?' – '+esc(fmtDate(u.date_to)):'')+'<small>'+(u.start?hm12(u.start)+'–'+hm12(u.end):'All day')+(u.reason?' · '+esc(u.reason):'')+(u.decision_note?' · '+esc(u.decision_note):'')+'</small></span>'+mkTag((st[u.status]||st.pending)[1], (st[u.status]||st.pending)[0])
       +((u.status==='pending'||u.status==='approved') && u.date_to>=S.data.today ? '<button type="button" class="linkbtn" data-act="un-cancel" data-id="'+esc(u.id)+'">Cancel</button>' : '')+'</div>').join('')+'</div>' : '');
 }
+// Dec 2 (Brayden): shift trades. 'trade' = one of your shifts (Offer It, Swap, Drop It); 'trades' = everything waiting on you.
+const SX_ST={ open:'Offered to coworkers', asked:'Waiting on them', waiting:'Waiting on a manager', approved:'Approved', denied:'Not approved', declined:'Declined', canceled:'Canceled', expired:'Closed (a shift changed)' };
+function sxShiftText(s){ return s ? fmtDate(s.date)+' · '+hm12(s.start)+'–'+hm12(s.end)+(s.title?' · '+s.title:'') : 'A shift'; }
+function sxSheet(){
+  const X=S.sx, s=X.shift, K=[['offer','Offer It'],['swap','Swap'],['drop','Drop It']];
+  const help={ offer:'Coworkers on this schedule can take it. Once someone does, a manager approves, and it\'s theirs.', swap:'Pick a coworker\'s shift. If they say yes and a manager approves, you trade.', drop:'If a manager approves, it becomes an open shift anyone can claim. Until then it\'s still yours.' };
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Close</button><h3>Trade This Shift</h3><button type="button" class="btn primary sm" data-act="sx-send"'+(X.kind?'':' disabled')+'>Ask</button></div><div class="err" id="f-err" role="alert"></div>'
+    +'<div class="form"><p><b>'+esc(sxShiftText(s))+'</b></p><div class="seg wrap" role="group" aria-label="Trade">'+K.map(([k,l])=>'<button type="button" class="'+(X.kind===k?'on':'')+'" data-act="sx-kind" data-val="'+k+'">'+l+'</button>').join('')+'</div>'
+    +(X.kind?'<p class="small muted mt-s">'+help[X.kind]+'</p>':'')
+    +(X.kind==='swap' ? (X.choices==null ? '<div class="skel" style="height:90px"></div>' : X.choices.length ? '<label>Swap For</label><div class="set-card">'+X.choices.map(c=>'<button type="button" class="set-row'+(X.pick===c.id?' on':'')+'" data-act="sx-pick" data-id="'+esc(c.id)+'" aria-pressed="'+(X.pick===c.id)+'"><span>'+esc(c.name)+'<small>'+esc(sxShiftText(c))+'</small></span>'+(X.pick===c.id?'<span aria-hidden="true">✓</span>':'')+'</button>').join('')+'</div>'
+      : '<p class="set-note">No coworker shifts on this schedule in the next 4 weeks.</p>') : '')
+    +(X.kind?'<label for="sx-note">Note (Optional)</label><input type="text" id="sx-note" maxlength="200" value="'+esc(X.note||'')+'" placeholder="Doctor\'s appointment">':'')+'</div>';
+}
+function sxRow(t, btns){ return '<div class="set-row"><span>'+esc(t.kind==='swap' ? t.from+' ⇄ '+(t.to||'?') : t.kind==='drop' ? t.from+' drops' : t.from+(t.to?' → '+t.to:' offers'))+'<small>'+esc(sxShiftText(t.shift))+(t.swap?' ⇄ '+esc(sxShiftText(t.swap)):'')+(t.note?' · '+esc(t.note):'')+'</small></span>'+(btns||'')+'</div>'; }
+function sxListSheet(){
+  const R=S.sxL, b=(act,id,v,l,cls)=>'<button type="button" class="btn '+(cls||'ghost')+' sm" data-act="'+act+'" data-id="'+esc(id)+'" data-val="'+v+'">'+l+'</button>';
+  let h='<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="close-sheet">Close</button><h3>Shift Trades</h3><span></span></div>';
+  if (!R) return h+'<div class="skel" style="height:140px"></div>';
+  if (!R.on) return h+'<p class="set-note">Shift trades are off. A time manager turns them on in Team Settings › Time Clock › Rules.</p>';
+  const sec=(t,L,f)=>L.length?'<h3 class="set-sec">'+t+'</h3><div class="set-card">'+L.map(f).join('')+'</div>':'';
+  h+=sec('Asked of You', R.asked, t=>sxRow(t, '<div class="tp-acts">'+b('sx-ans',t.id,'1','Swap','primary')+b('sx-ans',t.id,'0','No')+'</div>'))
+    +sec('Up for Grabs', R.offers, t=>sxRow(t, b('sx-ans',t.id,'1','Take It','primary')))
+    +sec('To Approve', R.toDecide, t=>sxRow(t, '<div class="tp-acts">'+b('sx-decide',t.id,'1','Approve','primary')+b('sx-decide',t.id,'0','Deny')+'</div>'))
+    +sec('Mine', R.mine, t=>sxRow(t, '<span class="small muted">'+esc(SX_ST[t.status]||t.status)+'</span>'+(['open','asked','waiting'].indexOf(t.status)>=0?b('sx-cancel',t.id,'','Cancel'):'')));
+  if (!R.asked.length && !R.offers.length && !R.toDecide.length && !R.mine.length) h+='<p class="set-note">Nothing waiting. To trade one of your shifts, tap it on the Schedule.</p>';
+  return h+'<p class="set-note">Nothing changes until a manager approves. Time off you\'ll be paid for is still asked for in Gusto.</p>';
+}
+function sxRead(){ const n=document.getElementById('sx-note'); if (n && S.sx) S.sx.note=n.value.trim(); return S.sx; }
 function unRead(){ const g=id=>(document.getElementById(id)||{}).value||''; const U=S.un=S.un||{}; U.form={ from:g('un-from'), to:g('un-to')||g('un-from'), start:g('un-start'), end:g('un-end'), reason:g('un-reason').trim() }; return U.form; }
 function shRead(){ const E=S.shEdit, v=id=>(document.getElementById(id)||{}).value; if (v('sh-date')!==undefined) { E.date=v('sh-date'); E.start=v('sh-start'); E.end=v('sh-end'); E.title=v('sh-title'); E.note=v('sh-note'); } return E; }
 
@@ -7376,6 +7416,8 @@ function renderSheetBody(){
   if (S.sheet==='hirehire' && S.hireH) { el.innerHTML=hireHireSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upedit' && S.upE) { el.innerHTML=upSheet(); el.scrollTop=top; return; }
   if (S.sheet==='unavail' && S.un) { el.innerHTML=unSheet(); el.scrollTop=top; return; }   // Dec 2 (Brayden)
+  if (S.sheet==='trade' && S.sx) { el.innerHTML=sxSheet(); el.scrollTop=top; return; }   // Dec 2 (Brayden): shift trades
+  if (S.sheet==='trades') { el.innerHTML=sxListSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upvpick' && S.upE) { el.innerHTML=upvPickSheet(); el.scrollTop=top; return; }   // Dec 2 (Brayden)
   if (S.sheet==='upstats') { el.innerHTML=upStatsSheet(); el.scrollTop=top; return; }
   if (S.sheet==='recog' && S.recE) { el.innerHTML=recSheet(); el.scrollTop=top; return; }
@@ -11518,6 +11560,16 @@ function actClick(e, el){
   else if (a==='sh-who') { shRead(); S.shEdit.email=el.dataset.email; renderSheet(); }
   else if (a==='sh-rep') { shRead(); S.shEdit.repeat=Number(v)||0; S.shEdit.repeatWeeks=S.shEdit.repeat; renderSheet(); }   // Dec 2 (parity sweep)
   else if (a==='sh-print') schedPrint();
+  // Dec 2 (Brayden): shift trades
+  else if (a==='sx-shift') { const x=S.sched.shifts.find(y=>y.id===id); if (x) { S.sx={ shift:x, kind:'', choices:null, pick:'', note:'' }; S.sheet='trade'; showSheet(); } }
+  else if (a==='sx-kind') { sxRead(); S.sx.kind=v; if (v==='swap' && S.sx.choices==null) call('apiShiftSwapChoices', S.sx.shift.id).then(r=>{ if (S.sx) { S.sx.choices=r; if (S.sheet==='trade') renderSheet(); } }).catch(e=>{ if (S.sx) { S.sx.choices=[]; renderSheet(); mkErr(errText(e)); } }); renderSheet(); }
+  else if (a==='sx-pick') { sxRead(); S.sx.pick=el.dataset.id; renderSheet(); }
+  else if (a==='sx-send') { const X=sxRead(); if (!X.kind) { mkErr('Pick Offer It, Swap or Drop It.'); return; } if (X.kind==='swap' && !X.pick) { mkErr('Pick the shift to swap for.'); return; }
+    guardAsk(X.note||'', 'chat', 'trade').then(g=>{ if (!g) return; saving(el, 'Asking…', ()=>call('apiShiftTradeAsk', { kind:X.kind, shift_id:X.shift.id, swap_shift_id:X.pick, note:X.note, guardOk:!!g.guardOk })).then(r=>{ if (!r) return;
+      S.sxL=r; S.sched=null; closeSheet(); toast(X.kind==='offer'?'Offered to your coworkers':X.kind==='swap'?'Asked. They answer, then a manager approves.':'Sent to a manager'); render(); }); }); }
+  else if (a==='sx-list') { S.sxL=null; S.sheet='trades'; showSheet(); call('apiShiftTrades').then(r=>{ S.sxL=r; if (S.sheet==='trades') renderSheet(); }).catch(e=>toast(errText(e))); }
+  else if (a==='sx-ans' || a==='sx-decide' || a==='sx-cancel') call(a==='sx-ans'?'apiShiftTradeAnswer':a==='sx-decide'?'apiShiftTradeDecide':'apiShiftTradeCancel', el.dataset.id, v==='1')
+    .then(r=>{ S.sxL=r; S.sched=null; renderSheet(); render(); toast(a==='sx-cancel'?'Canceled':a==='sx-decide'?(v==='1'?'Approved':'Not approved'):(v==='1'?'Sent to a manager to approve':'Declined')); }).catch(e=>toast(errText(e)));
   else if (a==='un-open') { S.un={ form:{} }; S.unR=null; S.sheet='unavail'; showSheet(); call('apiUnavail').then(r=>{ S.unR=r; if (S.sheet==='unavail') renderSheet(); }).catch(e=>toast(errText(e))); }   // Dec 2 (Brayden)
   else if (a==='un-send') { const x=unRead(); if (!x.from) { mkErr('Pick the day.'); return; }
     guardAsk(x.reason||'', 'chat', 'unavail').then(g=>{ if (!g) return; saving(el, 'Asking…', ()=>call('apiUnavailRequest', Object.assign({}, x, { guardOk:!!g.guardOk }))).then(r=>{ if (!r) return; S.unR=r; S.un={ form:{} }; renderSheet(); toast('Sent to your manager'); }); }); }
@@ -11536,7 +11588,7 @@ function actClick(e, el){
   else if (a==='pd-team') saving(el, 'Building…', ()=>call('apiTimeTeamExport', S.payday && S.payday.period.start)).then(r=>{ if (r) { saveCsv(r.csv, r.filename); toast('Downloaded '+r.filename); } });   // Dec 2
   else if (a==='ts-punchfor') { const who=S.timeWho, act=v; askLive(act==='in'?'Clock '+firstName(who)+' In Now?':'Clock '+firstName(who)+' Out Now?', 'The punch is marked with your name and kept in the time clock log.', act==='in'?'Clock In':'Clock Out',
       ()=>call('apiTimePunchFor', who, act).then(r=>{ S.timeView=r; render(); toast(act==='in'?'Clocked in':'Clocked out'); }).catch(e=>toast(errText(e)))); }
-  else if (a==='tr-save') { const g=id=>(document.getElementById(id)||{}).value; saving(el, 'Saving…', ()=>call('apiTimeSaveRules', { autoOutHours:g('tr-auto'), remindLate:g('tr-late') })).then(r=>{ if (r) { S.timeAdm=r; render(); toast('Saved'); } }); }
+  else if (a==='tr-save') { const g=id=>(document.getElementById(id)||{}).value; saving(el, 'Saving…', ()=>call('apiTimeSaveRules', { autoOutHours:g('tr-auto'), remindLate:g('tr-late'), trades:!!(document.getElementById('tr-trades')||{}).checked })).then(r=>{ if (r) { S.timeAdm=r; render(); toast('Saved'); } }); }
   else if (a==='ts-export') { S.myTime={ from:addDays(S.data.today,-90), to:S.data.today }; S.sheet='mytime'; showSheet(); }
   else if (a==='mt-download') { const f=(document.getElementById('mt-from')||{}).value||'', t=(document.getElementById('mt-to')||{}).value||'';
     if (!f || !t || t<f) { mkErr('Pick a start and end date (end after start).'); return; }
@@ -14572,7 +14624,13 @@ function makeMock(REAL){
     apiUnavailRequest:(x)=>{ MUN.push({ id:'un'+Date.now(), email:me, name:nameOf(me), date_from:x.from, date_to:x.to||x.from, start:x.start||'', end:x.end||'', reason:x.reason||'', status:'pending' }); return Mock.apiUnavail(); },
     apiUnavailCancel:(id)=>{ const u=MUN.find(y=>y.id===id); if (u) u.status='canceled'; return Mock.apiUnavail(); },
     apiUnavailDecide:(id,ok)=>{ const u=MUN.find(y=>y.id===id); if (u) u.status=ok?'approved':'denied'; return Mock.apiUnavail(); },
-    apiTimeSaveRules:(x)=>{ MADM.autoOutHours=Number(x.autoOutHours)||0; MADM.remindLate=Number(x.remindLate)||0; return mockAdm(); },   // Dec 2
+    apiTimeSaveRules:(x)=>{ MADM.autoOutHours=Number(x.autoOutHours)||0; MADM.remindLate=Number(x.remindLate)||0; if (x.trades!=null) MADM.trades=!!x.trades; return mockAdm(); },   // Dec 2
+    apiShiftTrades:()=>MADM.trades ? mockTrades() : { on:false },   // Dec 2: shift trades (sample, in memory)
+    apiShiftSwapChoices:(id)=>{ const s=MSH().find(x=>x.id===id)||{}; return MSH().filter(x=>x.status==='published' && x.email && x.email!==me && x.schedule===s.schedule && x.date>=S.data.today).slice(0,20).map(x=>({ id:x.id, date:x.date, start:x.start, end:x.end, title:x.title, name:nameOf(x.email) })); },
+    apiShiftTradeAsk:(x)=>{ const s=MSH().find(y=>y.id===x.shift_id), w=x.swap_shift_id && MSH().find(y=>y.id===x.swap_shift_id); MTR.push({ id:'mt'+Date.now(), kind:x.kind, status:x.kind==='offer'?'open':'waiting', from_email:me, from:nameOf(me), to:w?nameOf(w.email):'', to_email:w?w.email:'', shift:s, swap:w||null, note:x.note||'' }); return mockTrades(); },
+    apiShiftTradeAnswer:(id, yes)=>{ const t=MTR.find(y=>y.id===id); if (t) { t.status=yes?'waiting':'declined'; if (yes && t.kind==='offer') { t.to_email=me; t.to=nameOf(me); } } return mockTrades(); },
+    apiShiftTradeCancel:(id)=>{ const t=MTR.find(y=>y.id===id); if (t) t.status='canceled'; return mockTrades(); },
+    apiShiftTradeDecide:(id, yes)=>{ const t=MTR.find(y=>y.id===id); if (t) { t.status=yes?'approved':'denied'; if (yes) { const s=MSH().find(y=>y.id===t.shift.id); if (s) s.email=t.kind==='drop'?'':(t.to_email||s.email); if (t.swap) { const w=MSH().find(y=>y.id===t.swap.id); if (w) w.email=t.from_email; } } } return mockTrades(); },
     apiTimeTeamExport:(per)=>({ csv:'Timesheets (sample)\n', filename:'huddle-timesheets-sample.csv' }), apiTimePunchFor:(email, act)=>Object.assign(mockTime('', email), { asManager:true }),
     apiTimeSaveManagers:(L)=>{ MADM.managers=L; return mockAdm(); }, apiTimeSavePerson:(e, ch)=>{ const p=MADM.people[e]=MADM.people[e]||{}; if (ch.code!=null) { if (ch.code && !/^\d{4,6}$/.test(ch.code)) throw new Error('A kiosk code is 4 to 6 digits (6 is safer).'); p.code=ch.code; } ['exempt','geo_exempt'].forEach(k=>{ if (ch[k]!=null) p[k]=!!ch[k]; }); if (ch.gusto_name!=null) p.gusto_name=ch.gusto_name; return mockAdm(); },
     apiMyTimeExport:(f,t)=>({ csv:'Time records (sample), '+f+' to '+t+'\n\nShift Start,Shift End\n', filename:'my-time-'+f+'-to-'+t+'.csv' }),   // #250
