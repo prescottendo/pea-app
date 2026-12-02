@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"da3f843-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1ef3104-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3544,6 +3544,8 @@ const SAMPLE_COVERS={
   st_reply:'Mock chat (?as=staff): tap a message to reply; tap yours to edit or delete',
   upreact:'Mock Updates: ☺︎＋ on any published post adds 👍 😂 🎉 😮 🙏 (in memory); the composer has Turn Off Comments',
   attach:'Mock: Holiday Party Photos has an uploaded photo and a PDF; the Holiday Party Planning group has a photo; 📎 in a chat attaches on this phone only (apiFileStart is a stand-in)',
+  voice:'Mock apiVoiceTranscribe: made-up words; the Holiday Party Planning group has a sample voice message (recording on this phone only)',
+  st_voice:'Mock apiVoiceTranscribe and the sample voice message in Holiday Party Planning (?as=staff when in a group)',
   st_attach:'Mock (?as=staff): 📎 in a chat attaches a photo or file on this phone only',
   st_shift:'Mock mockSched(): open shifts on the sample Schedule (?as=staff)',
   st_profile:'Mock STF.boot tip: this tip on the sample Staff Home, and Mock TM My Profile (?as=staff)',
@@ -5657,7 +5659,7 @@ function renderRoom(m){
     +((R.pins||[]).length?'<div class="chat-pins">'+R.pins.slice(0,3).map(p=>'<button type="button" class="chat-pin" data-act="pin-go" data-id="'+esc(p.id)+'">📌 <b>'+esc(firstName(p.author))+'</b> '+esc(p.text)+'</button>').join('')+'</div>':'')   // Dec 2 (parity sweep)
     +'<div class="chat-list" id="chatList">'+(msgs||'<p class="none">No messages yet. Say hello.</p>')+'</div>'
     +(canPost && S.chatReply && S.chatReply.room===id ? '<div class="chat-reply-bar"><span>Replying to <b>'+esc(firstName(S.chatReply.author))+'</b>: '+esc(clip(S.chatReply.text||'📎 Attachment', 70))+'</span><button type="button" class="att-x" data-act="reply-x" aria-label="Cancel the reply">×</button></div>' : '')
-    +(canPost ? '<div class="att-items chat-att" id="att-'+('chat:'+id).replace(/[^\w-]/g,'_')+'">'+attItemsHtml('chat:'+id)+'</div><div class="cbox chat-box"><button type="button" class="chat-clip" data-act="att-add" data-key="'+esc('chat:'+id)+'" data-scope="chat" aria-label="Attach photos or files">📎</button><textarea id="chat-text" rows="1" placeholder="Message'+(R.kind==='channel'?' #'+esc(R.name):'')+'">'+esc(S.chatDraft&&S.chatDraft[id]||'')+'</textarea><button type="button" class="send" data-act="chat-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
+    +(canPost ? '<div class="att-items chat-att" id="att-'+('chat:'+id).replace(/[^\w-]/g,'_')+'">'+attItemsHtml('chat:'+id)+'</div><div class="cbox chat-box"><button type="button" class="chat-clip" data-act="att-add" data-key="'+esc('chat:'+id)+'" data-scope="chat" aria-label="Attach photos or files">📎</button><textarea id="chat-text" rows="1" placeholder="Message'+(R.kind==='channel'?' #'+esc(R.name):'')+'">'+esc(S.chatDraft&&S.chatDraft[id]||'')+'</textarea><button type="button" class="chat-mic" id="chatMic" aria-label="Hold to record a voice message" title="Hold to record a voice message">'+ICON.mic+'<span class="mic-t" aria-hidden="true"></span></button><button type="button" class="send" data-act="chat-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
       : '<p class="set-note">'+(R.announce && R.members.some(p=>p.email===S.data.me)?'An announcement channel: approvers and leads post here.':'You can read this channel; only its members post.')+'</p>');
   const L=document.getElementById('chatList'), goMsg=S.chatGoMsg; S.chatGoMsg=null;   // Dec 2: a search result scrolls to its message
   if (L) setTimeout(()=>{ const t=goMsg && document.getElementById('cm-'+goMsg); if (t) { t.scrollIntoView({ block:'center' }); t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'), 1400); } else window.scrollTo(0, document.body.scrollHeight); }, 30);
@@ -5746,14 +5748,19 @@ async function attUpload(file, scope, onPct){
   if (!sh.mime) throw new Error('"'+(file.name||'That file')+'" isn\'t a kind Huddle can attach.');
   if (sh.blob.size>ATT_MAX) throw new Error('"'+sh.name+'" is over 10 MB. Send a smaller one, or a Google Drive link.');
   const st=await call('apiFileStart', { name:sh.name, mime:sh.mime, size:sh.blob.size, w:sh.w, h:sh.h, scope:scope });
-  if (!st.mock) for (let i=0; i<st.parts; i++) {
-    const part=sh.blob.slice(i*st.part, Math.min(sh.blob.size, (i+1)*st.part), 'text/plain');   // text/plain: no extra CORS round trip
+  await attPut(st, sh.blob, onPct);
+  return { fid:st.id, name:sh.name, mime:sh.mime, kind:attKind(sh.mime), size:sh.blob.size, w:sh.w, h:sh.h, url:URL.createObjectURL(sh.blob), local:true };
+}
+// The parts of an upload (photos, files, voice messages), with the signature apiFileStart gave.
+async function attPut(st, blob, onPct){
+  if (st.mock) return;
+  for (let i=0; i<st.parts; i++) {
+    const part=blob.slice(i*st.part, Math.min(blob.size, (i+1)*st.part), 'text/plain');   // text/plain: no extra CORS round trip
     const r=await fetch(new URL('/file/put?id='+st.id+'&n='+st.parts+'&i='+i+'&e='+st.exp+'&s='+st.sig, WEB.api).href, { method:'POST', body:part, credentials:'omit', cache:'no-store' })
       .catch(()=>{ throw new Error('NetworkError: Connection failure'); });
     if (!r.ok) { let m=''; try { m=(await r.json()).error; } catch(e){} throw new Error(m || 'The upload didn\'t go through. Try again.'); }
     if (onPct) onPct((i+1)/st.parts);
   }
-  return { fid:st.id, name:sh.name, mime:sh.mime, kind:attKind(sh.mime), size:sh.blob.size, w:sh.w, h:sh.h, url:URL.createObjectURL(sh.blob), local:true };
 }
 function attList(key){ S.att=S.att||{}; return S.att[key]=S.att[key]||[]; }
 function attBusy(key){ return attList(key).some(x=>x.busy); }
@@ -5784,7 +5791,7 @@ function attPick(key, scope){
 // What a message or update shows: photos (tap for the full size) and files (tap to open or download).
 function attShowHtml(list, cls){
   const L=(list||[]).filter(f=>f && f.fid); if (!L.length) return '';
-  return '<div class="att-show '+(cls||'')+'">'+L.map(f=>f.kind==='image'
+  return '<div class="att-show '+(cls||'')+'">'+L.map(f=>f.kind==='audio' ? voiceShowHtml(f) : f.kind==='image'
       ? '<a class="att-photo" href="'+esc(attUrl(f.url))+'" target="_blank" rel="noopener"><img src="'+esc(attUrl(f.url))+'" alt="'+esc(f.name||'Photo')+'" loading="lazy"'+(f.w&&f.h?' width="'+f.w+'" height="'+f.h+'"':'')+'></a>'
       : '<a class="att-file" href="'+esc(attUrl(f.url))+'" target="_blank" rel="noopener">📎 '+esc(f.name||'File')+' <small>'+attSize(f.size)+'</small></a>').join('')+'</div>';
 }
@@ -5800,6 +5807,102 @@ document.head.insertAdjacentHTML('beforeend', '<style>.sh-out{display:block;font
   +'.chat-quote{display:block;border-left:3px solid var(--gold,#C6A85C);padding:2px 0 2px 8px;margin:2px 0 6px;font-size:var(--fs-sub);color:var(--muted);text-align:left}.chat-quote b{color:inherit}'
   +'.chat-reply-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:8px 0 0;border-left:3px solid var(--gold,#C6A85C);background:var(--card);border-radius:8px;font-size:var(--fs-sub)}'
   +'.att-file small{font-weight:400;color:var(--muted)}.chat-msg.mine .att-show{justify-content:flex-end}.chat-tools{display:flex;align-items:flex-end;gap:4px}.chat-clip{border:0;background:none;color:var(--muted);min-width:40px;min-height:40px;font-size:20px;cursor:pointer}</style>');
+// ===== Voice messages in Chat (Dec 2, Brayden) =====
+// Hold the mic beside the message box to record (up to 2 minutes; let go to stop). A sheet then plays it back while it uploads
+// (like a photo, apiFileStart with voice: true) and the server writes out the words (apiVoiceTranscribe, Deepgram, from the
+// stored recording). Send runs the same patient check as typed text on those words. Messages show a player with the words
+// under it. Needs a connection (it isn't queued offline). iPhone Safari records audio/mp4; the Worker answers byte ranges so
+// Safari can play it back.
+ICON.mic=ICON.mic||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+const VOICE={ rec:null, stream:null, chunks:[], at:0, t:null, room:'' };
+function voiceStart(){
+  if (VOICE.rec || S.voice) return;
+  if (!navigator.onLine && !MOCK) { toast('Voice messages need a connection. Type this one, or try again when you\'re back online.'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { toast('This browser can\'t record. Try Safari or Chrome.'); return; }
+  VOICE.room=S.roomId; VOICE.want=true;
+  micStream({ audio:{ echoCancellation:true, noiseSuppression:true } }).then(stream=>{
+    if (!VOICE.want) { stream.getTracks().forEach(t=>t.stop()); toast('Hold the mic while you talk, then let go.'); return; }   // let go before the phone was ready
+    const mime=dictMime(), rec=new MediaRecorder(stream, mime ? { mimeType:mime } : undefined);
+    Object.assign(VOICE, { rec:rec, stream:stream, chunks:[], at:Date.now() });
+    rec.ondataavailable=e=>{ if (e.data && e.data.size) VOICE.chunks.push(e.data); };
+    rec.onstop=()=>voiceDone(rec.mimeType || mime || 'audio/webm');
+    rec.start(1000); haptic();
+    clearInterval(VOICE.t); VOICE.t=setInterval(()=>{ if (!VOICE.rec) return; voiceUi(); if (Date.now()-VOICE.at>=120000) voiceStop(); }, 250);
+    voiceUi();
+  }).catch(e=>{ VOICE.want=false; audioMode('auto'); toast(/denied|allowed|permission/i.test(String(e && (e.name+e.message))) ? 'Huddle needs the microphone. Allow it in your phone\'s settings, then try again.' : 'Couldn\'t start recording. Try again.'); });
+}
+function voiceStop(){
+  VOICE.want=false; const r=VOICE.rec; if (!r) return; VOICE.rec=null; clearInterval(VOICE.t);
+  VOICE.secs=Math.max(1, Math.round((Date.now()-VOICE.at)/1000));
+  try { r.state!=='inactive' && r.stop(); } catch(e){}
+  if (VOICE.stream) VOICE.stream.getTracks().forEach(t=>t.stop()); VOICE.stream=null;
+  if (!LISTEN.on) audioMode('auto'); voiceUi();
+}
+function voiceUi(){
+  const b=document.getElementById('chatMic'); if (!b) return; const on=!!VOICE.rec, s=on ? Math.floor((Date.now()-VOICE.at)/1000) : 0;
+  b.classList.toggle('rec', on); const t=b.querySelector('.mic-t'); if (t) t.textContent=on ? Math.floor(s/60)+':'+String(s%60).padStart(2,'0') : '';
+  const ta=document.getElementById('chat-text'); if (ta) ta.placeholder=on ? 'Recording… let go to stop' : 'Message';
+}
+function voiceDone(mime){
+  const blob=new Blob(VOICE.chunks, { type:mime }); VOICE.chunks=[];
+  if (blob.size<800 || VOICE.secs<1) { toast('Hold the mic while you talk, then let go.'); return; }
+  const base=String(mime).split(';')[0], ext=/mp4|m4a|aac/.test(base) ? 'm4a' : /ogg/.test(base) ? 'ogg' : /mpeg/.test(base) ? 'mp3' : 'webm';
+  const V=S.voice={ room:VOICE.room, blob:blob, mime:base, secs:Math.min(120, VOICE.secs), url:URL.createObjectURL(blob), state:'up', pct:0, text:'', fid:'' };
+  S.sheet='voice'; showSheet();
+  call('apiFileStart', { name:'Voice message.'+ext, mime:base, size:blob.size, scope:'chat', voice:true, secs:V.secs })
+    .then(st=>attPut(st, blob, p=>{ V.pct=p; if (S.voice===V) renderSheet(); }).then(()=>st.id))
+    .then(fid=>{ V.fid=fid; V.state='words'; if (S.voice===V) renderSheet(); return call('apiVoiceTranscribe', fid); })
+    .then(r=>{ V.text=(r && r.text)||''; V.state='ready'; if (S.voice===V) renderSheet(); })
+    .catch(e=>{ V.state='err'; V.err=isNetErr(e) ? 'No connection. Try again when you\'re back online.' : errText(e); if (S.voice===V) renderSheet(); });
+}
+function voiceSheet(){
+  const V=S.voice, busy=V.state==='up' || V.state==='words';
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="voice-discard">Discard</button><h3>Voice Message</h3><button type="button" class="btn primary sm" data-act="voice-send"'+(V.state==='ready'?'':' disabled')+'>Send</button></div>'
+    +'<div class="form"><audio class="voice-play" controls src="'+esc(V.url)+'"></audio>'
+    +'<p class="small muted">'+V.secs+' second'+(V.secs===1?'':'s')+'</p>'
+    +(V.state==='err' ? '<div class="err" role="alert">'+esc(V.err||'That didn\'t work.')+'</div>'
+      : busy ? '<p class="voice-tx muted" aria-live="polite">'+(V.state==='up' ? 'Uploading… '+Math.round(100*(V.pct||0))+'%' : 'Writing out the words…')+'</p>'
+      : '<label>What It Says</label><p class="voice-tx" aria-live="polite">'+(V.text ? esc(V.text) : '<i>No words heard. It sends as a recording only.</i>')+'</p>')
+    +'<p class="small muted mt-s">Everyone in the chat sees these words under the recording. Never say a patient\'s name or details.</p></div>';
+}
+function voiceClose(){ const V=S.voice; if (V && V.url) try { URL.revokeObjectURL(V.url); } catch(e){} S.voice=null; }
+async function voiceSend(el){
+  const V=S.voice; if (!V || V.state!=='ready') return; el.disabled=true;
+  const g=await guardAsk(V.text, 'chat', 'voice'); if (!g) { el.disabled=false; return; }   // the same check as typed text
+  const id=V.room, cid=newCid(), item={ fid:V.fid, kind:'audio', mime:V.mime, name:'Voice message', secs:V.secs, text:V.text, url:V.url, local:true };
+  S.voiceSent=item; closeSheet();
+  const tmp={ id:'tmp'+cid, author:S.data.me, text:'', files:[item], created_at:S.data.today+' '+new Date().toTimeString().slice(0,8), mine:true }; if (S.room && S.room.id===id) { S.room.messages.push(tmp); render(); }
+  S.voice=null;
+  call('apiChatSend', id, '', !!g.guardOk, cid, [V.fid]).then(m=>{ if (S.room && S.room.id===id) { const i=S.room.messages.indexOf(tmp); if (i>=0) S.room.messages[i]=m; render(); } })
+    .catch(e=>{ if (S.room) S.room.messages=S.room.messages.filter(x=>x!==tmp); render(); toast('Not sent. '+errText(e)); });
+}
+// In a message: the player, then the words.
+function voiceShowHtml(f){
+  return '<div class="att-voice">'+(f.url ? '<audio controls preload="metadata" src="'+esc(attUrl(f.url))+'"></audio>' : '<span class="small muted">🎤 Voice message'+(f.secs?' · '+f.secs+'s':'')+'</span>')
+    +'<p class="voice-tx">'+(f.text ? esc(f.text) : '<i>No words heard</i>')+'</p></div>';
+}
+// Hold to record: press starts, letting go (or sliding off) stops. Touch and mouse both.
+document.addEventListener('pointerdown', e=>{ const b=e.target && e.target.closest && e.target.closest('#chatMic'); if (!b || !S.data) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch(x){} voiceStart(); });
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t, ()=>{ if (VOICE.want || VOICE.rec) voiceStop(); }));
+document.addEventListener('contextmenu', e=>{ if (e.target && e.target.closest && e.target.closest('#chatMic')) e.preventDefault(); });
+actClick=(base=>function(e, el){ const a=el.dataset.act;
+  if (S.data && a==='voice-discard') { voiceClose(); closeSheet(); return; }
+  if (S.data && a==='voice-send') { voiceSend(el); return; }
+  return base(e, el); })(actClick);
+renderSheetBody=(base=>function(){ if (S.sheet==='voice' && S.voice) { const el=document.getElementById('sheet'), top=el.scrollTop; el.innerHTML=voiceSheet(); el.scrollTop=top; return; } return base(); })(renderSheetBody);
+TIP_ACTS['voice-send']='voice';
+document.head.insertAdjacentHTML('beforeend', '<style>.chat-mic{position:relative;border:0;background:none;color:var(--muted);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}'
+  +'.chat-mic svg{width:22px;height:22px}.chat-mic.rec{color:#fff;background:var(--p-high,#B3261E);border-radius:22px}.chat-mic .mic-t{position:absolute;top:-18px;right:0;font-size:var(--fs-sub);color:var(--p-high,#B3261E);font-weight:600}'
+  +'.voice-play{width:100%;margin:8px 0 4px}.voice-tx{white-space:pre-wrap;line-height:1.45;margin:4px 0 0}.att-voice{display:flex;flex-direction:column;gap:2px;max-width:280px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}'
+  +'.att-voice audio{width:100%;height:40px}.att-voice .voice-tx{font-size:var(--fs-sub)}</style>');
+// Sample data: no recording leaves the phone; the words are made up.
+makeMock=(base=>function(REAL){
+  const B=base(REAL), send=B.apiChatSend;
+  return Object.assign(B, {
+    apiVoiceTranscribe:fid=>({ fid:fid, text:'(Sample words) The glove order came in; I put two boxes in op 2.', secs:4 }),
+    apiChatSend:(id,text,g,cid,files)=>{ const r=send(id,text,g,cid,files), v=S.voiceSent; if (v && [].concat(files||[]).indexOf(v.fid)>=0 && !(r.files||[]).some(f=>f.fid===v.fid)) r.files.push(v); return r; }
+  });
+})(makeMock);
 function chatClick(a, el, v){
   if (a==='att-add') { attPick(el.dataset.key, el.dataset.scope||'chat'); return true; }
   if (a==='att-rm') { const L=attList(el.dataset.key), i=Number(el.dataset.i); if (L[i]) L.splice(i,1); attPaint(el.dataset.key); return true; }
@@ -13790,7 +13893,8 @@ function makeMock(REAL){
   const chatMsgsM=[CM('cm1','cr1',E.JS,'Reminder: holiday party RSVPs are due Friday.',-1,'08:02:10'), CM('cm2','cr1',E.EP,'Done! Bringing my famous green chile dip.',-1,'08:15:44'),
     CM('cm3','cr2',E.DS,'Great tactical today. Let\'s keep the scheduling line the only number on the pads.',0,'10:05:00'), CM('cm4','cr4',E.EP,'Booked the back room at the restaurant for the 19th.',0,'09:12:00'),
     CM('cm5','cr5',E.DS,'Can you check the CE schedule for January when you get a minute?',0,'11:40:00'),
-    Object.assign(CM('cm6','cr4',E.EP,'Here\'s the sample flyer for the party.',0,'09:20:00'), { files:[{ fid:'smp3', name:'Sample Flyer.jpg', kind:'image', mime:'image/png', size:127, w:48, h:48, url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAARklEQVR42u3UMQ0AIAwAwc7oQU2DQJSgCxEsbbjkBdz0MWaWKoCAgICAgICAgICagc5epQICAvoP5NRAQEBAQEBAQEBAT13ZmSNqDYYrvwAAAABJRU5ErkJggg==' }] })];   // Dec 2
+    Object.assign(CM('cm6','cr4',E.EP,'Here\'s the sample flyer for the party.',0,'09:20:00'), { files:[{ fid:'smp3', name:'Sample Flyer.jpg', kind:'image', mime:'image/png', size:127, w:48, h:48, url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAARklEQVR42u3UMQ0AIAwAwc7oQU2DQJSgCxEsbbjkBdz0MWaWKoCAgICAgICAgICagc5epQICAvoP5NRAQEBAQEBAQEBAT13ZmSNqDYYrvwAAAABJRU5ErkJggg==' }] }),
+    Object.assign(CM('cm7','cr4',E.JS,'',0,'09:31:00'), { files:[{ fid:'smp4', name:'Voice message', kind:'audio', mime:'audio/mp4', size:48000, secs:7, text:'(Sample voice message) I can pick up the cake on Friday if someone grabs the balloons.', url:'' }] })];   // Dec 2; Dec 2: a voice message (no audio in the sample)
   // The guided tactical five days ago (it goes with meeting m1), with its Accountability review.
   const RV=(id,before,after,dueBefore,newDue,note,by)=>{ const t=tasks.find(x=>x.id===id); return { task_id:id, owners:t.owners.split(',').map(x=>x.trim()), title:t.title,
     due_before:dueBefore, status_before:before, status_after:after, new_due:newDue, note:note||'', by:by||E.BS, at:d(-5)+' 08:41' }; };
