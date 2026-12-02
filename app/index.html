@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"9cc7d5a-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"a003778-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3524,6 +3524,8 @@ const SAMPLE_COVERS={
   st_clock:'Mock STF.boot timeClock on: the Time Clock card on the sample Staff Home (?as=staff)',
   st_read:'Mock ups: a pinned policy post that needs I\u2019ve Read This, seen by staff in Updates (?as=staff)',
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
+  emergency:'Mock MEM: My Profile shows an Emergency Contact (in memory); the sample Directory lets approvers open one from a card',
+  st_emergency:'Mock MEM: My Profile › Emergency Contact on the sample Staff Home (?as=staff)',
   formtypes:'Mock Forms: a new fill-in form offers Number, Date, Yes / No and Photo questions (in memory)',
   upvideo:'Mock Updates composer: ＋ Add a Library Video lists the Library\'s videos (the sample has none, so it says how to add one)',
   trcert:'Mock Training: a finished course has View Certificate (print view)',
@@ -6123,6 +6125,7 @@ function mockTime(per, email){ email=email||S.data.me; const T=MT(email), today=
     totals:{ days:Object.keys(days).sort().map(d=>({ date:d, hours:r2(days[d]) })), weeks:Object.keys(weeks).sort().map(w=>({ week:w, hours:r2(weeks[w]) })), regular:r2(reg), overtime:r2(ot), total:r2(reg+ot) },
     exempt:false, breakTypes:{ rest:{ mins:10, paid:true, label:'Rest Break' }, meal:{ mins:30, paid:false, label:'Meal Break' } }, offices:[{ id:'PRC', name:'Prescott', geofence:true }, { id:'PV', name:'Prescott Valley', geofence:true }],
     email:email, name:nameOf(email), todayShifts:MSH().filter(s=>s.email===email && s.date===today && s.status!=='draft'), sheet:MSHEETS[email+'|'+start]||{ status:'open' }, requests:MREQS.filter(r=>r.email===email && r.date>=start && r.date<=end), manager:true }; }
+const MEM={};   // Dec 2: sample emergency contacts (this device only)
 const MADM={ offices:[{ id:'PRC', name:'Prescott', lat:34.5400, lng:-112.4685, radius:150, mode:'flag' }, { id:'PV', name:'Prescott Valley', lat:34.6100, lng:-112.3157, radius:150, mode:'flag' }], managers:null, people:{}, kiosks:[{ id:'k1', name:'Prescott front desk', office:'PRC', created_by:'', created_at:'2026-11-30 08:00:00', last_used_at:'' }] };
 function mockAdm(){ const ppl=S.data.people; if (!MADM.managers) MADM.managers=[ppl[ppl.length-1].email, S.data.me]; MADM.kiosks.forEach(k=>{ if (!k.created_by) k.created_by=S.data.me; });
   return { offices:MADM.offices, managers:MADM.managers, otWeekly:40, anchor:'2026-11-29', autoOutHours:MADM.autoOutHours||0, remindLate:MADM.remindLate||0, people:ppl.map(p=>{ const x=MADM.people[p.email]||{}; return { email:p.email, name:p.name, exempt:x.exempt!=null?x.exempt:/^Dr\./.test(p.name), geo_exempt:!!x.geo_exempt, office:'', hasCode:x.code!=null?!!x.code:p.email!==S.data.me, gusto_name:x.gusto_name||'' }; }), kiosks:MADM.kiosks }; }
@@ -12744,6 +12747,10 @@ function dirListHtml(){
     +'<span>'+esc(p.name)+'<small>'+esc([p.title||p.team, p.office].filter(Boolean).join(' · '))+'</small></span>'
     +(p.phone?'<span class="small muted">'+esc(p.phone)+'</span>':'')+'<span class="chev" aria-hidden="true">›</span></button>').join('')+'</div>';
 }
+function emCardHtml(X){
+  const c=X.contact||{}, one=(n,ph,rel)=>n||ph ? linkRow(telHref(ph), esc(n)+(rel?' ('+esc(rel)+')':''), ph, 'Call') : '';
+  return '<h3 class="set-sec">Emergency Contact</h3><div class="set-card">'+(one(c.name,c.phone,c.relation)+one(c.name2,c.phone2,c.relation2) || '<p class="none">They haven\'t added one yet.</p>')+'</div>';
+}
 function dirPersonSheet(){
   const p=(S.dir||[]).find(x=>x.email===S.dirSel); if (!p) return '';
   return '<div class="grab"></div><div class="sheet-head"><span></span><h3>'+esc(p.name)+'</h3><button type="button" class="btn primary sm" data-act="close-sheet">Done</button></div>'
@@ -12751,7 +12758,17 @@ function dirPersonSheet(){
     +'<div class="set-card">'+linkRow(telHref(p.phone),'Work Phone',p.phone,'Call')
     +(p.cell ? linkRow(telHref(p.cell),'Cell',p.cell,'Call')+linkRow(smsHref(p.cell),'Text',p.cell,'Text') : '')
     +linkRow('mailto:'+p.email,'Email',p.email,'Email')+'</div>'
-    +(p.phone||p.cell ? '' : '<p class="set-note">No phone number yet.</p>');
+    +(p.phone||p.cell ? '' : '<p class="set-note">No phone number yet.</p>')
+    +(p.emerg ? (S.emFor && S.emFor.email===p.email ? emCardHtml(S.emFor) : '<button type="button" class="btn ghost mt-m" data-act="em-show" data-email="'+esc(p.email)+'">Emergency Contact</button><p class="set-note">Only their manager, HR and approvers can open this. Opening it is recorded.</p>') : '');   // Dec 2
+}
+// Dec 2 (Brayden): your emergency contact, on My Profile. Only your manager, HR and approvers see it (Directory › your card for
+// them, never the Directory itself).
+function emFormHtml(){
+  if (!S.mpEm) { if (!S.mpEmBusy) { S.mpEmBusy=true; call('apiMyEmergency').then(r=>{ S.mpEm=r; S.mpEmBusy=false; if (S.view==='myprofile') render(); }).catch(()=>{ S.mpEmBusy=false; }); } return '<h3 class="set-sec">Emergency Contact</h3><div class="skel" style="height:80px"></div>'; }
+  const E=S.mpEm, f=(k,l,ph,mode)=>'<label for="em-'+k+'">'+l+'</label><input type="text" id="em-'+k+'" data-em="'+k+'"'+(mode?' inputmode="'+mode+'"':'')+' value="'+esc(E[k]||'')+'" placeholder="'+ph+'">';
+  return '<h3 class="set-sec">Emergency Contact</h3><div class="form">'+f('name','Name','Who to call')+f('phone','Phone','928-555-0100','tel')+f('relation','Relationship','Spouse, parent…')
+    +'<details class="mt-s"'+(E.name2?' open':'')+'><summary class="small">A Second Contact</summary>'+f('name2','Name','Optional')+f('phone2','Phone','','tel')+f('relation2','Relationship','')+'</details>'
+    +'<p class="set-note">Only your manager, HR and the practice\'s leaders can see this. It isn\'t in the Directory.</p></div>';
 }
 // My Profile (Account): your own phone, personal cell, birthday and Celebrations.
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -12765,6 +12782,7 @@ function renderMyProfile(m){
     +'<select id="mp-bd" data-mp="bd" aria-label="Birthday day"><option value="">Day</option>'+Array.from({length:31},(_,i)=>{ const v=('0'+(i+1)).slice(-2); return '<option value="'+v+'"'+(bd===v?' selected':'')+'>'+(i+1)+'</option>'; }).join('')+'</select></div>'
     +'<p class="set-note">Month and day only; Huddle never asks for the year.</p></div>'
     +'<div class="set-card mt-m">'+switchRow('mp-cel', P.celebrate!==false, 'Celebrate Me', 'Your birthday and work anniversary show on Celebrating Today. Off: never shown')+'</div>'
+    +emFormHtml()   // Dec 2 (Brayden)
     +'<div class="err" id="mp-err" role="alert"></div><button type="button" class="btn primary mt-m" data-act="mp-save"'+(S.mpBusy?' disabled':'')+'>'+(S.mpBusy?'Saving…':'Save')+'</button></div>';
 }
 // Events
@@ -12825,7 +12843,8 @@ function openEvent(id){ S.evSel=id; S.evf=null; S.sheet='tmevent'; showSheet(); 
 function refreshHub(){ call('apiBootstrap').then(d=>{ if (S.data && d && d.me===S.data.me) { S.data.hub=d.hub; if (['home','staffhome'].indexOf(S.view)>=0) render(); } }).catch(()=>{}); }
 function tmFail(obj, e){ obj.busy=false; obj.err=errText(e); renderSheet(); }
 function teamClick(a, el, v){
-  if (a==='tm-person') { S.dirSel=el.dataset.email; S.sheet='tmperson'; showSheet(); return true; }
+  if (a==='tm-person') { S.dirSel=el.dataset.email; S.emFor=null; S.sheet='tmperson'; showSheet(); return true; }
+  if (a==='em-show') { const e=el.dataset.email; saving(el, 'Opening…', ()=>call('apiEmergencyFor', e)).then(r=>{ if (r) { S.emFor=r; renderSheet(); } }); return true; }   // Dec 2
   if (a==='tm-event') { openEvent(el.dataset.id); return true; }
   if (a==='tm-ev-new') { S.evf={ date:S.data.today, audience:'all', remind:'day' }; S.sheet='tmevent'; showSheet(); return true; }
   if (a==='tm-ev-edit') { const e=findEvent(S.evSel); S.evf=Object.assign({}, e); renderSheet(); return true; }
@@ -12839,7 +12858,9 @@ function teamClick(a, el, v){
   if (a==='mp-save') { const P=S.mp||{}, bm=P.bm!=null?P.bm:String(P.birthday||'').slice(0,2), bd=P.bd!=null?P.bd:String(P.birthday||'').slice(3,5), err=document.getElementById('mp-err');
     if (!!bm!==!!bd) { err.textContent='Pick both a month and a day, or neither.'; return true; }
     S.mpBusy=true; render();
+    const em={}; ['name','phone','relation','name2','phone2','relation2'].forEach(k=>{ const el2=document.getElementById('em-'+k); if (el2) em[k]=el2.value.trim(); });   // Dec 2
     call('apiSaveMyProfile', { phone:P.phone||'', cell:P.cell||'', cell_show:!!P.cell_show, celebrate:P.celebrate!==false, birthday:bm?bm+'-'+bd:'' })
+      .then(r=>Object.keys(em).length && S.mpEm ? call('apiSaveMyEmergency', em).then(x=>{ S.mpEm=x; return r; }) : r)
       .then(r=>{ S.mpBusy=false; S.data.myProfile=r; S.mp=null; S.dir=null; go('more'); toast('Saved'); refreshHub(); })
       .catch(e=>{ S.mpBusy=false; render(); const el2=document.getElementById('mp-err'); if (el2) el2.textContent=errText(e); }); return true; }
   return false;
@@ -14058,7 +14079,7 @@ function makeMock(REAL){
     T.hub=who=>STF.ring==='off' ? null : { celebrations:T.cel(), events:T.list(who).filter(e=>e.date>=today).slice(0,3), canAddEvents:!(Mock && Mock._asStaff), training:TRN ? TRN.hub() : { open:0, overdue:0 }, forms:FRM ? FRM.hub() : { open:0, overdue:0 }, journey:JRN ? JRN.hub() : { open:0, overdue:0, mine:false }, polls:PL.home() };
     T.profile=who=>Object.assign({ phone:'', cell:'', cell_show:false, birthday:'', start_date:'', celebrate:true }, info[who]||{});
     T.api={
-      apiDirectory:()=>STF.list.filter(p=>p.status!=='offboarded' && p.status!=='not invited').map(p=>{ const x=info[p.email]||{}; return { manager:p.manager||'', name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, phone:x.phone||'', cell:(x.cell_show||p.email===who())?(x.cell||''):'', lead:p.access==='lead', leadership:!p.access }; }).sort((a,b)=>a.name.localeCompare(b.name)),
+      apiDirectory:()=>STF.list.filter(p=>p.status!=='offboarded' && p.status!=='not invited').map(p=>{ const x=info[p.email]||{}; return { manager:p.manager||'', name:p.name, email:p.email, title:p.title, team:p.team, office:p.office, phone:x.phone||'', cell:(x.cell_show||p.email===who())?(x.cell||''):'', lead:p.access==='lead', leadership:!p.access, emerg:p.email!==who() && !(Mock && Mock._asStaff) }; }).sort((a,b)=>a.name.localeCompare(b.name)),
       apiSaveMyProfile:ch=>{ const x=info[who()]=info[who()]||{}; if (ch.phone!=null && !/^[0-9+().\-\sxext]*$/i.test(ch.phone)) throw new Error('A phone number can have digits, spaces, - ( ) + and an extension (x12).');
         Object.assign(x, { phone:ch.phone, cell:ch.cell, cell_show:!!ch.cell_show, birthday:ch.birthday||'', celebrate:ch.celebrate!==false }); return T.profile(who()); },
       apiEvents:()=>({ events:T.list(who()).filter(e=>e.date>=d(-30)), canAdd:!(Mock && Mock._asStaff), teams:['Dental Assistants','Care Coordinators','Insurance','Endodontists','Front Office','Back Office','Bookkeeping','Marketing','Leadership','Other'], offices:['Prescott','Prescott Valley','Both','Remote'] }),
@@ -14510,6 +14531,7 @@ function makeMock(REAL){
     apiAssignShift:(id, e)=>{ const s=MSH().find(x=>x.id===id); s.email=e; s.claims=[]; return mockSched(s.schedule, s.date); },
     apiKioskStart:(office)=>({ token:'mock-kiosk', office:office||'PRC' }), apiKioskRevoke:(id)=>{ MADM.kiosks=MADM.kiosks.filter(k=>k.id!==id); return mockAdm(); },
     apiTimeAdmin:()=>mockAdm(), apiTimeSaveOffices:(L)=>{ MADM.offices=L.map(o=>Object.assign({}, o, { id:String(o.id).toUpperCase(), lat:o.lat===''?null:Number(o.lat), lng:o.lng===''?null:Number(o.lng), radius:Number(o.radius)||150 })); return mockAdm(); },
+    apiMyEmergency:()=>(MEM[me]||{ name:'', phone:'', relation:'', name2:'', phone2:'', relation2:'' }), apiSaveMyEmergency:(x)=>(MEM[me]=Object.assign({}, x)), apiEmergencyFor:(e)=>({ email:e, name:nameOf(e), contact:MEM[e]||{ name:'Sample Contact', phone:'928-555-0199', relation:'Spouse (sample)' } }),   // Dec 2
     apiTimeSaveRules:(x)=>{ MADM.autoOutHours=Number(x.autoOutHours)||0; MADM.remindLate=Number(x.remindLate)||0; return mockAdm(); },   // Dec 2
     apiTimeTeamExport:(per)=>({ csv:'Timesheets (sample)\n', filename:'huddle-timesheets-sample.csv' }), apiTimePunchFor:(email, act)=>Object.assign(mockTime('', email), { asManager:true }),
     apiTimeSaveManagers:(L)=>{ MADM.managers=L; return mockAdm(); }, apiTimeSavePerson:(e, ch)=>{ const p=MADM.people[e]=MADM.people[e]||{}; if (ch.code!=null) { if (ch.code && !/^\d{4,6}$/.test(ch.code)) throw new Error('A kiosk code is 4 to 6 digits (6 is safer).'); p.code=ch.code; } ['exempt','geo_exempt'].forEach(k=>{ if (ch[k]!=null) p[k]=!!ch[k]; }); if (ch.gusto_name!=null) p.gusto_name=ch.gusto_name; return mockAdm(); },
