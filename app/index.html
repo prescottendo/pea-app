@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"40197b1-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"b97926b-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -5646,7 +5646,7 @@ function renderRoom(m){
   const msgs=R.messages.filter(x=>!pendingChats(id).some(p=>p.id===x.id)).concat(pendingChats(id)).map(x=>{ const day=String(x.created_at).slice(0,10), sep=day!==lastDay ? '<div class="chat-day">'+esc(day===S.data.today?'Today':fmtDate(day))+'</div>' : ''; lastDay=day;
     return sep+'<div class="chat-msg'+(x.mine?' mine':'')+(x.pending?' pending':'')+'" id="cm-'+esc(x.id)+'"><button type="button" class="chat-b'+(x.hidden?' hidden':'')+'" data-act="msg-tap" data-id="'+esc(x.id)+'">'+(x.mine||R.kind==='dm'?'':'<b>'+esc(firstName(x.author))+'</b>')
       +(x.reply && !x.hidden?'<span class="chat-quote"><b>'+esc(firstName(x.reply.author))+'</b> '+esc(x.reply.text)+'</span>':'')   // Dec 2 (parity sweep): a reply
-      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(trM(x)))+'<small>'+(trShown('m:'+x.id)?'Translated · tap for the original · ':'')+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,''))+(x.edited_at?' · edited':''))+'</small></button>'
+      +(x.hidden?'<i>Hidden: reported for patient information</i>':linkify(trM(x)))+'<small>'+(trShown('m:'+x.id)?'Translated · tap for the original · ':trLang()!=='en' && (trGet('m:'+x.id)||{}).note ? trNoteText(trGet('m:'+x.id))+' · ' : '')+(x.pending?'Not sent yet · sends when you\'re back online':esc(updWhen(String(x.created_at).slice(0,16)).replace(/^Today /,''))+(x.edited_at?' · edited':''))+'</small></button>'
       +(x.hidden?'':attShowHtml(x.files, 'chat'))
       +((x.reacts||[]).length?'<div class="chat-reacts">'+x.reacts.map(r=>'<button type="button" class="chat-react'+(r.mine?' on':'')+'" data-act="chat-react" data-id="'+esc(x.id)+'" data-val="'+esc(r.emoji)+'" aria-pressed="'+!!r.mine+'" aria-label="'+esc(r.emoji+' '+r.n+': '+listNames(r.who||[]))+'">'+r.emoji+' '+r.n+'</button>').join('')+'</div>':'')+'</div>'; }).join('');   // Dec 2: photos and files; reactions
   trAskMsgs(R.messages);   // Dec 2: automatic translation (part 2)
@@ -12219,7 +12219,9 @@ function trGet(k){ S.tr=S.tr||{}; return S.tr[k]; }
 function trShown(k){ const t=trGet(k); return !!(t && !t.same && !(S.trOrig||{})[k]); }
 function trU(u, f){ const k='u:'+u.id; return trShown(k) && trGet(k)[f] ? trGet(k)[f] : u[f]; }
 function trC(c){ const k='c:'+c.id; return trShown(k) && trGet(k).text ? trGet(k).text : c.text; }
-function trToggle(k, small){ const t=trGet(k); if (!t || t.same || trLang()==='en') return '';
+function trNoteText(t){ return t && t.note ? (t.note==='capped' ? 'Translation is paused for today · original shown' : 'Couldn\'t translate · original shown') : ''; }
+function trToggle(k, small){ const t=trGet(k); if (t && t.note && trLang()!=='en') return '<small class="tr-tog tr-note">'+trNoteText(t)+'</small>';   // Dec 2: never silent
+  if (!t || t.same || trLang()==='en') return '';
   const orig=!!(S.trOrig||{})[k]; return '<button type="button" class="linkbtn tr-tog'+(small?' sm-x':'')+'" data-act="tr-tog" data-val="'+esc(k)+'">'+(orig?'Show Translation':'Translated · Show Original')+'</button>'; }
 function trAsk(list){
   if (trLang()==='en' || S.trBusy || S.trCapped) return; S.tr=S.tr||{};
@@ -12227,7 +12229,8 @@ function trAsk(list){
   if (!items.length) return;
   S.trBusy=true;
   call('apiTranslate', items.slice(0,40)).then(r=>{ S.trBusy=false; Object.assign(S.tr, (r&&r.out)||{}); if (r&&r.capped) S.trCapped=true;
-      items.slice(0,40).forEach(x=>{ const k=x.k+':'+x.id; if (!S.tr[k]) S.tr[k]={ same:true }; });   // nothing came back (capped or failed): don't ask again this visit
+      const note=r&&r.capped ? 'capped' : r&&r.failed ? 'failed' : '';
+      items.slice(0,40).forEach(x=>{ const k=x.k+':'+x.id; if (!S.tr[k]) S.tr[k]={ same:true, note:note }; });   // nothing came back: say so once, don't ask again this visit
       if (S.view==='updates') render(); })
     .catch(()=>{ S.trBusy=false; });
 }
@@ -12238,7 +12241,8 @@ function trAskMsgs(list){
   const items=(list||[]).filter(x=>x && x.text && !x.hidden && !/^tmp/.test(x.id) && !S.tr['m:'+x.id]).slice(-40).map(x=>({ k:'m', id:x.id }));
   if (!items.length) return; S.trBusyM=true;
   call('apiTranslate', items).then(r=>{ S.trBusyM=false; Object.assign(S.tr, (r&&r.out)||{}); if (r&&r.capped) S.trCapped=true;
-      items.forEach(x=>{ const k='m:'+x.id; if (!S.tr[k]) S.tr[k]={ same:true }; }); if (S.view==='room') render(); })
+      const note=r&&r.capped ? 'capped' : r&&r.failed ? 'failed' : '';
+      items.forEach(x=>{ const k='m:'+x.id; if (!S.tr[k]) S.tr[k]={ same:true, note:note }; }); if (S.view==='room') render(); })
     .catch(()=>{ S.trBusyM=false; });
 }
 function trLangHtml(){
