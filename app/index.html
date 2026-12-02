@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"1ef3104-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"9cc7d5a-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3524,6 +3524,7 @@ const SAMPLE_COVERS={
   st_clock:'Mock STF.boot timeClock on: the Time Clock card on the sample Staff Home (?as=staff)',
   st_read:'Mock ups: a pinned policy post that needs I\u2019ve Read This, seen by staff in Updates (?as=staff)',
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
+  formtypes:'Mock Forms: a new fill-in form offers Number, Date, Yes / No and Photo questions (in memory)',
   upvideo:'Mock Updates composer: ＋ Add a Library Video lists the Library\'s videos (the sample has none, so it says how to add one)',
   trcert:'Mock Training: a finished course has View Certificate (print view)',
   schedmore:'Mock schedule: a shift\'s Repeat Every Week adds drafts in memory; Print shows the week on one page',
@@ -13189,10 +13190,10 @@ document.addEventListener('input', e=>{ const d=e.target.dataset||{}; if (d.fe &
 // Short answer, long answer, multiple choice and checkboxes. Approvers make one (＋ New Fill-In Form), pick who answers and the
 // day it closes, and Approve and Send. Everyone asked answers once (formfill) and can change it until it closes. The answers
 // page (formanswers): a count per choice, every written answer, who hasn't answered (Remind, once a day) and a CSV.
-const FQ_TYPES=[['short','Short Answer'],['long','Long Answer'],['choice','Multiple Choice'],['checks','Checkboxes']];
+const FQ_TYPES=[['short','Short Answer'],['long','Long Answer'],['choice','Multiple Choice'],['checks','Checkboxes'],['number','Number'],['date','Date'],['yesno','Yes / No'],['photo','Photo']];   // Dec 2: + number, date, yes/no, photo
 function openFill(id){ S.ff=null; S.ffId=id; S.ffA=null; S.ffErr=''; go('formfill','Forms');
   call('apiForm', id).then(r=>{ if (S.ffId!==id) return; S.ff=r; S.ffA=JSON.parse(JSON.stringify((r.answer&&r.answer.answers)||{})); if (S.view==='formfill') render(); }).catch(e=>{ toast(errText(e)); go('forms'); }); }
-function ffAnswerText(q, v){ return Array.isArray(v) ? v.join(', ') : String(v==null?'':v); }
+function ffAnswerText(q, v){ return Array.isArray(v) ? v.join(', ') : v && typeof v==='object' ? (v.name||'Photo') : q && q.type==='date' && v ? fmtDate(v) : String(v==null?'':v); }
 function renderFormFill(m){
   const r=S.ff; if (!r) { m.innerHTML='<div class="settings">'+backLink()+'<h2>Form</h2><div class="skel" style="height:260px"></div></div>'; return; }
   const f=r.form, a=r.answer, A=S.ffA||{}, closed=f.closed || !a, done=a && a.status==='answered';
@@ -13201,11 +13202,16 @@ function renderFormFill(m){
     +(f.link?'<div class="set-card mt-s"><a class="set-row tm-link" href="'+esc(f.link)+'" target="_blank" rel="noopener"><span>Read the Document<small>'+esc(f.link.replace(/^https:\/\//,'').slice(0,60))+'</small></span><span class="tm-act">Open</span></a></div>':'')
     +'<p class="small muted mt-s">'+(!a?'Preview: you aren\'t asked to fill this in.':closed?'This form is closed'+(done?'. Your answers:':'.'):done?'Answered. You can change your answers until '+esc(fmtDate(f.closes))+'.':'Please answer by '+esc(fmtDate(f.closes))+'.')+'</p>';
   h+='<div class="form ff-form">'+f.questions.map(q=>{ const v=A[q.id], lab='<label'+(q.type==='short'||q.type==='long'?' for="ffq-'+esc(q.id)+'"':'')+'>'+esc(q.label)+(q.required?' <span class="ff-req" aria-label="required">*</span>':'')+'</label>';
-    if (closed) return lab+'<p class="ff-ro">'+(v&&(!Array.isArray(v)||v.length)?esc(ffAnswerText(q,v)).replace(/\n/g,'<br>'):'<span class="muted">No answer</span>')+'</p>';
+    if (closed) return lab+(q.type==='photo' && v && v.fid ? attShowHtml([Object.assign({ kind:'image' }, v)]) : '<p class="ff-ro">'+(v&&(!Array.isArray(v)||v.length)?esc(ffAnswerText(q,v)).replace(/\n/g,'<br>'):'<span class="muted">No answer</span>')+'</p>');
+    // Dec 2 (parity sweep): number, date, yes/no and photo answers
+    if (q.type==='number') return lab+'<input type="text" inputmode="decimal" id="ffq-'+esc(q.id)+'" data-ffq="'+esc(q.id)+'" maxlength="16" value="'+esc(v||'')+'">';
+    if (q.type==='date') return lab+'<input type="date" id="ffq-'+esc(q.id)+'" data-ffq="'+esc(q.id)+'" value="'+esc(v||'')+'">';
+    if (q.type==='photo') { const key='ff:'+q.id; return lab+(v && v.fid && !attList(key).length ? attShowHtml([Object.assign({ kind:'image' }, v)]) : '')
+      +'<div class="att-items" id="att-'+key.replace(/[^\w-]/g,'_')+'">'+attItemsHtml(key)+'</div><button type="button" class="linkbtn att-add" data-act="att-add" data-key="'+esc(key)+'" data-scope="form">'+(v && v.fid || attList(key).length ? 'Change the Photo' : '＋ Add a Photo')+'</button>'; }
     if (q.type==='short') return lab+'<input type="text" id="ffq-'+esc(q.id)+'" data-ffq="'+esc(q.id)+'" maxlength="200" value="'+esc(v||'')+'">';
     if (q.type==='long') return lab+'<textarea id="ffq-'+esc(q.id)+'" data-ffq="'+esc(q.id)+'" rows="4" maxlength="4000">'+esc(v||'')+'</textarea>';
     const multi=q.type==='checks', on=o=>multi ? [].concat(v||[]).indexOf(o)>=0 : v===o;
-    return lab+'<div class="chips" role="'+(multi?'group':'radiogroup')+'" aria-label="'+esc(q.label)+'">'+q.options.map(o=>'<button type="button" class="'+(on(o)?'on':'')+'" data-act="ff-pick" data-q="'+esc(q.id)+'" data-val="'+esc(o)+'" '+(multi?'aria-pressed':'role="radio" aria-checked')+'="'+on(o)+'">'+esc(o)+'</button>').join('')+'</div>'
+    return lab+'<div class="chips" role="'+(multi?'group':'radiogroup')+'" aria-label="'+esc(q.label)+'">'+(q.type==='yesno'?['Yes','No']:q.options).map(o=>'<button type="button" class="'+(on(o)?'on':'')+'" data-act="ff-pick" data-q="'+esc(q.id)+'" data-val="'+esc(o)+'" '+(multi?'aria-pressed':'role="radio" aria-checked')+'="'+on(o)+'">'+esc(o)+'</button>').join('')+'</div>'
       +(multi?'<p class="set-note">Pick any that apply.</p>':'');
   }).join('')+'</div>';
   if (!closed) h+='<div class="err" id="ff-err" role="alert">'+esc(S.ffErr||'')+'</div><button type="button" class="btn primary mt-m" data-act="ff-send"'+(S.ffBusy?' disabled':'')+'>'+(S.ffBusy?'Sending…':done?'Save Changes':'Send')+'</button>'
@@ -13241,7 +13247,8 @@ function renderFormAnswers(m){
   f.questions.forEach(q=>{ h+='<h3 class="set-sec">'+esc(q.label)+'</h3>';
     if (q.type==='choice'||q.type==='checks') { const cnt=o=>L.filter(x=>{ const v=x.answers[q.id]; return Array.isArray(v)?v.indexOf(o)>=0:v===o; }).length;
       h+='<div class="set-card set-pad">'+q.options.map(o=>{ const c=cnt(o), pct=n?Math.round(c*100/n):0; return '<div class="fa-bar"><div class="fa-lab"><span>'+esc(o)+'</span><b>'+c+'</b></div><div class="fa-track" aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>'; }).join('')+'</div>'; }
-    else { const got=L.filter(x=>x.answers[q.id]); h+=got.length?'<div class="set-card">'+got.map(x=>'<div class="set-row fa-ans"><span>'+esc(x.answers[q.id]).replace(/\n/g,'<br>')+'<small>'+esc(x.name)+(x.guard?' · sent anyway: '+esc(x.guard.replace(/^posted anyway: /,'')):'')+'</small></span></div>').join('')+'</div>':'<div class="set-card set-pad small muted">No answers yet.</div>'; } });
+    else if (q.type==='photo') { const got=L.filter(x=>x.answers[q.id] && x.answers[q.id].fid); h+=got.length?'<div class="set-card set-pad">'+got.map(x=>'<div class="fa-photo"><small>'+esc(x.name)+'</small>'+attShowHtml([Object.assign({ kind:'image' }, x.answers[q.id])])+'</div>').join('')+'</div>':'<div class="set-card set-pad small muted">No answers yet.</div>'; }   // Dec 2
+    else { const got=L.filter(x=>x.answers[q.id]); h+=got.length?'<div class="set-card">'+got.map(x=>'<div class="set-row fa-ans"><span>'+esc(ffAnswerText(q, x.answers[q.id])).replace(/\n/g,'<br>')+'<small>'+esc(x.name)+(x.guard?' · sent anyway: '+esc(x.guard.replace(/^posted anyway: /,'')):'')+'</small></span></div>').join('')+'</div>':'<div class="set-card set-pad small muted">No answers yet.</div>'; } });
   h+='<h3 class="set-sec">Waiting ('+r.waiting.length+')</h3>'+(r.waiting.length?'<div class="set-card set-pad small">'+r.waiting.map(x=>esc(x.name)).join(', ')+'</div>'
       +(f.status==='live' && !f.closed?'<button type="button" class="btn ghost mt-s" data-act="fa-remind"'+(r.remindedToday?' disabled':'')+'>'+(r.remindedToday?'Reminded Today':'Remind Them')+'</button>':''):'<div class="set-card set-pad small muted">Everyone asked has answered.</div>')
     +'<p class="set-note">Answers are kept after the form closes. Anything sent anyway after the patient-information check is marked.</p>';
@@ -13333,7 +13340,9 @@ function fillClick(a, el, v){
   if (a==='fq-type') { const q=S.fe.questions[Number(el.dataset.i)]; q.type=v; if ((v==='choice'||v==='checks') && !(q.options||[]).filter(Boolean).length) q.options=[]; render(); return true; }
   if (a==='ff-pick') { const q=S.ff.form.questions.find(x=>x.id===el.dataset.q); if (!q) return true;
     if (q.type==='checks') { const l=[].concat(S.ffA[q.id]||[]), i=l.indexOf(v); if (i>=0) l.splice(i,1); else l.push(v); S.ffA[q.id]=l; } else S.ffA[q.id]=S.ffA[q.id]===v?'':v; render(); return true; }
-  if (a==='ff-send') { const f=S.ff.form, miss=f.questions.find(q=>q.required && (Array.isArray(S.ffA[q.id])?!S.ffA[q.id].length:!String(S.ffA[q.id]||'').trim()));
+  if (a==='ff-send') { (S.ff.form.questions||[]).filter(q=>q.type==='photo').forEach(q=>{ const L=attList('ff:'+q.id).filter(x=>x.fid && !x.err); if (L.length) S.ffA[q.id]={ fid:L[L.length-1].fid, name:L[L.length-1].name, url:L[L.length-1].url }; });   // Dec 2
+    if ((S.ff.form.questions||[]).some(q=>q.type==='photo' && attBusy('ff:'+q.id))) { S.ffErr='Wait for the photo to finish uploading.'; render(); return true; }
+    const f=S.ff.form, miss=f.questions.find(q=>q.required && (Array.isArray(S.ffA[q.id])?!S.ffA[q.id].length:!String(S.ffA[q.id]||'').trim()));
     if (miss) { S.ffErr='Please answer: '+miss.label; render(); return true; }
     const send=ok=>{ S.ffBusy=true; S.ffErr=''; render();
       call('apiAnswerForm', f.id, S.ffA, !!ok).then(ans=>{ S.ffBusy=false; S.ff.answer=ans; S.fm=null; refreshHub(); render(); window.scrollTo(0,0); toast(ans.first?'Sent. Thank you!':'Changes saved'); })
@@ -13343,7 +13352,7 @@ function fillClick(a, el, v){
     send(false); return true; }
   if (a==='fa-remind') { el.disabled=true; call('apiRemindForm', S.fa.form.id).then(r=>{ S.fa.remindedToday=true; render(); toast('Reminded '+r.reminded+(r.reminded===1?' person':' people')); }).catch(e=>{ el.disabled=false; toast(errText(e)); }); return true; }
   if (a==='fa-csv') { const r=S.fa, qs=r.form.questions, rows=[['Name','Email','Answered','Last Changed'].concat(qs.map(q=>q.label))];
-    r.answers.forEach(x=>rows.push([x.name,x.email,x.answered_at,x.updated_at].concat(qs.map(q=>Array.isArray(x.answers[q.id])?x.answers[q.id].join('; '):(x.answers[q.id]||'')))));
+    r.answers.forEach(x=>rows.push([x.name,x.email,x.answered_at,x.updated_at].concat(qs.map(q=>{ const v=x.answers[q.id]; return Array.isArray(v)?v.join('; '):v && typeof v==='object'?(v.name||'Photo'):(v||''); }))));   // Dec 2: a photo answer is its file name
     const blob=new Blob([rows.map(row=>row.map(c=>csvCell(c)).join(',')).join('\r\n')], { type:'text/csv' }), l=document.createElement('a'); l.href=URL.createObjectURL(blob);
     l.download=(r.form.title.replace(/[^\w .-]+/g,'').trim()||'answers')+' - '+S.data.today+'.csv'; document.body.appendChild(l); l.click(); setTimeout(()=>{ URL.revokeObjectURL(l.href); l.remove(); }, 1000); return true; }
   return false;
