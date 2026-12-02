@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"0e8f020-stg","staging":true};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle-staging.operations-6b3.workers.dev","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"da3f843-stg","staging":true};document.documentElement.classList.add('web');</script>
 <script>(function () {
   var L = window.localStorage, P = 'stg:';
   var mine = function () { return Object.keys(L).filter(function (k) { return k.indexOf(P) === 0; }); };
@@ -3534,6 +3534,8 @@ const SAMPLE_COVERS={
   st_clock:'Mock STF.boot timeClock on: the Time Clock card on the sample Staff Home (?as=staff)',
   st_read:'Mock ups: a pinned policy post that needs I\u2019ve Read This, seen by staff in Updates (?as=staff)',
   st_dm:'Mock chatRooms: Chat › New Message lists the sample team for staff (?as=staff)',
+  upvideo:'Mock Updates composer: ＋ Add a Library Video lists the Library\'s videos (the sample has none, so it says how to add one)',
+  trcert:'Mock Training: a finished course has View Certificate (print view)',
   schedmore:'Mock schedule: a shift\'s Repeat Every Week adds drafts in memory; Print shows the week on one page',
   timerules:'Mock Time Clock Settings › Rules (auto clock-out, not-clocked-in reminder) saves in memory; a teammate\'s timesheet has Clock In Now / Clock Out Now; Payday has Download Everyone\'s Timesheets',
   chatmanage:'Mock chat: search at the top; Forward in the message menu; Group (rename, add, leave) in Holiday Party Planning; Channel › Announcement Channel for approvers (in memory)',
@@ -5384,7 +5386,9 @@ function isImg(u){ return /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u) || /googleuser
 function updCard(u, compact){
   const pub=u.publisher || nameOf(u.author), lead=!!u.stats;
   const imgs=(u.images||[]).filter(i=>!i.fid).map(i=>isImg(i.url) ? '<img class="up-img" src="'+esc(i.url)+'" alt="'+esc(i.name||'Picture')+'" loading="lazy">' : '<a class="linkbtn" href="'+esc(i.url)+'" target="_blank" rel="noopener">Open the Picture ›</a>').join('')
-    +attShowHtml((u.images||[]).concat(u.files||[]), 'up');   // Dec 2: uploaded photos and files
+    +attShowHtml((u.images||[]).concat(u.files||[]), 'up')   // Dec 2: uploaded photos and files
+    +(u.videos||[]).map(v=>v.ok ? '<div class="up-video" id="upv-'+esc(u.id+'-'+v.lib)+'">'+(UPV[v.lib] && UPV[v.lib].url ? '<video src="'+esc(UPV[v.lib].url)+'" controls playsinline preload="metadata"></video>' : '<button type="button" class="btn ghost" data-act="upv-play" data-id="'+esc(v.lib)+'" data-box="'+esc(u.id+'-'+v.lib)+'">▶ '+esc(v.title)+(UPV[v.lib] && UPV[v.lib].pct!=null ? ' · '+Math.round(100*UPV[v.lib].pct)+'%' : '')+'</button>')+'</div>'
+      : '<p class="small muted">'+(v.gone?'A Library video that was removed.':'🎬 '+esc(v.title)+': in the Library for other teams.')+'</p>').join('');   // Dec 2 (Brayden): Library videos
   const files=(u.files||[]).filter(f=>!f.fid).map(f=>'<a class="up-file" href="'+esc(f.url)+'" target="_blank" rel="noopener">📎 '+esc(f.name||f.url.replace(/^https:\/\//,'').slice(0,40))+'</a>').join('');
   const ack=u.ack==='yes' && u.status==='published' && u.author!==S.data.me ? (u.acked ? '<p class="up-ack done">✓ You confirmed you read this '+esc(updWhen(u.acked))+'</p>' : '<div class="up-ack"><span>Please confirm you\'ve read this.</span><button type="button" class="btn primary sm" data-act="up-ack" data-id="'+esc(u.id)+'">I\'ve Read This</button></div>') : '';
   const badge=u.kind==='recognition' && u.badge ? '<span class="up-badge">'+((BADGES.find(b=>b[0]===u.badge)||[])[1]||'🏅')+' '+esc(u.badge)+(u.for_people?' · '+esc(listNames(String(u.for_people).split(',').map(s=>s.trim()).filter(Boolean).map(firstName))):'')+'</span>' : '';
@@ -5404,6 +5408,26 @@ function updCard(u, compact){
     +(compact?'':'')+'</article>';
 }
 const UP_REACTS=['👍','😂','🎉','😮','🙏'];   // Dec 2 (parity sweep): with ♥, the reactions Connecteam had
+// Dec 2 (Brayden): a Library video in an update loads when tapped (it can be large), in parts, like the Library's own player.
+const UPV={};
+async function upvPlay(id, box){
+  const V=UPV[id]=UPV[id]||{ pct:0 }; if (V.busy || V.url) return; V.busy=true;
+  const paint=()=>{ const el=document.getElementById('upv-'+box); if (!el) return; el.innerHTML=V.url ? '<video src="'+esc(V.url)+'" controls playsinline preload="metadata" autoplay></video>' : V.err ? '<p class="small">'+esc(V.err)+'</p>' : '<p class="small muted">Loading the video… '+Math.round(100*(V.pct||0))+'%</p>'; };
+  paint();
+  try { const parts=[]; let start=0, mime='video/mp4';
+    for (let i=0;i<40;i++) { const r=await call('apiLibraryMedia', id, start); mime=r.mime||mime;
+      if (r.b64) { const bin=atob(r.b64), u8=new Uint8Array(bin.length); for (let k=0;k<bin.length;k++) u8[k]=bin.charCodeAt(k); parts.push(u8); }
+      V.pct=r.total ? Math.min(1,(r.end+1)/r.total) : 1; paint(); if (!r.b64 || r.end+1>=r.total) break; start=r.end+1; }
+    V.url=URL.createObjectURL(new Blob(parts, { type:mime })); }
+  catch(e){ V.err=errText(e); }
+  V.busy=false; paint();
+}
+function upvPickSheet(){
+  const L=((S.lib&&S.lib.items)||[]).filter(x=>x.kind==='video'), have=((S.upE&&S.upE.item.videos)||[]).map(v=>v.lib);
+  return '<div class="grab"></div><div class="sheet-head"><button type="button" class="btn ghost sm" data-act="upv-back">Back</button><h3>Library Videos</h3><span></span></div>'
+    +(S.lib ? (L.length ? '<div class="set-card mrows">'+L.map(x=>'<button type="button" class="set-row" data-act="upv-pick" data-id="'+esc(x.id)+'"'+(have.indexOf(x.id)>=0?' disabled':'')+'><span>🎬 '+esc(x.title)+'<small>'+esc(x.section)+(x.visibility?' · '+esc(libVisLabel(x.visibility)):'')+'</small></span></button>').join('')+'</div>'
+      : '<p class="set-note">No videos in the Library yet. Add one there (Library › Add From Google Drive), then pick it here.</p>') : '<div class="skel" style="height:120px"></div>');
+}
 function updSeenSend(){ if (!S.upd || S.view!=='updates') return; const ids=(S.upd.feed||[]).filter(u=>!u.seen && u.author!==S.data.me).map(u=>u.id); if (!ids.length) return;
   (S.upd.feed||[]).forEach(u=>{ if (ids.indexOf(u.id)>=0) u.seen=true; }); S.data.updatesUnread=0; call('apiUpdateSeen', ids).catch(()=>{}); }
 // The Huddle tab's card: what's pinned and the newest few, with an unread count.
@@ -5444,6 +5468,8 @@ function upSheet(){
     +'<label for="up-body">Message</label><textarea id="up-body" rows="6" placeholder="What everyone should know">'+esc(x.body||'')+'</textarea>'
     +'<p class="small muted mt-s">Never patient names or health details. Alfred checks before it posts.</p>'
     +'<label>Photos and Files</label>'+attAreaHtml('up', 'update')   // Dec 2
+    +'<label>Library Videos</label><div class="att-items">'+(x.videos||[]).map((v,i)=>'<span class="att-item"><span class="att-ico">🎬</span><span class="att-name">'+esc(v.title||'Video')+'</span><button type="button" class="att-x" data-act="upv-rm" data-i="'+i+'" aria-label="Remove '+esc(v.title||'video')+'">×</button></span>').join('')+'</div>'
+    +'<button type="button" class="linkbtn att-add" data-act="upv-add">＋ Add a Library Video</button><p class="small muted">Plays inside the update for people who can see that video in the Library.</p>'   // Dec 2 (Brayden)
     +'<label for="up-imgs">Picture Links</label><textarea id="up-imgs" rows="2" placeholder="Picture or Google Drive links, one per line">'+esc((x.images||[]).filter(i=>!i.fid).map(i=>i.url).join('\n'))+'</textarea>'
     +'<label for="up-files">Attachment Links</label><textarea id="up-files" rows="2" placeholder="Name | link, one per line (Google Drive, a form…)">'+esc((x.files||[]).filter(f=>!f.fid).map(f=>(f.name?f.name+' | ':'')+f.url).join('\n'))+'</textarea>'
     +'<label>Send To</label><div class="chips" role="group">'+chip('up-aud','all','Everyone',!!A.all)+(U.offices||[]).map(o=>chip('up-aud','offices:'+o,o,has('offices',o))).join('')+'</div>'
@@ -5503,6 +5529,12 @@ function updClick(a, el, v){
   if (a==='up-new') { updLoad().then(()=>upNew()).catch(()=>upNew()); return true; }
   if (a==='up-go') { S.upGo=el.dataset.id; S.upTab='feed'; go('updates','Huddle'); return true; }
   if (a==='up-edit') { const u=updFind(el.dataset.id); if (u) upNew(JSON.parse(JSON.stringify(u))); return true; }
+  // Dec 2 (Brayden): Library videos in an update
+  if (a==='upv-play') { upvPlay(el.dataset.id, el.dataset.box); return true; }
+  if (a==='upv-add') { upRead(); S.sheet='upvpick'; if (!S.lib) libLoad(); renderSheet(); setTimeout(()=>{ if (S.sheet==='upvpick') renderSheet(); }, 1500); return true; }
+  if (a==='upv-back') { S.sheet='upedit'; renderSheet(); return true; }
+  if (a==='upv-pick') { const x=(S.lib.items||[]).find(i=>i.id===el.dataset.id); if (x) { const L=S.upE.item.videos=S.upE.item.videos||[]; if (!L.some(v=>v.lib===x.id)) L.push({ lib:x.id, title:x.title }); } S.sheet='upedit'; renderSheet(); return true; }
+  if (a==='upv-rm') { upRead(); (S.upE.item.videos||[]).splice(Number(el.dataset.i),1); renderSheet(); return true; }
   if (a==='up-react-pick') { S.upReactOpen=el.dataset.id; render(); return true; }   // Dec 2 (parity sweep): reactions
   if (a==='up-react') { const u=updFind(el.dataset.id), e=v; S.upReactOpen=null; if (!u) return true; const L=u.reacts=u.reacts||[], r=L.find(x=>x.emoji===e);
     if (r && r.mine) { r.n--; r.mine=false; if (!r.n) L.splice(L.indexOf(r),1); } else if (r) { r.n++; r.mine=true; } else L.push({ emoji:e, n:1, mine:true, who:[firstName(S.data.me)] });
@@ -5532,9 +5564,9 @@ function updClick(a, el, v){
 // "＋ Recognize" on Updates (sheet 'recog'): who, a badge (Hungry, Humble, People Smart, Milestone, Work Anniversary) and a few
 // words; posted to the feed through the guard. Team Settings › Work Anniversaries (view 'anniv') keeps start dates so
 // anniversaries post themselves on the day (Team Setting "Anniversary Posts").
-const BADGES=[['Hungry','🔥'],['Humble','🤝'],['People Smart','💡'],['Milestone','🎯'],['Work Anniversary','🎉'],['Promotion','⭐'],['New Role','🧭'],['Project Completed','🏁'],['Retirement','🌅'],['Other','🎯']];
+const BADGES=[['Hungry','🔥'],['Humble','🤝'],['People Smart','💡'],['Milestone','🎯'],['Good Job','👏'],['Team Player','🙌'],['Rock Star','🌟'],['Above and Beyond','🚀'],['Great Leadership','🧭'],['Patient Favorite','💙'],['Well Done','✅'],['Work Anniversary','🎉'],['Promotion','⭐'],['New Role','🧭'],['Project Completed','🏁'],['Retirement','🌅'],['Other','🎯']];
 // Dec 1 (one source): anniversaries come from People › start_date, so the picker has the core values and Milestone (with its kind).
-const BADGE_PICK=['Hungry','Humble','People Smart','Milestone'], MILESTONE_KINDS=['Promotion','New Role','Project Completed','Retirement','Other'];
+const BADGE_PICK=['Hungry','Humble','People Smart','Milestone','Good Job','Team Player','Rock Star','Above and Beyond','Great Leadership','Patient Favorite','Well Done'],   /* Dec 2 (Brayden): + ready-made badges */ MILESTONE_KINDS=['Promotion','New Role','Project Completed','Retirement','Other'];
 function recOpen(){ S.recE={ who:[], badge:'', kind:'', body:'' }; S.sheet='recog'; showSheet(); }
 function recSheet(){
   const E=S.recE, chip=(act,v,l,on)=>'<button type="button" class="'+(on?'on':'')+'" data-act="'+act+'" data-val="'+esc(v)+'" aria-pressed="'+!!on+'">'+l+'</button>';
@@ -5542,7 +5574,7 @@ function recSheet(){
     +'<div class="form"><label>Who</label><div class="chips" role="group">'+(S.data.people||[]).filter(p=>p.email!==S.data.me).map(p=>chip('rec-who', p.email, esc(firstName(p.email)), E.who.indexOf(p.email)>=0)).join('')+'</div>'
     +'<label>Badge</label><div class="chips" role="group">'+BADGES.filter(b=>BADGE_PICK.indexOf(b[0])>=0).map(([b,i])=>chip('rec-badge', b, i+' '+esc(b), E.badge===b)).join('')+'</div>'
     +(E.badge==='Milestone' ? '<div class="chips mt-s" role="group" aria-label="Kind of milestone">'+MILESTONE_KINDS.map(k=>chip('rec-kind', k, ((BADGES.find(b=>b[0]===k)||[])[1]||'')+' '+esc(k), E.kind===k)).join('')+'</div>' : '')
-    +'<p class="small muted mt-s">Hungry, Humble and People Smart are our core values. Work anniversaries post themselves.</p>'
+    +'<p class="small muted mt-s">Hungry, Humble and People Smart are our core values; the rest are ready-made thank-yous. Work anniversaries post themselves.</p>'
     +'<label for="rec-body">What They Did</label><textarea id="rec-body" rows="4" placeholder="Stayed late to help Prescott Valley finish the sterilization audit…">'+esc(E.body)+'</textarea>'
     +'<p class="small muted mt-s">Goes to everyone in Updates. Never patient names or health details.</p></div>';
 }
@@ -5762,7 +5794,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>.sh-out{display:block;font
   +'.att-name small{font-weight:400;color:var(--muted)}.att-x{border:0;background:none;color:var(--muted);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}.att-add{display:inline-block;margin:8px 0 4px}'
   +'.att-show{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.att-photo img{display:block;max-width:100%;width:auto;height:auto;max-height:320px;border-radius:12px;background:var(--field)}'
   +'.att-show.chat .att-photo img{max-width:220px;max-height:220px}.att-file{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-weight:600;font-size:var(--fs-sub);text-decoration:none;color:inherit;background:var(--card)}'
-  +'.chat-find{margin:8px 0 4px}.chat-find input{width:100%}'
+  +'.up-video{margin:8px 0}.up-video video{display:block;width:100%;max-height:60vh;border-radius:12px;background:#000}.chat-find{margin:8px 0 4px}.chat-find input{width:100%}'
   +'.chat-reacts{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.chat-msg.mine .chat-reacts{justify-content:flex-end}.chat-react{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 8px;font-size:var(--fs-sub);min-height:28px;cursor:pointer}.chat-react.on{border-color:var(--primary);font-weight:600}'
   +'.chat-pins{display:flex;flex-direction:column;gap:4px;margin:8px 0}.chat-pin{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;text-align:left;font-size:var(--fs-sub);cursor:pointer;overflow-wrap:anywhere}.chat-msg.flash .chat-b{outline:2px solid var(--gold,#C6A85C)}.chat-react-pick button{font-size:20px}'
   +'.chat-quote{display:block;border-left:3px solid var(--gold,#C6A85C);padding:2px 0 2px 8px;margin:2px 0 6px;font-size:var(--fs-sub);color:var(--muted);text-align:left}.chat-quote b{color:inherit}'
@@ -7216,6 +7248,7 @@ function renderSheetBody(){
   if (S.sheet==='hireoffer' && S.hireF) { el.innerHTML=hireOfferSheet(); el.scrollTop=top; return; }
   if (S.sheet==='hirehire' && S.hireH) { el.innerHTML=hireHireSheet(); el.scrollTop=top; return; }
   if (S.sheet==='upedit' && S.upE) { el.innerHTML=upSheet(); el.scrollTop=top; return; }
+  if (S.sheet==='upvpick' && S.upE) { el.innerHTML=upvPickSheet(); el.scrollTop=top; return; }   // Dec 2 (Brayden)
   if (S.sheet==='upstats') { el.innerHTML=upStatsSheet(); el.scrollTop=top; return; }
   if (S.sheet==='recog' && S.recE) { el.innerHTML=recSheet(); el.scrollTop=top; return; }
   if (S.sheet==='chatnew' && S.chatNew) { el.innerHTML=chatNewSheet(); el.scrollTop=top; return; }
@@ -12776,8 +12809,29 @@ function renderCourse(m){
       +'<button type="button" class="btn primary mt-m" data-act="tr-submit"'+(S.qBusy?' disabled':'')+'>'+(S.qBusy?'Checking…':'Submit Answers')+'</button>';
     else h+='<button type="button" class="btn primary mt-m" data-act="tr-done">I\'ve Finished This Course</button>';
   } else if (t && t.status==='waiting_live') h+='<div class="set-card set-pad mt-m small">You passed the quiz. This training finishes at the live session with '+esc(c.trainer_name)+'; your manager will tell you when.</div>';
-  else if (t && t.status==='complete') h+='<div class="set-card set-pad mt-m small">Done'+(t.score?' with '+esc(t.score)+'%':'')+'. Your record is kept for 6 years.</div>';
+  else if (t && t.status==='complete') h+='<div class="set-card set-pad mt-m small">Done'+(t.score?' with '+esc(t.score)+'%':'')+'. Your record is kept for 6 years.</div><button type="button" class="btn ghost mt-s" data-act="tr-cert">View Certificate</button>';   // Dec 2 (parity sweep)
   m.innerHTML=h+'</div>';
+}
+// Dec 2 (Connecteam parity): a completion certificate to print or save as a PDF, from the training record.
+function trCertHtml(c, t){
+  const day=fmtDate(String(t.completed_at||'').slice(0,10),{month:'long',day:'numeric',year:'numeric'});
+  return '<div style="border:6px double #0A345A;padding:36px 28px;text-align:center;font-family:Georgia,serif;color:#0A345A">'
+    +'<div style="letter-spacing:.2em;font-size:12px;text-transform:uppercase;color:#8a7440">Prescott &amp; Prescott Valley Endodontic Associates</div>'
+    +'<h1 style="font-size:30px;margin:18px 0 6px">Certificate of Completion</h1><div style="width:80px;height:2px;background:#C6A85C;margin:0 auto 18px"></div>'
+    +'<p style="margin:0 0 6px;font-size:14px">This certifies that</p><p style="font-size:26px;margin:0 0 6px"><b>'+esc(t.name||nameOf(S.data.me))+'</b></p>'
+    +(t.job_title?'<p style="margin:0 0 14px;font-size:13px;color:#444">'+esc(t.job_title)+'</p>':'')
+    +'<p style="margin:0 0 6px;font-size:14px">completed</p><p style="font-size:20px;margin:0 0 14px"><b>'+esc(c.title||t.course_title)+'</b></p>'
+    +'<p style="margin:0;font-size:14px">on '+esc(day)+(t.score?' with a quiz score of '+esc(t.score)+'%':'')+'</p>'
+    +(t.trainer_name?'<p style="margin:14px 0 0;font-size:13px;color:#444">Trainer: '+esc(t.trainer_name)+(t.trainer_quals?', '+esc(t.trainer_quals):'')+'</p>':'')
+    +(t.content_summary?'<p style="margin:14px auto 0;max-width:520px;font-size:12px;color:#555">'+esc(t.content_summary)+'</p>':'')+'</div>';
+}
+function trCert(){
+  const r=S.crs; if (!r || !r.mine || r.mine.status!=='complete') return;
+  closeReport();
+  const el=document.createElement('div'); el.id='report'; el.className='report-screen'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Certificate');
+  el.innerHTML='<div class="rp-bar"><button type="button" class="btn ghost sm" data-act="report-close">Close</button><b>Certificate</b><button type="button" class="btn primary sm" data-act="report-print">Print</button></div><div class="rp-paper">'+trCertHtml(r.course, r.mine)+'</div>';
+  document.body.appendChild(el); document.body.classList.add('printing-report');
+  motion(el, [{ transform:'translateY(100%)' }, { transform:'none' }], { duration:420, easing:EASE.ios });
 }
 // Course editor (approvers). S.ce is the course being edited (lessons and quiz with answers).
 function trBlank(){ return { title:'', summary:'', lessons:[{ kind:'text', title:'', body:'' }], quiz:[], pass_pct:80, due_days:14, refresh_months:0, audience:{ roles:[], teams:[], offices:[] }, live_required:false, trainer_name:'', trainer_quals:'' }; }
@@ -12864,6 +12918,7 @@ function trainClick(a, el, v){
     S.qBusy=true; render(); call('apiSubmitQuiz', S.crs.course.id, q.map((x,i)=>S.qa[i])).then(r=>{ S.qBusy=false; S.qres=r; if (r.passed) { S.crs.mine.status=r.status; S.crs.mine.score=String(r.score); if (r.status==='complete') S.crs.mine.completed_at=S.data.today; S.tr=null; refreshHub();
         toast(r.status==='complete'?'Passed with '+r.score+'%. Done!':'Passed with '+r.score+'%. The live session finishes it.'); } render(); window.scrollTo(0, r.passed?0:document.body.scrollHeight); })
       .catch(e=>{ S.qBusy=false; render(); toast(errText(e)); }); return true; }
+  if (a==='tr-cert') { trCert(); return true; }   // Dec 2 (parity sweep)
   if (a==='tr-done') { call('apiCompleteCourse', S.crs.course.id).then(r=>{ S.crs.mine.status=r.status; S.crs.mine.completed_at=S.data.today; S.tr=null; refreshHub(); render(); toast('Done!'); }).catch(e=>toast(errText(e))); return true; }
   if (a==='tr-csv') { trCsv(); return true; }
   if (!ce && a.indexOf('ce-')===0) return true;
@@ -14178,7 +14233,7 @@ function makeMock(REAL){
       Mock && Mock._asStaff ? { canEditAll:false, canPost:!!Mock._asLead, canPin:!!Mock._asLead, lead:true, publishers:[], offices:['Prescott Valley'], teams:['Dental Assistants'] } : {}),
     apiFileStart:f=>({ mock:true, id:'mf'+Date.now()+Math.floor(Math.random()*1000), parts:1, part:1048576, exp:Date.now()+1800000, sig:'' }),   // Dec 2: nothing is uploaded in sample mode
     apiSaveUpdate:x=>{ let u=ups.find(z=>z.id===x.id); if (!u) { u=UP('u'+Date.now(), { author:upWho(), status:'draft', published_at:'' }); ups.push(u); }
-      ['title','body','images','files','audience','publisher','pinned','ack','publish_at','kind','badge','for_people'].forEach(k=>{ if (x[k]!=null) u[k]=x[k]; });
+      ['title','body','images','files','audience','publisher','pinned','ack','publish_at','kind','badge','for_people','videos'].forEach(k=>{ if (x[k]!=null) u[k]=x[k]; }); if (x.videos) u.videos=x.videos.map(v=>Object.assign({ ok:true }, v));   // Dec 2: Library videos
       if (x.poll && x.status!=='draft' && typeof textProblem==='function' && !x.guardOk) { const t=textProblem(x.poll.question+'\n'+(x.poll.options||[]).join('\n')); if (t) throw new Error('GUARD:'+t.kind+':'+t.reason); }
       PL.saveFor(u.id, x.poll);   // Dec 2
       if (x.status==='published' && u.status!=='published') u.published_at=today+' '+new Date().toTimeString().slice(0,5); u.status=x.status||u.status; return upOut(u); },
