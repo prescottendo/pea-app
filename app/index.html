@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"b97926b-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
+<script>window.HUDDLE_WEB={"api":"https://huddle.operations-6b3.workers.dev/api","clientId":"473377418367-cqmmnfum4kshq16973m4sj2jqqfa55p0.apps.googleusercontent.com","build":"7f13cd4-cf","push":{"config":{"apiKey":"AIzaSyBON-0KvTXPD_MV6ykhYvCoBRiECEHyE9c","authDomain":"huddle-e2548.firebaseapp.com","projectId":"huddle-e2548","storageBucket":"huddle-e2548.firebasestorage.app","messagingSenderId":"554653922065","appId":"1:554653922065:web:87de53b4cb11b36835d2b0"},"vapidKey":"BHKeDoBmW7vL-qAT3ocyTaMaZ27Ca66jvQtTes2NC4CPoWFiPBJcga7wVd-RD1IuyhBki0oKXwPBGSNq002s8o8"}};document.documentElement.classList.add('web');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The fonts load without holding up the first paint; the page shows in the phone's own font for a moment if needed. -->
@@ -3021,7 +3021,7 @@ function morph(fn, kind){
   catch (err) { S.vt=null; fn(); }
 }
 // Where a screen sits, left to right, so a tab change knows which way to slide.
-const NAV_ORDER={ home:-1, staffhome:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4, password:4, people:4, audit:4, directory:4, events:4, myprofile:4, training:4, course:4, courseedit:4, trrecords:4, forms:4, formsign:4, formfill:4, formanswers:4, polls:4, polledit:4, formedit:4, formsigs:4, journeys:4, journeyedit:4, automations:4 };
+const NAV_ORDER={ home:-1, staffhome:-1, mine:0, team:0, review:2, marketing:3.5, meetings:3, live:3, more:4, requests:4, deleted:4, settings:4, teamset:4, admin:4, password:4, people:4, audit:4, directory:4, events:4, myprofile:4, training:4, course:4, courseedit:4, trrecords:4, forms:4, formsign:4, formfill:4, formanswers:4, polls:4, polledit:4, smstext:4, formedit:4, formsigs:4, journeys:4, journeyedit:4, automations:4 };
 const BOTTOM_TABS={ home:1, mine:1, team:1, meetings:1, marketing:1 };
 const TAB_VIEWS={ home:'Huddle', mine:'Tasks', team:'Tasks', meetings:'Meetings', marketing:'Marketing', review:'Review' };
 // Your initials (header on computers, title row on phones) open your page; a gold dot means meeting tasks wait in Review.
@@ -3269,6 +3269,7 @@ function renderPage(){
   if (S.view==='formfill') return done(renderFormFill(m));   // Dec 2: fill-in forms
   if (S.view==='polls') return done(renderPolls(m));   // Dec 2: polls
   if (S.view==='polledit') return done(renderPollEdit(m));
+  if (S.view==='smstext') return done(renderSmsText(m));   // Dec 2: emergency texts
   if (S.view==='formanswers') return done(renderFormAnswers(m));
   if (S.view==='journeys') return done(renderJourneys(m));   // Dec 1 (Phase 3b)
   if (S.view==='journeyedit') return done(renderJourneyEdit(m));
@@ -3514,6 +3515,7 @@ const SAMPLE_COVERS={
   nfctags:'Mock NFCT: Admin Tools › Office Tags has the Prescott front desk tag set up and a Prescott Valley sticker "just tapped" waiting with Add This Tag; typing a serial, editing and removing work',
   automations:'Mock AUT: the ready-made five (New Hire and Credentials on, Anniversary on, One-on-Ones off, Timesheet waiting for the clock) and Becky\'s 30-Day Check-In waiting for approval; Ask Alfred adds one (a pay request is explained)',
   journeys:'Mock JRN: Rosa\'s Welcome to the Team plan (starts in 2 days; steps for her, Erin and an approver; the handbook and Hand Hygiene steps link to Forms and Training), Owen\'s leaving checklist half done; ?as=staff shows Rosa\'s first 90 days; staging starts Rosa\'s journey',
+  smstext:'Mock apiSmsPreview/apiSmsSend: a staging-style preview (3 agreed, 1 replied STOP, 1 not yet, 1 without a cell) and one sample send in Sent',
   polls:'Mock PL: an anonymous poll waiting on the Huddle tab (results for everyone, 3 votes), a closed named one (who picked what for approvers), and one on the New Phone Hours update; Polls › ＋ New Poll and Add a Poll in the composer',
   st_poll:'Mock PL: the holiday-party poll waits on the sample Staff Home for Rosa; vote to see the results (?as=staff)',
   fillforms:'Mock FRM: a live sample fill-in form (Holiday Party T-Shirts and Bio: short answer, multiple choice, checkboxes, long answer); Maria and Tom answered, three waiting; Answers shows the counts, the bios, Remind and the CSV',
@@ -3621,7 +3623,7 @@ const SAMPLE_COVERS={
   pulse:'Huddle tab: the Monthly Pulse card (sample: this month unanswered); Team Settings › Monthly Pulse Results shows made-up months',
   adminstatus:'Admin Tools › Status reads the sample counts'
 };
-const TIP_ACTS={ 'poll-vote':'st_poll', 'pe-post':'polls', 'fm-new-fill':'fillforms', 'fq-add':'fillforms', 'ff-send':'st_fill', 'nfc-save':'nfctags', 'hire-op-save':'hiring', 'hire-card-save':'hiring', 'hire-stage':'hiring', 'rel-banner':'statusmsg', 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
+const TIP_ACTS={ 'sms-send':'smstext', 'poll-vote':'st_poll', 'pe-post':'polls', 'fm-new-fill':'fillforms', 'fq-add':'fillforms', 'ff-send':'st_fill', 'nfc-save':'nfctags', 'hire-op-save':'hiring', 'hire-card-save':'hiring', 'hire-stage':'hiring', 'rel-banner':'statusmsg', 'mp-save':'st_profile', 'st-invite':'invite', 'au-ask':'automations', 'au-approve':'automations', 'jr-start':'journeys', 'jr-step':'journeys', 'fm-new':'forms', 'fe-approve':'forms', 'tr-alfred':'training', 'tr-new':'training', 'tm-event':'teamhub', 'tm-person':'teamhub', 'alf-mic':'record', 'alf-send':'alfred', 'sm-set':'statusmenu', 'search-open':'search', 'sortfilter':'filter', 'report-from-sf':'report', 'team-report':'report',
   'prep-open':'prep', 'm-search':'mtgsearch', 'topic-add':'parking', 'pick-up':'pickup', 'off-open':'office', 'slip-copy':'slip', 'slip-plan':'slip', 'tsound':'sounds', 'rv-move-rest':'moverest', 'mic-pill':'autolisten', 'sample':'sampledata', 'text-size':'textsize', 'tc-punch':'timeclock', 'sh-claim':'schedule', 'pd-open':'payday', 'pd-gusto':'payday', 'sh-sched':'schedule', 'sample-on':'sampledata', 'coach-sample':'sampledata', 'post-approve':'postapprove', 'approve-all':'reviewready', 'rv-owner':'reviewready', 'tc-save':'touch', 'tc-new':'touch', 'tc-new-doc':'touch', 'rc-ask':'reach', 'rc-done':'reach', 'rc-notnow':'reach', 'rp-set':'repeat', 'rp-start':'repeat', 'ck-save':'checks', 'ck-export':'checks', 'cred-save':'creds', 'up-post':'updates', 'up-new':'updates', 'up-ack':'updates', 'dec-tell':'announce', 'task-tell':'announce', 'rec-post':'recognize', 'rec-new':'recognize', 'chat-send':'chat', 'chat-new':'chat', 'mc-decide':'meetchange', 'mtg-agenda':'meetchange' };
 function markUsed(f){ if (!f || MOCK) return; const cur=pref('lt-used','').split(',').filter(Boolean); if (cur.indexOf(f)>=0) return; cur.push(f); setPref('lt-used', cur.join(',')); }
 function tipTrack(a, v, el){
@@ -7826,6 +7828,7 @@ function adminToolsHtml(){
   const A=S.admin=S.admin||{out:{}};
   const sb=S.banner!==undefined ? S.banner : S.data.banner;
   return '<h3 class="set-sec">When Something Goes Wrong</h3><div class="set-card">'   // Dec 1 (reliability)
+    +(newOn() ? '<button type="button" class="set-row" data-act="go" data-view="smstext" data-back="Admin Tools"><span>Emergency Text<small>A text message to the team\'s cell phones, e.g. a closure</small></span><span class="chev" aria-hidden="true">›</span></button>' : '')   // Dec 2
     +'<button type="button" class="set-row" data-act="rel-banner"><span>Status Message<small>'+(sb&&sb.text?'Showing: '+esc(sb.text):'A short notice on every phone and the sign-in screen')+'</small></span><span class="chev" aria-hidden="true">›</span></button>'
     +'<button type="button" class="set-row" data-act="go" data-view="backups" data-back="Admin Tools"><span>Backups and Export<small>Daily backups, Export Everything to Drive, restore</small></span><span class="chev" aria-hidden="true">›</span></button></div>'
     +staffAppHtml()+'<h3 class="set-sec">Tools</h3>'   // Dec 1: Staff App, People and Audit Log
@@ -11930,6 +11933,8 @@ function switchChanged(a, el){
   if (a==='je-active') { if (S.je) S.je.active=el.checked; return; }   // Dec 1 (Phase 3b)
   if (a==='fm-consent') { S.fsOk=el.checked; return; }   // Dec 1 (Phase 3c)
   if (a==='fe-resign') { if (S.fe) S.fe.resign=el.checked; return; }
+  if (a==='mp-sms') { S.mp=S.mp||Object.assign({}, S.data.myProfile||{}); S.mp.sms_ok=el.checked; return; }   // Dec 2: emergency texts
+  if (a==='sms-paper') { if (S.stf) S.stf.sms_paper=el.checked; return; }
   if (a==='up-poll' && S.upE) { upRead(); S.upE.item.poll=el.checked ? (S.upE.item.poll||{ question:'', options:[], anon:true, results:'approvers' }) : null; renderSheet(); return; }   // Dec 2
   if (a==='pe-anon' && S.pe) { S.pe.anon=el.checked; return; }
   if (a==='fq-req') { const q=S.fe && S.fe.questions && S.fe.questions[Number(el.dataset.i)]; if (q) q.required=el.checked; return; }   // Dec 2
@@ -12548,6 +12553,9 @@ function stPersonSheet(){
   else if (!staff) h+='<div class="set-card set-pad"><p class="small">'+esc(p.title||'')+'</p><p class="small muted">'+(p.access==='marketing'?'Marketing':'Leadership')+' names and roles are changed on the People tab of the Google Sheet.</p></div>'
     +'<div class="form mt-m">'+stExtraFields(f)+'</div>';
   if (f.link) h+=stLinkBox(f.link);
+  if (!off && newOn()) h+='<h3 class="set-sec">Emergency Texts</h3><div class="form"><label for="stf-cell">Personal Cell</label><input type="text" id="stf-cell" data-stf="cell" inputmode="tel" value="'+esc(f.cell||'')+'" placeholder="From their form"></div>'
+    +'<div class="set-card mt-s">'+switchRow('sms-paper', !!f.sms_paper, 'Agreed to Emergency Texts', p.sms_ok && !/^paper/.test(p.sms_ok) ? 'They agreed in Huddle (My Profile)' : 'They signed the paper form')+'</div>'
+    +(p.sms_stop ? '<p class="set-note">Replied STOP ('+esc(String(p.sms_stop).slice(5, 15))+'): no texts until they reply START.</p>' : '');   // Dec 2
   const acts=[];
   if (staff && p.status==='not invited') acts.push('<button type="button" class="set-row" data-act="st-resend"><span>Send Invitation<small>An email with their link to join Huddle</small></span></button>');   // Dec 1: added without an invitation (import)
   if (staff && p.status==='invited') acts.push('<button type="button" class="set-row" data-act="st-resend"><span>Send the Invitation Again<small>A new email and link; earlier links stop working</small></span></button>',
@@ -12558,7 +12566,7 @@ function stPersonSheet(){
   if (acts.length) h+='<div class="set-card mt-l">'+acts.join('')+'</div>';
   return h;
 }
-function stOpenPerson(email){ const p=stPerson(email); if (!p) return; S.pe={ email:email }; S.stf={ name:p.name, title:p.title, team:p.team, office:p.office, manager:p.manager, access:p.access, phone:p.phone, start_date:p.start_date }; S.sheet='stperson'; showSheet(); }
+function stOpenPerson(email){ const p=stPerson(email); if (!p) return; S.pe={ email:email }; S.stf={ name:p.name, title:p.title, team:p.team, office:p.office, manager:p.manager, access:p.access, phone:p.phone, start_date:p.start_date, cell:p.cell||'', sms_paper:!!p.sms_ok }; S.sheet='stperson'; showSheet(); }
 function stOpenInvite(pre){ if (!S.ppl) { stLoadPeople(); toast('One moment: loading the team list.'); return; } S.stf=Object.assign({ access:'staff' }, pre||{}); S.sheet='stinvite'; showSheet(); setTimeout(()=>{ const i=document.getElementById('stf-name'); if (i && !isPhone()) i.focus(); }, 300); }
 function stFail(e){ if (!S.stf) return; S.stf.busy=false; S.stf.err=errText(e); renderSheet(); }
 function stCopy(text){
@@ -12676,7 +12684,7 @@ function staffClick(a, el, v){
   if (a==='st-person-save') {
     const f=S.stf; if (!f || f.busy) return true; f.busy=true; f.err=''; renderSheet();
     const pp=stPerson(S.pe.email), isStaff=pp && (pp.access==='staff'||pp.access==='lead');
-    call('apiSavePersonInfo', S.pe.email, Object.assign({ phone:f.phone||'', start_date:f.start_date||'' }, isStaff ? { name:f.name, title:f.title||'', team:f.team||'', office:f.office||'', manager:f.manager||'', access:f.access||'staff' } : {}))
+    call('apiSavePersonInfo', S.pe.email, Object.assign({ phone:f.phone||'', start_date:f.start_date||'' }, newOn() ? { cell:f.cell||'', sms_paper:!!f.sms_paper } : {}, isStaff ? { name:f.name, title:f.title||'', team:f.team||'', office:f.office||'', manager:f.manager||'', access:f.access||'staff' } : {}))
       .then(r=>{ S.ppl.people=r.people; S.audit=null; closeSheet(); toast('Saved'); }).catch(stFail);
     return true;
   }
@@ -12728,12 +12736,12 @@ function teamOn(){ return !!(S.data && S.data.hub) && newOn(); }
 // newOn: false, and leadership (Ashley too) sees the Huddle they had before the staff and Connecteam work: none of these cards,
 // rows, settings or screens. Leadership Preview or higher turns them all on. The server's twin is newOn_() in Code.gs.
 function newOn(){ return !(S.data && S.data.newOn===false); }
-const GUIDE_NEW=['team','training','forms','polls','onboarding','automations','updates','chat','time-clock','iphone','compliance','mileage','pulse','issues','library','help','whos-out','hiring','credentials','staff-work','translate'];   // the guide's sections for them (Code.gs GUIDE_NEW_)
+const GUIDE_NEW=['team','training','forms','polls','onboarding','automations','updates','chat','time-clock','iphone','compliance','mileage','pulse','issues','library','help','whos-out','hiring','credentials','staff-work','translate','emergency-text'];   // the guide's sections for them (Code.gs GUIDE_NEW_)
 // Dec 2: the server's STAFF_FEATURES_ registry is the list; the bootstrap sends it (S.data.wait) while the switch is Off. These two
 // are the preview's copy (sample data has no server); test "registry:" keeps them equal to it.
 const NEW_VIEWS=['directory','events','myprofile','training','course','courseedit','trrecords','forms','formsign','formedit','formsigs','formfill','formanswers','polls','polledit',
   'journeys','journeyedit','automations','updates','anniv','chat','room','time','timeset','timeteam','timetoday','payday','schedule','nfctags','checks','checkset','mileage','pulse',
-  'contacts','library','libdoc','help','hiring','creds'];
+  'contacts','library','libdoc','help','hiring','creds','smstext'];
 function waitViews(){ return (S.data && S.data.wait && S.data.wait.views) || NEW_VIEWS; }
 function waitGuide(){ return (S.data && S.data.wait && S.data.wait.guide) || GUIDE_NEW; }
 const NEW_KINDS=['events','training','nudges','updates','chat','time','checks','helpdesk','hiring','creds'];   // the Notifications switches that wait (Code.gs NEW_KINDS_)
@@ -12741,7 +12749,7 @@ function waitKinds(){ return (S.data && S.data.wait && S.data.wait.kinds) || NEW
 // Dec 1 (post-merge walk): while Admin Tools › Staff App is Off the server refuses these pages, so they say why (and where to
 // turn it on) instead of "Couldn't Load … Check your connection". The ring is read from S.data.staffApp, which the switch updates.
 const TEAM_VIEWS={ directory:'Directory', events:'Events', training:'Training', course:'Training', courseedit:'Training', trrecords:'Training Records',
-  forms:'Forms', formsign:'Forms', formedit:'Forms', formsigs:'Forms', formfill:'Forms', formanswers:'Forms', polls:'Polls', polledit:'Polls', journeys:'Onboarding', journeyedit:'Onboarding', automations:'Automations' };
+  forms:'Forms', formsign:'Forms', formedit:'Forms', formsigs:'Forms', formfill:'Forms', formanswers:'Forms', polls:'Polls', polledit:'Polls', smstext:'Emergency Text', journeys:'Onboarding', journeyedit:'Onboarding', automations:'Automations' };
 function teamClosed(){ return !staffOnly() && !mkOnly() && ((S.data && S.data.staffApp) || {}).ring==='off'; }
 function renderTeamClosed(m){
   m.innerHTML='<div class="settings">'+backLink()+'<div class="head-row"><h2>'+TEAM_VIEWS[S.view]+'</h2></div>'
@@ -12864,6 +12872,8 @@ function renderMyProfile(m){
     +'<select id="mp-bd" data-mp="bd" aria-label="Birthday day"><option value="">Day</option>'+Array.from({length:31},(_,i)=>{ const v=('0'+(i+1)).slice(-2); return '<option value="'+v+'"'+(bd===v?' selected':'')+'>'+(i+1)+'</option>'; }).join('')+'</select></div>'
     +'<p class="set-note">Month and day only; Huddle never asks for the year.</p></div>'
     +'<div class="set-card mt-m">'+switchRow('mp-cel', P.celebrate!==false, 'Celebrate Me', 'Your birthday and work anniversary show on Celebrating Today. Off: never shown')+'</div>'
+    +(newOn() ? '<h3 class="set-sec">Emergency Texts</h3><div class="set-card">'+switchRow('mp-sms', !!P.sms_ok, 'Text Me in an Emergency', 'I agree that the practice may text my personal cell above about closures and emergencies. A few a year at most; reply STOP to any of them to stop.')+'</div>'
+      +(P.sms_stop ? '<p class="set-note">You replied STOP, so texts are off. Reply START to the practice\'s number to turn them back on.</p>' : P.sms_ok && !P.cell ? '<p class="set-note">Add your personal cell above, or the texts have nowhere to go.</p>' : '') : '')   // Dec 2
     +emFormHtml()   // Dec 2 (Brayden)
     +'<div class="err" id="mp-err" role="alert"></div><button type="button" class="btn primary mt-m" data-act="mp-save"'+(S.mpBusy?' disabled':'')+'>'+(S.mpBusy?'Saving…':'Save')+'</button></div>';
 }
@@ -12941,7 +12951,7 @@ function teamClick(a, el, v){
     if (!!bm!==!!bd) { err.textContent='Pick both a month and a day, or neither.'; return true; }
     S.mpBusy=true; render();
     const em={}; ['name','phone','relation','name2','phone2','relation2'].forEach(k=>{ const el2=document.getElementById('em-'+k); if (el2) em[k]=el2.value.trim(); });   // Dec 2
-    call('apiSaveMyProfile', { phone:P.phone||'', cell:P.cell||'', cell_show:!!P.cell_show, celebrate:P.celebrate!==false, birthday:bm?bm+'-'+bd:'' })
+    call('apiSaveMyProfile', Object.assign({ phone:P.phone||'', cell:P.cell||'', cell_show:!!P.cell_show, celebrate:P.celebrate!==false, birthday:bm?bm+'-'+bd:'' }, newOn() ? { sms_ok:!!P.sms_ok } : {}))
       .then(r=>Object.keys(em).length && S.mpEm ? call('apiSaveMyEmergency', em).then(x=>{ S.mpEm=x; return r; }) : r)
       .then(r=>{ S.mpBusy=false; S.data.myProfile=r; S.mp=null; S.dir=null; go('more'); toast('Saved'); refreshHub(); })
       .catch(e=>{ S.mpBusy=false; render(); const el2=document.getElementById('mp-err'); if (el2) el2.textContent=errText(e); }); return true; }
@@ -13357,6 +13367,50 @@ function renderFormAnswers(m){
     +'<p class="set-note">Answers are kept after the form closes. Anything sent anyway after the patient-information check is marked.</p>';
   m.innerHTML=h+'</div>';
 }
+/* ---------- Emergency text messages (Dec 2, Brayden) ---------- */
+// Admin Tools › Emergency Text (approvers): who (Everyone, an office, a team, Just Me for a test), the message (the practice's
+// name goes in front and "Reply STOP to opt out." after it), the preview of who it reaches and who is left out, a confirm with that
+// count, then the send. History lists the last sends. Without Twilio's keys it says Not set up yet and links to the guide.
+function smsLoad(){ const aud=S.smsAud||'all'; call('apiSmsPreview', aud).then(r=>{ if ((S.smsAud||'all')!==aud) return; S.sms=r; if (S.view==='smstext') render(); }).catch(e=>{ S.smsErr=errText(e); if (S.view==='smstext') render(); }); }
+function smsHook(){ return WEB ? String(WEB.api).replace(/\/api$/,'').replace(/\/$/,'')+'/sms/in' : 'https://huddle.<your-account>.workers.dev/sms/in'; }
+function renderSmsText(m){
+  const head=backLink()+'<div class="head-row"><h2>Emergency Text</h2></div>';
+  if (!S.sms) { if (!S.smsErr) smsLoad(); m.innerHTML='<div class="settings">'+head+(S.smsErr?'<div class="err">'+esc(S.smsErr)+'</div>':'<div class="skel" style="height:220px"></div>')+'</div>'; return; }
+  const X=S.sms, aud=S.smsAud||'all', t=S.smsText||'', chip=(v,l)=>'<button type="button" class="'+(aud===v?'on':'')+'" data-act="sms-aud" data-val="'+esc(v)+'" aria-pressed="'+(aud===v)+'">'+esc(l)+'</button>';
+  let h='<div class="settings">'+head;
+  if (!X.ready) h+='<div class="set-card set-pad"><p><b>Not set up yet.</b> Emergency texts need a Twilio account and three keys in Cloudflare. It takes about 30 minutes, then up to 3 business days for Twilio to check the number.</p>'
+    +'<button type="button" class="btn ghost mt-s" data-act="sms-guide">How to Set It Up</button><p class="small muted mt-s">Reply address for Twilio (the webhook step in the guide): <code>'+esc(smsHook())+'</code></p></div>';
+  if (X.staging) h+='<div class="set-card set-pad small">Staging copy: a pretend provider "sends" these. Nothing reaches a phone.</div>';
+  h+='<h3 class="set-sec">Send To</h3><div class="chips" role="group" aria-label="Send to">'+chip('all','Everyone')+X.offices.map(o=>chip('office:'+o,o)).join('')+chip('me','Just Me (a test)')+'</div>'
+    +'<div class="chips mt-s" role="group" aria-label="Teams">'+X.teams.map(x=>chip('team:'+x,x)).join('')+'</div>'
+    +'<div class="form mt-m"><label for="sms-text">Message</label><textarea id="sms-text" rows="3" maxlength="'+X.max+'" placeholder="Both offices are closed today because of snow. Watch Huddle for updates.">'+esc(t)+'</textarea>'
+    +'<p class="small muted" id="sms-count">'+t.length+' of '+X.max+'</p>'
+    +'<p class="small">They get: <i id="sms-full">'+esc(X.prefix+': '+(t||'…')+' Reply STOP to opt out.')+'</i></p></div>'
+    +'<div class="set-card set-pad mt-s"><p><b>Goes to '+X.count+(X.count===1?' person':' people')+'</b>'+(X.count && X.count<=12?': '+esc(X.to.join(', ')):'')+'</p>'
+    +[['stopped','Replied STOP'],['noConsent','Haven\'t agreed yet'],['noCell','No cell number']].filter(([k])=>X[k].length).map(([k,l])=>'<p class="small muted">'+l+' ('+X[k].length+'): '+esc(X[k].slice(0,12).join(', '))+(X[k].length>12?'…':'')+'</p>').join('')
+    +(X.noConsent.length ? '<p class="small muted">People agree in My Profile, or record a signed form in Team Settings › People.</p>' : '')+'</div>'
+    +'<div class="err" id="sms-err" role="alert">'+esc(S.smsSendErr||'')+'</div>'
+    +'<button type="button" class="btn primary mt-m" data-act="sms-send"'+(!X.ready||!X.count||S.smsBusy?' disabled':'')+'>'+(S.smsBusy?'Sending…':'Send to '+X.count+(X.count===1?' Person':' People'))+'</button>'
+    +'<p class="set-note">At most '+X.limits.hour+' an hour and '+X.limits.day+' a day ('+X.used.day+' today). Never patient information. Every send is logged.</p>';
+  if (X.history.length) h+='<h3 class="set-sec">Sent</h3><div class="set-card">'+X.history.map(r=>'<div class="set-row"><span>'+esc(r.text)+'<small>'+esc(r.at)+' · '+esc(r.by)+' · '+esc(r.audience)+' · '+r.sent+' of '+r.to_count+' sent'+(r.failed?' · '+r.failed+' not sent':'')+(r.provider==='staging'?' · staging':'')+'</small></span></div>').join('')+'</div>';
+  m.innerHTML=h+'</div>';
+}
+function smsClick(a, el, v){
+  if (a==='sms-aud') { S.smsAud=v; S.sms=null; S.smsSendErr=''; render(); return true; }
+  if (a==='sms-guide') { openGuide('emergency-text'); return true; }
+  if (a==='sms-send') { const X=S.sms, t=String(S.smsText||'').trim();
+    if (t.length<5) { S.smsSendErr='Write the message first.'; render(); return true; }
+    const send=ok=>{ S.smsBusy=true; S.smsSendErr=''; render();
+      call('apiSmsSend', S.smsAud||'all', t, X.count, !!ok).then(r=>{ S.smsBusy=false; S.smsText=''; S.sms=null; render(); toast('Sent to '+r.sent+' of '+r.count+(r.failed.length?'. Not sent: '+r.failed.join(', '):'')+(r.staging?' (staging, nothing really sent)':'')); })
+        .catch(e=>{ S.smsBusy=false; const g=guardErr(e); render(); if (g) return askLive(g.kind==='password'?'Is That a Password?':'Patient Information?', esc(g.reason)+' This goes to people\'s phones. Please rephrase it.', 'Edit', ()=>{}, ()=>send(true), { hat:true, no:'Send Anyway' });
+          S.smsSendErr=errText(e); S.sms=null; render(); }); };
+    askLive('Text '+X.count+(X.count===1?' Person':' People')+' Now?', esc(X.prefix+': '+t+' Reply STOP to opt out.'), 'Send Text', ()=>send(false), null, { danger:true });
+    return true; }
+  return false;
+}
+document.addEventListener('input', e=>{ if (e.target.id!=='sms-text' || !S.sms) return; S.smsText=e.target.value;
+  const c=document.getElementById('sms-count'), f=document.getElementById('sms-full'); if (c) c.textContent=S.smsText.length+' of '+S.sms.max; if (f) f.textContent=S.sms.prefix+': '+(S.smsText.trim()||'…')+' Reply STOP to opt out.'; });
+
 /* ---------- Polls (Dec 2, Brayden) ---------- */
 // One question, 2–8 choices, on an Update (the composer's Add a Poll) or on its own (Polls › ＋ New Poll, approvers). Anonymous
 // or named; results for approvers or everyone after voting. pollBox shows the vote buttons, then the results (or a thank-you
@@ -13434,7 +13488,8 @@ function pollClick(a, el, v){
   return false;
 }
 function fillClick(a, el, v){
-  if (pollClick(a, el, v)) return true;   // Dec 2: polls (routed through the Forms click handler)
+  if (pollClick(a, el, v)) return true;
+  if (smsClick(a, el, v)) return true;   // Dec 2: emergency texts   // Dec 2: polls (routed through the Forms click handler)
   if (a==='fm-new-fill') { S.fe={ kind:'fill', title:'', body:'', link:'', closes:addDays(S.data.today,7), questions:[{ type:'short', label:'', options:[], required:true }], audience:{ roles:[], teams:[], offices:[] } }; S.feErr=''; go('formedit','Forms'); return true; }
   if (a==='ff-open') { openFill(el.dataset.id); return true; }
   if (a==='fa-open') { faLoad(el.dataset.id); go('formanswers','Forms'); return true; }
@@ -14431,6 +14486,17 @@ function makeMock(REAL){
     apiChatReport:id=>{ const m=chatMsgsM.find(x=>x.id===id); if (m) m.hidden=true; return { ok:true }; },
     apiChatNew:x=>{ const members=[me].concat(x.members); let r=x.members.length===1 && chatRooms.find(z=>z.kind==='dm' && z.members.length===2 && z.members.indexOf(x.members[0])>=0); if (!r) { r={ id:'cr'+Date.now(), kind:x.members.length===1?'dm':'group', name:x.name||'', members:members }; chatRooms.push(r); } return { id:r.id }; },
     apiAdminChatExport:()=>'CSV:"Sent","Room","From","Message"\r\n"'+today+' 08:02","All Team","Jared Smith","Reminder: holiday party RSVPs by Friday"',
+    // Dec 2: emergency texts, sample: three people agreed (Maria, Tom, Erin), one replied STOP (Lena), one sample send in history
+    apiSmsPreview:aud=>{ const L=[['Maria Lopez','Prescott','Dental Assistants','ok'],['Tom Reyes','Prescott Valley','Dental Assistants','ok'],['Erin Pickett','Prescott Valley','Leadership','ok'],['Lena Park','Prescott','Care Coordinators','stop'],['Sam Ortiz','Both','Insurance','none'],['Rosa Diaz','Prescott Valley','Dental Assistants','nocell']];
+      const pick=L.filter(x=>aud==='all'||(aud==='me'?x[0]==='Erin Pickett':aud.indexOf('office:')===0?(x[1]===aud.slice(7)||x[1]==='Both'):x[2]===aud.slice(5)));
+      Mock._sms=Mock._sms||[{ at:today+' 06:12', by:'Brayden Smith', audience:'Everyone', text:'Prescott office opens at 10am today: the parking lot is being plowed. (Sample)', to_count:3, sent:3, failed:0, opted_out:0, provider:'staging' }];
+      return { ready:true, staging:true, prefix:'Prescott Endo', max:300, count:pick.filter(x=>x[3]==='ok').length, to:pick.filter(x=>x[3]==='ok').map(x=>x[0]), stopped:pick.filter(x=>x[3]==='stop').map(x=>x[0]),
+        noConsent:pick.filter(x=>x[3]==='none').map(x=>x[0]), noCell:pick.filter(x=>x[3]==='nocell').map(x=>x[0]), offices:['Prescott','Prescott Valley','Both'], teams:['Dental Assistants','Care Coordinators','Insurance','Front Office','Back Office','Leadership'],
+        used:{ hour:0, day:Mock._sms.filter(r=>r.at.indexOf(today)===0).length }, limits:{ hour:3, day:10 }, history:Mock._sms.slice().reverse() }; },
+    apiSmsSend:(aud,text,confirm,ok)=>{ const P=Mock.apiSmsPreview(aud); if (Number(confirm)!==P.count) throw new Error('Who it goes to changed (now '+P.count+'). Check the preview and send again.');
+      const g=!ok && typeof textProblem==='function' ? textProblem(text) : null; if (g) throw new Error('GUARD:'+g.kind+':'+g.reason);
+      Mock._sms.push({ at:today+' '+new Date().toTimeString().slice(0,5), by:nameOf(me), audience:aud==='all'?'Everyone':aud==='me'?'Just me (a test)':aud.replace(/^(office|team):/,''), text, to_count:P.count, sent:P.count, failed:0, opted_out:0, provider:'staging' });
+      return { sent:P.count, failed:[], count:P.count, staging:true }; },
     // Dec 1: Updates, in memory
     apiUpdates:()=>Object.assign({ feed:ups.filter(u=>u.status==='published' && !u.deleted_at).sort((a,b)=>(b.pinned==='yes')-(a.pinned==='yes') || String(b.published_at).localeCompare(a.published_at)).map(upOut),
       drafts:ups.filter(u=>u.status!=='published' && !u.deleted_at && u.author===upWho()).map(upOut), publishers:['Leadership Team','IT/Tech','Alfred'], offices:['Prescott','Prescott Valley'],
