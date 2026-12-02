@@ -6,7 +6,7 @@
 // new files and then waits. The page applies it straight away when the app was only just opened, or shows
 // "Update Ready · Reload"; Reload sends "skip-waiting".
 
-const BUILD = "7f13cd4-cf";
+const BUILD = "325e515-cf";
 const CACHE = 'huddle-' + BUILD;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
@@ -64,7 +64,8 @@ self.addEventListener('fetch', event => {
       .then(hit => hit || fetch(req)));
     return;
   }
-  event.respondWith(caches.open(CACHE)
-    .then(cache => cache.match(req, { ignoreSearch: true }))
-    .then(hit => hit || fetch(req)));
+  // Dec 2 (phone speed): sample.js (the sample data's stand-in, fetched only when Show Sample Data is on) is kept once fetched,
+  // so sample data works offline afterwards; it isn't part of SHELL, so nobody downloads it unless they use it.
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(req, { ignoreSearch: true })
+    .then(hit => hit || fetch(req).then(res => { if (res.ok && /\/sample\.js$/.test(url.pathname)) cache.put(req, res.clone()); return res; }))));
 });
